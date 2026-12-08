@@ -551,6 +551,18 @@ function insFilters(){
   const sel=(id,cur,opts)=>`<select data-ins="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   return `<div class="row insf">${sel('season',INS.season,[['all','All seasons'],...yrs.map(y=>[y,y+' season'])])}${sel('team',INS.team,[['all','1st & 2nd XI'],['1st','1st XI only'],['2nd','2nd XI only']])}${sel('lastN',INS.lastN,[[0,'All matches'],[10,'Last 10 matches'],[5,'Last 5 matches']])}</div>`;
 }
+function insPickOpts(cur,ph){
+  const T=(CLUB&&CLUB.teams)||[],M=((CLUB&&CLUB.members)||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const o=m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}${INS.data&&INS.data[m.id]?'':' (no matches yet)'}</option>`;
+  const used=new Set(),grp=(lab,list)=>{list=list.filter(m=>!used.has(m.id));list.forEach(m=>used.add(m.id));return list.length?`<optgroup label="${esc(lab)}">${list.map(o).join('')}</optgroup>`:''};
+  let h=`<option value="">${ph||'Choose a player…'}</option>`;
+  h+=grp((T[0]||'1st XI')+' & '+(T[1]||'2nd XI'),M.filter(m=>m.team==='both'));
+  T.forEach((t,i)=>{h+=grp(t,M.filter(m=>String(m.team)===String(i)))});
+  h+=grp('Other club members',M);
+  const ex=Object.values(INS.data||{}).filter(x=>!used.has(x.mem.id)).map(x=>x.mem);if(ex.length)h+=grp('Others',ex);
+  return h;
+}
+function insPicker(cur){return `<div class="row" style="margin:10px 0 0"><select data-ins="go" style="flex:1;min-height:44px;font-size:16px" aria-label="Find a player">${insPickOpts(cur,'🔍 Find a player…')}</select></div>`}
 function insPhoto(mem,px){const c=(typeof CARDS!=='undefined'&&CARDS[mem.id])||null;const u=c&&c.photo;return u?`<img src="${esc(u)}" alt="" style="width:${px}px;height:${px}px;border-radius:50%;object-fit:cover;flex:none">`:`<span class="ini" style="width:${px}px;height:${px}px;border-radius:50%;display:grid;place-items:center;background:var(--g);color:#fff;font-weight:800;flex:none">${esc(mem.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`}
 function rIns(){
   if(!INS.data){insLoad();app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Player insights</h1>`)+'<div class="band"><p class="mute">Working out everyone\'s stats from the scored matches…</p></div>';return}
@@ -560,6 +572,7 @@ function rIns(){
   const rows=Object.values(INS.data).map(x=>({x,A:insAgg(insRecs(x))})).filter(o=>o.A.m).sort((a,b)=>b.A.r-a.A.r||b.A.bw-a.A.bw);
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Player insights</h1><p style="color:var(--topm,#cfe3d8);margin:0">From matches scored in the app (nets and excluded matches don't count)</p>`)+`<div class="band" style="max-width:960px">
     <div class="row" style="justify-content:space-between;align-items:center"><a href="#analysis" class="sm">← Analysis</a><a class="btn pri" href="#compare">Compare two players</a></div>
+    ${insPicker('')}
     ${insFilters()}
     ${rows.length?`<div class="card"><div class="scroll"><table class="lt"><thead><tr><th>Player</th><th class="r">M</th><th class="r">Runs</th><th class="r">Avg</th><th class="r">SR</th><th class="r">HS</th><th class="r">Wkts</th><th class="r">Econ</th><th>Form</th></tr></thead><tbody>
       ${rows.map(({x,A})=>`<tr><td><a href="#player-${esc(x.mem.id)}"><b>${esc(x.mem.name)}</b></a></td><td class="r">${A.m}</td><td class="r"><b>${A.r}</b></td><td class="r">${iN(A.avg,2)}</td><td class="r">${iN(A.sr)}</td><td class="r">${A.inn?A.hs+(A.hsNo?'*':''):'–'}</td><td class="r"><b>${A.bw}</b></td><td class="r">${iN(A.econ,2)}</td><td class="sm">${insFormLabel(A).t}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="card"><p class="mute" style="margin:0">No scored matches match these filters yet.</p></div>'}
@@ -582,6 +595,7 @@ function rInsPlayer(id){
   const sec=(t,b)=>`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${t}</h3>${b}</div>`;
   app.innerHTML=head(`<div style="display:flex;gap:14px;align-items:center">${insPhoto(mem,64)}<div><h1 style="color:var(--topt,#fff);margin:0">${esc(mem.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:4px 0 0">${esc(mem.role||'')} · ${A.m} match${A.m===1?'':'es'} · ${fl.t}</p></div></div>`)+`<div class="band" style="max-width:960px">
     <div class="row" style="justify-content:space-between;align-items:center"><a href="#players" class="sm">← All players</a><a class="btn" href="#compare" data-a="inscmp" data-v="${esc(id)}">Compare with…</a></div>
+    ${insPicker(id)}
     ${insFilters()}
     ${!A.m?'<div class="card"><p class="mute" style="margin:0">No scored matches for this player with these filters.</p></div>':`
     ${sec('Batting',`<div class="itiles">${tile('Innings',A.inn)}${tile('Runs',A.r)}${tile('Average',iN(A.avg,2))}${tile('Strike rate',iN(A.sr))}${tile('Highest',A.inn?A.hs+(A.hsNo?'*':''):'–')}${tile('50s / 100s',A.f50+' / '+A.f100)}${tile('4s / 6s',A.f+' / '+A.s)}${tile('Ducks',A.d0)}</div>`)}
@@ -600,8 +614,8 @@ function rInsPlayer(id){
 }
 function rInsCompare(){
   const all=Object.values(INS.data).sort((a,b)=>a.mem.name.localeCompare(b.mem.name));
-  const opt=cur=>`<option value="">Choose a player…</option>`+all.map(x=>`<option value="${esc(x.mem.id)}" ${x.mem.id===cur?'selected':''}>${esc(x.mem.name)}</option>`).join('');
-  const X=INS.data[INS.a],Y=INS.data[INS.b];let body='<p class="mute">Pick two players.</p>';
+  const opt=cur=>insPickOpts(cur);
+  const X=INS.data[INS.a],Y=INS.data[INS.b];let body='<p class="mute">Pick two players.</p>';if((INS.a&&!X)||(INS.b&&!Y))body='<p class="mute">'+esc(((CLUB.members.find(m=>m.id===(INS.a&&!X?INS.a:INS.b))||{}).name)||'That player')+' has no scored matches yet, so there\'s nothing to compare. Pick someone else.</p>';
   if(X&&Y){const a=insAgg(insRecs(X)),b=insAgg(insRecs(Y));
     const rows=[['Matches',a.m,b.m,1],['Runs',a.r,b.r,1],['Batting average',a.avg,b.avg,1,2],['Strike rate',a.sr,b.sr,1,1],['Highest score',a.inn?a.hs:null,b.inn?b.hs:null,1,0],['50s + 100s',a.f50+a.f100,b.f50+b.f100,1],['Boundary runs %',a.bpct,b.bpct,1,0],['Dot balls % (batting)',a.dpct,b.dpct,-1,0],['Powerplay SR',a.ph.pp.b?a.ph.pp.r*100/a.ph.pp.b:null,b.ph.pp.b?b.ph.pp.r*100/b.ph.pp.b:null,1,0],['Last overs SR',a.ph.death.b?a.ph.death.r*100/a.ph.death.b:null,b.ph.death.b?b.ph.death.r*100/b.ph.death.b:null,1,0],
       ['Wickets',a.bw,b.bw,1],['Economy',a.econ,b.econ,-1,2],['Bowling average',a.bavg,b.bavg,-1,1],['Bowling strike rate',a.bsr,b.bsr,-1,1],['Dot balls % (bowling)',a.bdpct,b.bdpct,1,0],['Catches',a.c,b.c,1]];
@@ -688,7 +702,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · <a href="#club">Club squad</a> · <a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.28 · Signed in as ${esc(user&&user.email||'')} (${isMaster()?'club admin':'scorer'}) · ${isMaster()?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.28.1 · Signed in as ${esc(user&&user.email||'')} (${isMaster()?'club admin':'scorer'}) · ${isMaster()?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -2760,7 +2774,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.splogo!=null&&t.files&&t.files[0]){const s=SPON.list[+t.dataset.splogo];shrinkImg(t.files[0],480,200).then(u=>{if(u.length>400000){toast('That image is too big even after shrinking');return}s.logo=u;sponSave().then(render);toast('Logo uploaded')},()=>toast('Could not read that image'))}
   if(t.id==='hl_src'){hlSrc=t.value;hlF={tm:'',bt:'',bw:'',ty:''};render()}
   if(t.id==='hla_bt'){hlA.bt=t.value;hlA.ms=[];render()}if(t.id==='hla_bw'){hlA.bw=t.value;hlA.ms=[];render()}if(t.dataset.hlm){const id=t.dataset.hlm;hlA.ms=t.checked?[...new Set([...hlA.ms,id])]:hlA.ms.filter(x=>x!==id);render()}
-  if(t.dataset&&t.dataset.ins){const k=t.dataset.ins;INS[k]=k==='lastN'?+t.value:t.value;render();return}
+  if(t.dataset&&t.dataset.ins){const k=t.dataset.ins;if(k==='go'){if(t.value)location.hash='#player-'+t.value;return}INS[k]=k==='lastN'?+t.value:t.value;render();return}
   if(t.id==='sc_yt'&&match){const u=t.value.trim();if(u&&!ytId(u)){toast('That doesn’t look like a YouTube video link')}else{match.yt=u;db.doc('matches/'+match.id+'/yt').set(u||null).then(()=>toast(u?'YouTube link saved':'Link removed'),()=>toast('Could not save'))}}
   if(t.id==='hl_yt'){const m=(hlSrc&&hlSrc!=='all')?hlMatches().find(x=>x.id===hlSrc):match;const u=t.value.trim();
     if(u&&!ytId(u)){toast('That doesn’t look like a YouTube video link')}else if(m){m.yt=u;db.doc('matches/'+m.id+'/yt').set(u||null).then(()=>{toast(u?'YouTube link saved':'Link removed');render()},()=>toast('Could not save'))}}
