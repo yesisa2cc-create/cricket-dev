@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": "auth != null && auth.token.email == 'yesisa2.cc@gmail.com'",
+    "live":     { ".read": true, ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true" },
+    "matches":  { ".read": true, ".indexOn": ["created"], ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true" },
+    "nets":     { ".read": true, ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true" },
+    "cards":    { ".read": true, ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true" },
+    "league":   { ".read": true, ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true" },
+    "sounds":   { ".read": true },
+    "fixtures": { ".read": true },
+    "sponsors": { ".read": true },
+    "logos":    { ".read": true },
+    "settings": {
+      "dls": { ".read": true },
+      "pc":  { ".read": "auth != null && (auth.token.email == 'yesisa2.cc@gmail.com' || root.child('users').child(auth.uid).child('ok').val() === true)" }
+    },
+    "club":  { ".read": "auth != null && (auth.token.email == 'yesisa2.cc@gmail.com' || root.child('users').child(auth.uid).child('ok').val() === true)" },
+    "teams": {
+      ".read":  "auth != null && (auth.token.email == 'yesisa2.cc@gmail.com' || root.child('users').child(auth.uid).child('ok').val() === true)",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('ok').val() === true"
+    },
+    "users": {
+      ".read": "auth != null && auth.token.email == 'yesisa2.cc@gmail.com'",
+      "$uid": {
+        ".read":  "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('ok').val() !== true"
+      }
+    }
+  }
+}
