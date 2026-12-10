@@ -380,54 +380,127 @@ function subList(){
   unsubList=db.matchesList(a=>{matches=a.map(norm);if(view==='home'||view==='matches'||isPast())render()});
 }
 let privOn=false;
+const PERMS=[
+  ['score','Score matches and nets','Start matches, score, nets sessions, match reports'],
+  ['stream','Run the stream','Stream page, overlay links, channels, show boards and cards'],
+  ['squad','Edit squad and player cards','Club page: members, captains, photos, career figures'],
+  ['fixtures','Edit fixtures','Add, edit, paste and delete fixtures'],
+  ['media','Sponsors, logos and sounds','Sponsors page, club logos, sound studio'],
+  ['settings','DLS table and settings','DLS resource table, Play-Cricket relay address'],
+  ['finesSee','See fines','Club fines tab and match fines (read only)'],
+  ['finesEdit','Add fines and mark paid','Add, delete and mark fines paid'],
+  ['availAll',"Set anyone's availability",'Own availability is always allowed'],
+  ['users','Approve users and assign roles','Users page and Roles page'],
+  ['clear','Clear test data','Wipe test matches, nets, availability and fines']];
+const PK=PERMS.map(p=>p[0]);
+const allP=v=>Object.fromEntries(PK.map(k=>[k,v]));
+const DEF_ROLES={
+  admin:{name:'Admin',o:1,p:allP(true)},
+  captain:{name:'Captain',o:2,p:Object.assign(allP(true),{users:false,clear:false})},
+  player:{name:'Player',o:3,p:Object.assign(allP(false),{score:true,stream:true,finesSee:true})}};
+const BUILTIN=['admin','captain','player'];
+let UROLES=JSON.parse(JSON.stringify(DEF_ROLES)),rolesOn=false,rolesLoaded=false;
 const isMaster=()=>role==='master';
+const approved=()=>!!role&&role!=='pending'&&role!=='removed';
+const permsOf=r=>r==='master'?allP(true):((UROLES[r]||{}).p||{});
+const can=k=>role==='master'||(approved()&&permsOf(role)[k]===true);
+const isAdmin=()=>can('users');
+const isStaff=()=>can('squad');
+const roleName=r=>r==='master'?'Master':r==='removed'?'Removed':r==='pending'?'Waiting for approval':(UROLES[r]&&UROLES[r].name)||r;
+const roleList=()=>Object.entries(UROLES).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(a.o||99)-(b.o||99)||String(a.name).localeCompare(b.name));
+const userRole=u=>u.r||(u.ok===false?'removed':u.ok===true||u.pl===true?'player':'pending');
+const roleHasUsers=r=>!!(UROLES[r]&&UROLES[r].p&&UROLES[r].p.users);
 let roleBusy=false;
+function rolesSub(){if(rolesOn||!db)return;rolesOn=true;db.doc('roles').onSnapshot(s=>{const d0=s.exists&&s.data(),d=d0?Object.fromEntries(Object.entries(d0).filter(([k,v])=>v&&typeof v==='object')):null;if(d&&Object.keys(d).length){UROLES=d;rolesLoaded=true}else if(isMaster())rolesSeed();if(['roles','users'].includes(view)&&!afBusy())render();else if(approved()&&!afBusy())render()},()=>{})}
+async function rolesSeed(){try{await db.doc('roles').set(DEF_ROLES);UROLES=JSON.parse(JSON.stringify(DEF_ROLES));rolesLoaded=true}catch(e){}}
+async function userSetRole(id,v){
+  const u=USERS.find(x=>x.id===id);if(!u)return;
+  if(!isMaster()&&(roleHasUsers(v)||roleHasUsers(userRole(u)))){toast('Only the Master can give or change roles that manage users');return}
+  const o=Object.assign({},u);delete o.id;delete o.req;delete o.pl;delete o.ok;
+  if(v==='off'){o.r='removed';o.ok=false;delete o.mid}else o.r=v;
+  try{await db.doc('users/'+id).set(o);toast(v==='off'?'Access removed':'Now '+roleName(v))}catch(x){toast('Not allowed or no connection')}
+}
 async function roleCheck(){
   if(!user||!db)return;
   roleBusy=true;try{
-  try{await db.get('users');role='master';
+  let me=null;try{me=await db.get('users/'+user.uid)}catch(x){}
+  MYMID=me&&me.mid||null;
+  let master=false;try{await db.get('settings/master');master=true}catch(x){}
+  if(master){role='master';
     try{localStorage.setItem('pcs_keep','1')}catch(e){}
     try{if(!sessionStorage.getItem('pcs_mlocal')){sessionStorage.setItem('pcs_mlocal','1');const P=firebase.auth.Auth&&firebase.auth.Auth.Persistence;if(P)firebase.auth().setPersistence(P.LOCAL).catch(()=>{})}}catch(e){}
-    try{const me=await db.get('users/'+user.uid);MYMID=me&&me.mid||null}catch(x){}
-    usersSub();return}catch(e){}
-  try{const me=await db.get('users/'+user.uid);
-    MYMID=me&&me.mid||null;
-    if(me&&me.ok===true){role='scorer';return}
-    if(me&&me.pl===true){role='player';return}
-    if(!me){try{await db.doc('users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),req:true})}catch(x){}}
-    role=me&&me.ok===false?'removed':'pending'}catch(e){role='pending'}
+    rolesSub();usersSub();return}
+  const r=me?userRole(me):'pending';
+  if(r!=='pending'&&r!=='removed'){
+    try{const R=await db.get('roles');if(R&&Object.keys(R).length){UROLES=Object.fromEntries(Object.entries(R).filter(([k,v])=>v&&typeof v==='object'));rolesLoaded=true}}catch(x){}
+    if(UROLES[r]){role=r;rolesSub();if(can('users'))usersSub();return}
+  }
+  if(!me){try{await db.doc('users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),req:true})}catch(x){}}
+  role=r==='removed'?'removed':'pending';
   }finally{roleBusy=false}
 }
-function usersSub(){if(usersOn||!db)return;usersOn=true;db.list('users',a=>{USERS=a.sort((x,y)=>(x.ok===true)-(y.ok===true)||(y.at||0)-(x.at||0));if(view==='users')render()},()=>{})}
+function usersSub(){if(usersOn||!db)return;usersOn=true;db.list('users',a=>{USERS=a.sort((x,y)=>(y.at||0)-(x.at||0));if(view==='users')render()},()=>{})}
 function rPending(){
   const rm=role==='removed';
   app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1></div></div><div class="band" style="max-width:560px"><div class="card">
   <h3 style="margin-top:0">${rm?'Access removed':'Waiting for approval'}</h3>
-  <p>${rm?'Your scorer access has been removed. Speak to the club admin if this is a mistake.':`Your account <b>${esc(user.email||'')}</b> has been created. The club admin needs to approve it before you can use the app.`}</p>
+  <p>${rm?'Your access has been removed. Speak to the club admin if this is a mistake.':`Your account <b>${esc(user.email||'')}</b> has been created. The club admin needs to approve it before you can use the app.`}</p>
   <p class="sm mute">${rm?'':'Once approved, tap Check again.'}</p>
   <div class="row">${rm?'':'<button class="pri" data-a="rolerecheck">Check again</button>'}<button data-a="signout">Sign out</button></div></div>
   <p class="sm mute">You can still watch the live score through the stream link without signing in.</p></div>`;
 }
 function rUsers(){
-  if(!isMaster()){rNoAccess();return}
+  if(!can('users')){rNoAccess();return}
+  const M=isMaster();
   const link=u=>`<div style="margin-top:8px"><label class="sm" for="um_${esc(u.id)}" style="margin:0 0 2px">Squad name (for availability)</label><select id="um_${esc(u.id)}" data-umid="${esc(u.id)}" style="min-height:40px">${memOpts(u.mid||'','Not linked')}</select></div>`;
-  const row=u=>{const st=u.ok===true?'Scorer':u.pl===true?'Player':u.ok===false?'Removed':'Waiting for approval';const appr=u.ok===true||u.pl===true;
-    return `<div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${st}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}</div></div>
-    <div class="row">${appr?(u.ok===true?`<button data-a="userset" data-k="${esc(u.id)}" data-v="pl">Make player only</button>`:`<button data-a="userset" data-k="${esc(u.id)}" data-v="on">Make scorer</button>`)+`<button data-a="userset" data-k="${esc(u.id)}" data-v="off">Remove access</button>`:`<button class="pri" data-a="userset" data-k="${esc(u.id)}" data-v="pl">Approve as player</button><button data-a="userset" data-k="${esc(u.id)}" data-v="on">Approve as scorer</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button>`}</div></div>
-    ${u.ok===false?'':link(u)}</div>`};
+  const RL=roleList(),opts=RL.filter(x=>M||!(x.p&&x.p.users));
+  const row=u=>{const r=userRole(u),locked=!M&&roleHasUsers(r);
+    const ctl=locked?'<span class="sm mute">Only the Master can change people whose role manages users</span>':r==='pending'?
+      `<div class="row" style="gap:6px;align-items:center"><select data-uappr="${esc(u.id)}" style="width:auto;min-height:40px" aria-label="Role to approve as">${opts.map(x=>`<option value="${esc(x.id)}" ${x.id==='player'?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" data-a="userappr" data-k="${esc(u.id)}">Approve</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
+      r==='removed'?`<div class="row" style="gap:6px"><button data-a="userset" data-k="${esc(u.id)}" data-v="player">Restore as ${esc(roleName('player'))}</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
+      `<div class="row" style="gap:6px;align-items:center"><label class="sm" for="ur_${esc(u.id)}" style="margin:0">Role</label><select id="ur_${esc(u.id)}" data-urole="${esc(u.id)}" style="width:auto;min-height:40px">${UROLES[r]?'':`<option value="" selected>(deleted role)</option>`}${opts.map(x=>`<option value="${esc(x.id)}" ${r===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button data-a="userset" data-k="${esc(u.id)}" data-v="off">Remove access</button></div>`;
+    return `<div class="card" style="margin-top:10px"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${esc(roleName(r))}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at>1?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}</div></div>
+    <div style="margin-top:8px">${ctl}</div>${r==='removed'||locked?'':link(u)}</div>`};
   const others=USERS.filter(u=>!(u.id===(user&&user.uid)&&!u.req));
-  const pend=others.filter(u=>u.ok!==true&&u.ok!==false&&u.pl!==true),sc=others.filter(u=>u.ok===true),pl=others.filter(u=>u.ok!==true&&u.pl===true),rem=others.filter(u=>u.ok===false);
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Users</h1><p style="color:var(--topm,#cfe3d8);margin:0">Approve logins, link them to the squad, remove access. Only the master login sees this page.</p>`)+`<div class="band" style="max-width:720px">
-  <div class="card"><b>How people join</b><p class="sm" style="margin:6px 0 0">They open the app, enter their email and a password, and tap <b>Create account</b>. They then appear here under Waiting for approval.</p>
-  <ul class="sm" style="margin:6px 0 0;padding-left:20px"><li><b>Player</b>: sets their own availability, sees the weekly availability, fines, matches and player insights. Can't score or stream.</li><li><b>Scorer</b> (captains too): everything a player can do, plus scoring, nets, the stream, match reports, adding fines and setting anyone's availability.</li><li>Only you can change the squad, photos, logos, sponsors, fixtures, sounds and settings.</li></ul>
-  <p class="sm" style="margin:6px 0 0">Link each login to the right <b>squad name</b> so their availability goes against the right player.</p></div>
-  <div class="card" style="margin-top:12px"><b>Your own squad name</b><p class="sm mute" style="margin:4px 0 0">So you can set your own availability as a player.</p>${link({id:'__me',mid:MYMID})}</div>
-  <div class="card" style="margin-top:12px"><b>Before the season</b><p class="sm" style="margin:6px 0 8px">Remove test matches, nets sessions, availability, fines, saved opposition squads and club members outside the 1st and 2nd XI.</p><a class="btn" href="#cleardata">Clear test data…</a></div>
-  <h3>Waiting for approval (${pend.length})</h3>${pend.map(row).join('')||'<p class="sm mute">Nobody waiting.</p>'}
-  <h3>Scorers and captains (${sc.length})</h3>${sc.map(row).join('')||'<p class="sm mute">None yet.</p>'}
-  <h3>Players (${pl.length})</h3>${pl.map(row).join('')||'<p class="sm mute">None yet.</p>'}
-  ${rem.length?`<h3>Removed (${rem.length})</h3>${rem.map(row).join('')}`:''}</div>`;
+  const by=k=>others.filter(u=>userRole(u)===k);
+  const sec=(t,k,none)=>{const L=by(k);return `<h3>${esc(t)} (${L.length})</h3>${L.map(row).join('')||`<p class="sm mute">${none}</p>`}`};
+  const orphans=others.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!UROLES[r]});
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Users</h1><p style="color:var(--topm,#cfe3d8);margin:0">Approve logins, set roles, link them to the squad</p>`)+`<div class="band" style="max-width:720px">
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b>Roles</b><div class="sm mute">${RL.map(x=>esc(x.name)).join(' · ')}</div></div><a class="btn pri" href="#roles">Roles and permissions</a></div>
+  <p class="sm" style="margin:8px 0 0">New people tap <b>Create account</b> on the sign-in screen and appear under Waiting for approval. Choose their role, approve, then link the login to the right <b>squad name</b> so their availability goes against the right player.</p></div>
+  <div class="card" style="margin-top:12px"><b>Your own squad name</b><p class="sm mute" style="margin:4px 0 0">So you can set your own availability.</p>${link({id:'__me',mid:MYMID})}</div>
+  ${can('clear')?`<div class="card" style="margin-top:12px"><b>Before the season</b><p class="sm" style="margin:6px 0 8px">Remove test matches, nets sessions, availability, fines, saved opposition squads and club members outside the 1st and 2nd XI.</p><a class="btn" href="#cleardata">Clear test data…</a></div>`:''}
+  ${sec('Waiting for approval','pending','Nobody waiting.')}${RL.map(x=>sec(x.name,x.id,'None yet.')).join('')}
+  ${orphans.length?`<h3>Role deleted (${orphans.length})</h3>${orphans.map(row).join('')}`:''}
+  ${by('removed').length?sec('Removed','removed',''):''}</div>`;
 }
+const RP={sel:null};
+const PSHORT={score:'Score',stream:'Stream',squad:'Squad',fixtures:'Fixtures',media:'Sponsors etc',settings:'Settings',finesSee:'See fines',finesEdit:'Edit fines',availAll:'All availability',users:'Users',clear:'Clear data'};
+function rRoles(){
+  if(!can('users')){rNoAccess();return}
+  const M=isMaster(),RL=roleList(),mine=permsOf(role);
+  if(!RP.sel||!UROLES[RP.sel])RP.sel=(RL.find(x=>x.id==='captain')||RL[0]||{}).id;
+  const users=USERS.filter(u=>u.id!==(user&&user.uid)||u.req);
+  const count=id=>users.filter(u=>userRole(u)===id).length;
+  const editable=x=>M||!(x.p&&x.p.users);
+  const x=Object.assign({id:RP.sel},UROLES[RP.sel]||{}),ed=editable(x),n=count(x.id);
+  const box=k=>{const on=!!(x.p&&x.p[k]);const lock=(x.id==='admin'&&k==='users')||!ed||(!M&&k==='users')||(!M&&!mine[k]);const [_,l,d]=PERMS.find(p=>p[0]===k);
+    return `<label class="item" style="align-items:center;gap:12px;cursor:${lock?'default':'pointer'};${lock?'opacity:.6':''}"><input type="checkbox" data-rperm="${esc(x.id)}" data-k="${k}" ${on?'checked':''} ${lock?'disabled':''} style="width:24px;height:24px;flex:none"><span style="flex:1;min-width:0"><b>${esc(l)}</b><span class="sm mute" style="display:block">${esc(d)}</span></span></label>`};
+  const ov=`<div class="scroll"><table class="lt" style="font-size:13px"><thead><tr><th></th>${RL.map(r=>`<th style="text-align:center">${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k])=>`<tr><td>${esc(PSHORT[k])}</td>${RL.map(r=>`<td style="text-align:center;color:${r.p&&r.p[k]?'#1e8e3e':'var(--mute)'}">${r.p&&r.p[k]?'✓':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Roles and permissions</h1><p style="color:var(--topm,#cfe3d8);margin:0">Tick what each role can do</p>`)+`<div class="band" style="max-width:760px">
+  <p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>
+  <div class="row" style="gap:8px">${RL.map(r=>`<button data-a="rolesel" data-v="${esc(r.id)}" class="${r.id===x.id?'pri':''}" style="min-height:40px">${esc(r.name)}</button>`).join('')}</div>
+  <div class="card list" style="margin-top:12px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">${ed&&(M||x.id!=='admin')?`<input data-rname="${esc(x.id)}" value="${esc(x.name||'')}" aria-label="Role name" style="flex:1;min-width:0;font-weight:800;font-size:18px">`:`<h3 style="margin:0">${esc(x.name||'')}</h3>`}<span class="sm mute">${n} user${n===1?'':'s'}</span></div>
+    ${ed?'':`<p class="sm" style="margin:0 0 6px;color:#b26a00">Only the Master can change this role, because it manages users.</p>`}
+    ${PK.map(box).join('')}
+    ${BUILTIN.includes(x.id)||!ed?'':`<div class="row" style="margin-top:10px"><button data-a="roledel" data-v="${esc(x.id)}">Delete role</button></div>`}
+  </div>
+  <div class="card" style="margin-top:12px"><label for="rnew">New role</label><div class="row" style="gap:8px"><input id="rnew" placeholder="e.g. Scorer, Treasurer, Junior coach" style="flex:1 1 200px;min-width:0"><select id="rcopy" style="flex:1 1 150px;width:auto" aria-label="Start from">${RL.filter(editable).map(r=>`<option value="${esc(r.id)}" ${r.id==='player'?'selected':''}>Start from ${esc(r.name)}</option>`).join('')}<option value="">Start empty</option></select><button class="pri" data-a="roleadd">Add</button></div></div>
+  <div class="card" style="margin-top:12px"><b>All roles at a glance</b>${ov}</div>
+  <div class="card" style="margin-top:12px"><p class="sm" style="margin:0">Ticks save straight away and apply on each person's next tap. The database enforces the same ticks, so an unticked feature is blocked, not just hidden. Viewing scores, results, stats, analysis, fixtures and your own availability is open to every approved role. The Master always has everything; the Admin role always keeps "Approve users and assign roles".${M?'':' You can only tick features your own role has.'}</p></div></div>`;
+}
+async function roleWrite(id,o){try{await db.doc('roles/'+id).set(o);UROLES[id]=o;return true}catch(e){toast('Not allowed or no connection');render();return false}}
 /* ---------- clear test data (master only) ---------- */
 let CLR=null;
 const clrKeepTeamIdx=i=>/\b(1st|2nd|first|second)\b/i.test(String(CLUB.teams[i]||''));
@@ -443,7 +516,7 @@ async function clrLoad(){
   render();
 }
 function rClear(){
-  if(!isMaster()){rNoAccess();return}
+  if(!can('clear')){rNoAccess();return}
   if(!CLR){clrLoad();return}
   const env=window.APP_ENV==='dev'?'<b style="color:#c62828">DEV</b>':'<b>LIVE</b>';
   let body='';
@@ -639,10 +712,8 @@ function rInsCompare(){
     <div class="row" style="gap:10px;margin:10px 0"><select data-ins="a" style="flex:1">${opt(INS.a)}</select><select data-ins="b" style="flex:1">${opt(INS.b)}</select></div>${body}</div>`;
 }
 
-function rNoAccess(){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club admin only</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p>Only the club admin (master login) can change this page. Scorers can score matches and nets, run the stream and share match reports.</p><a class="btn pri" href="#home">Back to Home</a></div></div>`}
-const MASTER_VIEWS=['users','sponsors','logos','sounds','dls','club','cleardata'];
-const PLAYER_VIEWS=['avail','availweek','fines','matches','players','compare'];
-function rPlayerNo(){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Players' area</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p style="margin-top:0">Player logins can see Availability, Fines, Matches and Player insights. Scoring and streaming are for scorers.</p><a class="btn pri" href="#avail">Go to Availability</a></div></div>`}
+function rNoAccess(){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Not part of your role</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p>Your role (<b>${esc(roleName(role))}</b>) doesn't include this page. Ask the Master or an Admin if you need it.</p><a class="btn pri" href="#home">Home</a></div></div>`}
+const VIEW_PERM={users:'users',roles:'users',cleardata:'clear',sponsors:'media',logos:'media',sounds:'media',dls:'settings',club:'squad',new:'score',nets:'score',stream:'stream'};
 function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
@@ -655,8 +726,8 @@ function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','
 /* ---------- availability + fines (v1.29) ---------- */
 let MYMID=null,AVAIL={},FINES=[],afOn=false;
 const AV={who:null,wk:0},FN={season:'',other:''};
-const isClubUser=()=>role==='master'||role==='scorer'||role==='player';
-const canEdit=()=>role==='master'||role==='scorer';
+const isClubUser=()=>approved();
+const canEdit=()=>can('availAll');
 const afBusy=()=>document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
 const AV_OPTS=[['yes','Yes','#1e8e3e'],['no','No','#c62828'],['yesh','Yes (H)','#2a78d6'],['backup','Back-up','#b26a00']];
 const avLab=v=>(AV_OPTS.find(o=>o[0]===v)||[,''])[1];
@@ -681,16 +752,16 @@ function fxTeamIdx(f){const s=String(f.team||'').toLowerCase();return (CLUB.team
 function fxLine(f){return `${esc(f.team||'')} ${f.venue==='Away'?'@':'v'} ${esc(f.opp||'')}`}
 function weekRange(off){const d=new Date();d.setHours(12,0,0,0);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow+off*7);const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');const e=new Date(d);e.setDate(e.getDate()+6);return [iso(d),iso(e)]}
 function afTabs(cur){const t=[['avail','My availability'],['availweek','This week']];return `<div class="row" style="gap:8px;margin:0 0 12px">${t.map(([h,l])=>`<a class="btn ${cur===h?'pri':''}" href="#${h}" style="min-height:40px">${l}</a>`).join('')}</div>`}
-function afFoot(){return role==='player'?`<p class="sm mute" style="margin-top:22px">Version 1.29 · Signed in as ${esc(user&&user.email||'')} (player) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>`:''}
+function afFoot(){return ''}
 function rAvail(){
-  const ed=canEdit();
+  const ed=can('availAll');
   if(AV.who==null)AV.who=MYMID||'';
   const who=ed?AV.who:MYMID;
   const today=todayISO(),up=FIX.filter(f=>f.date>=today);
   let body='';
   if(!ed&&!MYMID)body=`<div class="card"><p style="margin:0">Your login isn't linked to your name in the club squad yet. Ask the club admin to link it on the Users page, then come back.</p></div>`;
   else{
-    const pick=ed?`<div class="card"><label for="av_who">Setting availability for</label><select id="av_who" data-avwho="1">${memOpts(who,'Choose a player…')}</select><p class="sm mute" style="margin:6px 0 0">Captains and scorers can set anyone's availability. Players can only set their own.</p></div>`:`<p style="margin:0 0 10px">Hi <b>${esc(memName(MYMID)||'there')}</b>, set your availability for each fixture.</p>`;
+    const pick=ed?`<div class="card"><label for="av_who">Setting availability for</label><select id="av_who" data-avwho="1">${memOpts(who,'Choose a player…')}</select><p class="sm mute" style="margin:6px 0 0">Captains, admins and the Master can set anyone's availability. Players can only set their own.</p></div>`:`<p style="margin:0 0 10px">Hi <b>${esc(memName(MYMID)||'there')}</b>, set your availability for each fixture.</p>`;
     const list=!who?'':up.length?`<div class="card list" style="margin-top:12px">${up.map(f=>{const v=((AVAIL[f.id]||{})[who]||{}).v||'';return `<div class="item" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')}<div class="sm">${fxLine(f)}</div></div>
       <select data-av="${esc(f.id)}" style="width:auto;min-width:130px;min-height:44px;border:2px solid ${v?avCol(v):'var(--line)'};font-weight:${v?700:400}"><option value="">Not set</option>${AV_OPTS.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}</div>`:'<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No upcoming fixtures yet. They appear here once the club admin adds them on the Fixtures page.</p></div>';
     body=pick+list;
@@ -732,7 +803,7 @@ const mDateISO=m=>{const d=new Date(m.created||Date.now());return d.getFullYear(
 const mTitle=m=>((m.teams||[]).map(t=>t.name).join(' v ')||m.title||'Match');
 const FINE_WHY=['Duck','Dropped catch','Late','Wrong kit','Phone at the ground','Golden duck','Run out (own fault)','Missed stumping','Overthrows','Fifty (tradition)'];
 function rFinesMatch(id){
-  const m=fineMatch(id),ed=canEdit();
+  const m=fineMatch(id),ed=can('finesEdit');
   if(!m){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match fines</h1>`)+`<div class="band"><p class="mute">Loading match… If it doesn't appear, it may be older than the last 30 matches.</p><a class="btn" href="#fines">← Club fines</a></div>`;return}
   const xi=finesMembersOf(m),list=FINES.filter(f=>f.matchId===id).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const tot=list.reduce((s,f)=>s+(+f.amt||0),0);
@@ -759,7 +830,7 @@ function finesSummary(L){
 }
 function finesFiltered(){const y=FN.season;return FINES.filter(f=>!y||finesYear(f)===y)}
 function rFines(){
-  const ed=canEdit(),yrs=[...new Set(FINES.map(finesYear).filter(Boolean))].sort().reverse();
+  const ed=can('finesEdit'),yrs=[...new Set(FINES.map(finesYear).filter(Boolean))].sort().reverse();
   if(FN.season&&!yrs.includes(FN.season))FN.season='';
   const L=finesFiltered().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0)),{rows,T}=finesSummary(L);
   const tile=(l,v,c)=>`<div class="itile"><div class="sm mute">${l}</div><div class="iv" style="${c?'color:'+c:''}">${v}</div></div>`;
@@ -799,8 +870,8 @@ async function fineSave(id){
 /* ---------- views ---------- */
 function nav(){
   if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
-  const L=role==='player'?[['avail','Availability'],['fines','Fines'],['matches','Matches'],['players','Players']]:[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['avail','Availability'],['fines','Fines'],['analysis','Analysis'],['club','Club'],['stream','Stream']];
-  return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h||(h==='avail'&&view==='availweek')||(h==='fines'&&view.startsWith('fines-'))?'cur':''}">${t}</a>`).join('')+'</nav>';
+  const L=[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['avail','Availability'],...(can('finesSee')||can('finesEdit')?[['fines','Fines']]:[]),['analysis','Analysis'],...(can('squad')?[['club','Club']]:[]),...(can('stream')?[['stream','Stream']]:[]),...(can('users')?[['users','Users']]:[])];
+  return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h||(h==='avail'&&view==='availweek')||(h==='users'&&view==='roles')||(h==='fines'&&view.startsWith('fines-'))?'cur':''}">${t}</a>`).join('')+'</nav>';
 }
 function render(){
   if(WQ){wRender();return}
@@ -811,14 +882,15 @@ function render(){
   if(!user){rLogin();return}
   if(!role){app.innerHTML=`<div class="band"><p class="mute">Checking your access…</p></div>`;return}
   if(role==='pending'||role==='removed'){rPending();return}
-  if(role==='scorer'&&MASTER_VIEWS.includes(view)){rNoAccess();return}
-  if(role==='player'&&!(PLAYER_VIEWS.includes(view)||view.startsWith('player-')||view.startsWith('fines-')||isPast())){view==='home'?rAvail():rPlayerNo();return}
+  if(VIEW_PERM[view]&&!can(VIEW_PERM[view])){rNoAccess();return}
+  if((view==='fines'||view.startsWith('fines-'))&&!can('finesSee')&&!can('finesEdit')){rNoAccess();return}
+  if(view==='score'&&!can('score'))scoreExit=true;
   if(view.startsWith('fines-')){rFinesMatch(view.slice(6));return}
   if(isPast()){rPast();return}
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
-  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,cleardata:rClear,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
+  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
 const isPast=()=>view.startsWith('past-');
@@ -861,8 +933,8 @@ function rHome(){
       ${inPlay?`<div class="big" style="font-size:40px;color:var(--g2)">${esc(m.teams[S.cur.bat].short||tn(S.cur.bat))} ${S.cur.runs}-${S.cur.w} <small style="color:var(--mute)">${ovs(S.cur.lb)} ov</small></div>`:''}
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
-    <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · <a href="#club">Club squad</a> · <a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.29 · Signed in as ${esc(user&&user.email||'')} (${isMaster()?'club admin':'scorer'}) · ${isMaster()?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
+    <p class="sm mute">Version 1.31 · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -967,12 +1039,12 @@ function fxRow(f,today){
   return `<div class="item" style="${f.date===today?'background:light-dark(#eef7f1,#16261d);margin:0 -16px;padding:10px 16px':''}"><div><b>${esc(fmtDate(f.date))}</b> <span class="mute sm">${esc(f.time||'')}</span>${f.date===today?' <span class="sm" style="color:var(--g2);font-weight:700">TODAY</span>':''}<br>
   ${badge(CLUB.name,CLUB.col,22)} ${esc(CLUB.short)} ${esc(f.team)} <span class="mute">${f.venue==='Away'?'@':'v'}</span> ${badge(f.opp||'?','#555',22)} ${esc(f.opp||'TBC')} <span class="sm mute">${f.comp?'· '+esc(f.comp):''} · ${esc(f.overs||'')} ov</span>
   <div class="sm">${f.pc&&/^https:\/\//.test(f.pc)?`<a href="${esc(f.pc)}" target="_blank" rel="noopener">Play-Cricket</a>`:'<span class="mute">No Play-Cricket link</span>'}${f.yt&&/^https:\/\//.test(f.yt)?` · <a href="${esc(f.yt)}" target="_blank" rel="noopener">YouTube</a>`:''}</div></div>
-  <div class="row">${f.matchId?`<a class="btn" href="#past-${esc(f.matchId)}">${done&&compute(done).result?'Result':'Open'}</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start match</button>`}${(()=>{const k=lgFindTeam(f.opp);return k?`<a class="btn" href="#analysis-${encodeURIComponent(k)}">Analysis</a>`:''})()}<button data-a="fxedit" data-v="${esc(f.id)}">Edit</button><button data-a="fxdel" data-v="${esc(f.id)}">✕</button></div></div>`;
+  <div class="row">${f.matchId?`<a class="btn" href="#past-${esc(f.matchId)}">${done&&compute(done).result?'Result':'Open'}</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start match</button>`}${(()=>{const k=lgFindTeam(f.opp);return k?`<a class="btn" href="#analysis-${encodeURIComponent(k)}">Analysis</a>`:''})()}${can('fixtures')?`<button data-a="fxedit" data-v="${esc(f.id)}">Edit</button><button data-a="fxdel" data-v="${esc(f.id)}">✕</button>`:''}</div></div>`;
 }
 function rFixtures(){
   const today=todayISO(),up=FIX.filter(f=>f.date>=today),past=FIX.filter(f=>f.date<today).reverse();
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Fixtures</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load the season once. On the day, tap Start match and everything is filled in.</p>`)+`<div class="band">
-  ${fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><a class="btn" href="#club">Club squad</a></div>`}
+  ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><a class="btn" href="#club">Club squad</a></div>`}
   ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check before saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}</div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" data-a="fxpastesave">Save all</button><button data-a="fxpastecancel">Cancel</button></div></div>`:''}
   <div id="fxpaste" style="display:none" class="card"><h3>Paste fixtures</h3><p class="sm">Copy the fixtures list from your club's Play-Cricket site (Matches → Fixtures & Results) and paste it here, or type one per line, e.g. <code>02/05/2026 12:30 MKCC 2nd XI v ATCC 2nd XI</code>. Links on the same line are kept. You'll see a preview before anything is saved.</p>
   <textarea id="fx_text" style="min-height:180px"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-a="fxparse">Preview</button></div></div>
@@ -1064,7 +1136,7 @@ async function createMatch(){
   S=compute(match);const M0=match;
   try{
     await db.doc('matches/'+id).set(M0);
-    if(NEWFIX){try{const f=FIX.find(x=>x.id===NEWFIX);if(f)await db.doc('fixtures/'+f.id).set(Object.assign({},f,{id:undefined,matchId:id}))}catch(x){}NEWFIX=null}
+    if(NEWFIX){try{const f=FIX.find(x=>x.id===NEWFIX);if(f){await db.doc('fixtures/'+f.id+'/matchId').set(id);f.matchId=id}}catch(x){}NEWFIX=null}
     if($('#savesq').checked){for(const t of [A,Bt]){if(t.club)continue;const slug=t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team';await db.doc('teams/'+slug).set(t)}}
     const chg=M0.ch!==myCh;if(chg)chSet(M0.ch);
     live={matchId:id,streamStart:null,show:'',pcUrl:M0.pcUrl||null,pcMode:'score',theme:chg?null:(live.theme||null)};await db.doc(LP()).set(live);
@@ -2053,9 +2125,9 @@ function rReport(){
   if(!match||!S||!S.inn.length){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match report</h1>`)+`<div class="band"><p class="mute">No match to report on yet.</p></div>`;return}
   const r=match.rep||{},ppl=[0,1].flatMap(i=>match.teams[i].players.map((_,p)=>nm(i,p)));
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match report</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(tn(0))} v ${esc(tn(1))}${S.result?' · '+esc(S.result):''}</p>`)+`<div class="band" style="max-width:760px">
-  <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>💷 Fines</b><div class="sm mute">${(()=>{const L=FINES.filter(f=>f.matchId===match.id);return L.length?L.length+' fine'+(L.length===1?'':'s')+' · '+gbp(L.reduce((t,f)=>t+(+f.amt||0),0)):'None added yet'})()}</div></div><a class="btn ${canEdit()?'pri':''}" href="#fines-${esc(match.id)}">${canEdit()?'Add fines':'View fines'}</a></div></div>
+  ${can('finesSee')||can('finesEdit')?`<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>💷 Fines</b><div class="sm mute">${(()=>{const L=FINES.filter(f=>f.matchId===match.id);return L.length?L.length+' fine'+(L.length===1?'':'s')+' · '+gbp(L.reduce((t,f)=>t+(+f.amt||0),0)):'None added yet'})()}</div></div><a class="btn ${can('finesEdit')?'pri':''}" href="#fines-${esc(match.id)}">${can('finesEdit')?'Add fines':'View fines'}</a></div></div>
   <div class="card"><div class="grid2"><div><label for="rep_potm">Player of the match</label><input id="rep_potm" data-m="${esc(match.id)}" list="rep_ppl" value="${esc(r.potm||'')}" placeholder="Pick or type a name"><datalist id="rep_ppl">${ppl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
-  <div><label for="rep_notes">Captain's notes (optional)</label><textarea id="rep_notes" style="min-height:80px" placeholder="Thanks to the umpires, great fielding effort…">${esc(r.notes||'')}</textarea></div></div></div>
+  <div><label for="rep_notes">Captain's notes (optional)</label><textarea id="rep_notes" style="min-height:80px" placeholder="Thanks to the umpires, great fielding effort…">${esc(r.notes||'')}</textarea></div></div></div>`:''}
   <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><label for="rep_txt" style="margin:0">Report (you can edit it before sharing)</label><label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="rep_card" checked style="width:20px;min-height:20px"> Include scorecard</label></div><textarea id="rep_txt" style="min-height:420px;font-size:15px"></textarea>
   <div class="row" style="margin-top:12px"><a id="rep_wa" class="btn pri" target="_blank" rel="noopener" style="background:#25d366;border-color:#25d366">Share on WhatsApp</a><button data-a="repcopy">Copy text</button><button data-a="repshare">Share…</button><button data-a="represet">↻ Reword</button></div>
   <p class="sm mute" style="margin-bottom:0">Share on WhatsApp opens WhatsApp with the report ready to send to a chat or group. The story is written from the ball-by-ball record. Tap Reword for a different version. Changing the player of the match or notes rebuilds the text.</p></div></div>`;
@@ -2941,6 +3013,9 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.avwho){AV.who=t.value;render();return}
   if(t.dataset&&t.dataset.fnseason){FN.season=t.value;render();return}
   if(t.dataset&&t.dataset.fother){FN.other=t.value;return}
+  if(t.dataset&&t.dataset.rperm){const id=t.dataset.rperm,k=t.dataset.k,o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.p=Object.assign(allP(false),o.p||{});o.p[k]=t.checked;if(id==='admin')o.p.users=true;roleWrite(id,o).then(ok=>{if(ok)toast((o.name||id)+': '+(t.checked?'can ':'cannot ')+(PERMS.find(p=>p[0]===k)||[])[1].toLowerCase())});return}
+  if(t.dataset&&t.dataset.rname){const id=t.dataset.rname,n=t.value.trim();if(!n){render();return}const o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.name=n;roleWrite(id,o).then(ok=>{if(ok)toast('Renamed to '+n)});return}
+  if(t.dataset&&t.dataset.urole){userSetRole(t.dataset.urole,t.value);return}
   if(t.dataset&&t.dataset.umid){const k=t.dataset.umid,val=t.value||null;(async()=>{try{if(k==='__me'){const cur=(await db.get('users/'+user.uid))||{email:user.email||'',at:Date.now()};if(val)cur.mid=val;else delete cur.mid;await db.doc('users/'+user.uid).set(cur);MYMID=val;AV.who=val||''}else{const u=USERS.find(x=>x.id===k);if(!u)return;const o=Object.assign({},u);delete o.id;if(val)o.mid=val;else delete o.mid;await db.doc('users/'+k).set(o)}toast(val?'Linked to '+memName(val):'Unlinked')}catch(e){toast('Could not save')}})();return}
   if(t.dataset&&t.dataset.ins){const k=t.dataset.ins;if(k==='go'){if(t.value)location.hash='#player-'+t.value;return}INS[k]=k==='lastN'?+t.value:t.value;render();return}
   if(t.id==='sc_yt'&&match){const u=t.value.trim();if(u&&!ytId(u)){toast('That doesn’t look like a YouTube video link')}else{match.yt=u;db.doc('matches/'+match.id+'/yt').set(u||null).then(()=>toast(u?'YouTube link saved':'Link removed'),()=>toast('Could not save'))}}
@@ -3143,8 +3218,18 @@ document.addEventListener('click',async e=>{
     case 'fineopen':{const id=($('#fn_m')||{}).value;if(id)location.hash='#fines-'+id;break}
     case 'finecopy':{const txt=finesText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
     case 'finecsv':{const b=new Blob(['\ufeff'+finesCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-fines-'+(FN.season||'all')+'.csv';document.body.appendChild(a);a.click();a.remove();break}
-    case 'rolerecheck':role=null;render();await roleCheck();if(role==='master'||role==='scorer'){privSub();pcMaybe()}if(role==='player')privSub();render();break;
-    case 'userset':{const u=USERS.find(x=>x.id===el.dataset.k);if(!u)break;const o=Object.assign({},u);delete o.id;delete o.req;delete o.pl;if(v==='on')o.ok=true;else if(v==='pl'){delete o.ok;o.pl=true}else{o.ok=false;delete o.mid}try{await db.doc('users/'+u.id).set(o);toast(v==='on'?'Now a scorer':v==='pl'?'Approved as player':'Access removed')}catch(x){toast('Could not update')}break}
+    case 'rolerecheck':role=null;render();await roleCheck();if(approved()){privSub();pcMaybe()};render();break;
+    case 'userset':await userSetRole(el.dataset.k,v);break;
+    case 'userappr':{const sel=document.querySelector(`[data-uappr="${el.dataset.k}"]`);if(sel&&sel.value)await userSetRole(el.dataset.k,sel.value);break}
+    case 'rolesel':RP.sel=v;render();break;
+    case 'roleadd':{const n=(($('#rnew')||{}).value||'').trim();if(!n){toast('Type a name for the role');break}
+      if(roleList().some(x=>String(x.name).toLowerCase()===n.toLowerCase())){toast('There is already a role called '+n);break}
+      const from=($('#rcopy')||{}).value,base=from&&UROLES[from]?JSON.parse(JSON.stringify(UROLES[from].p||{})):allP(false),mine=permsOf(role);
+      const p=Object.assign(allP(false),base);if(!isMaster()){p.users=false;PK.forEach(k=>{if(!mine[k])p[k]=false})}
+      const id='r'+Date.now().toString(36);if(await roleWrite(id,{name:n,o:10+roleList().length,p})){RP.sel=id;toast('Role added: '+n);render()}break}
+    case 'roledel':{const id=v;if(BUILTIN.includes(id))break;const n=USERS.filter(u=>userRole(u)===id).length;if(n){toast(n+' user'+(n===1?' has':'s have')+' this role. Move them to another role first');break}
+      if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Sure?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Delete'}},3000);break}
+      try{await db.doc('roles/'+id).set(null);delete UROLES[id];toast('Role deleted');render()}catch(x){toast('Not allowed or no connection')}break}
     case 'userdel':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to delete';break}try{await db.doc('users/'+el.dataset.k).set(null);toast('Deleted')}catch(x){toast('Could not delete')}break}
   }
 });
@@ -3178,7 +3263,7 @@ function mkDb(rt){
   db=mkDb(firebase.database());
   if(WQ){wBoot();return}
   const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
-  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(role==='master'||role==='scorer'){privSub();pcMaybe()}if(role==='player')privSub()}render()});else authReady=true;
+  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;
   db.doc(LP()).onSnapshot(s=>{
     clearTimeout(timer);
     live=s.exists?JSON.parse(JSON.stringify(s.data()||{})):{};
