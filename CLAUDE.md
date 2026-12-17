@@ -1,0 +1,156 @@
+# CLAUDE.md – Pitch Comedians Pavilion (Dev repo)
+
+Read this first. It tells Claude (and you) how this app is built, and how to add to it without breaking anything.
+
+## What the app is
+
+Pitch Comedians Pavilion is the free cricket app for Milton Keynes CC. It runs in a phone browser. It does:
+
+- ball-by-ball scoring
+- a live YouTube stream overlay (PRISM web widget), with commentary and crowd noise
+- highlights, nets sessions, sponsors, player career cards and club logos
+- Cherwell League analysis and player insights
+- a supporters' live score page
+
+The owner is Aamir (master user). **Only Aamir releases to Live.**
+
+## Two environments
+
+| | Live (Production) | Dev (this repo) |
+|---|---|---|
+| Repo | `yesisa2cc-create/cricket` | `yesisa2cc-create/cricket-dev` |
+| Scorer app | https://yesisa2cc-create.github.io/cricket/ | https://yesisa2cc-create.github.io/cricket-dev/ |
+| Supporters' page | `/cricket/?watch=1` (short: `/cricket/live`) | `/cricket-dev/?watch=1` (short: `/cricket-dev/live`) |
+| Firebase project | Live project (Aamir only) | `mkcc-dev` |
+| Who can change it | Aamir only | contributors, via pull requests |
+
+The Dev site shows a red "DEV – test environment" strip and "[DEV]" in the tab title. That comes from `window.APP_ENV='dev'` in Dev's `config.js`.
+
+**How a change goes live:** build it on a branch → pull request into `main` on cricket-dev → Aamir tests on the Dev site → Aamir uploads the same `index.html` to the Live repo.
+
+## Hard rules
+
+1. **Never edit `config.js`.** Each repo has its own. Dev's must never reach the Live repo, and the Live one must never come here.
+2. **Never touch `live/index.html`.** It is the short-link redirect for the supporters' page. Uploading another file over it, or over the root `index.html` by mistake, breaks both pages.
+3. **Don't scrape NV Play or Play-Cricket player pages.** Their terms forbid it. The relay only reads the public match page and the Cherwell League site.
+4. **Don't fetch real company logos or photos** from the web. Sponsors and clubs upload their own.
+5. **Never put the YouTube stream key, the master login or any password** in code, docs, commits or chat.
+6. **Firebase rules:** if a change needs a rules change, give Aamir the **complete** rules file (`database.rules.json`), not just the new line. Rules go in BEFORE the new `index.html`.
+7. **Don't change the version number.** Add a line under **Unreleased** in `docs/CHANGELOG.md` (what changed, your name, PR number). Aamir sets the version (footer label `Version 1.xx`), moves the Unreleased lines under it, writes the plain-language entry in `docs/RELEASE-NOTES.md` and tags the release in GitHub.
+8. **Keep it one file.** All HTML, CSS and JS live in `index.html`. No build step, no frameworks, no npm packages in the app. Firebase compat SDK 10.12.2 comes from gstatic.
+9. **Test with the mock database** (`tests/`) before opening a pull request. Never test against Live.
+10. **Don't change existing Firebase paths or data shapes** without a migration plan. Real match data depends on them. Add new fields alongside instead.
+
+## Files
+
+```
+index.html              the whole app (~3,000 lines, ~390 KB)
+config.js               Firebase web config + APP_ENV  (DON'T EDIT)
+live/index.html         short link → ?watch=1          (DON'T EDIT)
+icon-*-{blue,green,red,yellow}.png  home-screen icons (chosen in code by Live/Dev and scorer/?watch=1)
+intro-logo.webp         pre-match intro animation (app also accepts intro-logo.webp.mp4)
+database.rules.json     current complete Firebase rules (template: master email shown as your.email@example.com in 5 places)
+CLAUDE.md               this file
+docs/DEVELOPER-GUIDE.md setup, architecture, data model, release steps
+docs/CHANGELOG.md       every version, v1.0 to now (technical)
+docs/RELEASE-NOTES.md   every version in plain words + what to install (rules? files?)
+tests/                  Playwright tests against a fake in-browser database
+```
+
+## How index.html is organised
+
+Search for the section markers `/* ---------- name ---------- */`. In v1.28 they were, in order (later versions added sections for availability, fines, roles and locks; search for the markers):
+
+| Approx. line | Section |
+|---|---|
+| 1–230 | `<head>`, CSS, then 3 Firebase scripts + `config.js` (lines ~231–234) |
+| 98 | overlay CSS |
+| 251 | **scoring engine**: `compute(m)` replays the event log |
+| 343 | **data**: `save()`, `push(ev)`, Firebase reads/writes |
+| 420 | clear test data (master only) |
+| 468 | player insights (Analysis → Players) |
+| 627 | **views**: `render()` dispatcher |
+| 702 | Club squad, Playing XI picker, Fixtures |
+| 1014 | Follow Play-Cricket (via relay) |
+| 1190 | highlights |
+| 1280 | overlay (`LP()` live path) |
+| 1301 | player career cards |
+| 1413 | League data (Cherwell) + Analysis |
+| 1623 | logos, ducks, live screen, scorecard, boards |
+| 1691 | match report and match story |
+| 1887 | supporters' viewer (`?watch=1`) |
+| 1989 | app colours |
+| 2036 | overlay boards |
+| 2092 | sponsors |
+| 2280 | commentary, voices, crowd/audio, sound studio |
+| 2587 | nets mode |
+| 2743 | **events**: one click/change/input handler for everything |
+| ~2960 | `showErr`, DEV strip, `route()`, Firebase start-up |
+
+Line numbers drift as code is added. Search for the marker text, not the number.
+
+### Patterns to follow
+
+- **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
+- **Adding a page:** write `rMyPage()`, add `mypage:rMyPage` to the lookup object at the end of `render()`, and link to `#mypage`. If only master may see it, add it to `MASTER_VIEWS`.
+- **Buttons:** use `data-a="action"` (plus `data-v` for a value), then add a `case 'action':` in the click handler in the events section. Don't attach listeners to individual elements; everything is re-rendered.
+- **Scoring:** never edit scores directly. Push an event with `push(ev)`; `compute(match)` replays `match.ev` into state `S` (innings, batters, bowlers, `S.feed`). Corrections are `fix` events. This keeps undo and history safe.
+- **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
+- **Errors:** uncaught errors show in a red bar (`showErr`). Leave it on; it is how testers report bugs.
+- **Text:** plain, short UK English. The users are club cricketers on phones.
+- **Phone first:** design for a 400 px wide screen, big tap targets.
+
+## Data model (Firebase Realtime Database)
+
+| Path | What | Read | Write |
+|---|---|---|---|
+| `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl` | public | approved users |
+| `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created` | public | approved users |
+| `nets/<id>` | nets sessions | public | approved users |
+| `cards/<memberId>` | career card: photo, style, starting figures | public | approved users |
+| `league` | cached Cherwell League data | public | approved users |
+| `teams/<id>` | saved squads | signed-in + approved | approved users |
+| `club/main` | MKCC name, short, teams, `members[]` (`id`, `name`, `role`, `team`) | signed-in + approved | master |
+| `sounds`, `fixtures`, `sponsors`, `logos`, `settings/dls` | content | public | master |
+| `settings/pc` | relay address | signed-in + approved | master |
+| `avail/<fixtureId>/<memberId>` | `{v:'yes'|'no'|'yesh'|'backup', at, by}` | club users | scorers; players only their own linked `mid` |
+| `roles/<id>` | `{name, o (order), p:{perm:true}}` | approved users | Master; users-perm holders (not `admin`, not roles with `users`, only perms they have) |
+| `locks/<matchId>` | `{uid, name, email, at}`: the one phone allowed to score; stale after 45 min | club users | anyone with `score` (Take over) |
+| `settings/join` | `{code}` club code for self sign-up as Player | users perm | users perm |
+| `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
+| `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
+
+Roles: `role` in code is `master`, `pending`, `removed` or a role id from `roles/<id>` (`admin`, `captain`, `player` built in, plus custom ones). Permissions: `can('score'|'stream'|'squad'|'fixtures'|'media'|'settings'|'finesSee'|'finesEdit'|'availAll'|'users'|'clear')`; the list is `PERMS`. Page gates are in `VIEW_PERM`. **Any new feature that writes data needs a permission: either reuse one, or add it to `PERMS`, to `DEF_ROLES`, and to `work/gen_rules.py`-style rules, then extend `tests/rulecheck.js`.** The Master is detected by a successful read of `settings/master`. All approved roles can view scores, results, stats, analysis and fixtures.
+
+The Cloudflare Worker relay (`pc-relay.yesisa2-cc.workers.dev`) is shared by Live and Dev. Don't change it without Aamir.
+
+## Testing
+
+```bash
+pip install playwright && playwright install chromium   # once
+python3 tests/build_test_page.py    # makes tests/_build/index.html using the fake DB
+bash tests/run_all.sh               # builds, then runs every test_*.py
+```
+
+Each test prints what it checked and ends with a list of page errors, which must be `[]`. Screenshots land in `tests/_build/`; look at them. Set `CHROME=/path/to/chrome` if Chrome isn't at `/usr/bin/google-chrome` (or remove `executable_path` to use Playwright's Chromium).
+
+For a new feature, add a `tests/test_<feature>.py` (copy the closest one). The fake DB (`tests/mockfb.js`) stores data in `localStorage['mockdb']`. Set `localStorage['mockrole']='scorer'` to test as a scorer instead of master.
+
+Then check by hand on the Dev site from a phone, after the PR is merged.
+
+## Versions and releases
+
+- **GitHub `main` on cricket-dev is the master copy.** Always start from the latest `main` (`git pull`), never from an old download.
+- **Numbering:** only Aamir (or the Claude he works with) numbers versions, at release time, so two developers never both claim "1.33".
+- **Each Live release gets a tag** (`v1.27.3`, `v1.33` and so on) on cricket-dev and on the Live repo. To roll back, re-upload that tag's `index.html`, plus the rules if they changed.
+- **Current:** Live 1.27.3, Dev 1.32.1. See the table at the top of `docs/RELEASE-NOTES.md`.
+
+## Working as a contributor
+
+1. You have access to **cricket-dev only**. Make a branch: `feature/<short-name>` or `fix/<short-name>`.
+2. Keep each PR to one feature or fix. Say in the description what changed, how you tested it, and whether rules change.
+3. Add your line under Unreleased in `docs/CHANGELOG.md` (don't touch the version number).
+4. Aamir merges to `main`, and the Dev site updates in about a minute (GitHub can cache up to 10 minutes).
+5. Aamir approves on Dev, then releases to Live himself.
+
+If two contributors work at once, pull `main` often. `index.html` is one big file, so small, focused changes avoid merge conflicts.

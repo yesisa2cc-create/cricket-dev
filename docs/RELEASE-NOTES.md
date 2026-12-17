@@ -1,0 +1,251 @@
+# Release notes – Pitch Comedians Pavilion
+
+Plain-language notes for every release: what changed for users, and what has to be done to install it. For the technical detail of each change, see `CHANGELOG.md`.
+
+## Where things stand (16 Dec 2026)
+
+| | Version | Address |
+|---|---|---|
+| **Live** (Production) | **1.27.3** | yesisa2cc-create.github.io/cricket (supporters: `/cricket/live`) |
+| **Dev** (testing) | **1.32.1** | yesisa2cc-create.github.io/cricket-dev (supporters: `/cricket-dev/live`) |
+
+v1.28 to v1.32.1 are on Dev, waiting for Aamir's approval before going Live.
+
+**How to read the "Install" lines**
+- **Rules: yes** – publish the complete `database.rules.json` for that version in Firebase **before** uploading `index.html`. If the rules go second, pages get stuck loading, and from v1.31 the Master can be locked out.
+- **Files** – what to upload to the top level of the repo. `config.js` and the `live/` folder are never replaced.
+
+---
+
+## v1.32.1 – 16 Dec 2026 (Dev)
+**What's new**
+- iPhone "Add to Home Screen" now always picks the right icon colour and name for the address it was added from.
+
+**Install:** Rules: no (same as v1.32). Files: `index.html`.
+
+## v1.32 – 16 Dec 2026 (Dev)
+**What's new**
+- **One scorer per match.** The phone that starts a match is the scorer. Other phones watch it live and read-only, with a **Take over scoring** button for when a scorer swaps phones or their phone dies. Two phones can no longer overwrite each other's balls.
+- **Channel in use warning.** Starting a match on a channel that is already streaming an unfinished match shows who is on it, and needs a second tap to take over.
+- **Sign up with a club code.** New users choose "A club player" and type the club code to get in straight away as a Player. Anyone else waits for an admin. The Master and Admins set the code on the Users page.
+- **Coloured home-screen icons:** Live scorer blue, Live audience green, Dev scorer red, Dev audience yellow, each with its own name.
+- The red error bar no longer shows harmless "Script error." messages, for example when tapping the browser's Share button.
+
+**Install:** Rules: **yes**. Files: `index.html` + 16 icon files (`icon-32/180/192/512-blue/green/red/yellow.png`). Afterwards, set a club code on the Users page.
+
+## v1.31 – 10 Dec 2026 (Dev)
+**What's new**
+- **Roles and permissions page** (Users → Roles and permissions). Create your own roles, for example Scorer or Treasurer, and tick what each one can do. There are 11 features: score, stream, squad, fixtures, sponsors/logos/sounds, settings, see fines, edit fines, anyone's availability, users and roles, and clear test data.
+- The database enforces the same ticks.
+- The Master always has everything. Only the Master can change roles that manage users.
+
+**Install:** Rules: **yes**. Files: `index.html`. Then sign in once as the Master, which creates the starting roles.
+
+## v1.30 – 10 Dec 2026 (Dev)
+**What's new**
+- Four roles:
+  - **Master**: one login, full control, manages Admins.
+  - **Admin**: everything, plus approving users and setting their roles.
+  - **Captain**: everything except users.
+  - **Player**: scores and streams, sees everything, sets only their own availability.
+- The Users page is grouped by role.
+
+**Install:** Rules: **yes**. Files: `index.html`.
+
+## v1.29 – 10 Dec 2026 (Dev)
+**What's new**
+- **Availability tab.** Each player answers Yes, No, Yes (H) or Back-up for every fixture. **This week** shows who is available, with counts and who hasn't replied.
+- **Playing XI picker** puts available players first.
+- **Fines.** A **Fines** button on every match report adds £ fines with a reason. The club **Fines** tab shows fined, paid and owed per player, with Mark paid, a WhatsApp report and a spreadsheet download.
+- **Player logins** can be linked to their squad name.
+
+**Install:** Rules: **yes**. Files: `index.html`.
+
+## v1.28.1 – 8 Dec 2026 (Dev)
+**What's new**
+- Player insights: a **Find a player** dropdown listing the whole club, grouped by team. Compare uses the same list.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.28 – 8 Dec 2026 (Dev)
+**What's new**
+- **Player insights** (Analysis → Players): form chart, batting and bowling figures, runs by position and phase, how they get out, scoring pattern, wickets by phase and type, fielding.
+- **Compare two players.**
+- New matches remember which squad member each player is, so stats follow the person even if the name is typed differently.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.27.3 – 16 Dec 2026 (Live)
+**What's new**
+- The home-screen icon colour (blue scorer, green audience) is set as the page loads, so iPhones pick it up.
+
+**Install:** Rules: no. Files: `index.html` (the icon files come from v1.27.2).
+
+## v1.27.2 – 16 Dec 2026 (Live)
+**What's new**
+- Coloured home-screen icons on Live: blue for the scorer app, green for the supporters' page.
+
+**Install:** Rules: no. Files: `index.html` + 16 icon files.
+
+## v1.27.1 – 16 Dec 2026 (Live)
+**What's new**
+- The red error bar ignores harmless "Script error." messages from the browser's Share menu.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.27 – 8 Dec 2026 (Live)
+**What's new**
+- **Clear test data** (Master only). It downloads a backup, then removes test matches, nets, opposition squads and members outside the 1st and 2nd XI, ready for the season.
+- A red **DEV** strip appears on the Dev site.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.26.1 – 8 Dec 2026
+**What's new**
+- A YouTube link per match, on the New match form or the Score screen, for the supporters' page and highlights.
+- A short supporters' link: `/live`.
+
+**Install:** Rules: no. Files: `index.html` + `live/index.html` (first time only).
+
+## v1.26 – 8 Dec 2026
+**What's new**
+- Commentary on/off and Crowd on/off buttons while scoring matches and nets.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.25.1 – 8 Dec 2026
+**What's new**
+- The supporters' page shows the Pitch Comedians logo and club logos.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.25 – 8 Dec 2026
+**What's new**
+- **Supporters' live score page** (`?watch=1`). No sign-in needed. It shows both channels live, scorecard, ball-by-ball summary and match story, highlights and recent results.
+- Supporters get a **Watch on YouTube** button, plus **Watch here**.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.24.3 – 7 Dec 2026
+**What's new**
+- Fixed Start scoring doing nothing for some club names.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.24.2 – 7 Dec 2026
+**What's new**
+- A red error bar shows on screen if something breaks, so testers can screenshot it.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.24.1 – 7 Dec 2026
+**What's new**
+- Fixed Start match doing nothing after signing in.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.24 – 7 Dec 2026
+**What's new**
+- **Two live channels.** The 1st XI and 2nd XI can stream at the same time, each with its own overlay link.
+- **User accounts.** People create an account and the Master approves it. Scorers are signed out when the app closes unless they tick "Keep me signed in".
+
+**Install:** Rules: **yes**. Files: `index.html`.
+
+## v1.23 – 7 Dec 2026 (base version for end-to-end testing)
+**What's new**
+- A written **match story** in the match report, built from the ball-by-ball record, with a Reword button.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.21–v1.22 – 7 Dec 2026
+**What's new**
+- The app is renamed **Pitch Comedians Pavilion**.
+- **Match report for WhatsApp**: player of the match, captain's notes, scorecard and YouTube link.
+- Picking batters or bowlers updates the stream straight away.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.20 – 7 Dec 2026
+**What's new**
+- **Pre-match intro** on the stream: the logo animation, then home v away with club logos.
+
+**Install:** Rules: no. Files: `index.html` + `intro-logo.webp`.
+
+## v1.19 – 7 Dec 2026
+**What's new**
+- **Free hit** choice on every no-ball, with a FREE HIT banner on the scoring screen and the stream.
+- Stream scorecards can follow the app colours.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.18 – 7 Dec 2026
+**What's new**
+- **App colours.** Pick the top bar and background colours; text switches between black and white automatically.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.17 – 7 Dec 2026
+**What's new**
+- Big UI update:
+  - batter menu (On strike, Retire, Change name)
+  - Cricinfo-style Live Score with Scorecard and Highlights tabs, and Scoring mode
+  - club logos, duck icons
+  - dismissal card on the stream, unknown fielder with editing later
+  - scorecard, drinks and summary boards on the stream
+
+**Install:** Rules: **yes** (logos read rule). Files: `index.html`.
+
+## v1.14–v1.16 – Dec 2026
+**What's new**
+- **Analysis tab** for the Cherwell League: league table with threat levels, an analyst report per opponent, last and this season.
+- Divisions are detected automatically, with auto refresh.
+
+**Install:** Rules: **yes** (league). Files: `index.html`.
+
+## v1.13–v1.13.3 – 4 Dec 2026
+**What's new**
+- **Player career cards** on the stream: photo, style, career stats and optional starting figures.
+
+**Install:** Rules: **yes** (cards). Files: `index.html`.
+
+## v1.12 – 4 Dec 2026
+**What's new**
+- **Sponsors:** corner logos and timed offer banners on the stream.
+
+**Install:** Rules: **yes** (sponsors). Files: `index.html`.
+
+## v1.11 – 4 Dec 2026
+**What's new**
+- **Highlights** for any match, or for one player across matches. Times link to YouTube.
+
+**Install:** Rules: no. Files: `index.html`.
+
+## v1.10–v1.10.4 – 4 Dec 2026
+**What's new**
+- **Nets mode** with its own overlay, timer and end-of-session summary.
+- Recorded clips for singles, twos and threes.
+
+**Install:** Rules: **yes** (nets). Files: `index.html`.
+
+## v1.9–v1.9.4 – 3 Dec 2026
+**What's new**
+- **Fixtures tab**, **Club squad** with captain and vice-captain, **Playing XI picker**, and a Play-Cricket link per match.
+- Tighter database security.
+
+**Install:** Rules: **yes**. Files: `index.html`.
+
+## v1.8 – 3 Dec 2026
+**What's new**
+- **Follow Play-Cricket**: reads the score from Play-Cricket through the club's relay.
+
+**Install:** Rules: no. Files: `index.html`, plus the Cloudflare relay (one-off).
+
+## v1.0–v1.7 – Nov–Dec 2026
+**What's new**
+- First builds:
+  - ball-by-ball scoring with undo, match setup, scorecard, results and DLS
+  - Firebase sign-in, GitHub Pages hosting
+  - stream overlay with 4/6/wicket pop-ups
+  - highlights markers, automated commentary, the Sound studio and crowd noise
+
+Early version-by-version detail wasn't recorded; this list is rebuilt from the project tracker.
