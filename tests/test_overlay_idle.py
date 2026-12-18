@@ -49,7 +49,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
     pg=await b.new_page(viewport={'width':400,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(base)))
+    await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('pcs_ch','1');localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(base)))
     await pg.reload();await pg.wait_for_timeout(800)
     await play(pg,'Chinnor CC',True,2)
     D=json.loads(await pg.evaluate("localStorage.getItem('mockdb')"));mid=list(D['matches'])[0];M=D['matches'][mid]
