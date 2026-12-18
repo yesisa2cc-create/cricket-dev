@@ -456,12 +456,13 @@ const PERMS=[
   ['availAll',"Set anyone's availability",'Own availability is always allowed'],
   ['users','Approve users and assign roles','Users page and Roles page'],
   ['clear','Clear test data','Wipe test matches, nets, availability and fines'],
-  ['juniors','Juniors and safeguarding',"See under-18s, their parents' or guardians' contact details and consents; link juniors to squad names"]];
+  ['juniors','Juniors and safeguarding',"See under-18s, their parents' or guardians' contact details and consents; link juniors to squad names"],
+  ['members','Membership','See and edit membership: fees, who has paid and how much']];
 const PK=PERMS.map(p=>p[0]);
 const allP=v=>Object.fromEntries(PK.map(k=>[k,v]));
 const DEF_ROLES={
   admin:{name:'Admin',o:1,p:allP(true)},
-  captain:{name:'Captain',o:2,p:Object.assign(allP(true),{users:false,clear:false,juniors:false})},
+  captain:{name:'Captain',o:2,p:Object.assign(allP(true),{users:false,clear:false,juniors:false,members:false})},
   player:{name:'Player',o:3,p:Object.assign(allP(false),{score:true,stream:true,finesSee:true})}};
 const BUILTIN=['admin','captain','player'];
 let UROLES=JSON.parse(JSON.stringify(DEF_ROLES)),rolesOn=false,rolesLoaded=false;
@@ -1021,6 +1022,103 @@ function finesSummary(L){
   return {rows,T};
 }
 function finesFiltered(){const y=FN.season;return FINES.filter(f=>!y||finesYear(f)===y)}
+/* ---------- membership (1.32.1-ai9) ---------- */
+// memb/<season>/<memberId> = {type, due, paid, ex, method, date, note, at, by}; settings/memb = {fees:[{id, n, a}]}
+// Status is worked out, not stored: Exempt, Paid (paid >= due > 0), Part paid (paid > 0), Not paid.
+const MB={season:String(new Date().getFullYear()),data:null,on:'',fees:null,feesOn:false,edit:null,filt:'',q:''};
+const MBDEF=[{id:'full',n:'Full playing',a:120},{id:'junior',n:'Junior',a:40},{id:'student',n:'Student',a:60},{id:'social',n:'Social',a:20}];
+const MBMETH=[['','How paid?'],['bank','Bank transfer'],['cash','Cash'],['card','Card'],['other','Other']];
+const mbFees=()=>(MB.fees&&MB.fees.length?MB.fees:MBDEF);
+const mbFee=t=>mbFees().find(f=>f.id===t);
+function mbStatus(r){if(!r)return 'none';if(r.ex)return 'ex';const due=+r.due||0,paid=+r.paid||0;return due>0&&paid>=due?'paid':paid>0?'part':'unpaid'}
+const MBST={paid:['Paid','#1e8e3e'],part:['Part paid','#b26a00'],unpaid:['Not paid','#c62828'],none:['Not paid','#c62828'],ex:['Exempt','#555']};
+function mbSub(){
+  if(!db)return;
+  if(!MB.feesOn){MB.feesOn=true;db.doc('settings/memb').onSnapshot(x=>{const d=x.exists?x.data():{};MB.fees=Array.isArray(d.fees)?d.fees.filter(Boolean):null;if(view==='membership'&&!afBusy())render()},()=>{})}
+  if(MB.on===MB.season)return;MB.on=MB.season;MB.data=null;const se=MB.season;
+  db.doc('memb/'+se).onSnapshot(x=>{if(MB.season!==se)return;MB.data=(x.exists&&x.data())||{};if(view==='membership'&&!afBusy())render()},e=>{MB.data={};MB.err=e&&(e.code||e.message);if(view==='membership')render()});
+}
+function mbRows(){
+  const D=MB.data||{};return (CLUB.members||[]).map(m=>({m,r:D[m.id]||null,st:mbStatus(D[m.id])})).sort((a,b)=>String(a.m.name).localeCompare(String(b.m.name)));
+}
+function mbTotals(rows){const T={n:rows.length,paid:0,part:0,unpaid:0,ex:0,got:0,owed:0};
+  rows.forEach(({r,st})=>{T[st==='none'?'unpaid':st]++;if(r&&!r.ex){T.got+=+r.paid||0;T.owed+=Math.max(0,(+r.due||0)-(+r.paid||0))}});return T}
+const canMb=()=>can('members')||can('users');   // admins (users perm) manage membership too, like juniors
+function rMemb(){
+  if(!canMb()){rNoAccess();return}
+  mbSub();
+  const all=mbRows(),T=mbTotals(all),q=MB.q.trim().toLowerCase();
+  const L=all.filter(x=>(!MB.filt||(MB.filt==='unpaid'?['unpaid','none'].includes(x.st):x.st===MB.filt))&&(!q||String(x.m.name).toLowerCase().includes(q)));
+  const yr=+new Date().getFullYear(),seasons=[...new Set([String(yr+1),String(yr),String(yr-1),MB.season])].sort().reverse();
+  const tile=(l,v,c)=>`<div class="itile"><div class="sm mute">${l}</div><div class="iv" style="${c?'color:'+c:''}">${v}</div></div>`;
+  const chip=(v,l,n)=>`<button data-a="mbfilt" data-v="${v}" class="${MB.filt===v?'pri':''}" style="min-height:36px;padding:0 12px;border-radius:18px">${l}${n!=null?' · '+n:''}</button>`;
+  const row=({m,r,st})=>{const [sl,sc]=MBST[st],f=r&&mbFee(r.type);
+    return `<div class="card" style="margin:0 0 8px;padding:10px 12px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px">
+      <div style="min-width:0"><b>${esc(m.name)}</b><div class="sm mute">${esc([f?f.n:(r&&r.type)||'Type not set',m.team!=null&&CLUB.teams&&CLUB.teams[m.team]?CLUB.teams[m.team]:''].filter(Boolean).join(' · '))}</div></div>
+      <div style="text-align:right;flex:none"><b style="color:${sc}">${sl}</b><div class="sm mute">${r&&!r.ex&&(+r.due||+r.paid)?gbp(r.paid)+' of '+gbp(r.due):''}</div></div>
+      <button data-a="mbedit" data-v="${esc(m.id)}" style="min-height:36px;flex:none">${MB.edit===m.id?'Close':'Edit'}</button></div>
+      ${MB.edit===m.id?mbEditor(m,r):''}</div>`};
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Membership</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who has paid for the ${esc(MB.season)} season</p>`)+`<div class="band" style="max-width:760px">
+    <div class="row" style="gap:8px"><select data-mbseason="1" style="width:auto">${seasons.map(y=>`<option value="${y}" ${MB.season===y?'selected':''}>${y} season</option>`).join('')}</select><button data-a="mbcopy">Copy for WhatsApp</button><button data-a="mbcsv">Download CSV</button></div>
+    ${MB.data===null?'<p class="mute">Loading…</p>':`<div class="itiles" style="margin-top:12px">${tile('Members',T.n)}${tile('Paid',T.paid,'#1e8e3e')}${tile('Part paid',T.part,T.part?'#b26a00':'')}${tile('Not paid',T.unpaid,T.unpaid?'#c62828':'')}${tile('Collected',gbp(T.got),'#1e8e3e')}${tile('Still owed',gbp(T.owed),T.owed>0?'#c62828':'')}</div>
+    <details class="card" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">Membership fees (${mbFees().map(f=>esc(f.n)+' '+gbp(f.a)).join(' · ')})</summary>
+      <p class="sm mute">Picking a type on a member fills in what they owe. Changing a fee here doesn't change members already set.</p>
+      ${mbFees().map((f,i)=>`<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:nowrap"><input data-mbfn="${i}" value="${esc(f.n)}" maxlength="24" style="flex:1;min-width:0" aria-label="Type name"><input data-mbfa="${i}" type="number" inputmode="decimal" min="0" step="0.01" value="${+f.a||0}" style="width:96px" aria-label="Fee £"><button data-a="mbfeedel" data-v="${i}" aria-label="Remove ${esc(f.n)}" style="min-height:40px">✕</button></div>`).join('')}
+      <div class="row" style="gap:8px"><button data-a="mbfeeadd">+ Add a type</button><button class="pri" data-a="mbfeesave">Save fees</button></div></details>
+    <div class="row" style="gap:6px;margin-top:12px">${chip('','All',T.n)}${chip('unpaid','Not paid',T.unpaid)}${chip('part','Part paid',T.part)}${chip('paid','Paid',T.paid)}${chip('ex','Exempt',T.ex)}</div>
+    <input data-mbq="1" value="${esc(MB.q)}" placeholder="Search names" style="margin-top:8px">
+    <div style="margin-top:10px">${L.length?L.map(row).join(''):`<p class="mute">${(CLUB.members||[]).length?'Nobody matches.':'Add players to the club squad first (Admin → Club squad and career cards).'}</p>`}</div>`}
+    ${MB.err?`<p class="sm" style="color:#c62828">Couldn't load membership: ${esc(MB.err)}. The Firebase rules may need updating.</p>`:''}
+    <p class="sm mute" style="margin-top:14px">Players can see their own membership on their profile. Only admins and people with the Membership permission see this page.</p></div>`;
+}
+function mbEditor(m,r){
+  r=r||{};const today=new Date().toISOString().slice(0,10);
+  return `<div style="border-top:1px solid var(--line,#e3e3e3);margin-top:10px;padding-top:10px">
+    <div class="row" style="gap:8px">
+      <label style="flex:1;min-width:140px">Type<select id="mb_type">${[['','Pick a type'],...mbFees().map(f=>[f.id,f.n+' · '+gbp(f.a)])].map(([v,l])=>`<option value="${esc(v)}" ${(r.type||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+      <label style="width:110px">Owes £<input id="mb_due" type="number" inputmode="decimal" min="0" step="0.01" value="${r.due!=null?+r.due:''}"></label>
+      <label style="width:110px">Paid £<input id="mb_paid" type="number" inputmode="decimal" min="0" step="0.01" value="${r.paid!=null?+r.paid:''}"></label></div>
+    <div class="row" style="gap:8px;margin-top:6px">
+      <label style="flex:1;min-width:140px">How paid<select id="mb_meth">${MBMETH.map(([v,l])=>`<option value="${v}" ${(r.method||'')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label style="width:160px">Date paid<input id="mb_date" type="date" value="${esc(r.date||'')}" max="${today}"></label></div>
+    <label style="margin-top:6px">Note<input id="mb_note" maxlength="200" value="${esc(r.note||'')}" placeholder="e.g. paying in 2 parts"></label>
+    <label class="row" style="gap:8px;align-items:center;margin-top:6px"><input id="mb_ex" type="checkbox" ${r.ex?'checked':''} style="width:auto"> Exempt (doesn't pay this season)</label>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="pri" data-a="mbsave" data-v="${esc(m.id)}">Save</button><button data-a="mbfull" data-v="${esc(m.id)}">✓ Paid in full today</button>${r.at?`<button data-a="mbclear" data-v="${esc(m.id)}">Clear</button>`:''}</div>
+    ${r.at?`<p class="sm mute" style="margin:8px 0 0">Last changed ${new Date(r.at).toLocaleDateString('en-GB')}</p>`:''}</div>`;
+}
+function mbFeesFromForm(){
+  const F=mbFees().map(f=>Object.assign({},f));
+  F.forEach((f,i)=>{const n=$(`[data-mbfn="${i}"]`),a=$(`[data-mbfa="${i}"]`);if(n)f.n=n.value.trim().slice(0,24);if(a){const x=parseFloat(a.value);f.a=isFinite(x)&&x>=0?Math.min(10000,Math.round(x*100)/100):0}});return F;
+}
+function mbRead(){
+  const num=id=>{const v=parseFloat(($('#'+id)||{}).value);return isFinite(v)&&v>=0?Math.min(10000,Math.round(v*100)/100):null};
+  const o={type:(($('#mb_type')||{}).value||'').slice(0,24),due:num('mb_due'),paid:num('mb_paid'),method:($('#mb_meth')||{}).value||'',date:($('#mb_date')||{}).value||'',note:((($('#mb_note')||{}).value)||'').trim().slice(0,200),ex:!!($('#mb_ex')||{}).checked};
+  if(o.due==null&&o.type&&mbFee(o.type))o.due=+mbFee(o.type).a||0;return o;
+}
+async function mbWrite(mid,o){
+  if(o===null){await db.doc('memb/'+MB.season+'/'+mid).set(null);return}
+  Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null||o[k]===false)delete o[k]});o.at=Date.now();o.by=user.uid;
+  await db.doc('memb/'+MB.season+'/'+mid).set(o);
+}
+function mbText(){
+  const rows=mbRows(),T=mbTotals(rows),club=CLUB.short||'MKCC',owe=rows.filter(x=>['unpaid','none','part'].includes(x.st));
+  return `*${club} membership – ${MB.season} season*\nPaid ${T.paid} · part paid ${T.part} · not paid ${T.unpaid} · collected ${gbp(T.got)}\n`+
+    (owe.length?`\n*Still to pay*\n${owe.map(x=>x.m.name+(x.r&&+x.r.due?': '+gbp(Math.max(0,(+x.r.due||0)-(+x.r.paid||0)))+' left':'')).join('\n')}`:'\nEveryone has paid 👏');
+}
+function mbCsv(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',M=Object.fromEntries(MBMETH);
+  return ['Name,Season,Type,Status,Owes (£),Paid (£),Still owed (£),How paid,Date paid,Note',...mbRows().map(({m,r,st})=>{r=r||{};const f=mbFee(r.type);
+    return [m.name,MB.season,f?f.n:r.type,MBST[st][0],r.ex?'':(+r.due||0).toFixed(2),r.ex?'':(+r.paid||0).toFixed(2),r.ex?'':Math.max(0,(+r.due||0)-(+r.paid||0)).toFixed(2),r.method?M[r.method]:'',r.date,r.note].map(q).join(',')})].join('\n');
+}
+// a player's own membership, shown on their profile (read access to their own record only)
+const MYMB={key:'',r:undefined};
+function myMembHtml(mid){
+  if(!mid||!db)return '';const se=String(new Date().getFullYear()),k=se+'/'+mid;
+  if(MYMB.key!==k){MYMB.key=k;MYMB.r=undefined;if(MYMB.off)MYMB.off();MYMB.off=db.doc('memb/'+k).onSnapshot(x=>{MYMB.r=x.exists?x.data():null;if(view==='profile'&&!afBusy())render()},()=>{MYMB.r='no'})}
+  if(MYMB.r===undefined||MYMB.r==='no')return '';
+  const r=MYMB.r,st=mbStatus(r),[sl,sc]=MBST[st],f=r&&mbFee(r.type);
+  return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>Membership ${esc(se)}</b><div class="sm mute">${esc(f?f.n:(r&&r.type)||'')}</div></div><div style="text-align:right"><b style="color:${sc}">${sl}</b><div class="sm mute">${r&&!r.ex&&+r.due?gbp(r.paid)+' of '+gbp(r.due):''}</div></div></div></div>`;
+}
 function rFines(){
   const ed=can('finesEdit'),yrs=[...new Set(FINES.map(finesYear).filter(Boolean))].sort().reverse();
   if(FN.season&&!yrs.includes(FN.season))FN.season='';
@@ -1124,7 +1222,7 @@ function rProfile(){
   if(tab==='ed')body=rProfEdit(T,p,u);
   else if(!u.mid)body=`<div class="card" style="margin-top:12px"><p style="margin:0">${T.self?'Your':'This'} login isn't linked to a squad name yet, so there are no stats to show. ${T.self?'Ask your club admin to link you on the Users page.':'Link it on the Users page.'}</p></div>`;
   else if(!INS.data)body=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working out the stats from the scored matches…</p></div>`;
-  else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):pfOverview(L,C)}
+  else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):(T.self?myMembHtml(u.mid):'')+pfOverview(L,C)}
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My profile':'Player profile'}</h1>`)+`<div class="band" style="max-width:600px">
   ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
   <div class="card" style="text-align:center">
@@ -1649,9 +1747,9 @@ const SECS=[
   {id:'stats',t:'Analytics',ic:'📊',d:'Player insights, comparisons and league analysis',items:[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
-    ['clubprofile','Club profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
+    ['clubprofile','Club profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
     ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]}];
-const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():!it[2]||can(it[2]);
+const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():it[2]==='members'?canMb():!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
 // which section a view belongs to ('' = home or profile)
 function secOf(v){
@@ -1711,7 +1809,7 @@ function render(){
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
-  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
+  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines,membership:rMemb}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
 const isPast=()=>view.startsWith('past-');
@@ -1756,7 +1854,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah11 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai9 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4008,6 +4106,8 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.av){avSet(t.dataset.av,canEdit()?AV.who:MYMID,t.value);return}
   if(t.dataset&&t.dataset.avwho){AV.who=t.value;render();return}
   if(t.dataset&&t.dataset.fnseason){FN.season=t.value;render();return}
+  if(t.dataset&&t.dataset.mbseason){MB.season=t.value;MB.edit=null;render();return}
+  if(t.id==='mb_type'&&mbFee(t.value)){const d=$('#mb_due');if(d)d.value=+mbFee(t.value).a||0}
   if(t.dataset&&t.dataset.fother){FN.other=t.value;return}
   if(t.dataset&&t.dataset.rperm){const id=t.dataset.rperm,k=t.dataset.k,o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.p=Object.assign(allP(false),o.p||{});o.p[k]=t.checked;if(id==='admin')o.p.users=true;roleWrite(id,o).then(ok=>{if(ok)toast((o.name||id)+': '+(t.checked?'can ':'cannot ')+(PERMS.find(p=>p[0]===k)||[])[1].toLowerCase())});return}
   if(t.dataset&&t.dataset.rname){const id=t.dataset.rname,n=t.value.trim();if(!n){render();return}const o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.name=n;roleWrite(id,o).then(ok=>{if(ok)toast('Renamed to '+n)});return}
@@ -4031,6 +4131,7 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target&&e.target.dataset&&e.target.dataset.mbq){MB.q=e.target.value;const at=e.target.selectionStart;render();const q=$('[data-mbq]');if(q){q.focus();try{q.setSelectionRange(at,at)}catch(x){}}return}
   if(e.target.dataset&&e.target.dataset.pf){PF.d[e.target.dataset.pf]=e.target.value;return}
   if(e.target.id==='overs'){maxBoAuto();return}
   if(e.target.dataset.cut&&sheet&&sheet.t==='cut'){sheet.tot=e.target.value;const o=$('#cut_out');if(o)o.textContent=cutText(sheet.tot);return}
@@ -4271,6 +4372,16 @@ document.addEventListener('click',async e=>{
     case 'finedel':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Delete?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}try{await db.doc('fines/'+v).set(null);toast('Fine deleted')}catch(x){toast('Could not delete')}break}
     case 'finepayall':{const L=finesFiltered().filter(f=>!f.paid&&(v?f.mid===v:f.name===el.dataset.k));for(const f of L){const o=Object.assign({},f);delete o.id;o.paid=true;o.paidAt=Date.now();try{await db.doc('fines/'+f.id).set(o)}catch(x){toast('Could not update');break}}toast(L.length+' fine'+(L.length===1?'':'s')+' marked paid');break}
     case 'fineopen':{const id=($('#fn_m')||{}).value;if(id)location.hash='#fines-'+id;break}
+    case 'mbfilt':MB.filt=v;render();break;
+    case 'mbedit':MB.edit=MB.edit===v?null:v;render();break;
+    case 'mbsave':{if(!canMb())break;const o=mbRead();try{await mbWrite(v,o);MB.edit=null;toast('Saved');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
+    case 'mbfull':{if(!canMb())break;const o=mbRead();if(!(o.due>0)){toast('Pick a type or enter what they owe first');break}o.paid=o.due;o.ex=false;o.date=new Date().toISOString().slice(0,10);try{await mbWrite(v,o);MB.edit=null;toast('Marked paid in full');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
+    case 'mbclear':{if(!canMb())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to clear';break}try{await mbWrite(v,null);MB.edit=null;toast('Cleared');render()}catch(x){toast('Could not clear')}break}
+    case 'mbfeeadd':{const F=mbFeesFromForm();F.push({id:'t'+Date.now().toString(36),n:'New type',a:0});MB.fees=F;render();break}
+    case 'mbfeedel':{const F=mbFeesFromForm();F.splice(+v,1);MB.fees=F;render();break}
+    case 'mbfeesave':{if(!canMb())break;const F=mbFeesFromForm().filter(f=>f.n);try{await db.doc('settings/memb').set({fees:F,at:Date.now(),by:user.uid});MB.fees=F;toast('Fees saved')}catch(x){toast('Could not save fees: '+(x.code||x.message||x),6000)}break}
+    case 'mbcopy':{const txt=mbText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
+    case 'mbcsv':{const b=new Blob(['\ufeff'+mbCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-membership-'+MB.season+'.csv';document.body.appendChild(a);a.click();a.remove();break}
     case 'finecopy':{const txt=finesText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
     case 'finecsv':{const b=new Blob(['\ufeff'+finesCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-fines-'+(FN.season||'all')+'.csv';document.body.appendChild(a);a.click();a.remove();break}
     case 'rolerecheck':role=null;render();await roleCheck();if(approved()){privSub();pcMaybe()};render();break;
