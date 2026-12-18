@@ -6,7 +6,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## 2026-12
 
 ## Contributor builds (on Dev, not yet released to Live)
-Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
+Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
+
+**v1.32.1-ai3 – 18 Dec (Aamir, team set-up)**
+- `CLAUDE.md`: the app is run by four Masters (Aamir Iqbal `ai`, Ahsan Rana `ah`, Hassan Kyanai `hk`, Muhammad Ali `ma`) who share logins and use their own Claude. New sections **Team**, **Working on a change** and **Release to Live** (any Team member can release, one at a time, with a claim in the tracker).
+- Initials go in every version, PR title, commit message and tracker row.
+- No app or rules change.
 
 **v1.32.1-ah9 – 18 Dec (Ahsan, player profile)**
 - New **Profile** page (`#profile`, in the menu and the home footer) for every approved user. Shows their club, role in the app, linked squad name, email and join date.
