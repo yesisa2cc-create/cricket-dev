@@ -12,7 +12,20 @@ Pitch Comedians Pavilion is the free cricket app for Milton Keynes CC. It runs i
 - Cherwell League analysis and player insights
 - a supporters' live score page
 
-The owner is Aamir (master user). **Only Aamir releases to Live.**
+The app is run by four friends, all Master users (see **Team**). Any of them can release to Live, one at a time, by following **Release to Live** below.
+
+## Team
+
+| Name | Initials |
+|---|---|
+| Aamir Iqbal | `ai` |
+| Ahsan Rana | `ah` |
+| Hassan Kyanai | `hk` |
+| Muhammad Ali | `ma` |
+
+The four share the same GitHub (`yesisa2cc-create`), Firebase and Google Drive (Pitch Comedians) logins. Each uses their own Claude. Because the logins are shared, **initials are the only record of who did what**: put them in every version number, PR title, commit message and tracker row. Ask the person you are working for which initials are theirs if they haven't said.
+
+Never type a password, key or token into a Claude chat. Claude connects to GitHub, Google Drive and Google Sheets through the connector sign-in screens.
 
 ## Two environments
 
@@ -21,12 +34,12 @@ The owner is Aamir (master user). **Only Aamir releases to Live.**
 | Repo | `yesisa2cc-create/cricket` | `yesisa2cc-create/cricket-dev` |
 | Scorer app | https://yesisa2cc-create.github.io/cricket/ | https://yesisa2cc-create.github.io/cricket-dev/ |
 | Supporters' page | `/cricket/?watch=1` (short: `/cricket/live`) | `/cricket-dev/?watch=1` (short: `/cricket-dev/live`) |
-| Firebase project | Live project (Aamir only) | `mkcc-dev` |
-| Who can change it | Aamir only | contributors, via pull requests |
+| Firebase project | Live project | `mkcc-dev` |
+| Who can change it | the Team, only by **Release to Live** | the Team, via pull requests |
 
 The Dev site shows a red "DEV – test environment" strip and "[DEV]" in the tab title. That comes from `window.APP_ENV='dev'` in Dev's `config.js`.
 
-**How a change goes live:** build it on a branch → pull request into `main` on cricket-dev → Aamir tests on the Dev site → Aamir uploads the same `index.html` to the Live repo.
+**How a change goes live:** build it on a branch → pull request into `main` on cricket-dev → tests pass, it is merged → checked on the Dev site from a phone → a Team member follows **Release to Live**.
 
 ## Hard rules
 
@@ -35,9 +48,9 @@ The Dev site shows a red "DEV – test environment" strip and "[DEV]" in the tab
 3. **Don't scrape NV Play or Play-Cricket player pages.** Their terms forbid it. The relay only reads the public match page and the Cherwell League site.
 4. **Don't fetch real company logos or photos** from the web. Sponsors and clubs upload their own.
 5. **Never put the YouTube stream key, the master login or any password** in code, docs, commits or chat.
-6. **Firebase rules:** if a change needs a rules change, give Aamir the **complete** rules file (`database.rules.json`), not just the new line. Rules go in BEFORE the new `index.html`.
-   On Dev the rules publish themselves: merging a change to `database.rules.json` into `main` runs `.github/workflows/publish-dev-rules.yml`, which checks and publishes them to mkcc-dev. When pasting rules into the Firebase console by hand, delete the `/* … Version … */` first line, because the console won't publish with it. Live rules are always published by Aamir.
-7. **Version numbers (every PR gets one).** Aamir's releases use plain numbers (`1.33`, `1.33.1`); nobody else uses plain numbers. A contributor's PR uses the plain version it is built on, plus their initials and a running count: `1.32.1-ah1`, `1.32.1-ah2` (Ahsan); another contributor uses their own initials. Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry. When releasing, Aamir gives the release the next plain number (footer and rules header), moves the contributor entries under it, writes the plain-language entry in `docs/RELEASE-NOTES.md` and tags the release in GitHub.
+6. **Firebase rules:** if a change needs a rules change, always produce the **complete** rules file (`database.rules.json`), not just the new line. Rules go in BEFORE the new `index.html`.
+   On Dev the rules publish themselves: merging a change to `database.rules.json` into `main` runs `.github/workflows/publish-dev-rules.yml`, which checks and publishes them to mkcc-dev. When pasting rules into the Firebase console by hand, delete the `/* … Version … */` first line, because the console won't publish with it. Live rules are published by hand by whoever releases, as part of **Release to Live**.
+7. **Version numbers (every PR gets one).** Live releases use plain numbers (`1.33`, `1.33.1`); builds never do. Every PR uses the plain version it is built on, plus their initials and a running count: `1.32.1-ah1`, `1.32.1-ah2` (Ahsan). Initials: `ai`, `ah`, `hk`, `ma` (see Team). Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry. When releasing, the releaser gives the release the next plain number (footer and rules header), moves the contributor entries under it, writes the plain-language entry in `docs/RELEASE-NOTES.md` and tags the release in GitHub.
 8. **Keep it one file.** All HTML, CSS and JS live in `index.html`. No build step, no frameworks, no npm packages in the app. Firebase compat SDK 10.12.2 comes from gstatic.
 9. **Test with the mock database** (`tests/`) before opening a pull request. Never test against Live.
 10. **Don't change existing Firebase paths or data shapes** without a migration plan. Real match data depends on them. Add new fields alongside instead.
@@ -134,7 +147,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 
 Roles: `role` in code is `master`, `pending`, `removed` or a role id from `roles/<id>` (`admin`, `captain`, `player` built in, plus custom ones). Permissions: `can('score'|'stream'|'squad'|'fixtures'|'media'|'settings'|'finesSee'|'finesEdit'|'availAll'|'users'|'clear')`; the list is `PERMS`. Page gates are in `VIEW_PERM`. **Any new feature that writes data needs a permission: either reuse one, or add it to `PERMS`, to `DEF_ROLES`, and to `work/gen_rules.py`-style rules, then extend `tests/rulecheck.js`.** The Master is detected by a successful read of `settings/master`. All approved roles can view scores, results, stats, analysis and fixtures.
 
-The Cloudflare Worker relay (`pc-relay.yesisa2-cc.workers.dev`) is shared by Live and Dev. Don't change it without Aamir.
+The Cloudflare Worker relay (`pc-relay.yesisa2-cc.workers.dev`) is shared by Live and Dev. Don't change it without agreeing it with the Team.
 
 ## Testing
 
@@ -153,16 +166,34 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 ## Versions and releases
 
 - **GitHub `main` on cricket-dev is the master copy.** Always start from the latest `main` (`git pull`), never from an old download.
-- **Numbering:** plain numbers (`1.33`) belong to Aamir's releases only. Contributor PRs are numbered `<plain base>-<initials><count>`, for example `1.32.1-ah3`, so Aamir's and each contributor's builds never share a number. The count restarts at 1 when the plain base changes. The rules file header shows the version in which the rules last changed.
+- **Numbering:** plain numbers (`1.33`) belong to Live releases only. All PRs are numbered `<plain base>-<initials><count>`, for example `1.32.1-ah3`, so no two builds ever share a number. The count restarts at 1 when the plain base changes. The rules file header shows the version in which the rules last changed.
 - **Each Live release gets a tag** (`v1.27.3`, `v1.33` and so on) on cricket-dev and on the Live repo. To roll back, re-upload that tag's `index.html`, plus the rules if they changed.
 - **Current:** Live 1.27.3, Dev 1.32.1. See the table at the top of `docs/RELEASE-NOTES.md`.
 
-## Working as a contributor
+## Working on a change
 
-1. You have access to **cricket-dev only**. Make a branch: `feature/<short-name>` or `fix/<short-name>`.
-2. Keep each PR to one feature or fix. Say in the description what changed, how you tested it, and whether rules change.
-3. Give the PR the next contributor number (see rule 7), set it in the `index.html` footer and, if the rules change, the `database.rules.json` header, and add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`.
-4. Aamir merges to `main`, and the Dev site updates in about a minute (GitHub can cache up to 10 minutes).
-5. Aamir approves on Dev, then releases to Live himself.
+1. Start from the latest `main` of cricket-dev. Make a branch: `feature/<short-name>` or `fix/<short-name>`. Never push to `main` directly, even as a Master.
+2. Keep each PR to one feature or fix.
+3. Give it the next unused number for your initials (rule 7). Set it in the `index.html` footer and, if the rules change, the `database.rules.json` header. Add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`, with your name.
+4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
+5. Commit messages start with your initials (`[ah] Add player profile page`). The PR title ends with the version (`… (1.32.1-ah10)`). The description says what changed, how it was tested, and whether rules change.
+6. Google Drive, folder **App - Pitch Comedians Pavilion**: add a dated release note and the built `index.html` for your version to **RELEASE-HISTORY** (`notes-1.32.1-ah10.md`, `index-v1.32.1-ah10.html`), and add or update only your own rows in **Pavilion Project Tracker**. Never delete, rename or replace existing Drive files.
+7. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
-If two contributors work at once, pull `main` often. `index.html` is one big file, so small, focused changes avoid merge conflicts.
+If two people work at once, merge the latest `main` into your branch and re-run the tests before merging. `index.html` is one big file, so small, focused changes avoid conflicts.
+
+## Release to Live
+
+Any Team member can release. Only one release at a time.
+
+1. **Claim it.** In the tracker, add a row `Releasing <version> – <initials>`. If someone else has an open claim, stop and wait.
+2. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first.
+3. **Pick the number.** The next plain number after the latest release tag (`git tag`) and the top of `docs/RELEASE-NOTES.md`, for example `1.33`.
+4. **Release PR on cricket-dev** titled `Release 1.33`: footer `Version 1.33`; rules header `Version 1.33` if the rules changed since the last release; move the Contributor builds entries under `## 1.33` in the changelog; write the plain-language entry in `docs/RELEASE-NOTES.md` (what changed, rules yes/no, which files to upload). Merge it.
+5. **Rules first.** If the rules changed, publish the complete `database.rules.json` to the Live Firebase project by hand: delete the first `/* … */` line and put the Master email in place of `your.email@example.com`. Do this BEFORE the new `index.html`.
+6. **Upload to Live.** Copy `index.html` from `main` to the top level of the `cricket` repo, replacing the old one, plus any new asset files the release notes list. Never `config.js` or `live/index.html`.
+7. **Tag it.** Tag `v1.33` on both repos and make a GitHub Release with the release notes.
+8. **Drive and tracker.** Put the release `index.html` and rules in **Prod** and **RELEASE-HISTORY**, update **Source code → Live**, mark the tracker rows Done and close your claim.
+9. **Check Live** from a phone: the scorer app and the supporters' page (`/cricket/live`).
+
+To roll back, re-upload the previous tag's `index.html` (and its rules, if they changed), then tell the Team.
