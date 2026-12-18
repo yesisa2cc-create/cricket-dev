@@ -109,6 +109,26 @@ if(require.main===module){
     ['A','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},true],['A','w','pids/pc-pat777',{u:'uNOPE',c:'mkcc',at:1},false],['C','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},false],['BA','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},false],['BA','w','pids/pc-pat777',{u:'uP',c:'bcc',at:1},false],['A','w','pids/pc-pla123',{u:'uP',c:'mkcc',at:1},false],['A','w','clubs/mkcc/profiles/uT',{first:'Tom',pid:'pc-pla123'},false],['anon','r','pids/pc-pla123',null,false],['Y','r','pids/pc-pla123',null,true],['Y','r','pids',null,false],['P','w','pids/pc-pla123',null,true],['Y','w','pids/pc-pla123',null,false],
   ];
   for(const x of X2)X.push(x);
+  // Club profile and club IDs (1.32.1-ah10): public page for everyone; contacts for the club's admins; club ID reserved once, never changed
+  db.clubIndex.bcc.cid='cl-bcc111';db.cids={'cl-bcc111':{c:'bcc',at:1},'cl-mkc222':{c:'mkcc',at:1}};
+  db.clubs.bcc.profile={pub:{bio:'Hi'},priv:{sec:{n:'Sec',e:'s@x',p:'07000'}}};
+  const PUB=o=>Object.assign({bio:'Friendly club',c1:'#0b4169',c2:'#f2b705',grounds:[{n:'Main',post:'MK9 3EP'}]},o);
+  const X3=[
+    ['anon','r','clubs/bcc/profile/pub',null,true],['anon','r','clubs/bcc/profile/priv',null,false],['BP','r','clubs/bcc/profile/priv',null,false],['BA','r','clubs/bcc/profile/priv',null,true],
+    ['A','r','clubs/bcc/profile/priv',null,false],['C','r','clubs/mkcc/profile/priv',null,false],['T','r','clubs/mkcc/profile/priv',null,false],['C','w','clubs/mkcc/profile/priv',{sec:{n:'X'}},false],['A','w','clubs/mkcc/profile/priv',{sec:{n:'X'}},true],['T','w','clubs/mkcc/profile/pub',PUB(),false],['M','r','clubs/bcc/profile/priv',null,true],
+    ['BA','w','clubs/bcc/profile/pub',PUB(),true],['BP','w','clubs/bcc/profile/pub',PUB(),false],['A','w','clubs/bcc/profile/pub',PUB(),false],['anon','w','clubs/bcc/profile/pub',PUB(),false],
+    ['C','w','clubs/mkcc/profile/pub',PUB(),true],['P','w','clubs/mkcc/profile/pub',PUB(),false],['BA','w','clubs/bcc/profile/priv',{sec:{n:'X'}},true],['BP','w','clubs/bcc/profile/priv',{sec:{n:'X'}},false],
+    ['BA','w','clubs/bcc/profile/pub',PUB({c1:'red'}),false],['BA','w','clubs/bcc/profile/pub',PUB({crest:'https://x/logo.png'}),false],['BA','w','clubs/bcc/profile/pub',PUB({crest:'data:image/png;base64,AA'}),true],['BA','w','clubs/bcc/profile/pub',PUB({bio:'x'.repeat(301)}),false],
+    ['Q','w','clubs/pend/profile/pub',PUB(),true],['Q','r','clubs/pend/profile/priv',null,true],['S','w','clubs/susp/profile/pub',PUB(),false],
+    ['BA','w','cids/cl-bcc999',{c:'bcc',at:1},true],['BP','w','cids/cl-bcc999',{c:'bcc',at:1},false],['BA','w','cids/cl-mkc999',{c:'mkcc',at:1},false],['A','w','cids/cl-mkc999',{c:'mkcc',at:1},true],
+    ['Q','w','cids/cl-pen123',{c:'pend',at:1},true],['BA','w','cids/cl-bcc111',{c:'bcc',at:2},false],['BA','w','cids/cl-bcc111',null,false],['BA','w','cids/bcc-111',{c:'bcc',at:1},false],['BA','w','cids/cl-bc1111',{c:'bcc',at:1},false],
+    ['anon','r','cids/cl-bcc111',null,false],['BP','r','cids/cl-bcc111',null,true],['BP','r','cids',null,false],
+    ['BA','w','clubIndex/bcc',{name:'Bletchley CC',short:'BCC',status:'active',by:'uBA',cid:'cl-bcc111'},true],['BA','w','clubIndex/bcc',{name:'Bletchley CC',status:'active',by:'uBA',cid:'cl-mkc222'},false],
+    ['BA','w','clubIndex/bcc',{name:'Bletchley CC',status:'active',by:'uBA'},false],['BA','w','clubIndex/bcc',{name:'Bletchley CC',short:'TOOLONGNAME',status:'active',by:'uBA',cid:'cl-bcc111'},false],
+    ['A','w','clubIndex/mkcc',{name:'Milton Keynes CC',status:'active',by:'uOwner',cid:'cl-mkc222'},true],['A','w','clubIndex/mkcc',{name:'Milton Keynes CC',status:'active',by:'uOwner',cid:'cl-bcc111'},false],
+    ['BP','w','clubIndex/bcc',{name:'Bletchley CC',status:'active',by:'uBA',cid:'cl-bcc111'},false],
+  ];
+  for(const x of X3)X.push(x);
   const db3=JSON.parse(JSON.stringify(db));db3.clubIndex.newcc={name:'New CC',status:'pending',by:'uY'};
   const Y3=[['Y','w','clubs/newcc/roles',{player:{name:'P',p:P({})}},true],['Y','w','clubs/newcc/users/uY',{email:'y@x',r:'admin',owner:true},true],['BA','w','clubs/newcc/users/uBA',{email:'ba@x',r:'admin'},false],['Y','w','clubs/newcc/club/main',{name:'New CC'},true],['Y','w','clubs/bcc/roles',{x:{name:'X',p:P({})}},false]];
   let bad=0;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}

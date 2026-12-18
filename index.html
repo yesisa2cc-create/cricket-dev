@@ -450,7 +450,7 @@ const PERMS=[
   ['squad','Edit squad and player cards','Club page: members, captains, photos, career figures'],
   ['fixtures','Edit fixtures','Add, edit, paste and delete fixtures'],
   ['media','Sponsors, logos and sounds','Sponsors page, club logos, sound studio'],
-  ['settings','DLS table and settings','DLS resource table, Play-Cricket relay address'],
+  ['settings','DLS table and settings','DLS resource table, Play-Cricket relay address, club profile page'],
   ['finesSee','See fines','Club fines tab and match fines (read only)'],
   ['finesEdit','Add fines and mark paid','Add, delete and mark fines paid'],
   ['availAll',"Set anyone's availability",'Own availability is always allowed'],
@@ -491,14 +491,14 @@ const clubIdOk=s=>/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/.test(String(s||''));
 const CLUBQ=(()=>{const c=(new URLSearchParams(location.search).get('club')||'').toLowerCase();return clubIdOk(c)?c:''})();
 let CLUB_ID=CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
 let CLUBINFO=null,CLUBS=null,MYCLUB=null,CLUBERR='';
-const GLOBAL_PATH=/^(clubIndex|codes|members|pids)(\/|$)|^settings\/master$/;
+const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids)(\/|$)|^settings\/master$/;
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
 const clubParam=()=>CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):'';
 const isOwner=()=>!!(user&&CLUBINFO&&CLUBINFO.by===user.uid);
 const canManageAdmins=()=>isMaster()||isOwner();
 function clubSwitch(c){try{localStorage.setItem('pcs_club',c)}catch(e){}if(location.search)location.replace(location.pathname+location.hash);else location.reload()}
-function clubInfoSub(){if(clubInfoSub.on||!db)return;clubInfoSub.on=true;db.doc('clubIndex/'+CLUB_ID).onSnapshot(s=>{CLUBINFO=s.exists?s.data():null;if(ready&&!WQ&&!OVQ&&!afBusy())render()},()=>{})}
+function clubInfoSub(){if(clubInfoSub.on||!db)return;clubInfoSub.on=true;db.doc('clubIndex/'+CLUB_ID).onSnapshot(s=>{CLUBINFO=s.exists?s.data():null;if(CLUBINFO&&!CLUBINFO.cid&&role)cidEnsure();if(ready&&!WQ&&!OVQ&&!afBusy()&&!(CPF.d&&cpTyping()))render()},()=>{})}
 function clubsSub(){if(clubsSub.on||!db)return;clubsSub.on=true;db.doc('clubIndex').onSnapshot(s=>{CLUBS=s.exists&&s.data()?Object.entries(s.data()).map(([id,x])=>Object.assign({},x,{id})):[];if(['users','noclub'].includes(view)||role==='noclub')render()},()=>{})}
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(prefix){let c=String(prefix||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);const r=new Uint32Array(8);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*4294967296)}).getRandomValues(r);for(let i=0;i<8;i++)c+=CODE_ABC[r[i]%CODE_ABC.length];return c}
@@ -523,9 +523,14 @@ async function joinAsk(c){if(!clubIdOk(c))return false;
   try{await db.doc('@clubs/'+c+'/users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),req:true});
     await db.doc('members/'+user.uid).set({c,at:Date.now()});try{localStorage.setItem('pcs_club',c)}catch(e){}CLUB_ID=c;return true}catch(e){return false}}
 // Register a new club: pending until the Master approves it. The creator is its owner and Admin.
-async function clubRegister(name,short){
-  name=String(name||'').trim().slice(0,60);short=String(short||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+// Step 1 of registration (1.32.1-ah10): x = {crest, gname, gpost, email, phone} for the club profile; step 2 (teams) is #clubsetup.
+async function clubRegister(name,short,x){
+  name=String(name||'').trim().replace(/\s+/g,' ').slice(0,60);short=String(short||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
   if(name.length<3||short.length<2)return 'Enter the club name and a short name (2 to 8 letters or numbers).';
+  if(x){if(short.length<3||short.length>4)return 'Short name: 3 or 4 letters or numbers, e.g. MKCC.';
+    x.gname=String(x.gname||'').trim().replace(/\s+/g,' ').slice(0,60);x.gpost=postFix(x.gpost);x.email=String(x.email||'').trim().toLowerCase();x.phone=String(x.phone||'').trim();
+    if(!x.gname)return 'Enter the name of your home ground.';if(!x.gpost||!postOk(x.gpost))return 'Enter the home ground postcode, e.g. MK9 3EP.';
+    if(!emailOk(x.email))return 'Enter the club admin email.';if(x.phone&&!phoneOk(x.phone))return 'Check the phone number.'}
   let id=short.toLowerCase();if(id.length<3)id+='-cc';
   let taken=null;try{taken=await db.get('clubIndex/'+id)}catch(e){}
   if(taken){for(let i=2;i<50;i++){try{taken=await db.get('clubIndex/'+id+'-'+i)}catch(e){taken=null}if(!taken){id=id+'-'+i;break}}}
@@ -536,6 +541,11 @@ async function clubRegister(name,short){
     await db.doc(P+'users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),r:'admin',owner:true});
     await db.doc(P+'club/main').set({name,short,col:'#0b4169',teams:['1st XI','2nd XI'],members:[]});
     await db.doc('members/'+user.uid).set({c:id,at:Date.now()});
+    // club ID, then the club profile (the owner may write it while the club is pending)
+    const cid=await cidMake(id,short,name);if(cid){try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,email:user.email||'',at:Date.now(),status:'pending',cid})}catch(e){}}
+    if(x){const pub={grounds:[{n:x.gname,post:x.gpost}],at:Date.now(),by:user.uid};if(x.crest)pub.crest=x.crest;
+      const sec={e:x.email};if(SUNAME)sec.n=SUNAME;if(x.phone)sec.p=x.phone;
+      try{await db.doc(P+'profile/pub').set(pub);await db.doc(P+'profile/priv').set({sec,offs:[],at:Date.now(),by:user.uid})}catch(e){}}
     try{localStorage.setItem('pcs_club',id)}catch(e){}CLUB_ID=id;return ''}catch(e){return 'Could not register the club (not allowed or no connection).'}}
 // Master: one-time copy of MKCC's old top-level data into clubs/mkcc. The old copy is left in place until it has been checked.
 async function clubMigrate(prog){
@@ -584,13 +594,13 @@ const clubName=()=>(CLUBINFO&&CLUBINFO.name)||(CLUB_ID===DEF_CLUB?'Milton Keynes
 const CLUBST={active:'Active',pending:'Waiting for approval',suspended:'Suspended'};
 function rClubCard(){
   const st=CLUBINFO?CLUBINFO.status:'',M=isMaster();
-  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(clubName())}</b><div class="sm mute">Club id ${esc(CLUB_ID)}${st?' · '+esc(CLUBST[st]||st):''}${isOwner()?' · you are the club owner':''}</div></div></div>
+  let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(clubName())}</b><div class="sm mute">${clubCid()?'Club ID <b>'+esc(clubCid())+'</b> · ':''}space ${esc(CLUB_ID)}${st?' · '+esc(CLUBST[st]||st):''}${isOwner()?' · you are the club owner':''}</div></div><a class="btn" href="#clubprofile" style="min-height:38px">Club profile</a></div>
   ${st==='pending'?'<p class="sm" style="margin:8px 0 0;color:#b26a00">This club is waiting for approval by the Master. You can set up squads and fixtures now; players can join with the club code once it is approved.</p>':''}
   ${st==='suspended'?'<p class="sm" style="margin:8px 0 0;color:#c62828">This club is suspended. Nothing can be changed until the Master restores it.</p>':''}`;
   if(M){
     if(!CLUBINFO&&CLUB_ID===DEF_CLUB)h+=`<p class="sm" style="margin:8px 0">MKCC's data is still in the old shared space. Copy it into the club's own space once, after the new database rules are published. The old copy is kept until you delete it in the Firebase console.</p><button class="pri" data-a="clubmig">Copy MKCC data into its club space</button>`;
     const L=(CLUBS||[]).slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.name).localeCompare(b.name));
-    h+=`<h3 style="margin:14px 0 6px">All clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b><span class="sm mute" style="display:block">${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
+    h+=`<h3 style="margin:14px 0 6px">All clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b><span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
       ${c.id===CLUB_ID?'<span class="sm mute">Viewing</span>':`<button data-a="clubgo" data-v="${esc(c.id)}">Open</button>`}
       ${c.status!=='active'?`<button class="pri" data-a="clubstat" data-v="${esc(c.id)}" data-s="active">Approve</button>`:''}${c.status!=='suspended'?`<button data-a="clubstat" data-v="${esc(c.id)}" data-s="suspended">Suspend</button>`:''}</div>`).join('')||'<p class="sm mute">No clubs registered yet.</p>'}`}
   return h+'</div>'}
@@ -598,12 +608,18 @@ function rNoClub(){
   const L=(CLUBS||[]).filter(c=>c.status==='active').sort((a,b)=>String(a.name).localeCompare(b.name));
   app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1><p style="color:var(--topm,#cfe3d8);margin:0">Signed in as ${esc(user.email||'')}. Which club are you with?</p></div></div><div class="band" style="max-width:560px">
   ${JOINFAIL?'<p style="color:#c62828;font-weight:700">That club code didn\'t match any club. Check it with your club admin.</p>':''}
-  <div class="card"><b>I have a club code</b><p class="sm mute" style="margin:4px 0 8px">Ask your club admin or club WhatsApp. You're in straight away as a player.</p><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="ncode" autocomplete="off" autocapitalize="characters" placeholder="Club code" style="flex:1;min-width:0"><button class="pri" data-a="clubjoin">Join</button></div><p id="nmsg" class="sm" style="color:#c62828;margin:6px 0 0"></p></div>
+  <div class="card"><b>I have a club code</b><p class="sm mute" style="margin:4px 0 8px">Ask your club admin or club WhatsApp. You're in straight away as a player.</p><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="ncode" autocomplete="off" autocapitalize="characters" placeholder="Club code" value="${esc(JOINQ)}" style="flex:1;min-width:0"><button class="pri" data-a="clubjoin">Join</button></div><p id="nmsg" class="sm" style="color:#c62828;margin:6px 0 0"></p></div>
   <div class="card" style="margin-top:12px"><b>Ask to join my club</b><p class="sm mute" style="margin:4px 0 8px">The club admin approves you and picks your role.</p><div class="row" style="gap:8px;flex-wrap:nowrap"><select id="nclub" style="flex:1;min-width:0"><option value="">Pick your club</option>${L.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button data-a="clubask">Ask</button></div></div>
-  <div class="card" style="margin-top:12px"><b>Register a new club</b><p class="sm mute" style="margin:4px 0 8px">You become the club's owner and Admin. The club goes live once the Pavilion team approves it.</p>
-  <label for="rname">Club name</label><input id="rname" maxlength="60" placeholder="e.g. Bletchley Town CC">
-  <label for="rshort">Short name</label><input id="rshort" maxlength="8" autocapitalize="characters" placeholder="e.g. BTCC">
-  <div class="row" style="margin-top:10px"><button data-a="clubreg">Register club</button></div><p id="rmsg" class="sm" style="color:#c62828;margin:6px 0 0">${esc(CLUBERR||'')}</p></div>
+  <div class="card" style="margin-top:12px"><b>Register a new club</b><p class="sm mute" style="margin:4px 0 8px">Step 1 of 2: the basics. You become the club's owner and Admin, and the club gets its own club ID. It goes live once the Pavilion team approves it.</p>
+  <label for="rname">Full club name</label><input id="rname" maxlength="60" placeholder="e.g. Bletchley Town Cricket Club">
+  <label for="rshort">Short name (3 or 4 letters, for scoreboards)</label><input id="rshort" maxlength="4" autocapitalize="characters" placeholder="e.g. BTCC" style="text-transform:uppercase">
+  <label>Club crest <span class="mute" style="font-weight:400">(optional now; square PNG with a transparent background is best)</span></label>
+  <div class="row" style="align-items:center;gap:10px">${REGCREST?`<img src="${esc(REGCREST)}" alt="" style="width:56px;height:56px;object-fit:contain">`:''}<label class="btn" style="cursor:pointer;min-height:40px">${REGCREST?'Change crest':'Add crest'}<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/*" data-regcrest="1" style="display:none"></label></div>
+  <label for="rgname">Home ground name</label><input id="rgname" maxlength="60" placeholder="e.g. Manor Fields">
+  <label for="rgpost">Home ground postcode</label><input id="rgpost" maxlength="9" autocapitalize="characters" placeholder="e.g. MK2 2HB" style="text-transform:uppercase">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="remail">Club admin email</label><input id="remail" type="email" maxlength="120" value="${esc(user.email||'')}"></div><div><label for="rphone">Phone <span class="mute" style="font-weight:400">(optional)</span></label><input id="rphone" type="tel" maxlength="20"></div></div>
+  <p class="sm mute" style="margin:6px 0 0">The email and phone are kept admin-only, for verifying the club and account recovery.</p>
+  <div class="row" style="margin-top:10px"><button class="pri" data-a="clubreg">Next: add teams</button></div><p id="rmsg" class="sm" style="color:#c62828;margin:6px 0 0">${esc(CLUBERR||'')}</p></div>
   <div class="row" style="margin-top:12px"><button data-a="signout">Sign out</button></div></div>`;
 }
 function joinSub(){if(joinSub.on||!db)return;joinSub.on=true;db.doc('settings/join').onSnapshot(s=>{JOIN.code=(s.exists&&s.data()&&s.data().code)||'';if(view==='users'&&!afBusy())render()},()=>{})}
@@ -621,6 +637,7 @@ function rPending(){
 }
 function rUsers(){
   if(!can('users')){rNoAccess();return}
+  cidEnsure();
   const M=canManageAdmins();
   const link=u=>`<div style="margin-top:8px"><label class="sm" for="um_${esc(u.id)}" style="margin:0 0 2px">Squad name (for availability)</label><select id="um_${esc(u.id)}" data-umid="${esc(u.id)}" style="min-height:40px">${memOpts(u.mid||'','Not linked')}</select></div>`;
   const RL=roleList(),opts=RL.filter(x=>M||!(x.p&&x.p.users));
@@ -892,10 +909,10 @@ function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
   clubSub();
-  cardsSub();afSub();profSub();
+  cardsSub();afSub();profSub();cpSub();
   db.doc('settings/pc').onSnapshot(s=>{const d=s.exists?s.data():{};PC.cfg.worker=d.worker||''},()=>{});
 }
-function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
+function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
 
 /* ---------- availability + fines (v1.29) ---------- */
 let MYMID=null,AVAIL={},FINES=[],afOn=false;
@@ -1112,7 +1129,7 @@ function rProfile(){
     ${p.photo?`<img src="${esc(p.photo)}" alt="" style="width:104px;height:104px;border-radius:50%;object-fit:cover">`:`<span style="width:104px;height:104px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:36px">${esc(ini)}</span>`}
     <div style="font-size:24px;font-weight:800;margin-top:6px">${esc(nm)}</div>
     ${bio.length?bio.map(b=>`<div class="mute">${esc(b)}</div>`).join(''):`<div class="sm mute">No playing role or styles yet${T.self?' · tap Edit':''}</div>`}
-    <div class="sm" style="margin-top:2px">${esc(clubName())}${sq?' · '+esc(sq):''}</div>
+    <div class="sm" style="margin-top:4px"><a href="#clubprofile" style="color:inherit;text-decoration:none;font-weight:700">${crestTag(CPUB&&CPUB.crest,clubName(),22)} ${esc(clubName())}</a>${clubCid()?' <span class="mute">· Club ID '+esc(clubCid())+'</span>':''}${sq?' · '+esc(sq):''}</div>
     <div class="row" style="justify-content:center;align-items:center;gap:8px;margin-top:10px">${!p.pid?`<span id="pf_pid" class="sm mute">Profile id comes when the first name is saved</span>`:p.hid&&T.self?`<span id="pf_pid" class="sm mute">Profile ID hidden</span>`:`<span id="pf_pid" style="background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.03em">Profile ID: ${esc(p.pid)}${p.hid?' <span class="sm mute" style="font-weight:500">(hidden by player)</span>':''}</span>${p.hid?'':`<button data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile id" style="min-height:38px;padding:0 12px">Share</button>`}`}</div>
     ${p.pid&&T.self?`<label class="sm" style="display:inline-flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:600;cursor:pointer"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} style="width:22px;height:22px"> Show my profile ID</label>`:''}</div>
   <div class="row" style="gap:6px;margin:12px 0 0;flex-wrap:wrap">${tb('ov','Overview')}${tb('st','Statistics')}${tb('mt','Matches')}${tb('ed',T.self?'Edit my details':'Edit details')}</div>
@@ -1184,7 +1201,7 @@ function rProfEdit(T,p,u){
   const line=(k,v)=>`<div class="item" style="gap:8px"><span class="mute">${k}</span><b style="text-align:right">${v}</b></div>`;
   return `<div class="card" style="margin-top:12px"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${p.photo?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${p.photo?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div></div>
   <div class="card list" style="margin-top:12px"><b>Club</b>
-    ${line('Club',esc(clubName()))}${line('Role in the app',esc(roleName(T.r)))}
+    ${line('Club',`<a href="#clubprofile">${esc(clubName())}</a>`)}${clubCid()?line('Club ID',esc(clubCid())):''}${line('Role in the app',esc(roleName(T.r)))}
     ${line('Squad name',u.mid&&memName(u.mid)?esc(memName(u.mid)):'<span class="mute" style="font-weight:500">Not linked yet (club admin links it)</span>')}
     ${line('Email',esc(u.email||(T.self&&user.email)||''))}${joined?line('Joined',esc(joined)):''}</div>
   <div class="card" style="margin-top:12px"><b>Personal details</b><p class="sm mute" style="margin:2px 0 6px">Only ${T.self?'you':'this player'} and the club admins can see these.</p>
@@ -1214,6 +1231,248 @@ async function profSave(uid){
     await profWrite(uid,o);PF.d={};if(!T.p.first)PF.tab='ov';toast(o.pid&&!T.p.pid?'Saved. Your profile id is '+o.pid:'Profile saved');render()}
   catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{PF.busy=false}
 }
+/* ---------- club profile (1.32.1-ah10): public club page, grounds, teams, contacts, links, club ID cl-abc123 ---------- */
+// clubs/<club>/profile/pub: anyone can read it (club page, overlays, a club directory later). Edited by the club owner and the settings/users permissions.
+// clubs/<club>/profile/priv: secretary and officials' contact details: the club owner and user managers (admins) only. Contacts ticked "Show on the public club page" are copied into pub.contacts.
+// cids/<cl-abc123>: {c: clubId} keeps club IDs unique across clubs; the ID is also on clubIndex/<club>.cid and never changes.
+var CPUB=null,CPRIV=null;const CPF={tab:null,d:null,busy:false};let REGCREST='';
+const cpEd=()=>isMaster()||isOwner()||can('settings')||can('users');   // may edit the public club page
+const cpPriv=()=>isMaster()||isOwner()||can('users');                    // may see and edit contact details
+const cpIdx=()=>isMaster()||isOwner()||can('users');                     // may change the club's name in the club list
+const cpArr=x=>Array.isArray(x)?x.filter(v=>v!=null):x&&typeof x==='object'?Object.values(x).filter(v=>v!=null):[];
+const cpTyping=()=>document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+const FACS=[['park','Parking'],['chg','Changing rooms'],['wc','Toilets'],['shw','Showers'],['bar','Bar / clubhouse'],['tea','Kitchen / teas'],['nets','Practice nets'],['sb','Scoreboard'],['dis','Step-free access'],['fl','Floodlights']];
+const SURF=[['turf','Turf'],['art','Artificial'],['hyb','Hybrid']];
+const TCATS=[['sen',"Senior men's"],['wom',"Women's and girls'"],['jun','Junior (U11 to U19)'],['mid','Midweek / social']];
+const TPRESET=[['1st XI','sen'],['2nd XI','sen'],['3rd XI','sen'],['Sunday XI','mid'],['Midweek XI','mid'],["Women's XI",'wom'],['U11','jun'],['U13','jun'],['U15','jun'],['U17','jun']];
+const OFFT=['Chair','Fixture Secretary','Treasurer','Safeguarding / Welfare Officer','Captain','Other'];
+const CPLINKS=[['web','Website','https://www.yourclub.co.uk'],['pc','Play-Cricket page','https://yourclub.play-cricket.com'],['ig','Instagram','@yourclub'],['x','X (Twitter)','@yourclub'],['yt','YouTube channel','@yourclub'],['fb','Facebook','https://facebook.com/yourclub']];
+const CPHANDLE={ig:'https://www.instagram.com/',x:'https://x.com/',yt:'https://www.youtube.com/@'};
+const emailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const phoneOk=s=>/^[0-9+ ()-]{7,20}$/.test(s);
+// https links only; '@name' becomes the right social link
+function cpLink(k,s){s=String(s||'').trim();if(!s)return '';
+  if(CPHANDLE[k]&&/^@?[A-Za-z0-9._-]{1,40}$/.test(s)&&!/\./.test(s.replace(/^@/,'').slice(-4)))s=CPHANDLE[k]+s.replace(/^@/,'');
+  if(/^http:\/\//i.test(s))s='https://'+s.slice(7);if(!/^https:\/\//i.test(s))s='https://'+s;
+  try{const u=new URL(s);return u.protocol==='https:'&&/\./.test(u.hostname)?u.href:''}catch(e){return ''}}
+const cpSafe=u=>/^https:\/\//i.test(String(u||''));
+const w3wFix=s=>String(s||'').trim().toLowerCase().replace(/^\/+/,'').replace(/^https?:\/\/w3w\.co\//,'');
+function cpSub(){if(cpSub.on||!db)return;cpSub.on=true;db.doc('profile/pub').onSnapshot(s=>{CPUB=s.exists?s.data():null;cpSub.loaded=true;applyTheme();
+  if(!afBusy()&&!CPF.busy&&!((view==='clubprofile'||view==='clubsetup')&&CPF.d)&&['clubprofile','clubsetup','profile','home','users'].includes(view)&&!cpTyping())render()},()=>{cpSub.loaded=true})}
+function cpPrivSub(){if(cpPrivSub.on||!db||!cpPriv())return;cpPrivSub.on=true;db.doc('profile/priv').onSnapshot(s=>{CPRIV=s.exists?s.data():null;cpPrivSub.loaded=true;
+  if((view==='clubprofile'||view==='home'||view==='clubsetup')&&!CPF.busy&&!CPF.d&&!cpTyping())render()},()=>{cpPrivSub.on=false})}
+const cpReady=()=>cpSub.loaded&&(!cpPriv()||cpPrivSub.loaded);
+// Club ID: cl- + first 3 letters of the short name + 3 digits (same rule as profile ids). Taken ids are refused by the rules, so try another.
+async function cidMake(club,short,name){
+  const st=pidStem(String(short||'').replace(/[^A-Za-z]/g,'')||name),r=new Uint32Array(21);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*4294967296)}).getRandomValues(r);
+  const N=[...Array.from(r.slice(0,20),x=>x%1000),...Array.from({length:1000},(_,i)=>(r[20]+i)%1000)],seen=new Set();
+  for(const n of N){if(seen.has(n))continue;seen.add(n);const id='cl-'+st+String(n).padStart(3,'0');let t=null;try{t=await db.get('cids/'+id)}catch(e){}
+    if(t)continue;try{await db.doc('cids/'+id).set({c:club,at:Date.now()});return id}catch(e){}}
+  return ''}
+// Existing clubs (MKCC and clubs registered before 1.32.1-ah10) get their ID the first time an admin or the owner opens the app
+async function cidEnsure(){
+  if(cidEnsure.busy||!db||!user||!CLUBINFO||CLUBINFO.cid||!cpIdx())return;cidEnsure.busy=true;
+  try{const id=await cidMake(CLUB_ID,CLUBINFO.short||CLUB.short,CLUBINFO.name);if(id){const o=Object.assign({},CLUBINFO,{cid:id});delete o.id;await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;if(['clubprofile','users','profile'].includes(view)&&!CPF.d&&!cpTyping())render()}}
+  catch(e){}finally{cidEnsure.busy=false}}
+const clubCid=()=>(CLUBINFO&&CLUBINFO.cid)||'';
+// Crest: fitted into a 256 px square, transparent background kept (PNG; WebP if the PNG is too big)
+function crestImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const S=256,w=im.width||S,h=im.height||S,k=Math.min(S/w,S/h),c=document.createElement('canvas');c.width=c.height=S;
+  c.getContext('2d').drawImage(im,(S-w*k)/2,(S-h*k)/2,w*k,h*k);let u=c.toDataURL('image/png');if(u.length>190000){const u2=c.toDataURL('image/webp',.9);if(u2.startsWith('data:image/webp'))u=u2}res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
+const crestTag=(src,n,sz)=>src?`<img src="${esc(src)}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;vertical-align:middle">`:badge(n||clubName(),(CPUB&&thHex(CPUB.c1)&&CPUB.c1)||CLUB.col||'#0b4169',sz);
+// Profile completeness: the checklist shown to club admins
+function cpChecks(P,V){P=P||{};V=V||{};const G=cpArr(P.grounds),T=cpArr(P.teams),L=P.links||{};
+  if(typeof sponSub==='function')sponSub();
+  return [['Club name and short name',true,'id'],['Club crest',!!P.crest,'id'],['Club colours',thHex(P.c1),'id'],['Bio or tagline',!!P.bio,'id'],
+    ['Home ground with postcode',G.some(g=>g&&g.n&&g.post),'gr'],['Ground facilities',G.some(g=>g&&cpArr(g.fac).length),'gr'],
+    ['Club secretary: name, email and phone',!!(V.sec&&V.sec.n&&V.sec.e&&V.sec.p),'ct'],['Public contact email',!!P.email,'ct'],['Key officials',cpArr(V.offs).some(o=>o&&o.n),'ct'],
+    ['Teams',T.some(t=>t&&t.n),'tm'],['County board',!!P.county,'af'],['Leagues',cpArr(P.leagues).length>0,'af'],['Website or social links',Object.values(L).some(Boolean),'af'],
+    ['Sponsors',!!(typeof SPON!=='undefined'&&SPON&&cpArr(SPON.list).length),'#sponsors']]}
+const cpPct=C=>Math.round(100*C.filter(c=>c[1]).length/C.length);
+function cpStart(){if(CPF.d)return;
+  const P=JSON.parse(JSON.stringify(CPUB||{})),V=JSON.parse(JSON.stringify(CPRIV||{}));
+  P.grounds=cpArr(P.grounds).map(g=>Object.assign({},g,{fac:cpArr(g.fac)}));if(!P.grounds.length)P.grounds=[{fac:[]}];
+  P.teams=cpArr(P.teams);P.links=P.links||{};P.leaguesTxt=cpArr(P.leagues).join(', ');V.sec=V.sec||{};V.offs=cpArr(V.offs);
+  CPF.d={pub:P,priv:V,idx:{name:clubName(),short:(CLUBINFO&&CLUBINFO.short)||CLUB.short||''}}}
+function cpSet(o,path,v){const ks=path.split('.');let p=o;for(let i=0;i<ks.length-1;i++){const k=ks[i],nk=ks[i+1];if(p[k]==null||typeof p[k]!=='object')p[k]=/^\d+$/.test(nk)?[]:{};p=p[k]}p[ks[ks.length-1]]=v}
+// Read every form field on screen into the draft (before switching tab, adding a row or saving)
+function cpCollect(){if(!CPF.d)return;const F=document.querySelectorAll('[data-cp]');if(!F.length)return;
+  F.forEach(el=>cpSet(CPF.d,el.dataset.cp,el.type==='checkbox'?el.checked:String(el.value||'')));
+  const fx={};document.querySelectorAll('[data-cpfac]').forEach(el=>{const g=el.dataset.cpfac;fx[g]=fx[g]||[];if(el.checked)fx[g].push(el.value)});
+  Object.entries(fx).forEach(([g,L])=>{const G=CPF.d.pub.grounds||[];if(G[g])G[g].fac=L})}
+async function cpSave(next){
+  cpCollect();const D=CPF.d;if(!D)return;const msg=t=>{const m=$('#cp_msg');if(m)m.textContent=t;toast(t,6000)};
+  if(!cpReady())return msg('Still loading the club profile. Try again in a moment.');
+  const P=D.pub,V=D.priv,tr=(s,n)=>String(s==null?'':s).trim().replace(/\s+/g,' ').slice(0,n||200);
+  const name=tr(D.idx.name,60),short=tr(D.idx.short,8).toUpperCase().replace(/[^A-Z0-9]/g,''),oldShort=(CLUBINFO&&CLUBINFO.short)||CLUB.short||'';
+  if(cpIdx()){if(name.length<3)return msg('Enter the full club name.');if(short!==oldShort&&(short.length<3||short.length>4))return msg('Short name: 3 or 4 letters or numbers, e.g. MKCC.')}
+  const out={},bio=String(P.bio||'').trim().replace(/\s+/g,' ');if(bio.length>300)return msg('Keep the bio to 300 characters (one or two sentences).');if(bio)out.bio=bio;
+  ['c1','c2'].forEach(k=>{if(thHex(P[k]))out[k]=P[k].toLowerCase()});if(P.crest)out.crest=P.crest;
+  const em=tr(P.email,120).toLowerCase();if(em&&!emailOk(em))return msg('Check the public contact email.');if(em)out.email=em;
+  const county=tr(P.county,80);if(county)out.county=county;
+  const G=[];for(const g of cpArr(P.grounds)){const n=tr(g.n,60),addr=tr(g.addr,160),post=postFix(g.post);if(!n&&!addr&&!post)continue;
+    if(!n)return msg('Give every ground a name.');if(post&&!postOk(post))return msg('Check the postcode for '+n+'. Example: MK9 3EP.');
+    const o={n};if(addr)o.addr=addr;if(post)o.post=post;
+    if(String(g.map||'').trim()){const u=cpLink('',g.map);if(!u)return msg('The map link for '+n+' must be a web link, e.g. a Google Maps share link.');o.map=u}
+    const w=w3wFix(g.w3w);if(w){if(!/^[a-z]+\.[a-z]+\.[a-z]+$/.test(w))return msg('what3words for '+n+' is three words with dots, e.g. ///index.home.raft');o.w3w=w}
+    if(SURF.some(x=>x[0]===g.surf))o.surf=g.surf;const b=tr(g.bnd,40);if(b)o.bnd=b;const f=cpArr(g.fac).filter(k=>FACS.some(x=>x[0]===k));if(f.length)o.fac=f;G.push(o)}
+  if(!G.length)return msg('Add your home ground (name and postcode).');
+  out.grounds=G;
+  const T=[];for(const t of cpArr(P.teams)){const n=tr(t.n,40);if(!n)continue;const o={n};const s=tr(t.s,12);if(s)o.s=s;if(TCATS.some(x=>x[0]===t.cat))o.cat=t.cat;const gi=parseInt(t.g,10);if(gi>=0&&gi<G.length)o.g=gi;T.push(o)}
+  if(T.length)out.teams=T;
+  const LG=String(P.leaguesTxt||'').split(/[,;\n]/).map(x=>tr(x,60)).filter(Boolean).slice(0,8);if(LG.length)out.leagues=LG;
+  const links={};for(const [k,l] of CPLINKS){const raw=String((P.links||{})[k]||'').trim();if(!raw)continue;const u=cpLink(k,raw);if(!u)return msg('Check the '+l+' link.');links[k]=u}
+  if(Object.keys(links).length)out.links=links;
+  let priv=null;
+  if(cpPriv()){const ct=(c,t)=>{const o={};const n=tr(c.n,60),e=tr(c.e,120).toLowerCase(),p=tr(c.p,20);if(t)o.t=tr(t,40);if(n)o.n=n;if(e)o.e=e;if(p)o.p=p;if(c.pub===true)o.pub=true;return o};
+    const sec=ct(V.sec||{});if(sec.e&&!emailOk(sec.e))return msg("Check the club secretary's email.");if(sec.p&&!phoneOk(sec.p))return msg("Check the club secretary's phone number.");
+    const offs=[];for(const o of cpArr(V.offs)){const c=ct(o,o.t||'Other');if(!c.n)continue;if(c.e&&!emailOk(c.e))return msg('Check the email for '+c.n+'.');if(c.p&&!phoneOk(c.p))return msg('Check the phone number for '+c.n+'.');offs.push(c)}
+    priv={sec,offs,at:Date.now(),by:user.uid};
+    const pubC=[...(sec.pub&&sec.n?[Object.assign({t:'Club Secretary'},sec)]:[]),...offs.filter(o=>o.pub)].map(o=>{const x={t:o.t,n:o.n};if(o.e)x.e=o.e;if(o.p)x.p=o.p;return x});
+    if(pubC.length)out.contacts=pubC}
+  else{if(CPUB&&CPUB.contacts)out.contacts=CPUB.contacts;if(CPUB&&CPUB.email)out.email=CPUB.email}
+  out.at=Date.now();out.by=user.uid;
+  CPF.busy=true;
+  try{await db.doc('profile/pub').set(out);if(priv)await db.doc('profile/priv').set(priv);
+    if(cpIdx()&&CLUBINFO&&(name!==CLUBINFO.name||short!==(CLUBINFO.short||''))){const o=Object.assign({},CLUBINFO,{name,short});delete o.id;await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o}
+    if(can('squad')&&CLUB_OK){const cm=JSON.parse(JSON.stringify(CLUB));let ch=false;
+      if(cpIdx()&&cm.name!==name){cm.name=name;ch=true}if(cpIdx()&&short&&cm.short!==short){cm.short=short;ch=true}if(out.c1&&cm.col!==out.c1){cm.col=out.c1;ch=true}
+      const add=T.map(t=>t.n).filter(n=>!(cm.teams||[]).includes(n));if(add.length){cm.teams=(cm.teams||[]).concat(add);ch=true}
+      if(ch){try{await db.doc('club/main').set(cm)}catch(e){}}}
+    if(out.crest&&out.crest!==(CPUB&&CPUB.crest)&&can('media')){try{await db.doc('logos/'+clubKeyOf(name||clubName())).set({name:name||clubName(),img:out.crest})}catch(e){}}
+    CPUB=out;if(priv)CPRIV=priv;CPF.d=null;applyTheme();toast('Club profile saved');if(next){location.hash=next}else render()}
+  catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{CPF.busy=false}}
+// Sign-up link: opens the app with the club code filled in on Create account
+const joinLink=c=>location.origin+location.pathname+'?join='+encodeURIComponent(c);
+const JOINQ=(()=>{try{return(new URLSearchParams(location.search).get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)}catch(e){return''}})();
+function cpTeamsEditor(P){
+  const G=cpArr(P.grounds),T=cpArr(P.teams);
+  const sel=(path,L,v,ph)=>`<select data-cp="${path}" style="min-height:42px"><option value="">${esc(ph)}</option>${L.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const have=new Set(T.map(t=>String(t.n||'').toLowerCase()));
+  return `<div class="card" style="margin-top:12px"><b>Quick add</b><p class="sm mute" style="margin:2px 0 8px">Tap to add a team, then change its name if you like.</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${TPRESET.filter(([n])=>!have.has(n.toLowerCase())).map(([n,c])=>`<button data-a="cpchip" data-v="${esc(n)}" data-k="${c}" style="min-height:40px;border-radius:20px">+ ${esc(n)}</button>`).join('')||'<span class="sm mute">All added.</span>'}</div></div>
+  ${T.map((t,i)=>`<div class="card" style="margin-top:10px"><div style="display:grid;grid-template-columns:2fr 1fr;gap:0 10px">
+    <div><label for="cpt_n${i}">Team name</label><input id="cpt_n${i}" data-cp="pub.teams.${i}.n" value="${esc(t.n||'')}" maxlength="40" placeholder="e.g. 1st XI"></div>
+    <div><label for="cpt_s${i}">Short name</label><input id="cpt_s${i}" data-cp="pub.teams.${i}.s" value="${esc(t.s||'')}" maxlength="12" placeholder="e.g. MK1"></div></div>
+    <label>Category</label>${sel(`pub.teams.${i}.cat`,TCATS,t.cat,'Choose')}
+    <label>Default home ground</label>${sel(`pub.teams.${i}.g`,G.map((g,j)=>[String(j),g.n||('Ground '+(j+1))]),t.g==null?'':t.g,'Not set')}
+    <div class="row" style="margin-top:8px"><button data-a="cpdel" data-v="teams" data-k="${i}" style="min-height:38px">Remove team</button></div></div>`).join('')}
+  <div class="row" style="margin-top:10px"><button data-a="cpadd" data-v="teams">+ Another team</button></div>`;
+}
+function rClubSetup(){
+  if(!cpEd()){location.hash='#clubprofile';return}
+  if(!cpReady()){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Set up your club</h1>`)+`<div class="band" style="max-width:600px"><div class="card"><p class="mute" style="margin:0">Loading…</p></div></div>`;cpSub();cpPrivSub();return}
+  if(CPF.d&&document.querySelector('[data-cp]'))cpCollect();cpStart();
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Set up ${esc(clubName())}</h1><p style="color:var(--topm,#cfe3d8);margin:0">Step 2 of 2: your teams</p>`)+`<div class="band" style="max-width:600px">
+  <div class="card"><p style="margin:0">Add the teams you run, so you can start scoring straight away. You can add the rest of the club profile (officials, links, sponsors, more grounds) later.</p></div>
+  ${cpTeamsEditor(CPF.d.pub)}
+  <p id="cp_msg" class="sm" style="color:#c62828;margin:10px 0 0"></p>
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="cpsave" data-v="clubprofile" style="min-height:52px;padding:0 24px">Save teams and finish</button><button data-a="cpskip">Skip for now</button></div></div>`;
+}
+function rClubProfile(){
+  cpSub();cpPrivSub();if(can('users'))joinSub();cidEnsure();
+  const ed=cpEd(),pv=cpPriv(),editing=!!CPF.d;
+  let tab=CPF.tab||'ov';if(!ed||(tab==='ct'&&!pv))tab='ov';
+  if(tab!=='ov'&&!cpReady()){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club profile</h1>`)+`<div class="band" style="max-width:640px"><div class="card"><p class="mute" style="margin:0">Loading…</p></div></div>`;return}
+  if(tab!=='ov'){if(CPF.d&&document.querySelector('[data-cp]'))cpCollect();cpStart()}
+  const P=CPF.d?CPF.d.pub:(CPUB||{}),V=CPF.d?CPF.d.priv:(CPRIV||{}),cid=clubCid(),st=CLUBINFO?CLUBINFO.status:'';
+  const tb=(v,l)=>`<button data-a="cptab" data-v="${v}" class="${tab===v?'pri':''}" style="min-height:40px;padding:0 14px;border-radius:20px">${l}</button>`;
+  let body='';
+  if(tab==='ov')body=cpOverview(P,V);
+  else if(tab==='id')body=cpIdentity(P);
+  else if(tab==='gr')body=cpGrounds(P);
+  else if(tab==='ct')body=cpContacts(P,V);
+  else if(tab==='tm')body=cpTeamsEditor(P);
+  else if(tab==='af')body=cpAffil(P);
+  const save=tab==='ov'?'':`<p id="cp_msg" class="sm" style="color:#c62828;margin:10px 0 0"></p><div class="row" style="margin-top:8px"><button class="pri" data-a="cpsave" style="min-height:52px;padding:0 28px">Save club profile</button>${editing?'<button data-a="cpdiscard">Discard changes</button>':''}</div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club profile</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(clubName())}</p>`)+`<div class="band" style="max-width:640px">
+  <div class="card" style="text-align:center">
+    <div>${crestTag(P.crest,clubName(),96)}</div>
+    <div style="font-size:24px;font-weight:800;margin-top:6px">${esc(CPF.d?CPF.d.idx.name||clubName():clubName())}</div>
+    <div class="mute">${esc((CLUBINFO&&CLUBINFO.short)||CLUB.short||'')}${st&&st!=='active'?' · '+esc(CLUBST[st]||st):''}</div>
+    ${P.bio?`<p style="margin:8px 0 0">${esc(P.bio)}</p>`:''}
+    ${thHex(P.c1)||thHex(P.c2)?`<div class="row" style="justify-content:center;gap:6px;margin-top:8px">${[P.c1,P.c2].filter(thHex).map(c=>`<span title="${esc(c)}" style="width:28px;height:28px;border-radius:50%;background:${esc(c)};border:2px solid var(--line);display:inline-block"></span>`).join('')}</div>`:''}
+    <div class="row" style="justify-content:center;align-items:center;gap:8px;margin-top:10px">${cid?`<span id="cp_cid" style="background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.03em">Club ID: ${esc(cid)}</span><button data-a="cidshare" data-v="${esc(cid)}" aria-label="Share club id" style="min-height:38px;padding:0 12px">Share</button>`:`<span id="cp_cid" class="sm mute">${cpIdx()?'Club ID being made…':'No club ID yet (an admin opening this page makes one)'}</span>`}</div></div>
+  ${ed?`<div class="row" style="gap:6px;margin:12px 0 0;flex-wrap:wrap">${tb('ov','Overview')}${tb('id','Identity')}${tb('gr','Grounds')}${pv?tb('ct','Contacts'):''}${tb('tm','Teams')}${tb('af','Leagues and links')}</div>`:''}
+  ${editing&&tab==='ov'?`<div class="card" style="margin-top:12px;border-left:4px solid #b26a00"><b>Unsaved changes</b><div class="row" style="margin-top:8px"><button class="pri" data-a="cpsave">Save club profile</button><button data-a="cpdiscard">Discard changes</button></div></div>`:''}
+  ${body}${save}</div>`;
+}
+function cpOverview(P,V){
+  const pv=cpPriv(),G=cpArr(P.grounds),T=cpArr(P.teams),L=P.links||{},C=cpArr(P.contacts),LG=cpArr(P.leagues);
+  let h='';
+  if(pv&&cpReady()){const K=cpChecks(P,V),pc=cpPct(K);
+    h+=`<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>Profile ${pc}% complete</b><span class="sm mute">${K.filter(c=>c[1]).length} of ${K.length}</span></div>
+    <div style="height:12px;border-radius:6px;background:var(--line);margin:8px 0;overflow:hidden" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div>
+    <div class="list">${K.map(([l,ok,t])=>`<div class="item" style="gap:8px;align-items:center"><span style="flex:1"><span style="color:${ok?'#1e8e3e':'var(--mute)'};font-weight:800">${ok?'✓':'○'}</span> ${esc(l)}</span>${ok?'':t.startsWith('#')?`<a class="btn" href="${t}" style="min-height:36px;padding:0 10px">Add</a>`:`<button data-a="cptab" data-v="${t}" style="min-height:36px;padding:0 10px">Add</button>`}</div>`).join('')}</div></div>`}
+  if(can('users')){const c=JOIN.code||'';
+    h+=`<div class="card" style="margin-top:12px"><b>Sign-up code for new players</b>${c?`<div class="row" style="align-items:center;gap:8px;margin-top:8px"><span style="font-weight:800;letter-spacing:.05em;font-size:18px">${esc(c)}</span><button data-a="joinshare" data-v="${esc(c)}">Share sign-up link</button></div>
+      <p class="sm mute" style="margin:6px 0 0">Players who open the link (or type the code when they create an account) join ${esc(clubName())} straight away and get their profile ID. Change or turn off the code on the <a href="#users">Users</a> page.</p>`:`<p class="sm mute" style="margin:4px 0 0">Not set, so players can't sign themselves up. Make one on the <a href="#users">Users</a> page.</p>`}</div>`}
+  const fac=g=>cpArr(g.fac).map(k=>lab(FACS,k)).filter(Boolean);
+  h+=`<div class="card" style="margin-top:12px"><b>${G.length>1?'Grounds':'Home ground'}</b>${G.length?G.map((g,i)=>`<div style="margin-top:10px${i?';border-top:1px solid var(--line);padding-top:10px':''}"><div style="font-weight:700">${esc(g.n||'')}</div>
+    ${g.addr||g.post?`<div class="sm">${esc([g.addr,g.post].filter(Boolean).join(', '))}</div>`:''}
+    <div class="row" style="gap:6px;margin-top:4px">${cpSafe(g.map)?`<a class="btn" href="${esc(g.map)}" target="_blank" rel="noopener" style="min-height:36px;padding:0 10px">Map</a>`:''}${g.w3w?`<a class="btn" href="https://what3words.com/${esc(g.w3w)}" target="_blank" rel="noopener" style="min-height:36px;padding:0 10px">///${esc(g.w3w)}</a>`:''}</div>
+    ${fac(g).length?`<div class="row" style="gap:4px;margin-top:6px">${fac(g).map(f=>`<span class="sm" style="background:var(--bg);border-radius:12px;padding:3px 10px">${esc(f)}</span>`).join('')}</div>`:''}
+    ${g.surf||g.bnd?`<div class="sm mute" style="margin-top:4px">${esc([lab(SURF,g.surf),g.bnd?'Boundary '+g.bnd:''].filter(Boolean).join(' · '))}</div>`:''}</div>`).join(''):'<p class="sm mute" style="margin:4px 0 0">Not added yet.</p>'}</div>`;
+  h+=`<div class="card" style="margin-top:12px"><b>Teams</b>${T.length?`<div class="list" style="margin-top:6px">${T.map(t=>`<div class="item" style="gap:8px"><span><b>${esc(t.n)}</b>${t.s?` <span class="mute">(${esc(t.s)})</span>`:''}</span><span class="sm mute" style="text-align:right">${esc([lab(TCATS,t.cat),t.g!=null&&G[t.g]?G[t.g].n:''].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`:'<p class="sm mute" style="margin:4px 0 0">Not added yet.</p>'}</div>`;
+  if(P.county||LG.length)h+=`<div class="card" style="margin-top:12px"><b>Leagues and county</b>${P.county?`<div style="margin-top:4px">County board: ${esc(P.county)}</div>`:''}${LG.length?`<div style="margin-top:4px">Leagues: ${LG.map(esc).join(', ')}</div>`:''}</div>`;
+  if(P.email||C.length)h+=`<div class="card list" style="margin-top:12px"><b>Contact the club</b>${P.email?`<div class="item"><span class="mute">Email</span><a href="mailto:${esc(P.email)}">${esc(P.email)}</a></div>`:''}${C.map(c=>`<div class="item" style="gap:8px"><span><b>${esc(c.n)}</b><span class="sm mute" style="display:block">${esc(c.t||'')}</span></span><span class="sm" style="text-align:right">${c.e?`<a href="mailto:${esc(c.e)}">${esc(c.e)}</a>`:''}${c.p?`<br><a href="tel:${esc(c.p.replace(/[^0-9+]/g,''))}">${esc(c.p)}</a>`:''}</span></div>`).join('')}</div>`;
+  const LK=CPLINKS.filter(([k])=>cpSafe(L[k]));
+  if(LK.length)h+=`<div class="card" style="margin-top:12px"><b>Links</b><div class="row" style="gap:6px;margin-top:8px">${LK.map(([k,l])=>`<a class="btn" href="${esc(L[k])}" target="_blank" rel="noopener" style="min-height:38px">${esc(l)}</a>`).join('')}</div></div>`;
+  if(pv)h+=`<p class="sm mute" style="margin:10px 0 0">Contacts on the Contacts tab stay admin-only unless you tick "Show on the public club page".</p>`;
+  return h;
+}
+function cpIdentity(P){
+  const D=CPF.d,ix=cpIdx();
+  return `<div class="card" style="margin-top:12px"><b>Name</b>
+    <label for="cp_name">Full club name</label><input id="cp_name" data-cp="idx.name" value="${esc(D.idx.name||'')}" maxlength="60" ${ix?'':'disabled'} placeholder="e.g. Milton Keynes Cricket Club">
+    <label for="cp_short">Short name (3 or 4 letters, for scoreboards)</label><input id="cp_short" data-cp="idx.short" value="${esc(D.idx.short||'')}" maxlength="8" ${ix?'':'disabled'} autocapitalize="characters" placeholder="e.g. MKCC" style="text-transform:uppercase">
+    ${ix?'':'<p class="sm mute" style="margin:4px 0 0">Only the club owner or an Admin can change the name.</p>'}</div>
+  <div class="card" style="margin-top:12px"><b>Crest / logo</b><p class="sm mute" style="margin:2px 0 8px">Square PNG or SVG with a transparent background works best. Used on scoreboard headers and the stream.</p>
+    <div class="row" style="align-items:center;gap:10px">${crestTag(P.crest,D.idx.name,64)}<label class="btn" style="cursor:pointer;min-height:40px">${P.crest?'Change crest':'Add crest'}<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg,image/*" data-cpcrest="1" style="display:none"></label>${P.crest?'<button data-a="cpcrestdel" style="min-height:40px">Remove</button>':''}</div></div>
+  <div class="card" style="margin-top:12px"><b>Club colours</b><p class="sm mute" style="margin:2px 0 8px">The app's top bar uses the primary colour on phones that haven't picked their own.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="cp_c1">Primary</label><input id="cp_c1" type="color" data-cp="pub.c1" value="${thHex(P.c1)?esc(P.c1):'#0b4169'}"></div><div><label for="cp_c2">Secondary</label><input id="cp_c2" type="color" data-cp="pub.c2" value="${thHex(P.c2)?esc(P.c2):'#f2b705'}"></div></div>
+    ${can('stream')?'<div class="row" style="margin-top:8px"><button data-a="cpstream">Use the primary colour on the stream graphics</button></div>':''}</div>
+  <div class="card" style="margin-top:12px"><label for="cp_bio" style="margin-top:0">Bio / tagline</label><p class="sm mute" style="margin:0 0 6px">One or two sentences for visitors and new players.</p>
+    <textarea id="cp_bio" data-cp="pub.bio" maxlength="300" rows="3" style="width:100%" placeholder="e.g. Friendly Milton Keynes club with two Saturday sides, juniors and a Sunday social XI. New players always welcome.">${esc(P.bio||'')}</textarea></div>`;
+}
+function cpGrounds(P){
+  const G=cpArr(P.grounds);
+  return G.map((g,i)=>`<div class="card" style="margin-top:12px"><b>${i?'Ground '+(i+1):'Main ground'}</b>
+    <label for="cpg_n${i}">Ground name</label><input id="cpg_n${i}" data-cp="pub.grounds.${i}.n" value="${esc(g.n||'')}" maxlength="60" placeholder="e.g. Main Ground / Pavilion Pitch">
+    <label for="cpg_a${i}">Address</label><input id="cpg_a${i}" data-cp="pub.grounds.${i}.addr" value="${esc(g.addr||'')}" maxlength="160" autocomplete="street-address">
+    <label for="cpg_p${i}">Postcode</label><input id="cpg_p${i}" data-cp="pub.grounds.${i}.post" value="${esc(g.post||'')}" maxlength="9" autocapitalize="characters" style="text-transform:uppercase" placeholder="e.g. MK9 3EP">
+    <label for="cpg_m${i}">Map link <span class="mute" style="font-weight:400">(optional, e.g. Google Maps share link)</span></label><input id="cpg_m${i}" data-cp="pub.grounds.${i}.map" value="${esc(g.map||'')}" inputmode="url" placeholder="https://maps.app.goo.gl/…">
+    <label for="cpg_w${i}">what3words <span class="mute" style="font-weight:400">(optional)</span></label><input id="cpg_w${i}" data-cp="pub.grounds.${i}.w3w" value="${esc(g.w3w?'///'+g.w3w:'')}" autocapitalize="none" placeholder="///index.home.raft">
+    <label>Facilities</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px">${FACS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:4px 0;cursor:pointer"><input type="checkbox" data-cpfac="${i}" value="${k}" ${cpArr(g.fac).includes(k)?'checked':''} style="width:22px;height:22px;flex:none"> ${esc(l)}</label>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label>Pitch surface</label><select data-cp="pub.grounds.${i}.surf"><option value="">Not set</option>${SURF.map(([k,l])=>`<option value="${k}" ${g.surf===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div><label for="cpg_b${i}">Boundary</label><input id="cpg_b${i}" data-cp="pub.grounds.${i}.bnd" value="${esc(g.bnd||'')}" maxlength="40" placeholder="e.g. 55 to 65 m"></div></div>
+    ${i?`<div class="row" style="margin-top:8px"><button data-a="cpdel" data-v="grounds" data-k="${i}" style="min-height:38px">Remove ground</button></div>`:''}</div>`).join('')+
+  `<div class="row" style="margin-top:10px"><button data-a="cpadd" data-v="grounds">+ Another ground</button></div>`;
+}
+function cpContacts(P,V){
+  const sec=V.sec||{},O=cpArr(V.offs);
+  const row=(pre,c,title)=>`<div style="display:grid;grid-template-columns:1fr;gap:0">
+    ${title}
+    <label>Name</label><input data-cp="${pre}.n" value="${esc(c.n||'')}" maxlength="60" autocomplete="off">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label>Email</label><input data-cp="${pre}.e" value="${esc(c.e||'')}" type="email" maxlength="120" autocomplete="off"></div><div><label>Phone</label><input data-cp="${pre}.p" value="${esc(c.p||'')}" type="tel" maxlength="20" autocomplete="off"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:10px 0 0;cursor:pointer"><input type="checkbox" data-cp="${pre}.pub" ${c.pub?'checked':''} style="width:22px;height:22px;flex:none"> Show on the public club page</label>
+    <span class="sm mute">${c.pub?'Public: anyone can see these details.':'Admin-only: only the club owner and Admins can see these details.'}</span></div>`;
+  return `<div class="card" style="margin-top:12px"><b>Club Secretary / primary admin</b><p class="sm mute" style="margin:2px 0 0">Used to verify the club and recover the account. Admin-only unless you tick the box.</p>${row('priv.sec',sec,'')}</div>
+  ${O.map((o,i)=>`<div class="card" style="margin-top:12px">${row('priv.offs.'+i,o,`<label style="margin-top:0">Role</label><select data-cp="priv.offs.${i}.t">${OFFT.map(t=>`<option ${o.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`)}
+    <div class="row" style="margin-top:8px"><button data-a="cpdel" data-v="offs" data-k="${i}" style="min-height:38px">Remove</button></div></div>`).join('')}
+  <div class="row" style="margin-top:10px"><button data-a="cpadd" data-v="offs">+ Add an official (Chair, Fixture Secretary, Safeguarding Officer, Treasurer…)</button></div>
+  <div class="card" style="margin-top:12px"><label for="cp_email" style="margin-top:0">Public contact / joining email</label><p class="sm mute" style="margin:0 0 6px">What visitors and new players see on the club page.</p>
+    <input id="cp_email" data-cp="pub.email" value="${esc(P.email||'')}" type="email" maxlength="120" placeholder="e.g. join@yourclub.co.uk"></div>`;
+}
+function cpAffil(P){
+  const L=P.links||{};
+  return `<div class="card" style="margin-top:12px"><b>Leagues and county</b>
+    <label for="cp_county">County board / governing body</label><input id="cp_county" data-cp="pub.county" value="${esc(P.county||'')}" maxlength="80" placeholder="e.g. Buckinghamshire Cricket Board">
+    <label for="cp_lg">Leagues <span class="mute" style="font-weight:400">(separate with commas)</span></label><input id="cp_lg" data-cp="pub.leaguesTxt" value="${esc(P.leaguesTxt||'')}" maxlength="400" placeholder="e.g. Cherwell Cricket League"></div>
+  <div class="card" style="margin-top:12px"><b>Website and social links</b>${CPLINKS.map(([k,l,ph])=>`<label for="cpl_${k}">${esc(l)}</label><input id="cpl_${k}" data-cp="pub.links.${k}" value="${esc(L[k]||'')}" inputmode="url" autocapitalize="none" placeholder="${esc(ph)}">`).join('')}
+  <p class="sm mute" style="margin:8px 0 0">For Instagram, X and YouTube you can type just @yourclub.</p></div>
+  <div class="card" style="margin-top:12px"><b>Sponsors</b><p class="sm mute" style="margin:4px 0 8px">Sponsor logos, links and offers live on the Sponsors page, which also puts them on the stream.</p>${can('media')?'<a class="btn" href="#sponsors">Open Sponsors</a>':'<span class="sm mute">Needs the "Sponsors, logos and sounds" permission.</span>'}</div>`;
+}
 /* ---------- views ---------- */
 /* ---------- menus: Home + 4 sections, each with a sub-menu ---------- */
 // [view, label, permission or '' (fines: finesSee/finesEdit), short description for the hub tile]
@@ -1228,7 +1487,7 @@ const SECS=[
   {id:'stats',t:'Analytics',ic:'📊',d:'Player insights, comparisons and league analysis',items:[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
-    ['users','Users','users','Approve and manage logins'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
+    ['clubprofile','Club profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
     ['cleardata','Clear test data','clear','Remove test matches']]}];
 const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
@@ -1237,13 +1496,13 @@ function secOf(v){
   if(SECS.some(S=>S.id===v))return v;
   if(/^(past-|fines-|netsum-|m-)/.test(v)||v==='availweek')return 'mc';
   if(/^(player-|analysis-)/.test(v))return 'stats';
-  if(v.startsWith('profile-'))return 'admin';
+  if(v.startsWith('profile-')||v==='clubsetup'||v==='clubprofile')return 'admin';
   const S=SECS.find(S=>S.items.some(it=>it[0]===v));return S?S.id:'';
 }
 // which sub-menu item to highlight
 function subOf(v){
   if(v.startsWith('past-')||v.startsWith('m-'))return 'matches';if(v.startsWith('fines-'))return 'fines';if(v.startsWith('netsum-'))return 'nets';if(v==='availweek')return 'avail';
-  if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';return v;
+  if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';if(v==='clubsetup')return 'clubprofile';return v;
 }
 let NAVST=[],NAVBK=false;   // in-app history for the Back button
 function navTrack(h){if(NAVBK){NAVBK=false;return}if(NAVST[NAVST.length-1]!==h)NAVST.push(h);if(NAVST.length>40)NAVST.shift()}
@@ -1259,7 +1518,7 @@ function nav(){
   const isCur=h=>h==='home'?view==='home':h==='profile'?view==='profile':h===cur;
   let out='<nav>'+(view!=='home'?'<button class="nb" data-a="navback" aria-label="Back">← Back</button>':'')+tabs.map(([h,t])=>`<a href="#${h}" class="${isCur(h)?'cur':''}">${t}</a>`).join('')+'</nav>';
   const S=SECS.find(x=>x.id===cur);
-  if(S&&view!==S.id){const sub=subOf(view);out+='<div class="subnav">'+secItems(S).map(([h,t])=>`<a href="#${h}" class="${sub===h?'cur':''}">${esc(t)}</a>`).join('')+'</div>'}
+  if(S&&view!==S.id&&secItems(S).length){const sub=subOf(view);out+='<div class="subnav">'+secItems(S).map(([h,t])=>`<a href="#${h}" class="${sub===h?'cur':''}">${esc(t)}</a>`).join('')+'</div>'}
   return out;
 }
 function rHub(id){
@@ -1287,7 +1546,7 @@ function render(){
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
-  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
+  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
 const isPast=()=>view.startsWith('past-');
@@ -1330,8 +1589,9 @@ function rHome(){
       ${inPlay?`<div class="big" style="font-size:40px;color:var(--g2)">${esc(m.teams[S.cur.bat].short||tn(S.cur.bat))} ${S.cur.runs}-${S.cur.w} <small style="color:var(--mute)">${ovs(S.cur.lb)} ov</small></div>`:''}
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
-    <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a></div>
-    <p class="sm mute">Version 1.32.1-ai6 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a></div>
+    ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
+    <p class="sm mute">Version 1.32.1-ah10 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -2773,7 +3033,8 @@ function thLum(c){const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),
 function thMix(c,w,p){const h=(x,i)=>parseInt(x.slice(1+i*2,3+i*2),16);return '#'+[0,1,2].map(i=>Math.round(h(c,i)*(1-p)+h(w,i)*p).toString(16).padStart(2,'0')).join('')}
 function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
-  const t=tt||thGet(),R=document.documentElement.style;
+  let t=tt||thGet();const R=document.documentElement.style;
+  if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
   ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme'].forEach(v=>R.removeProperty(v));
   let tc='#0b3b2c';
   if(thHex(t.top)){const L=thLum(t.top)>165;tc=t.top;
@@ -3003,10 +3264,10 @@ function rLogin(){
   <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin-top:12px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:22px;min-height:22px"> Keep me signed in on this device</label>
   <p class="sm mute" style="margin:4px 0 0">Leave unticked on shared or borrowed phones: you'll be signed out when the app is closed.</p>
   <div class="row" style="margin-top:14px;align-items:center"><button class="pri" type="submit">Sign in</button><button type="button" data-a="forgotpw" style="background:none;border:none;text-decoration:underline;color:inherit;padding:8px 4px">Forgot password?</button></div>
-  <details style="margin-top:14px" ${(()=>{try{return sessionStorage.getItem('pcs_su_open')?'open':''}catch(e){return''}})()}><summary style="font-weight:700;cursor:pointer">New here? Create an account</summary>
+  <details style="margin-top:14px" ${(()=>{try{return JOINQ||sessionStorage.getItem('pcs_su_open')?'open':''}catch(e){return''}})()}><summary style="font-weight:700;cursor:pointer">New here? Create an account</summary>
   <p class="sm mute" style="margin:6px 0 0">Use the email and password boxes above, then:</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="lfn">First name</label><input id="lfn" maxlength="40" autocomplete="given-name"></div><div><label for="lln">Last name</label><input id="lln" maxlength="40" autocomplete="family-name"></div></div>
-  <label for="lcode">Club code <span class="mute" style="font-weight:400">(ask your club admin or club WhatsApp)</span></label><input id="lcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. MKCC7KQ2PX9A">
+  <label for="lcode">Club code <span class="mute" style="font-weight:400">(ask your club admin or club WhatsApp)</span></label><input id="lcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. MKCC7KQ2PX9A" value="${esc(JOINQ)}">${JOINQ?'<p class="sm" style="margin:4px 0 0;color:var(--g2);font-weight:700">Your club\'s sign-up code is filled in. Add your email, a password and your name, then tap Create account.</p>':''}
   <p class="sm mute" style="margin:4px 0 0">With your club's code you're in straight away as a player. No code? Leave it empty: next you can ask to join your club or register a new club.</p>
   <div class="row" style="margin-top:10px"><button type="button" data-a="signup">Create account</button></div></details>
   <p id="lmsg" class="sm mute" style="margin-bottom:0"></p></form></div>`;
@@ -3543,6 +3804,10 @@ function netsOvUpdate(){
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&(e.target.dataset.cpcrest||e.target.dataset.regcrest)&&e.target.files&&e.target.files[0]){const reg=!!e.target.dataset.regcrest,f=e.target.files[0];
+    if(f.size>8e6){toast('That image is too big. Use one under 8 MB.');return}
+    crestImg(f).then(u=>{if(reg){const keep=['rname','rshort','rgname','rgpost','remail','rphone'].map(id=>[id,(($('#'+id)||{}).value)||'']);REGCREST=u;render();keep.forEach(([id,v])=>{const x=$('#'+id);if(x)x.value=v})}
+      else{cpCollect();cpStart();CPF.d.pub.crest=u;render()}toast('Crest added'+(reg?'':'. Tap Save club profile to keep it.'))},()=>toast('That image can’t be read here. Try a PNG or SVG.',6000));return}
   if(e.target.dataset&&e.target.dataset.pf){PF.d[e.target.dataset.pf]=e.target.value;if(e.target.tagName==='SELECT'||e.target.type==='date')return}
   if(e.target.dataset&&e.target.dataset.pidshow){const on=e.target.checked,o=Object.assign({},MYPROF||{});if(on)delete o.hid;else o.hid=true;
     profWrite(user.uid,o).then(()=>{toast(on?'Profile ID shown':'Profile ID hidden');render()},()=>{toast('Could not save');render()});return}
@@ -3799,7 +4064,22 @@ document.addEventListener('click',async e=>{
     case 'jcsave':{const c=((($('#jc_code')||{}).value)||'').trim().toUpperCase();if(c&&(c.length<6||!/^[A-Z0-9]+$/.test(c))){toast('Use at least 6 letters or numbers');break}try{const r=await clubCodeSet(c);if(r==='taken'){toast('Another club uses that code. Tap New code.');break}toast(c?'Club code saved':'Club code turned off');render()}catch(x){toast('Not allowed or no connection')}break}
     case 'clubjoin':{const c=((($('#ncode')||{}).value)||'').trim().toUpperCase();const m=$('#nmsg');if(!c){toast('Enter the club code');break}if(await joinByCode(c))clubSwitch(CLUB_ID);else if(m)m.textContent="That code didn't work. Check it with your club admin.";break}
     case 'clubask':{const c=($('#nclub')||{}).value||'';if(!c){toast('Pick your club');break}if(await joinAsk(c))clubSwitch(CLUB_ID);else toast('Not allowed or no connection');break}
-    case 'clubreg':{const m=$('#rmsg');const e=await clubRegister(($('#rname')||{}).value,($('#rshort')||{}).value);if(e){if(m)m.textContent=e;break}clubSwitch(CLUB_ID);break}
+    case 'clubreg':{const m=$('#rmsg'),g=id=>(($(id)||{}).value||'');el.disabled=true;if(m)m.textContent='Registering…';
+      const e=await clubRegister(g('#rname'),g('#rshort'),{crest:REGCREST,gname:g('#rgname'),gpost:g('#rgpost'),email:g('#remail'),phone:g('#rphone')});
+      if(e){el.disabled=false;if(m)m.textContent=e;break}REGCREST='';try{history.replaceState(null,'',location.pathname+location.search+'#clubsetup')}catch(x){}clubSwitch(CLUB_ID);break}
+    case 'cptab':{if(CPF.d)cpCollect();CPF.tab=v;render();window.scrollTo(0,0);break}
+    case 'cpsave':await cpSave(v);break;
+    case 'cpskip':CPF.d=null;location.hash='#clubprofile';break;
+    case 'cpdiscard':CPF.d=null;CPF.tab='ov';render();toast('Changes discarded');break;
+    case 'cpadd':{cpCollect();cpStart();const D=CPF.d;if(v==='grounds')D.pub.grounds.push({fac:[]});else if(v==='teams')D.pub.teams.push({});else if(v==='offs')D.priv.offs.push({t:'Chair'});render();break}
+    case 'cpdel':{cpCollect();const D=CPF.d;if(!D)break;const i=+el.dataset.k,L=v==='offs'?D.priv.offs:D.pub[v];if(Array.isArray(L)&&L[i]){L.splice(i,1);
+      if(v==='grounds')D.pub.teams.forEach(t=>{const g=parseInt(t.g,10);if(g===i)t.g='';else if(g>i)t.g=String(g-1)})}render();break}
+    case 'cpchip':{cpCollect();cpStart();CPF.d.pub.teams.push({n:v,cat:el.dataset.k,g:'0'});render();break}
+    case 'cpcrestdel':{cpCollect();if(CPF.d){delete CPF.d.pub.crest;render()}break}
+    case 'cpstream':{cpCollect();const c=CPF.d&&CPF.d.pub.c1;if(!thHex(c)){toast('Pick a primary colour first');break}try{thPush({stream:true,top:c,bg:'#f3f6f3'});toast('Stream graphics now use '+c)}catch(x){toast('Not allowed or no connection')}break}
+    case 'cidshare':case 'joinshare':{const isJ=a==='joinshare',val=isJ?joinLink(v):v,t=isJ?'Join '+clubName()+' on Pitch Comedians Pavilion. Open this link and tap Create account (club code '+v+'): '+val:clubName()+' club ID on Pitch Comedians Pavilion: '+v;
+      try{if(navigator.share){await navigator.share({title:isJ?'Join '+clubName():'Club ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
+      try{await navigator.clipboard.writeText(isJ?t:v);toast(isJ?'Sign-up link copied':'Club ID copied')}catch(x){toast(isJ?val:'Club ID: '+v,8000)}break}
     case 'clubgo':if(isMaster()&&clubIdOk(v))clubSwitch(v);break;
     case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=Object.assign({},x);delete o.id;o.status=el.dataset.s;try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
     case 'clubmig':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to copy MKCC data';break}el.disabled=true;try{const r=await clubMigrate(k=>{el.textContent='Copying '+k+'…'});toast('Done: '+r.keys+' sections, '+r.users+' users. Club code '+r.code);clubSwitch(DEF_CLUB)}catch(e){el.disabled=false;el.textContent='Copy failed – try again';toast('Copy failed: '+(e&&e.message||e))}break}

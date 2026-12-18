@@ -21,7 +21,7 @@ async def main():
     await A.reload();await A.wait_for_timeout(900)
     t=await A.evaluate("document.body.innerText")
     check('new account sees choose-club screen','Which club are you with?' in t)
-    await A.fill('#rname','Bletchley Town CC');await A.fill('#rshort','btcc');await A.click('[data-a=clubreg]');await A.wait_for_timeout(1200)
+    await A.fill('#rname','Bletchley Town CC');await A.fill('#rshort','btcc');await A.fill('#rgname','Manor Fields');await A.fill('#rgpost','mk22hb');await A.fill('#remail','sec@btcc.org');await A.click('[data-a=clubreg]');await A.wait_for_timeout(1200)
     d=await db()
     check('club registered as pending',d.get('clubIndex',{}).get('btcc',{}).get('status')=='pending' and d['clubIndex']['btcc']['by']=='uN')
     check('creator is owner admin',d['clubs']['btcc']['users']['uN'].get('r')=='admin' and d['clubs']['btcc']['users']['uN'].get('owner'))

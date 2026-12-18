@@ -125,6 +125,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 | `codes/<CODE>` | `{c: clubId}`: finds the club for a sign-up code | one code at a time (no listing) | users-perm holders of that club only |
 | `members/<uid>` | `{c: clubId}`: which club a login belongs to | own | self, only to a club where they already have a `users/<uid>` record |
 | `pids/<pid>` | `{u: uid, c: clubId, at}`: reserves a player's profile id `pc-abc123` across all clubs (since 1.32.1-ah9) | signed-in, one id at a time (no listing) | create if free for yourself, or (users perm) for a login in your club; delete your own |
+| `cids/<cid>` | `{c: clubId, at}`: reserves a club ID `cl-abc123` (also on `clubIndex/<id>.cid`, never changes) (since 1.32.1-ah10) | signed-in, one at a time | create if free, by the club owner or that club's users-perm holders |
 | `settings/master` | Master check | Master | Master |
 
 The club owner (`clubIndex.by`) can manage Admins in their club like the Master can. A suspended club is read-only. Players join by code only while the club is `active`. Links for other clubs carry `?club=<id>` (no parameter = `mkcc`).
@@ -145,6 +146,8 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `locks/<matchId>` | `{uid, name, email, at}`: the one phone allowed to score; stale after 45 min | club users | anyone with `score` (Take over) |
 | `settings/join` | `{code}` club code for self sign-up as Player | users perm | users perm |
 | `profiles/<uid>` | player profile (1.32.1-ah9): `{first, last, dob 'YYYY-MM-DD', gender m/f/o/x, post, prole bat/bowl/ar/wkbat, bat rhb/lhb, bowl none/raf/ram/laf/lam/rob/rlb/lao/law, photo (data URL), pid, hid (true = ID hidden), at, by}` | the player; users perm | the player (approved); users perm. `pid` must be theirs in `pids/` and never changes |
+| `profile/pub` | public club page (1.32.1-ah10): `{bio, c1, c2, crest, grounds[{n, addr, post, map, w3w, fac[], surf, bnd}], teams[{n, s, cat, g}], county, leagues[], email, contacts[] (public copies), links{web, pc, ig, x, yt, fb}, at, by}` | public | club owner; settings or users perm |
+| `profile/priv` | club contacts: `{sec{n, e, p, pub}, offs[{t, n, e, p, pub}], at, by}` | club owner; users perm | club owner; users perm |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 
