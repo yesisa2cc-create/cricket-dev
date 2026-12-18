@@ -21,6 +21,11 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 - New data: `clubs/<club>/profiles/<uid>` and shared `pids/<pid>` `{u, at}`. New Firebase rules for both (complete file in `database.rules.json`); `tests/rulecheck.js` now has 192 checks. Existing paths unchanged.
 - Tests: new `tests/test_profile.py` and `tests/test_profile_stats.py`.
 
+**v1.32.1-ai2 – 18 Dec (Aamir, rules auto-publish)**
+- New GitHub Action `.github/workflows/publish-dev-rules.yml`. When a change to `database.rules.json` is merged into `main`, it checks the rules (`tests/rulecheck.js`), removes the version line, puts in the Master email and publishes to **mkcc-dev**. It can also be run by hand from the Actions tab. It never touches Live.
+- Needs two repository secrets: `FIREBASE_SERVICE_ACCOUNT_DEV` (mkcc-dev key) and `MASTER_EMAIL`.
+- No app or rules change.
+
 **v1.32.1-ai1 – 18 Dec (Aamir, channel safety)**
 - Start nets session has a **Stream these nets to** channel choice. If the phone is on Channel 2 it warns, with a Switch to Channel 1 button.
 - If the chosen channel is already showing an unfinished match or nets, Start nets needs a second tap.
