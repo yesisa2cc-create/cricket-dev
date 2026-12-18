@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai7 – 18 Dec (Aamir, one photo for card and profile)**
+- The career card photo (Admin → Club squad and career cards) and the linked player's profile photo are now one picture. Uploading or removing it in either place does both. The profile shows the card photo first, so a change made on the card shows on the profile straight away. An older profile photo is copied onto the player's card the next time they open their profile, if the card has none. Notes on both screens say the photo can show on the live stream.
+- New `photoOf()`, `cardPhotoSet()`, `profPhotoSync()`, `CARDS_OK`.
+- **Rules change:** new `cards/$member/photo` rule: a player may set or remove the card photo of their own linked squad name only; card photos must be images (`data:image/…`, up to 300 KB). Generated with `tests/gen_rules.py`; `tests/rulecheck.js` has 6 new checks (206 in all).
+- New test `tests/test_one_photo.py`.
+
 **v1.32.1-ai6 – 18 Dec (Aamir, menus and Back button)**
 - New top bar on every page: **← Back**, Home, **Match centre**, **Media**, **Analytics**, **Admin** and Profile, instead of 15 tabs. Each section has its own page of big tiles (`#mc`, `#media`, `#stats`, `#admin`, `rHub()`) and a scrollable sub-menu under the top bar on its pages. Sections and items come from `SECS`; items a role can't use are hidden (Admin disappears for players).
   - Match centre: Start a new match, Score, Scorecard, Match report, All matches, Fixtures, Availability, Fines, Nets, DLS calculator.
