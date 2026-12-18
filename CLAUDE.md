@@ -184,16 +184,25 @@ If two people work at once, merge the latest `main` into your branch and re-run 
 
 ## Release to Live
 
-Any Team member can release. Only one release at a time.
+Any Team member can release. The **Release to Live** button does one release at a time.
 
-1. **Claim it.** In the tracker, add a row `Releasing <version> – <initials>`. If someone else has an open claim, stop and wait.
-2. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first.
-3. **Pick the number.** The next plain number after the latest release tag (`git tag`) and the top of `docs/RELEASE-NOTES.md`, for example `1.33`.
-4. **Release PR on cricket-dev** titled `Release 1.33`: footer `Version 1.33`; rules header `Version 1.33` if the rules changed since the last release; move the Contributor builds entries under `## 1.33` in the changelog; write the plain-language entry in `docs/RELEASE-NOTES.md` (what changed, rules yes/no, which files to upload). Merge it.
-5. **Rules first.** If the rules changed, publish the complete `database.rules.json` to the Live Firebase project by hand: delete the first `/* … */` line and put the Master email in place of `your.email@example.com`. Do this BEFORE the new `index.html`.
-6. **Upload to Live.** Copy `index.html` from `main` to the top level of the `cricket` repo, replacing the old one, plus any new asset files the release notes list. Never `config.js` or `live/index.html`.
-7. **Tag it.** Tag `v1.33` on both repos and make a GitHub Release with the release notes.
-8. **Drive and tracker.** Put the release `index.html` and rules in **Prod** and **RELEASE-HISTORY**, update **Source code → Live**, mark the tracker rows Done and close your claim.
-9. **Check Live** from a phone: the scorer app and the supporters' page (`/cricket/live`).
+1. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first. Say in the tracker that you are releasing (`Releasing <version> – <initials>`).
+2. **Pick the number.** The next plain number after the latest release tag and the top of `docs/RELEASE-NOTES.md`, for example `1.33`.
+3. **Release PR on cricket-dev** titled `Release 1.33 (1.33)`: footer `Version 1.33`; rules header `Version 1.33` if the rules changed since the last release; move the Contributor builds entries under `## 1.33` in the changelog; write the plain-language entry in `docs/RELEASE-NOTES.md` (a heading containing `1.33`, then what changed, rules yes/no, which files to upload); add `"1.33"` at the top of the version options in `.github/workflows/release-to-live.yml`. Merge it once the PR check is green. **Tag release** then tags it `v1.33` by itself.
+4. **Rules first.** If the rules changed, publish the complete `database.rules.json` to the Live Firebase project by hand: delete the first `/* … */` line and put the Master email in place of `your.email@example.com`. Do this BEFORE step 5.
+5. **Press the button.** cricket-dev → Actions → **Release to Live** → Run workflow. Pick the version, your initials and the rules answer, list any extra files the release notes name, tick "checked on Dev", and run. It copies `index.html` (never `config.js` or `live/index.html`) to the `cricket` repo, tags `v1.33` there, makes the GitHub Release and waits until the Live site shows the new version. It refuses if the rules differ from Live's and you said there was no rules change.
+6. **Drive and tracker.** Put the release `index.html` and rules in **Prod** and **RELEASE-HISTORY**, update **Source code → Live**, and mark the tracker rows Done.
+7. **Check Live** from a phone: the scorer app and the supporters' page (`/cricket/live`).
 
-To roll back, re-upload the previous tag's `index.html` (and its rules, if they changed), then tell the Team.
+**Roll back:** run **Release to Live** again and pick the previous version. Republish its rules by hand first if they changed. Then tell the Team.
+
+## Automatic checks (GitHub Actions)
+
+| Workflow | When | What |
+|---|---|---|
+| **PR check** | every PR into `main` | `config.js` and `live/index.html` untouched; title ends with an unused version; footer, rules header and changelog carry it; `tests/rulecheck.js`; every test via `tests/ci_check.py`. Don't merge on a red cross. |
+| **Publish Dev rules** | `database.rules.json` changes on `main` | checks and publishes the rules to mkcc-dev |
+| **Tag release** | `main`'s footer becomes a plain number | tags `v<version>` for the drop-down |
+| **Release to Live** | pressed by hand | copies the chosen version to Live (needs the `LIVE_REPO_TOKEN` secret) |
+
+Every PR title ends with its version in brackets, including docs-only PRs, which still get a changelog entry.
