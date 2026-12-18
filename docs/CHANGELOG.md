@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
 
+**v1.32.1-ah7 – 18 Dec (Ahsan, clubs)**
+- Pavilion can host many clubs. Each club's data lives under `clubs/<clubId>/` (MKCC is `mkcc`); shared `clubIndex/`, `codes/` and `members/` link logins and codes to clubs. App code is unchanged apart from `mkDb` adding the club prefix.
+- Sign-up: enter your club's code to join it as a Player straight away. No code: a new "Which club are you with?" screen lets you enter a code, ask to join a club (its admin approves), or register a new club.
+- New clubs start as "Waiting for approval". The person who registers becomes the club owner and Admin and can manage Admins in their club. Players can join only after the Master approves the club.
+- Users page: club card (name, status). The club code is now per club: New code and Save reset it, and the old code stops working at once. Codes are 12 characters (club short name plus 8 random). A code used by another club can't be saved.
+- Master: list of all clubs with Open, Approve and Suspend, and a one-time "Copy MKCC data into its club space" button. The old top-level copy is kept until deleted in the Firebase console.
+- Overlay and supporters' links for clubs other than MKCC carry `?club=<id>`. Old links still open MKCC.
+- New Firebase rules: everything moves under `clubs/$club`, every check reads that club's own users and roles, suspended clubs are read-only, plus rules for `clubIndex`, `codes` and `members`. `tests/rulecheck.js` now has 152 checks, including cross-club ones.
+- Tests: new `tests/test_clubs.py`; `tests/mockfb.js` stores `clubs/mkcc/...` at the top so older tests keep working (set `localStorage.mockclubs` to turn that off).
+
 **v1.32.1-ah1 – 18 Dec (Ahsan, PR 1)**
 - Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
 - `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).

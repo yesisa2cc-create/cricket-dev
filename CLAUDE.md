@@ -102,6 +102,17 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 
 ## Data model (Firebase Realtime Database)
 
+**Clubs (since 1.32.1-ah7).** Every path in the table below lives under `clubs/<clubId>/` (MKCC is `mkcc`). Code keeps writing `db.doc('matches/'+id)`: `mkDb` adds the club prefix through `CP()`. `'@path'` means an exact path from the top (Master tools only). Shared paths outside the clubs:
+
+| Path | What | Read | Write |
+|---|---|---|---|
+| `clubIndex/<clubId>` | `{name, short, by (owner uid), email, at, status:'pending'|'active'|'suspended'}` | public | create own pending club (one per account); club users-perm holders edit name; only the Master changes `status` |
+| `codes/<CODE>` | `{c: clubId}`: finds the club for a sign-up code | one code at a time (no listing) | users-perm holders of that club only |
+| `members/<uid>` | `{c: clubId}`: which club a login belongs to | own | self, only to a club where they already have a `users/<uid>` record |
+| `settings/master` | Master check | Master | Master |
+
+The club owner (`clubIndex.by`) can manage Admins in their club like the Master can. A suspended club is read-only. Players join by code only while the club is `active`. Links for other clubs carry `?club=<id>` (no parameter = `mkcc`).
+
 | Path | What | Read | Write |
 |---|---|---|---|
 | `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl` | public | approved users |

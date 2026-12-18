@@ -6,7 +6,7 @@ CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
 os.chdir(HERE/'_build')
 PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear']
 mem=[{'id':'m%d'%i,'name':n,'role':'Batter','team':'0'} for i,n in enumerate(['Ali Khan','Ben Ford','Cal Dunn'])]
-base={'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}},
+base={'codes':{'MKCCAB12':{'c':'mkcc'}},'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}},
  'users':{'uA':{'email':'ali@x','r':'player','mid':'m0'},'uB':{'email':'ben@x','r':'player','mid':'m1'}}}
 async def main():
   async with async_playwright() as p:
@@ -42,11 +42,11 @@ async def main():
     print('after 2nd tap live switched',(await db())['live']['current']['matchId']!=mid)
     # signup with code
     C=await ctx.new_page();C.on('pageerror',lambda e:errs.append('C:'+str(e)))
-    await C.goto(U+'#home');await C.evaluate("sessionStorage.setItem('mockuid','uC');sessionStorage.setItem('mockemail','cal@x');sessionStorage.setItem('pcs_su',JSON.stringify({r:'player',code:'MKCCAB12'}))");await C.reload();await C.wait_for_timeout(1000)
+    await C.goto(U+'#home');await C.evaluate("sessionStorage.setItem('mockuid','uC');sessionStorage.setItem('mockemail','cal@x');sessionStorage.setItem('pcs_su',JSON.stringify({code:'MKCCAB12',em:'cal@x'}))");await C.reload();await C.wait_for_timeout(1000)
     print('signup with code ->',(await db())['users'].get('uC'),'| nav',await C.evaluate("[...document.querySelectorAll('nav a')].length"))
     D=await ctx.new_page();D.on('pageerror',lambda e:errs.append('D:'+str(e)))
-    await D.goto(U+'#home');await D.evaluate("sessionStorage.setItem('mockuid','uD');sessionStorage.setItem('mockemail','dan@x');sessionStorage.setItem('pcs_su',JSON.stringify({r:'',code:''}))");await D.reload();await D.wait_for_timeout(1000)
-    print('signup without player ->',(await db())['users'].get('uD'),'| pending screen','Waiting for approval' in await D.evaluate("document.body.innerText"),'| code box',await D.evaluate("!!document.querySelector('#pcode')"))
+    await D.goto(U+'#home');await D.evaluate("sessionStorage.setItem('mockuid','uD');sessionStorage.setItem('mockemail','dan@x');sessionStorage.setItem('pcs_su',JSON.stringify({code:'',em:'dan@x'}))");await D.reload();await D.wait_for_timeout(1000)
+    print('signup without code ->',(await db())['users'].get('uD'),'| choose-club screen','Which club are you with?' in await D.evaluate("document.body.innerText"),'| code box',await D.evaluate("!!document.querySelector('#ncode')"))
     await D.screenshot(path='pending.png',full_page=True)
     # login screen
     await D.evaluate("localStorage.setItem('x','1')")

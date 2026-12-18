@@ -34,14 +34,20 @@ module.exports={canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
   const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false},o);
-  const db={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
+  const db0={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
       captain:{name:'Captain',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true})},
       player:{name:'Player',p:P({score:true,stream:true,finesSee:true})},
       rtreas:{name:'Treasurer',p:P({finesSee:true,finesEdit:true})}},
     users:{uM:{email:MAIL},uA:{email:'a@x',r:'admin'},uC:{email:'c@x',r:'captain'},uP:{email:'p@x',r:'player',mid:'m1'},uT:{email:'t@x',r:'rtreas'},
       uL:{email:'old@x',ok:true},uN:{email:'n@x',req:true},uR:{email:'r@x',r:'removed',ok:false}},
     matches:{x:{a:1},lk:{a:1},old:{a:1}},fines:{f1:{amt:1}},settings:{join:{code:'MKCCAB12'}},locks:{lk:{uid:'uC',at:Date.now()},old:{uid:'uC',at:Date.now()-3*3600e3}}};
-  const A={M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
+  // Multi-club (1.32.1-ah7): the club above is MKCC, stored under clubs/mkcc. Club B (bcc) has its own admin and player.
+  const mk=JSON.parse(JSON.stringify(db0));
+  const bcc={roles:JSON.parse(JSON.stringify(mk.roles)),users:{uBA:{email:'ba@x',r:'admin',owner:true},uBP:{email:'bp@x',r:'player',mid:'b1'}},matches:{bm:{a:1}},fines:{bf:{amt:5}},settings:{join:{code:'BCCCODE99'}},avail:{fx:{b1:{v:'yes'}}},club:{main:{name:'B'}}};
+  const db={settings:{master:true},clubIndex:{mkcc:{name:'Milton Keynes CC',status:'active',by:'uOwner'},bcc:{name:'Bletchley CC',status:'active',by:'uBA'},pend:{name:'Pending CC',status:'pending',by:'uQ'},susp:{name:'Gone CC',status:'suspended',by:'uS'}},
+    codes:{MKCCAB12:{c:'mkcc'},BCCCODE99:{c:'bcc'}},members:{uA:{c:'mkcc'},uBA:{c:'bcc'}},
+    clubs:{mkcc:mk,bcc,pend:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uQ:{email:'q@x',r:'admin',owner:true}},settings:{join:{code:'PENDCODE1'}}},susp:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uS:{email:'s@x',r:'admin',owner:true}}}}};
+  const A={BA:{uid:'uBA',token:{email:'ba@x'}},BP:{uid:'uBP',token:{email:'bp@x'}},Q:{uid:'uQ',token:{email:'q@x'}},S:{uid:'uS',token:{email:'s@x'}},Y:{uid:'uY',token:{email:'y@x'}},M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
   const T=[ // [who, op, path, value, expected]
     ['anon','r','matches',null,true],['anon','w','matches/y',{a:1},false],['anon','r','fines',null,false],
     ['P','w','matches/y',{a:1},true],['T','w','matches/y',{a:1},false],['L','w','matches/y',{a:1},true],['R','w','matches/y',{a:1},false],['N','w','matches/y',{a:1},false],
@@ -65,9 +71,35 @@ if(require.main===module){
     ['N','w','users/uN',{email:'n@x',r:'player',code:'MKCCAB12'},true],['R','w','users/uR',{email:'r@x',r:'player',code:'MKCCAB12'},false],['X','w','users/uX',{email:'x@x',r:'player',code:'MKCCAB12',mid:'m1'},false],
     ['P','r','settings/join',null,false],['A','r','settings/join',null,true],['A','w','settings/join',{code:'NEWCODE1'},true],['C','w','settings/join',{code:'NEWCODE1'},false],
   ];
-  let bad=0;for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  const CPx=p=>p==='settings/master'?p:'clubs/mkcc/'+p;
+  for(const t of T)t[2]=CPx(t[2]);
+  const X=[ // cross-club, club index, codes and members (paths are exact)
+    ['BA','r','clubs/mkcc/users',null,false],['BA','r','clubs/mkcc/fines',null,false],['BA','r','clubs/mkcc/avail',null,false],['BA','r','clubs/mkcc/settings/join',null,false],['BA','r','clubs/mkcc/roles',null,false],
+    ['BA','w','clubs/mkcc/matches/z',{a:1},false],['BA','w','clubs/mkcc/fines/f9',{amt:1},false],['BA','w','clubs/mkcc/users/uP',{email:'p@x',r:'admin'},false],['BA','w','clubs/mkcc/roles/player',{name:'P',p:P({users:true})},false],['BA','w','clubs/mkcc/settings/join',{code:'HACKED123'},false],
+    ['BP','w','clubs/mkcc/avail/fx1/m1',{v:'yes'},false],['A','r','clubs/bcc/users',null,false],['A','r','clubs/bcc/fines',null,false],['A','w','clubs/bcc/matches/z',{a:1},false],['P','w','clubs/bcc/matches/z',{a:1},false],
+    ['BA','r','clubs/bcc/users',null,true],['BA','w','clubs/bcc/fines/f9',{amt:1},true],['BP','w','clubs/bcc/matches/z',{a:1},true],['BP','r','clubs/bcc/fines',null,true],['anon','r','clubs/bcc/matches',null,true],['anon','r','clubs/bcc/fines',null,false],
+    ['M','r','clubs/bcc/users',null,true],['M','w','clubs/bcc/fines/f9',{amt:1},true],['anon','r','clubs',null,false],['A','r','clubs',null,false],
+    // owner of a club can give admin; another club's admin can't
+    ['BA','w','clubs/bcc/users/uBP',{email:'bp@x',r:'admin',mid:'b1'},true],['BA','w','clubs/bcc/roles/admin',{name:'Boss',p:P({users:true})},true],['A','w','clubs/mkcc/users/uOwner',{email:'o@x',r:'player'},true],
+    // joining: code of the right club only, active clubs only
+    ['Y','w','clubs/bcc/users/uY',{email:'y@x',r:'player',code:'BCCCODE99'},true],['Y','w','clubs/bcc/users/uY',{email:'y@x',r:'player',code:'MKCCAB12'},false],['Y','w','clubs/mkcc/users/uY',{email:'y@x',r:'player',code:'BCCCODE99'},false],
+    ['Y','w','clubs/pend/users/uY',{email:'y@x',r:'player',code:'PENDCODE1'},false],['Y','w','clubs/pend/users/uY',{email:'y@x',req:true},false],['Y','w','clubs/bcc/users/uY',{email:'y@x',req:true},true],
+    ['Y','w','members/uY',{c:'bcc'},false],['Y','w','members/uX',{c:'mkcc'},false],['A','w','members/uA',{c:'bcc'},false],['A','w','members/uA',{c:'mkcc'},true],['A','w','members/uA',null,true],['A','r','members/uA',null,true],['A','r','members/uBA',null,false],['anon','r','members',null,false],
+    // codes: lookup one, never list; only that club's user managers can set or remove
+    ['anon','r','codes/MKCCAB12',null,true],['anon','r','codes',null,false],['A','w','codes/NEWMKCC99',{c:'mkcc'},true],['A','w','codes/NEWMKCC99',{c:'bcc'},false],['BA','w','codes/MKCCAB12',null,false],['BA','w','codes/MKCCAB12',{c:'bcc'},false],['A','w','codes/MKCCAB12',null,true],['C','w','codes/NEWMKCC99',{c:'mkcc'},false],['A','w','codes/bad.code',{c:'mkcc'},false],['A','w','codes/SHORT',{c:'mkcc'},false],
+    // registering a club: pending, own name on it, one club per account; nobody but the Master approves
+    ['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY'},true],['Y','w','clubIndex/newcc',{name:'New CC',status:'active',by:'uY'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uZ'},false],['A','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uA'},false],['Y','w','clubIndex/Bad_Id',{name:'New CC',status:'pending',by:'uY'},false],['Y','w','clubIndex/bcc',{name:'Mine',status:'pending',by:'uY'},false],
+    ['Q','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},false],['Q','w','clubIndex/pend',{name:'Pending Cricket Club',status:'pending',by:'uQ'},true],['BA','w','clubIndex/mkcc',{name:'MKCC',status:'suspended',by:'uOwner'},false],['M','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},true],['anon','r','clubIndex',null,true],
+    // pending club owner can set the club up; suspended club is frozen
+    ['Q','w','clubs/pend/matches/z',{a:1},true],['S','w','clubs/susp/matches/z',{a:1},false],['S','r','clubs/susp/users',null,false],
+  ];
+  const db3=JSON.parse(JSON.stringify(db));db3.clubIndex.newcc={name:'New CC',status:'pending',by:'uY'};
+  const Y3=[['Y','w','clubs/newcc/roles',{player:{name:'P',p:P({})}},true],['Y','w','clubs/newcc/users/uY',{email:'y@x',r:'admin',owner:true},true],['BA','w','clubs/newcc/users/uBA',{email:'ba@x',r:'admin'},false],['Y','w','clubs/newcc/club/main',{name:'New CC'},true],['Y','w','clubs/bcc/roles',{x:{name:'X',p:P({})}},false]];
+  let bad=0;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  for(const x of X)T.push(x);
+  for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
-  const db2=JSON.parse(JSON.stringify(db));db2.roles.admin.p.clear=false;
-  const g=canWrite(db2,A.A,'roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+1,'checks,',bad,'failed');process.exit(bad?1:0)
+  const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
+  const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
+  console.log(T.length+Y3.length+1,'checks,',bad,'failed');process.exit(bad?1:0)
 }
