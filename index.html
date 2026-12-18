@@ -471,7 +471,7 @@ function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','
 
 /* ---------- views ---------- */
 function nav(){
-  if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
+  if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · ${ENVTAG()} CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
   const L=[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['analysis','Analysis'],['club','Club'],['stream','Stream']];
   return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h?'cur':''}">${t}</a>`).join('')+'</nav>';
 }
@@ -532,7 +532,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · <a href="#club">Club squad</a> · <a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.27.3 · Signed in as ${esc(user&&user.email||'')} (${isMaster()?'club admin':'scorer'}) · ${isMaster()?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.27.4 · Signed in as ${esc(user&&user.email||'')} (${isMaster()?'club admin':'scorer'}) · ${isMaster()?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -704,7 +704,7 @@ function rNew(){
   <div class="grid2" style="margin-top:14px">${teamFields('a','Home team')}${teamFields('b','Away team')}</div>
   <div class="card" style="margin-top:14px"><div class="grid2"><div><label for="tw">Toss won by</label><select id="tw"><option value="0">Home team</option><option value="1">Away team</option></select></div>
   <div><label for="te">Elected to</label><select id="te"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></div></div>
-  <label for="lch">Live channel (which stream link shows this match)</label><select id="lch"><option value="1" ${myCh===1?'selected':''}>${chName(1)}</option><option value="2" ${myCh===2?'selected':''}>${chName(2)}</option></select>
+  ${chStatusCard()}<label for="lch">Live channel (which stream link shows this match)</label><select id="lch"><option value="1" ${myCh===1?'selected':''}>${chName(1)}</option><option value="2" ${myCh===2?'selected':''}>${chName(2)}</option></select>
   <label for="nyt">YouTube link for supporters (optional; you can add or change it later on the Score screen)</label><input id="nyt" placeholder="Paste the stream link from YouTube Share">
   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="savesq" type="checkbox" checked style="width:22px;min-height:22px"> Save both squads for next time</label>
   <div class="row" style="margin-top:14px"><button class="pri" type="submit">Start match</button><a class="btn" href="#home">Cancel</a></div></div></form></div>`;
@@ -2011,7 +2011,7 @@ function ovBuild(){
 }
 function rStream(){
   const ck=(id,on,t)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="${id}" data-st="1" type="checkbox" ${on?'checked':''} style="width:22px;min-height:22px;flex:none"><span>${t}</span></label>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band"><div class="grid2">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band">${chBanner()}${chStatusCard()}<div class="grid2">
   <div class="card"><h2>Commentary</h2>
   <label for="st_mode">Commentators</label><select id="st_mode" data-st="1"><option value="R">Both, at random (two-person box)</option><option value="A">Australian commentator only</option><option value="B">Indian commentator only</option></select>
   ${ck('st_fu',stCfg.fu,'Second commentator adds a quick reaction after big moments')}
@@ -2411,7 +2411,7 @@ function ovEvent(f){
   if(f.type==='W'&&f.how!=='retired hurt')setTimeout(()=>dcardShow(f),3800);
   if(f.ie){if(f.res)ovBoard(false);else{ibShown.add(f.inn);ovBoard(true,'ibreak',30000)}}
 }
-function ovUpdate(){
+function ovUpdate(){ovTag();
   if(view!=='overlay'||!ovBuilt)return;
   if(netsOn()){netsOvUpdate();return}
   netsSeen=-1;bdTheme();
@@ -2502,12 +2502,29 @@ function netsPicker(){
   ${pool.length?`<p class="sm mute" style="margin:12px 0 6px">Or tap a club member (anyone who has already batted is at the end):</p>
   <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${pool.sort((a,b)=>done.has(a.name.toLowerCase())-done.has(b.name.toLowerCase())).map(m=>`<button type="button" data-a="ntbat" data-v="${esc(m.name)}" style="min-height:44px;${done.has(m.name.toLowerCase())?'opacity:.55':''}">${esc(m.name)}</button>`).join('')}</div>`:''}</div>`;
 }
+const LIVEALL={1:null,2:null};let liveAllOn=false,NTWARN='',OVTAG=null;
+const ENVTAG=()=>(window.APP_ENV==='dev'||/cricket-dev/i.test(location.pathname))?'DEV':'LIVE';
+function liveAllSub(){if(liveAllOn||!db||OVQ)return;liveAllOn=true;[[1,'live/current'],[2,'live/ch2']].forEach(([c,p])=>db.doc(p).onSnapshot(s=>{LIVEALL[c]=s.exists?(s.data()||{}):{};chRefresh()},()=>{}))}
+function chRefresh(){document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
+function ntBusyHtml(){const busy=chBusy(myCh);return busy?`<div class="card" style="border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin-bottom:12px">⚠️ <b>${esc(chName(myCh))} is showing ${busy}.</b> Starting nets takes over that stream.</div>`:''}
+function chShows(c){const L=LIVEALL[c];if(!L)return 'checking…';if(L.mode==='nets')return 'a NETS session';
+  if(L.matchId){const m=(typeof matches!=='undefined'&&matches.find(x=>x.id===L.matchId))||(match&&match.id===L.matchId?match:null);if(!m)return 'an older match';let done=false;try{done=!!compute(norm(JSON.parse(JSON.stringify(m)))).done}catch(e){}return esc((m.teams||[]).map(t=>t.name).join(' v ')||'a match')+(done?' (finished)':' (in progress)')}
+  return 'nothing yet'}
+function chBusy(c){const L=LIVEALL[c];if(!L)return '';if(L.mode==='nets')return 'a nets session';if(L.matchId){const m=(typeof matches!=='undefined'&&matches.find(x=>x.id===L.matchId));if(m){let done=true;try{done=!!compute(norm(JSON.parse(JSON.stringify(m)))).done}catch(e){}if(!done&&Date.now()-(m.created||0)<12*3600e3)return esc((m.teams||[]).map(t=>t.name).join(' v '))}}return ''}
+function chBanner(extra){const c=myCh,col=c===1?'#1e8e3e':'#2a78d6';return `<div class="card" style="border:3px solid ${col};margin-bottom:12px"><div style="font-size:19px;font-weight:900;color:${col}">📡 THIS PHONE STREAMS TO: ${ENVTAG()} · ${esc(chName(c)).toUpperCase()}</div><div class="sm" style="margin-top:4px">The PRISM web widget must have the <b>${ENVTAG()==='DEV'?'Dev':'Live'} ${esc(chName(c))}</b> link (${c===2?'it ends in <b>ch=2</b>':'<b>no</b> ch=2 in it'}). When the widget loads it shows a tag "${ENVTAG()} · CH${c}" for 12 seconds; check it matches.</div>${extra||''}</div>`}
+function chStatusInner(){return `<b>Right now the ${ENVTAG()==='DEV'?'Dev':'Live'} overlay links are showing</b><div style="margin-top:6px">${esc(chName(1))}: <b>${chShows(1)}</b><br>${esc(chName(2))}: <b>${chShows(2)}</b></div>`}
+function chStatusCard(){return `<div class="card chstat" style="margin-bottom:12px">${chStatusInner()}</div>`}
+function ovTag(){if(!OVQ)return;try{const t=`${ENVTAG()} · CH${OVCH} · `+(live&&live.mode==='nets'?'NETS':match&&match.teams?(match.teams.map(x=>x.short||x.name).join(' v ')):'waiting');
+  if(OVTAG===false)return;if(!OVTAG){OVTAG=document.createElement('div');OVTAG.style.cssText='position:fixed;top:10px;left:10px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:800 22px/1.2 sans-serif;padding:8px 14px;border-radius:10px;border:2px solid '+(ENVTAG()==='DEV'?'#e53935':'#43a047');document.body.appendChild(OVTAG);const iv=setInterval(ovTag,700);setTimeout(()=>{clearInterval(iv);try{OVTAG.remove()}catch(e){}OVTAG=false},12000)}OVTAG.textContent=t}catch(e){}}
 function rNets(){
   if(!user){rLogin();return}
   setTimeout(netsTicker,0);
   const hd=head(`<h1 style="color:var(--topt,#fff)">Nets session</h1><p style="color:var(--topm,#cfe3d8);margin:0">One batter at a time. Separate from matches, so nothing else changes.</p>`);
   if(!NETS||NETS.ended){
-    app.innerHTML=hd+`<div class="band"><div class="card"><label for="nt_title">Session name</label><input id="nt_title" value="Nets · ${esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}">
+    app.innerHTML=hd+`<div class="band">${chBanner(myCh===2?'<div style="margin-top:8px;padding:8px;border-radius:8px;background:#fff6e5;color:#5a3a00"><b>⚠️ This phone is on Channel 2.</b> If PRISM has the Channel 1 link, these nets will not show on the stream.<div class="row" style="margin-top:6px"><button data-a="chswitch" data-v="1">Switch this phone to Channel 1</button></div></div>':'')}${chStatusCard()}
+    <div id="ntbusy">${ntBusyHtml()}</div>
+    <div class="card"><label for="nt_ch">Stream these nets to</label><select id="nt_ch" data-ntch="1"><option value="1" ${myCh===1?'selected':''}>${esc(chName(1))}</option><option value="2" ${myCh===2?'selected':''}>${esc(chName(2))}</option></select>
+    <label for="nt_title">Session name</label><input id="nt_title" value="Nets · ${esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}">
     <label for="nt_mins">Minutes per batter (optional)</label><input id="nt_mins" type="number" min="0" max="120" placeholder="e.g. 15, or leave blank for no timer">
     <div class="row" style="margin-top:12px"><button class="pri" data-a="ntstart">Start nets session</button><a class="btn" href="#home">Cancel</a></div>
     <p class="sm mute">The stream overlay switches to nets as soon as you start. Starting a new match or tapping Make live switches it back.</p></div>
@@ -2515,7 +2532,7 @@ function rNets(){
     if(!NETLIST)db.list('nets',a=>{NETLIST=a.filter(n=>n.created).sort((x,y)=>y.created-x.created).slice(0,30);if(view==='nets')render()});return}
   const R=netsCompute(NETS),c=R.cur;
   const dots=(c?c.balls:[]).slice(-6).map(s=>`<span class="${s==='4'?'c4':s==='6'?'c6':s==='W'?'cW':''}" style="display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:17px;margin:2px;font-weight:700;background:${s==='4'?'var(--g2)':s==='6'?'#2e86de':s==='W'?'var(--red)':'light-dark(#e3e8e5,#2a3530)'};color:${/[46W]/.test(s)?'#fff':'inherit'}">${s}</span>`).join('');
-  app.innerHTML=hd+`<div class="band">
+  app.innerHTML=hd+`<div class="band">${chBanner()}
   <div class="card"><div class="row" style="justify-content:space-between"><b>${esc(NETS.title||'Nets')}</b><span class="sm mute">${R.bats.length} batter${R.bats.length===1?'':'s'} · ${R.balls} balls</span></div>
   ${c?`<div style="margin-top:10px"><div class="sm mute">BATTING</div><div style="font-size:26px;font-weight:800">${esc(c.name)}</div>
   <div class="big" style="font-size:44px;color:var(--g2)">${c.r} <small style="color:var(--mute);font-size:22px">(${c.b})</small></div><div class="sm mute">${c.f4} fours · ${c.f6} sixes · <b style="color:${c.outs?'var(--red)':'inherit'}">${c.outs} out${c.outs===1?'':'s'}</b></div><div style="margin-top:6px">${dots}</div>
@@ -2586,6 +2603,7 @@ function netsOvUpdate(){
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.ntch){chSet(+t.value);location.reload();return}
   if(t.dataset.up&&t.files&&t.files[0]){saveClip(t.dataset.up,t.files[0],studioWho,t.dataset.x==='1');t.value=''}
   if(t.dataset.fill)fillTeam(t.dataset.fill,t.value);
   if(t.dataset.cm){const m=CLUB.members[+t.dataset.i];if(m){const k=t.dataset.cm,v=t.value.trim();if(k==='name'&&!v){t.value=m.name}else{m[k]=v;clubSave()}}}
@@ -2706,7 +2724,8 @@ document.addEventListener('click',async e=>{
     case 'pcback':await setLive({pcMode:'score'});pcStop();break;
     case 'pcadopt':{const d=PC.data,ci=d&&d.inns&&d.inns[d.cur];if(!ci)break;push({k:'setinn',runs:ci.runs,wkts:ci.wkts,lb:ballsOf(ci.overs),t:now});await setLive({pcMode:'score'});pcStop();toast('Innings total copied from Play-Cricket');break}
     case 'pcworker':{const u=($('#pc_worker').value||'').trim();if(u&&!/^https:\/\//.test(u)){toast('The address should start with https://');break}try{await db.doc('settings/pc').set({worker:u});PC.cfg.worker=u;toast('Saved')}catch(x){toast('Could not save')}break}
-    case 'ntstart':{const id='n'+Date.now().toString(36);NETS={id,title:($('#nt_title').value||'').trim()||'Nets',created:Date.now(),mins:Math.max(0,Math.min(120,parseInt($('#nt_mins').value,10)||0)),ev:[]};netsPick=false;
+    case 'ntstart':{{const b=chBusy(myCh),k=myCh+':'+b;if(b&&NTWARN!==k){NTWARN=k;el.textContent='Tap again to take over '+chName(myCh);toast(chName(myCh)+' is showing '+b.replace(/<[^>]+>/g,'')+'. Tap again to take over.');setTimeout(()=>{NTWARN=''},8000);break}NTWARN=''}
+      const id='n'+Date.now().toString(36);NETS={id,title:($('#nt_title').value||'').trim()||'Nets',created:Date.now(),mins:Math.max(0,Math.min(120,parseInt($('#nt_mins').value,10)||0)),ev:[]};netsPick=false;
       try{await db.doc('nets/'+id).set(NETS);netsSubTo(id);await setLive({mode:'nets',netsId:id})}catch(e){toast('Could not start the session: '+(e&&(e.code||e.message)||e),8000)}render();break}
     case 'ntball':netsPush({k:'ball',r:+v});break;
     case 'ntcopy':{const N=(NETS&&NETS.id===v)?NETS:NETSUM[v];if(!N)break;try{await navigator.clipboard.writeText(netsText(N));toast('Copied. Paste it into WhatsApp')}catch(e){toast('Could not copy')}break}
@@ -2839,6 +2858,7 @@ function mkDb(rt){
   firebase.initializeApp(cfg);
   db=mkDb(firebase.database());
   if(WQ){wBoot();return}
+  if(!OVQ)liveAllSub();
   const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
   if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(role==='master'||role==='scorer'){privSub();pcMaybe()}}render()});else authReady=true;
   db.doc(LP()).onSnapshot(s=>{
