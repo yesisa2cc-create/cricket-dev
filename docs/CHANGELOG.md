@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
 
+**v1.32.1-ai1 – 18 Dec (Aamir, channel safety)**
+- Start nets session has a **Stream these nets to** channel choice. If the phone is on Channel 2 it warns, with a Switch to Channel 1 button.
+- If the chosen channel is already showing an unfinished match or nets, Start nets needs a second tap.
+- A **📡 THIS PHONE STREAMS TO: LIVE/DEV · CHANNEL n** banner on the nets start and running screens and on the Stream page. The scoring header shows the environment as well as the channel.
+- A **"Right now the overlay links are showing…"** box (both channels) on the nets start screen, the New match form and the Stream page. It updates in place without redrawing the form.
+- The overlay shows a tag for 12 seconds when it loads, e.g. **DEV · CH1 · NETS**, so PRISM's preview can be checked before going live.
+- Why: on 17 Dec the nets went to Channel 2 while PRISM showed Channel 1, so the stream showed an old match.
+- No rules change. New test: `tests/test_channel_safety.py`.
+
 **v1.32.1-ah7 – 18 Dec (Ahsan, clubs)**
 - Pavilion can host many clubs. Each club's data lives under `clubs/<clubId>/` (MKCC is `mkcc`); shared `clubIndex/`, `codes/` and `members/` link logins and codes to clubs. App code is unchanged apart from `mkDb` adding the club prefix.
 - Sign-up: enter your club's code to join it as a Player straight away. No code: a new "Which club are you with?" screen lets you enter a code, ask to join a club (its admin approves), or register a new club.
