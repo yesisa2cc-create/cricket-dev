@@ -27,7 +27,7 @@ Claude reads `CLAUDE.md` automatically in Claude Code. In other tools, attach or
 
 A good request looks like this:
 
-> Read CLAUDE.md. On branch feature/wagon-wheel, add a wagon wheel to the player insights page using the shot direction we already store (if we don't, tell me first). Keep to the existing patterns, add a line under Unreleased in the changelog (don't change the version), write tests/test_wagon_wheel.py, run tests/run_all.sh and show me the screenshots.
+> Read CLAUDE.md. On branch feature/wagon-wheel, add a wagon wheel to the player insights page using the shot direction we already store (if we don't, tell me first). Keep to the existing patterns, give it the next contributor version number and add a changelog entry under it, write tests/test_wagon_wheel.py, run tests/run_all.sh and show me the screenshots.
 
 Ask Claude to:
 
@@ -43,14 +43,14 @@ Check its work. Read the diff, run the tests yourself, and try it on your phone 
 2. **Follow the patterns** in `CLAUDE.md`: hash routes, `rXxx()` render functions, `data-a` buttons with a `case` in the click handler, events through `push()`.
 3. **Don't break old data.** Matches already saved must still open, score and show in highlights and insights. New fields must be optional.
 4. **Check the three modes** if you touch shared code: the normal app, `?ov=1` (overlay) and `?watch=1` (supporters).
-5. **Changelog:** add one line under **Unreleased** in `docs/CHANGELOG.md`. Don't change the version number.
+5. **Version numbers (every PR gets one).** Aamir's releases use plain numbers (`1.33`, `1.33.1`); nobody else uses plain numbers. A contributor's PR uses the plain version it is built on, plus their initials and a running count: `1.32.1-ah1`, `1.32.1-ah2` (Ahsan); another contributor uses their own initials. Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry.
 6. **Test:** `bash tests/run_all.sh`. Every test's last line must be `[]`. Add a test for your feature.
 7. **Commit and push**, then open a pull request into `main`.
 
 ### Pull request checklist
 
 - [ ] What changed, in plain words
-- [ ] Line added under Unreleased in the changelog (version number untouched)
+- [ ] Version number set (`<base>-<initials><count>`, next unused) in the footer, the rules header if the rules changed, and the changelog
 - [ ] Tests pass; new test added
 - [ ] Screenshots attached (phone width)
 - [ ] Firebase rules change? If yes, the complete new `database.rules.json` is in the PR
@@ -65,12 +65,12 @@ Check its work. Read the diff, run the tests yourself, and try it on your phone 
    - publish the same rules on the Live Firebase project (if they changed), with the master email in all five places
    - upload **only** `index.html` (plus any new asset files) to the top level of the `cricket` repo
    - never copy `config.js`, and never upload into the `live/` folder by mistake
-5. Set the version: footer `Version 1.xx`. Move the Unreleased lines under the new version in `CHANGELOG.md`, and add a plain entry, including the Install line, to `RELEASE-NOTES.md`.
+5. Set the version: the next plain number, in the footer `Version 1.xx` and (if the rules changed) the first line of `database.rules.json`. Move the Contributor builds entries under the new version in `CHANGELOG.md`, and add a plain entry, including the Install line, to `RELEASE-NOTES.md`.
 6. Tag it: GitHub → Releases → Draft a new release → tag `v1.xx`, paste the release notes. Rolling back means re-uploading the `index.html` from the previous tag.
 
 ## 6. Firebase rules
 
-`database.rules.json` in this repo is the current complete set, with the master email shown as `your.email@example.com` in five places. Aamir swaps in the real email when publishing. Rules go in **before** the `index.html` that needs them, otherwise pages get stuck loading ("permission denied"). A missing read rule is the most common cause of a blank or stuck page.
+`database.rules.json` in this repo is the current complete set, with the master email shown as `your.email@example.com` in five places. Aamir swaps in the real email when publishing. The first line, `/* ... Version ... */`, says which version last changed the rules; Firebase accepts it as a comment, so paste the whole file. Rules go in **before** the `index.html` that needs them, otherwise pages get stuck loading ("permission denied"). A missing read rule is the most common cause of a blank or stuck page.
 
 ## 7. Branch protection (one-off, Aamir)
 

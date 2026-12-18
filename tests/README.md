@@ -20,7 +20,7 @@ bash tests/run_all.sh
 | test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
 | test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, club code sign-up, icon per address |
 
-**Rules checker:** `node tests/rulecheck.js database.rules.json` runs 81 allowed/blocked checks against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json`.
+**Rules checker:** `node tests/rulecheck.js database.rules.json` runs 81 allowed/blocked checks against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json 1.32.1-ah1` (the last argument is the version written into the file's first line).
 
 Each test prints its checks. The last line is the list of page errors and must be `[]`. Screenshots are saved in `_build/`.
 

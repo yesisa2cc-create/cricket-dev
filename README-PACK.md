@@ -7,7 +7,7 @@ This pack goes in the **cricket-dev** repo, at the top level next to `index.html
 | `CLAUDE.md` | Read first. The rules, the code map, the data model, and how to work. Claude Code reads it automatically. |
 | `docs/DEVELOPER-GUIDE.md` | Setup, using Claude, pull request checklist, release and rollback steps |
 | `docs/RELEASE-NOTES.md` | Every version in plain words, and what each one needs installing |
-| `docs/CHANGELOG.md` | Every version, technical detail. New work goes under **Unreleased** |
+| `docs/CHANGELOG.md` | Every version, technical detail. New work goes under **Contributor builds**, with its own version number |
 | `database.rules.json` | The current complete Firebase rules (master email shown as `your.email@example.com`) |
 | `tests/` | Browser tests on a fake database (`bash tests/run_all.sh`), plus a rules checker (`node tests/rulecheck.js database.rules.json`) |
 

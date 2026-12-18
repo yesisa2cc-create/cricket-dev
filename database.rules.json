@@ -1,3 +1,4 @@
+/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ah1 */
 {
   "rules": {
     ".read": false,

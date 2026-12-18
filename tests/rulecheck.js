@@ -1,7 +1,8 @@
 // Minimal Realtime Database rules evaluator for the expressions our rules use.
 // Usage: node rulecheck.js rules.json
 const fs=require('fs');
-const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8')).rules;
+// The file starts with a /* Version ... */ comment (Firebase accepts comments); strip it before JSON.parse.
+const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
 class Snap{constructor(v){this.v=v===undefined?null:v}
   child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
   val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}}

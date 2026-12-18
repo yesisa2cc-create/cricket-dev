@@ -36,7 +36,7 @@ The Dev site shows a red "DEV – test environment" strip and "[DEV]" in the tab
 4. **Don't fetch real company logos or photos** from the web. Sponsors and clubs upload their own.
 5. **Never put the YouTube stream key, the master login or any password** in code, docs, commits or chat.
 6. **Firebase rules:** if a change needs a rules change, give Aamir the **complete** rules file (`database.rules.json`), not just the new line. Rules go in BEFORE the new `index.html`.
-7. **Don't change the version number.** Add a line under **Unreleased** in `docs/CHANGELOG.md` (what changed, your name, PR number). Aamir sets the version (footer label `Version 1.xx`), moves the Unreleased lines under it, writes the plain-language entry in `docs/RELEASE-NOTES.md` and tags the release in GitHub.
+7. **Version numbers (every PR gets one).** Aamir's releases use plain numbers (`1.33`, `1.33.1`); nobody else uses plain numbers. A contributor's PR uses the plain version it is built on, plus their initials and a running count: `1.32.1-ah1`, `1.32.1-ah2` (Ahsan); another contributor uses their own initials. Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry. When releasing, Aamir gives the release the next plain number (footer and rules header), moves the contributor entries under it, writes the plain-language entry in `docs/RELEASE-NOTES.md` and tags the release in GitHub.
 8. **Keep it one file.** All HTML, CSS and JS live in `index.html`. No build step, no frameworks, no npm packages in the app. Firebase compat SDK 10.12.2 comes from gstatic.
 9. **Test with the mock database** (`tests/`) before opening a pull request. Never test against Live.
 10. **Don't change existing Firebase paths or data shapes** without a migration plan. Real match data depends on them. Add new fields alongside instead.
@@ -141,7 +141,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 ## Versions and releases
 
 - **GitHub `main` on cricket-dev is the master copy.** Always start from the latest `main` (`git pull`), never from an old download.
-- **Numbering:** only Aamir (or the Claude he works with) numbers versions, at release time, so two developers never both claim "1.33".
+- **Numbering:** plain numbers (`1.33`) belong to Aamir's releases only. Contributor PRs are numbered `<plain base>-<initials><count>`, for example `1.32.1-ah3`, so Aamir's and each contributor's builds never share a number. The count restarts at 1 when the plain base changes. The rules file header shows the version in which the rules last changed.
 - **Each Live release gets a tag** (`v1.27.3`, `v1.33` and so on) on cricket-dev and on the Live repo. To roll back, re-upload that tag's `index.html`, plus the rules if they changed.
 - **Current:** Live 1.27.3, Dev 1.32.1. See the table at the top of `docs/RELEASE-NOTES.md`.
 
@@ -149,7 +149,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 
 1. You have access to **cricket-dev only**. Make a branch: `feature/<short-name>` or `fix/<short-name>`.
 2. Keep each PR to one feature or fix. Say in the description what changed, how you tested it, and whether rules change.
-3. Add your line under Unreleased in `docs/CHANGELOG.md` (don't touch the version number).
+3. Give the PR the next contributor number (see rule 7), set it in the `index.html` footer and, if the rules change, the `database.rules.json` header, and add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`.
 4. Aamir merges to `main`, and the Dev site updates in about a minute (GitHub can cache up to 10 minutes).
 5. Aamir approves on Dev, then releases to Live himself.
 
