@@ -1,0 +1,64 @@
+# Publishes database.rules.json to the mkcc-dev Firebase project.
+# Runs when a change to database.rules.json lands on main, or when Aamir presses
+# "Run workflow" (Actions tab). It never touches Live.
+#
+# One-off setup (repository Settings -> Secrets and variables -> Actions):
+#   FIREBASE_SERVICE_ACCOUNT_DEV  the whole JSON key file for mkcc-dev
+#                                 (Firebase console -> Project settings -> Service accounts
+#                                  -> Generate new private key)
+#   MASTER_EMAIL                  the Master login email (replaces your.email@example.com)
+name: Publish Dev database rules
+
+on:
+  push:
+    branches: [main]
+    paths: [database.rules.json]
+  workflow_dispatch:
+
+concurrency: dev-rules
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the rules first (tests/rulecheck.js)
+        run: node tests/rulecheck.js database.rules.json
+
+      - name: Prepare rules for mkcc-dev
+        env:
+          MASTER_EMAIL: ${{ secrets.MASTER_EMAIL }}
+        run: |
+          test -n "$MASTER_EMAIL" || { echo "::error::MASTER_EMAIL secret is missing"; exit 1; }
+          mkdir -p .deploy
+          node -e '
+            const fs = require("fs");
+            let t = fs.readFileSync("database.rules.json", "utf8");
+            t = t.replace(/^\/\*[^\n]*\*\/\s*\n?/, "");           // version line: the console and CLI reject it
+            t = t.split("your.email@example.com").join(process.env.MASTER_EMAIL);
+            if (t.includes("your.email@example.com")) throw new Error("placeholder left");
+            JSON.parse(t);                                         // must be valid JSON
+            fs.writeFileSync(".deploy/database.rules.json", t);
+            fs.writeFileSync(".deploy/firebase.json", JSON.stringify({
+              database: [{ instance: "mkcc-dev-default-rtdb", rules: "database.rules.json" }]
+            }, null, 2));
+          '
+
+      - name: Publish to mkcc-dev
+        working-directory: .deploy
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+        run: |
+          test -n "$SA_JSON" || { echo "::error::FIREBASE_SERVICE_ACCOUNT_DEV secret is missing"; exit 1; }
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only database --project mkcc-dev --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
