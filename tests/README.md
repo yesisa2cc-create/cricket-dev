@@ -19,6 +19,7 @@ bash tests/run_all.sh
 | test_availability_fines.py | Player sets own availability, captain sets others, This week view, XI picker order, fines, paid, report, CSV |
 | test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
 | test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, club code sign-up, icon per address |
+| test_stumped_keeper.py | Stumped fills in the Playing XI wicketkeeper, Change picks another, the new keeper is remembered, no WK = picker as before |
 
 **Rules checker:** `node tests/rulecheck.js database.rules.json` runs 81 allowed/blocked checks against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json`.
 

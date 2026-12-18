@@ -8,6 +8,8 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Unreleased
 Add your change here in your pull request: one line per change, with your name and the PR number. Don't change the version number; Aamir assigns it when releasing.
 
+- Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`. (Munteha Ahsan, PR #TBC)
+
 ## Released
 
 **v1.32.1 – 16 Dec (Dev)**
