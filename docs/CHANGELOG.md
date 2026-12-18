@@ -12,7 +12,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New `.github/workflows/pr-check.yml`: every PR into `main` is checked for files that must not change (`config.js`, `live/index.html`), its version number (title, footer, rules header, changelog, not used before), the rules checks and every test. New `tests/check_pr.py` and `tests/ci_check.py` (runs each test, fails on page errors, retries a timing-flaky test once).
 - New `.github/workflows/release-to-live.yml`: Actions → **Release to Live** → pick a version from the drop-down to put it on Live, or an older one to roll back. Copies `index.html` (plus listed extra files) to the `cricket` repo, tags it, makes a GitHub Release and waits for the Live site. Never touches `config.js`, `live/index.html` or the Live Firebase project. Needs the `LIVE_REPO_TOKEN` secret.
 - New `.github/workflows/tag-release.yml`: tags `v<version>` when a release reaches `main`.
-- Tags `v1.27.3` and `v1.27.4` added (branch `releases/1.27`, index.html only) so the drop-down starts with them.
+- Branch `claude/releases-1.27` holds the Live 1.27.3 and 1.27.4 `index.html` (nothing else); **Tag release** tags them `v1.27.3` and `v1.27.4` when this is merged, so the drop-down starts with them.
 - `CLAUDE.md` Release to Live now uses the button; new **Automatic checks** table. `docs/DEVELOPER-GUIDE.md` updated for the four-person Team.
 - No app or rules change.
 
