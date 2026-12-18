@@ -8,6 +8,9 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
 
+**v1.32.1-ah3 – 18 Dec (Ahsan, PR 3)**
+- Max overs per bowler on New match (auto-fills as one fifth of the overs, blank = no limit), saved as `match.maxBo`. The bowler picker hides bowlers who have used their quota and shows overs used (e.g. 2/4); a DLS cut reduces the limit in proportion, rounded up. Test: `tests/test_max_overs.py`.
+
 **v1.32.1-ah2 – 18 Dec (Ahsan, PR 2)**
 - Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`.
 
@@ -15,7 +18,6 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 - Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
 - `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).
 - Version numbering for contributors added to CLAUDE.md and the developer guide.
-
 
 ## Released
 
