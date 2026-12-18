@@ -87,6 +87,8 @@ async def main():
     await pg.goto(U+'#privacy');await pg.wait_for_timeout(400);t=await body()
     print('privacy page',all(x in t for x in ['Privacy notice','Players under 18','off until the parent or guardian','Your rights','ico.org.uk','For young players','Google Firebase']))
     await pg.screenshot(path='privacy.png',full_page=True)
+    d=await dbv();d.setdefault('profile',{})['pub']={'email':'hello@mkcc.test'};await boot(d,h='#privacy');await pg.wait_for_timeout(400)
+    print('privacy shows club email',await pg.evaluate("!!document.querySelector('#privacy a[href=\"mailto:hello@mkcc.test\"]')"))
     await pg.goto(U+'#home');await pg.wait_for_timeout(300);print('home links privacy',await pg.evaluate("!!document.querySelector('a[href=\"#privacy\"]')"))
     await pg.goto(U+'#myjuniors');await pg.wait_for_timeout(300);print('my juniors links privacy',await pg.evaluate("!!document.querySelector('a[href=\"#privacy\"]')"))
     await pg.evaluate("rLogin()");print('sign-in links privacy',await pg.evaluate("document.querySelectorAll('a[href=\"#privacy\"]').length"))

@@ -1364,6 +1364,7 @@ function rJuniors(){
 }
 /* ---------- privacy notice (1.32.1-ah11): open to everyone, signed in or not ---------- */
 function rPrivacy(){
+  try{if(db)cpSub()}catch(e){}   // public club page: shows the club's contact email when it has one
   const cn=esc(typeof clubName==='function'?clubName():'your club');
   const sec=(t,b)=>`<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">${t}</h2>${b}</div>`;
   const ul=L=>`<ul style="margin:4px 0 0;padding-left:20px">${L.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
@@ -1371,7 +1372,7 @@ function rPrivacy(){
   app.innerHTML=top+`<div class="band" style="max-width:680px" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
   <p class="sm mute" style="margin:6px 0 0">Last updated 18 December 2026 (version 1.32.1-ah11).</p></div>
-  ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.</p>`)}
+  ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
   ${sec('What we keep and why',ul([
     '<b>Your account:</b> email address, name and password sign-in (handled by Google Firebase; we never see your password). So you can sign in and your club knows who you are.',
     '<b>Your profile</b> (only if you fill it in): date of birth, gender, postcode, playing role, batting and bowling style, photo. Only you and your club\'s admins can see these.',
@@ -1419,7 +1420,7 @@ function cpLink(k,s){s=String(s||'').trim();if(!s)return '';
 const cpSafe=u=>/^https:\/\//i.test(String(u||''));
 const w3wFix=s=>String(s||'').trim().toLowerCase().replace(/^\/+/,'').replace(/^https?:\/\/w3w\.co\//,'');
 function cpSub(){if(cpSub.on||!db)return;cpSub.on=true;db.doc('profile/pub').onSnapshot(s=>{CPUB=s.exists?s.data():null;cpSub.loaded=true;applyTheme();
-  if(!afBusy()&&!CPF.busy&&!((view==='clubprofile'||view==='clubsetup')&&CPF.d)&&['clubprofile','clubsetup','profile','home','users'].includes(view)&&!cpTyping())render()},()=>{cpSub.loaded=true})}
+  if(!afBusy()&&!CPF.busy&&!((view==='clubprofile'||view==='clubsetup')&&CPF.d)&&['clubprofile','clubsetup','profile','home','users','privacy'].includes(view)&&!cpTyping())render()},()=>{cpSub.loaded=true})}
 function cpPrivSub(){if(cpPrivSub.on||!db||!cpPriv())return;cpPrivSub.on=true;db.doc('profile/priv').onSnapshot(s=>{CPRIV=s.exists?s.data():null;cpPrivSub.loaded=true;
   if((view==='clubprofile'||view==='home'||view==='clubsetup')&&!CPF.busy&&!CPF.d&&!cpTyping())render()},()=>{cpPrivSub.on=false})}
 const cpReady=()=>cpSub.loaded&&(!cpPriv()||cpPrivSub.loaded);
