@@ -33,7 +33,7 @@ function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);
 module.exports={canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
-  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false},o);
+  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false},o);
   const db0={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
       captain:{name:'Captain',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true})},
       player:{name:'Player',p:P({score:true,stream:true,finesSee:true})},
@@ -153,6 +153,22 @@ if(require.main===module){
     ['A','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},false],['M','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},true],['W','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},false],
   ];
   for(const x of XJ)X.push(x);
+  // Membership (1.32.1-ai9): uK is a treasurer (Membership permission only). Admins (Users permission) manage it too; P (linked to m1) reads only their own
+  db.clubs.mkcc.roles.rmemb={name:'Treasurer M',p:P({members:true})};db.clubs.mkcc.users.uK={email:'k@x',r:'rmemb'};A.K={uid:'uK',token:{email:'k@x'}};
+  db.clubs.mkcc.memb={'2026':{m1:{type:'full',due:120,paid:60,at:1,by:'uK'},m2:{type:'full',due:120,paid:0,at:1,by:'uK'}}};
+  const MV=(o)=>Object.assign({type:'full',due:120,paid:120,method:'bank',date:'2026-04-02',note:'Paid by BACS',at:1,by:'uK'},o);
+  const XM=[
+    ['K','r','clubs/mkcc/memb',null,true],['A','r','clubs/mkcc/memb',null,true],['M','r','clubs/mkcc/memb',null,true],['C','r','clubs/mkcc/memb',null,false],['T','r','clubs/mkcc/memb',null,false],['anon','r','clubs/mkcc/memb/2026/m1',null,false],
+    ['P','r','clubs/mkcc/memb/2026/m1',null,true],['P','r','clubs/mkcc/memb/2026/m2',null,false],['P','r','clubs/mkcc/memb/2026',null,false],['N','r','clubs/mkcc/memb/2026/m1',null,false],['BA','r','clubs/mkcc/memb',null,false],['BP','r','clubs/mkcc/memb/2026/m1',null,false],
+    ['K','w','clubs/mkcc/memb/2026/m1',MV(),true],['A','w','clubs/mkcc/memb/2026/m3',{type:'full',ex:true,at:1,by:'uA'},true],['K','w','clubs/mkcc/memb/2026/m1',null,true],
+    ['P','w','clubs/mkcc/memb/2026/m1',MV(),false],['C','w','clubs/mkcc/memb/2026/m1',MV(),false],['BA','w','clubs/mkcc/memb/2026/m1',MV(),false],
+    ['K','w','clubs/mkcc/memb/26/m1',MV(),false],['K','w','clubs/mkcc/memb/2026/m1',MV({method:'bitcoin'}),false],['K','w','clubs/mkcc/memb/2026/m1',MV({paid:-5}),false],['K','w','clubs/mkcc/memb/2026/m1',MV({due:'120'}),false],
+    ['K','w','clubs/mkcc/memb/2026/m1',MV({date:'2 April'}),false],['K','w','clubs/mkcc/memb/2026/m1',MV({note:'x'.repeat(201)}),false],['K','w','clubs/mkcc/memb/2026/m1',MV({at:null}),false],['K','w','clubs/mkcc/memb/2026/m1',MV({ex:'yes'}),false],
+    ['P','r','clubs/mkcc/settings/memb',null,true],['N','r','clubs/mkcc/settings/memb',null,false],['K','w','clubs/mkcc/settings/memb',{fees:[{id:'full',n:'Full',a:120}]},true],['A','w','clubs/mkcc/settings/memb',{fees:[{id:'full',n:'Full',a:100}]},true],['C','w','clubs/mkcc/settings/memb',{fees:[]},false],['P','w','clubs/mkcc/settings/memb',{fees:[]},false],
+    // an Admin can't hand out Membership unless their own role has it (roles saved before 1.32.1-ai9 don't); the Master can
+    ['A','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},false],['M','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},true],['K','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},false],
+  ];
+  for(const x of XM)X.push(x);
   // guardian can change consents once the squad link is set, but can't move the link
   var bad4=0;const db4=JSON.parse(JSON.stringify(db));db4.clubs.mkcc.jflags.j1.mid='m1';
   for(const [w,p,v,exp] of [['P','clubs/mkcc/jflags/j1',JF({mid:'m1',stream:true}),true],['P','clubs/mkcc/jflags/j1',JF({mid:'m2'}),false],['P','clubs/mkcc/jflags/j1',JF(),false]]){
