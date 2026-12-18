@@ -476,14 +476,14 @@ async function userSetRole(id,v){
   if(v==='off'){o.r='removed';o.ok=false;delete o.mid}else o.r=v;
   try{await db.doc('users/'+id).set(o);toast(v==='off'?'Access removed':'Now '+roleName(v))}catch(x){toast('Not allowed or no connection')}
 }
-let JOINFAIL=false;const JOIN={code:''};
+let JOINFAIL=false,SUNAME='';const JOIN={code:''};
 /* ---------- Clubs (1.32.1-ah7): every club's data lives under clubs/<id>/; the rules keep clubs apart ---------- */
 const DEF_CLUB='mkcc',LEGACY_KEYS=['live','matches','locks','nets','league','cards','sounds','sponsors','logos','fixtures','settings','club','teams','avail','fines','roles','users'];
 const clubIdOk=s=>/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/.test(String(s||''));
 const CLUBQ=(()=>{const c=(new URLSearchParams(location.search).get('club')||'').toLowerCase();return clubIdOk(c)?c:''})();
 let CLUB_ID=CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
 let CLUBINFO=null,CLUBS=null,MYCLUB=null,CLUBERR='';
-const GLOBAL_PATH=/^(clubIndex|codes|members)(\/|$)|^settings\/master$/;
+const GLOBAL_PATH=/^(clubIndex|codes|members|pids)(\/|$)|^settings\/master$/;
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
 const clubParam=()=>CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):'';
@@ -507,12 +507,12 @@ async function joinByCode(code){
   code=String(code||'').trim().toUpperCase();if(code.length<6)return false;
   let t=null;try{t=await db.get('codes/'+code)}catch(e){}
   if(!t||!clubIdOk(t.c))return false;
-  try{await db.doc('@clubs/'+t.c+'/users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),r:'player',code,self:true});
+  try{await db.doc('@clubs/'+t.c+'/users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),r:'player',code,self:true});
     await db.doc('members/'+user.uid).set({c:t.c,at:Date.now()});try{localStorage.setItem('pcs_club',t.c)}catch(e){}CLUB_ID=t.c;return true}catch(e){return false}}
 const joinWithCode=joinByCode;
 // Ask to join a club without a code: waits for that club's admin
 async function joinAsk(c){if(!clubIdOk(c))return false;
-  try{await db.doc('@clubs/'+c+'/users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),req:true});
+  try{await db.doc('@clubs/'+c+'/users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),req:true});
     await db.doc('members/'+user.uid).set({c,at:Date.now()});try{localStorage.setItem('pcs_club',c)}catch(e){}CLUB_ID=c;return true}catch(e){return false}}
 // Register a new club: pending until the Master approves it. The creator is its owner and Admin.
 async function clubRegister(name,short){
@@ -525,7 +525,7 @@ async function clubRegister(name,short){
   const P='@clubs/'+id+'/';
   try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,email:user.email||'',at:Date.now(),status:'pending'});
     await db.doc(P+'roles').set(DEF_ROLES);
-    await db.doc(P+'users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),r:'admin',owner:true});
+    await db.doc(P+'users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),r:'admin',owner:true});
     await db.doc(P+'club/main').set({name,short,col:'#0b4169',teams:['1st XI','2nd XI'],members:[]});
     await db.doc('members/'+user.uid).set({c:id,at:Date.now()});
     try{localStorage.setItem('pcs_club',id)}catch(e){}CLUB_ID=id;return ''}catch(e){return 'Could not register the club (not allowed or no connection).'}}
@@ -553,12 +553,13 @@ async function roleCheck(){
   if(!master&&MYCLUB&&MYCLUB!==CLUB_ID){clubSwitch(MYCLUB);return}
   clubInfoSub();
   let me=null;try{me=await db.get('users/'+user.uid)}catch(x){}
-  MYMID=me&&me.mid||null;
+  MYMID=me&&me.mid||null;MYREC=me||null;
   if(master){role='master';
     try{localStorage.setItem('pcs_keep','1')}catch(e){}
     try{if(!sessionStorage.getItem('pcs_mlocal')){sessionStorage.setItem('pcs_mlocal','1');const P=firebase.auth.Auth&&firebase.auth.Auth.Persistence;if(P)firebase.auth().setPersistence(P.LOCAL).catch(()=>{})}}catch(e){}
     clubsSub();rolesSub();usersSub();return}
   if(!MYCLUB){let su=null;try{su=JSON.parse(sessionStorage.getItem('pcs_su')||'null');if(su&&su.em&&su.em!==String(user.email||'').toLowerCase())su=null;else sessionStorage.removeItem('pcs_su')}catch(x){}
+    if(su&&su.nm)SUNAME=String(su.nm).slice(0,80);
     if(su&&su.code){if(await joinByCode(su.code)){clubSwitch(CLUB_ID);return}JOINFAIL=true}
     if(su&&su.club){const e=await clubRegister(su.club,su.short);if(!e){clubSwitch(CLUB_ID);return}CLUBERR=e}
     clubsSub();role='noclub';return}
@@ -567,7 +568,7 @@ async function roleCheck(){
     try{const R=await db.get('roles');if(R&&Object.keys(R).length){UROLES=Object.fromEntries(Object.entries(R).filter(([k,v])=>v&&typeof v==='object'));rolesLoaded=true}}catch(x){}
     if(UROLES[r]){role=r;rolesSub();if(can('users'))usersSub();return}
   }
-  if(!me){try{await db.doc('users/'+user.uid).set({email:user.email||'',name:'',at:Date.now(),req:true})}catch(x){}}
+  if(!me){try{await db.doc('users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),req:true})}catch(x){}}
   role=r==='removed'?'removed':'pending';
   }finally{roleBusy=false}
 }
@@ -598,7 +599,7 @@ function rNoClub(){
   <div class="row" style="margin-top:12px"><button data-a="signout">Sign out</button></div></div>`;
 }
 function joinSub(){if(joinSub.on||!db)return;joinSub.on=true;db.doc('settings/join').onSnapshot(s=>{JOIN.code=(s.exists&&s.data()&&s.data().code)||'';if(view==='users'&&!afBusy())render()},()=>{})}
-function usersSub(){joinSub();if(usersOn||!db)return;usersOn=true;db.list('users',a=>{USERS=a.sort((x,y)=>(y.at||0)-(x.at||0));if(view==='users')render()},()=>{})}
+function usersSub(){joinSub();profsSub();if(usersOn||!db)return;usersOn=true;db.list('users',a=>{USERS=a.sort((x,y)=>(y.at||0)-(x.at||0));if(view==='users'||(view.startsWith('profile-')&&!afBusy()))render()},()=>{})}
 function rPending(){
   const rm=role==='removed';
   app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1></div></div><div class="band" style="max-width:560px"><div class="card">
@@ -620,8 +621,8 @@ function rUsers(){
       `<div class="row" style="gap:6px;align-items:center"><select data-uappr="${esc(u.id)}" style="width:auto;min-height:40px" aria-label="Role to approve as">${opts.map(x=>`<option value="${esc(x.id)}" ${x.id==='player'?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" data-a="userappr" data-k="${esc(u.id)}">Approve</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
       r==='removed'?`<div class="row" style="gap:6px"><button data-a="userset" data-k="${esc(u.id)}" data-v="player">Restore as ${esc(roleName('player'))}</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
       `<div class="row" style="gap:6px;align-items:center"><label class="sm" for="ur_${esc(u.id)}" style="margin:0">Role</label><select id="ur_${esc(u.id)}" data-urole="${esc(u.id)}" style="width:auto;min-height:40px">${UROLES[r]?'':`<option value="" selected>(deleted role)</option>`}${opts.map(x=>`<option value="${esc(x.id)}" ${r===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button data-a="userset" data-k="${esc(u.id)}" data-v="off">Remove access</button></div>`;
-    return `<div class="card" style="margin-top:10px"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${esc(roleName(r))}${u.self?' · joined with club code':u.want==='player'?' · says they are a player':''}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at>1?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}</div></div>
-    <div style="margin-top:8px">${ctl}</div>${r==='removed'||locked?'':link(u)}</div>`};
+    return `<div class="card" style="margin-top:10px"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${esc(roleName(r))}${u.self?' · joined with club code':u.want==='player'?' · says they are a player':''}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at>1?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}${PROFS[u.id]&&PROFS[u.id].pid?' · <b>'+esc(PROFS[u.id].pid)+'</b>'+(PROFS[u.id].hid?' (hidden by player)':''):''}</div></div>
+    <div style="margin-top:8px">${ctl}</div>${r==='removed'||locked?'':link(u)}${r==='pending'?'':`<div style="margin-top:8px"><a class="btn" href="#profile-${esc(u.id)}" style="min-height:38px">Profile${PROFS[u.id]&&(PROFS[u.id].first||PROFS[u.id].last)?': '+esc([PROFS[u.id].first,PROFS[u.id].last].filter(Boolean).join(' ')):''}</a></div>`}</div>`};
   const others=USERS.filter(u=>!(u.id===(user&&user.uid)&&!u.req));
   const by=k=>others.filter(u=>userRole(u)===k);
   const sec=(t,k,none)=>{const L=by(k);return `<h3>${esc(t)} (${L.length})</h3>${L.map(row).join('')||`<p class="sm mute">${none}</p>`}`};
@@ -632,6 +633,7 @@ function rUsers(){
   <p class="sm" style="margin:8px 0 0">New people tap <b>Create account</b> on the sign-in screen and appear under Waiting for approval. Choose their role, approve, then link the login to the right <b>squad name</b> so their availability goes against the right player.</p></div>
   <div class="card" style="margin-top:12px"><b>Club code for new players</b><p class="sm mute" style="margin:4px 0 8px">People who type this code when creating an account join <b>${esc(clubName())}</b> as ${esc(roleName('player'))} straight away. Tap <b>New code</b> then <b>Save</b> to reset it if it leaks: the old code stops working at once. Leave it empty to switch self sign-up off.${CLUBINFO&&CLUBINFO.status!=='active'?' <b>Players can only join once the club is approved.</b>':''}</p>
   <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="jc_code" value="${esc(JOIN.code||'')}" autocomplete="off" autocapitalize="characters" placeholder="Not set (self sign-up off)" style="flex:1;min-width:0;font-weight:700;letter-spacing:.05em"><button data-a="jcnew">New code</button><button class="pri" data-a="jcsave">Save</button></div></div>
+  ${(()=>{const k=USERS.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!(PROFS[u.id]&&PROFS[u.id].pid)}).length;return k?`<div class="card" style="margin-top:12px"><b>Profile IDs</b><p class="sm mute" style="margin:4px 0 8px">${k} approved user${k===1?' has':'s have'} no profile ID yet. Players get one when they sign up or next sign in; this gives one to everyone now, including people who never sign in.</p><button class="pri" data-a="pidsall">Give profile IDs to ${k} user${k===1?'':'s'}</button></div>`:''})()}
   <div class="card" style="margin-top:12px"><b>Your own squad name</b><p class="sm mute" style="margin:4px 0 0">So you can set your own availability.</p>${link({id:'__me',mid:MYMID})}</div>
   ${can('clear')?`<div class="card" style="margin-top:12px"><b>Before the season</b><p class="sm" style="margin:6px 0 8px">Remove test matches, nets sessions, availability, fines, saved opposition squads and club members outside the 1st and 2nd XI.</p><a class="btn" href="#cleardata">Clear test data…</a></div>`:''}
   ${sec('Waiting for approval','pending','Nobody waiting.')}${RL.map(x=>sec(x.name,x.id,'None yet.')).join('')}
@@ -735,7 +737,7 @@ async function insLoad(force){
         const team=/\b(2nd|second)\b/i.test(t.name||'')?'2nd':/\b(1st|first)\b/i.test(t.name||'')?'1st':'other';
         (t.players||[]).forEach((pn,p)=>{
           const mem=insMemOf(m,t,p);if(!mem)return;
-          const rec={mid:m.id,date:m.created||0,opp:(m.teams[1-ti]||{}).name||'',team,title:m.title||'',bat:null,bowl:null,field:{c:0,ro:0,st:0}};
+          const rec={mid:m.id,ov:+m.overs||+((S2.inn[0]||{}).maxOv)||0,date:m.created||0,opp:(m.teams[1-ti]||{}).name||'',team,title:m.title||'',bat:null,bowl:null,field:{c:0,ro:0,st:0}};
           S2.inn.forEach((I,ii)=>{
             const mo=I.maxOv||m.overs||20;
             if(I.bat===ti&&I.bt[p]){const b=I.bt[p];const pos=I.ba_ord.indexOf(p)+1;
@@ -760,7 +762,7 @@ async function insLoad(force){
       });
     }
     Object.values(P).forEach(x=>x.recs.sort((a,b)=>a.date-b.date));
-    INS.data=P;INS.at=Date.now();
+    INS.data=P;INS.at=Date.now();INS.noClub=!CLUB_OK;
   }catch(e){INS.data={};toast('Could not load stats')}
   INS.busy=false;render();
 }
@@ -882,10 +884,10 @@ function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
   clubSub();
-  cardsSub();afSub();
+  cardsSub();afSub();profSub();
   db.doc('settings/pc').onSnapshot(s=>{const d=s.exists?s.data():{};PC.cfg.worker=d.worker||''},()=>{});
 }
-function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare'].includes(view)||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
+function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
 
 /* ---------- availability + fines (v1.29) ---------- */
 let MYMID=null,AVAIL={},FINES=[],afOn=false;
@@ -1031,11 +1033,162 @@ async function fineSave(id){
   }
   FN.other='';toast(n?n+' fine'+(n===1?'':'s')+' saved':'Nothing to save. Enter an amount first');if(n)render();
 }
+/* ---------- player profile (1.32.1-ah9): own details, photo, playing role, styles, profile id pc-abc123 ---------- */
+// clubs/<club>/profiles/<uid>: only the player and people with the users permission (club admins) can read it.
+// pids/<pc-abc123>: {u: uid} keeps profile ids unique across every club.
+const PROLES=[['bat','Batter'],['bowl','Bowler'],['ar','All Rounder'],['wkbat','Wicketkeeping Batter']];
+const BATS=[['rhb','Right Hand Bat'],['lhb','Left Hand Bat']];
+const BOWLS=[['Pace',[['raf','Right Arm Fast'],['ram','Right Arm Medium'],['laf','Left Arm Fast'],['lam','Left Arm Medium']]],['Spin',[['rob','Right Arm Off Break'],['rlb','Right Arm Leg Break'],['lao','Left Arm Orthodox Spin'],['law','Left Arm Wrist Spin']]]];
+const GENDERS=[['m','Male'],['f','Female'],['o','Other'],['x','Prefer not to say']];
+const lab=(L,v)=>(L.find(x=>x[0]===v)||[,''])[1];
+const bowlLab=v=>v==='none'?"Doesn't bowl":lab(BOWLS.flatMap(g=>g[1]),v);
+let MYPROF=null,MYREC=null,PROFS={};const PF={uid:null,d:{},busy:false};
+function profSub(){if(profSub.on||!db||!user)return;profSub.on=true;db.doc('profiles/'+user.uid).onSnapshot(s=>{MYPROF=s.exists?s.data():null;profSub.loaded=true;profEnsureMe();if(view==='profile'&&!afBusy()&&!PF.busy)render()},()=>{})}
+function profsSub(){if(profsSub.on||!db)return;profsSub.on=true;db.list('profiles',a=>{PROFS=Object.fromEntries(a.map(x=>[x.id,x]));if((view==='users'||view.startsWith('profile-'))&&!afBusy()&&!PF.busy)render()},()=>{})}
+const pidStem=f=>(String(f||'').normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase()+'xxx').slice(0,3);
+// A new profile id: pc- + first 3 letters of the first name + 3 random digits. The rules refuse an id already taken, so try again.
+async function pidMake(first,uid){uid=uid||user.uid;
+  const st=pidStem(first),r=new Uint32Array(40);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*4294967296)}).getRandomValues(r);
+  // 20 random tries, then every number in turn from a random start (busy names like 'moh' can fill up)
+  const N=[...Array.from(r.slice(0,20),x=>x%1000),...Array.from({length:1000},(_,i)=>(r[20]+i)%1000)],seen=new Set();
+  for(const n of N){if(seen.has(n))continue;seen.add(n);const id='pc-'+st+String(n).padStart(3,'0');let t=null;try{t=await db.get('pids/'+id)}catch(e){}
+    if(t)continue;try{await db.doc('pids/'+id).set({u:uid,c:CLUB_ID,at:Date.now()});return id}catch(e){}}
+  return ''}
+// Every approved login gets a profile ID: at sign-up (the name typed there), else on their next sign-in, else from the admin's button in Users.
+const nameParts=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);return {first:w[0]||'',last:w.slice(1).join(' ')}};
+async function profEnsure(uid,rec,prof){
+  prof=Object.assign({},prof||{});delete prof.id;if(prof.pid)return prof.pid;rec=rec||{};
+  const fromRec=nameParts(rec.name),fromSq=nameParts(memName(rec.mid)),nm=fromRec.first?fromRec:fromSq;
+  const first=prof.first||nm.first||String(rec.email||'').split('@')[0];
+  if(!/[A-Za-z]/.test(String(first).normalize('NFD')))return '';
+  const id=await pidMake(first,uid);if(!id)return '';
+  if(!prof.first&&nm.first){prof.first=nm.first;if(nm.last&&!prof.last)prof.last=nm.last}
+  prof.pid=id;await profWrite(uid,prof);return id}
+function profEnsureMe(){if(!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
+  profEnsure(user.uid,Object.assign({},MYREC,{mid:MYMID}),MYPROF).then(id=>{if(id&&(view==='profile'||view==='home')&&!afBusy())render()}).catch(()=>{profEnsureMe.done=false})}
+async function pidsAssignAll(){
+  const L=USERS.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!(PROFS[u.id]&&PROFS[u.id].pid)});let n=0,f=0;
+  for(const u of L){try{if(await profEnsure(u.id,u,PROFS[u.id]))n++;else f++}catch(e){f++}}
+  return {n,f}}
+const postFix=s=>{s=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length>3?s.slice(0,-3)+' '+s.slice(-3):s};
+const postOk=s=>!s||/^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$/.test(s);
+const ageOf=d=>{if(!d)return null;const b=new Date(d+'T12:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a};
+function profTarget(){const self=view==='profile',uid=self?(user&&user.uid):view.slice(8);
+  const u=self?Object.assign({},MYREC||{},{id:uid,mid:MYMID}):USERS.find(x=>x.id===uid);
+  return {self,uid,u,p:(self?MYPROF:PROFS[uid])||{},r:self?role:(u?userRole(u):'')}}
+// Profile page tabs: Overview (bio + summary), Statistics (by format), Matches, Edit (details, private)
+const PFFMT=[['T10','T10',o=>o>0&&o<=10],['T20','T20',o=>o>10&&o<=20],['40','40 ov',o=>o>20&&o<=40],['50','50 ov',o=>o>40]];
+const pfHs=A=>A.inn?A.hs+(A.hsNo?'*':''):'–',pfBest=A=>A.best?A.best.w+'/'+A.best.r:'–';
+function pfX(L){const A=insAgg(L);A.f30=L.filter(r=>r.bat&&r.bat.r>=30&&r.bat.r<50).length;A.w5=L.filter(r=>r.bowl&&r.bowl.w>=5).length;A.bInn=L.filter(r=>r.bowl&&r.bowl.b).length;
+  A.f4=L.reduce((t,r)=>t+(r.bat?r.bat.f:0),0);A.s6=L.reduce((t,r)=>t+(r.bat?r.bat.s:0),0);return A}
+function rProfile(){
+  const T=profTarget();
+  if(!T.self&&!can('users')){rNoAccess();return}
+  if(PF.uid!==T.uid){PF.uid=T.uid;PF.d={};PF.tab=null}
+  const u=T.u||{},sq=memName(u.mid)||'',pre=!T.p.first&&!T.p.last&&sq?{first:sq.split(/\s+/)[0],last:sq.split(/\s+/).slice(1).join(' ')}:{};
+  const p=Object.assign({},pre,T.p,PF.d),nm=[p.first,p.last].filter(Boolean).join(' ')||sq||(u.email||'').split('@')[0]||'Player';
+  if(!T.self&&!T.u){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Player profile</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p class="mute">Loading… If nothing appears, this login isn't in ${esc(clubName())}.</p><a class="btn" href="#users">← Users</a></div></div>`;return}
+  const tab=PF.tab||(T.p.first?'ov':'ed');
+  if(u.mid&&tab!=='ed'&&!INS.data&&!INS.busy)insLoad();
+  const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const tb=(v,l)=>`<button data-a="pftab" data-v="${v}" class="${tab===v?'pri':''}" style="min-height:40px;padding:0 14px;border-radius:20px">${l}</button>`;
+  const bio=[[lab(PROLES,p.prole),lab(BATS,p.bat)].filter(Boolean).join('  |  '),p.bowl?bowlLab(p.bowl):''].filter(Boolean);
+  let body='';
+  if(tab==='ed')body=rProfEdit(T,p,u);
+  else if(!u.mid)body=`<div class="card" style="margin-top:12px"><p style="margin:0">${T.self?'Your':'This'} login isn't linked to a squad name yet, so there are no stats to show. ${T.self?'Ask your club admin to link you on the Users page.':'Link it on the Users page.'}</p></div>`;
+  else if(!INS.data)body=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working out the stats from the scored matches…</p></div>`;
+  else{const x=INS.data[u.mid],L=x?x.recs:[];body=tab==='st'?pfStats(L):tab==='mt'?pfMatches(L):pfOverview(L)}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My profile':'Player profile'}</h1>`)+`<div class="band" style="max-width:600px">
+  ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
+  <div class="card" style="text-align:center">
+    ${p.photo?`<img src="${esc(p.photo)}" alt="" style="width:104px;height:104px;border-radius:50%;object-fit:cover">`:`<span style="width:104px;height:104px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:36px">${esc(ini)}</span>`}
+    <div style="font-size:24px;font-weight:800;margin-top:6px">${esc(nm)}</div>
+    ${bio.length?bio.map(b=>`<div class="mute">${esc(b)}</div>`).join(''):`<div class="sm mute">No playing role or styles yet${T.self?' · tap Edit':''}</div>`}
+    <div class="sm" style="margin-top:2px">${esc(clubName())}${sq?' · '+esc(sq):''}</div>
+    <div class="row" style="justify-content:center;align-items:center;gap:8px;margin-top:10px">${!p.pid?`<span id="pf_pid" class="sm mute">Profile id comes when the first name is saved</span>`:p.hid&&T.self?`<span id="pf_pid" class="sm mute">Profile ID hidden</span>`:`<span id="pf_pid" style="background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.03em">Profile ID: ${esc(p.pid)}${p.hid?' <span class="sm mute" style="font-weight:500">(hidden by player)</span>':''}</span>${p.hid?'':`<button data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile id" style="min-height:38px;padding:0 12px">Share</button>`}`}</div>
+    ${p.pid&&T.self?`<label class="sm" style="display:inline-flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:600;cursor:pointer"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} style="width:22px;height:22px"> Show my profile ID</label>`:''}</div>
+  <div class="row" style="gap:6px;margin:12px 0 0;flex-wrap:wrap">${tb('ov','Overview')}${tb('st','Statistics')}${tb('mt','Matches')}${tb('ed',T.self?'Edit my details':'Edit details')}</div>
+  ${body}</div>`;
+}
+function pfOverview(L){
+  const A=pfX(L),y=new Date().getFullYear(),yr=PF.yr||'bat',bt=PF.bt||'bat';
+  const col=(t,c,rows)=>`<div style="border-radius:12px;overflow:hidden;background:${c}22;text-align:center"><div style="background:${c};color:#fff;font-weight:700;padding:6px">${t}</div>${rows.map(([v,l])=>`<div style="padding:8px 4px"><div style="font:800 26px 'Barlow Condensed',sans-serif">${v}</div><div class="sm mute">${l}</div></div>`).join('')}</div>`;
+  const tiles=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${col('Batting','#8a6d6f',[[A.r,'Runs'],[iN(A.avg,1),'Average'],[pfHs(A),'High score']])}${col('Bowling','#6b7d6b',[[A.bw,'Wickets'],[iN(A.bavg,1),'Average'],[pfBest(A),'Best']])}${col('Fielding','#5f7287',[[A.c,'Catches'],[A.st,'Stumpings'],[A.ro,'Run outs']])}</div>`;
+  const circ=(v,on)=>`<span style="width:46px;height:46px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:14px;flex:none;background:${on?'var(--g)':'var(--line)'};color:${on?'#fff':'var(--mute)'}">${esc(v)}</span>`;
+  const lastB=L.filter(r=>r.bat).slice(-5).reverse(),lastW=L.filter(r=>r.bowl&&r.bowl.b).slice(-5).reverse();
+  const form=(lb,a,f)=>`<div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center;margin-top:6px"><span style="width:52px;font-weight:800;flex:none">${lb}</span>${[0,1,2,3,4].map(i=>a[i]?f(a[i]):circ('–',false)).join('')}</div>`;
+  const seg=(k,cur,on)=>`<div class="row" style="gap:0;margin:0 0 8px">${[['bat','Batting'],['bowl','Bowling']].map(([v,l])=>`<button data-a="${k}" data-v="${v}" class="${cur===v?'pri':''}" style="min-height:36px;padding:0 14px;border-radius:0">${l}</button>`).join('')}</div>`;
+  const inY=n=>L.filter(r=>new Date(r.date).getFullYear()===n);
+  const yRow=(t,B)=>yr==='bat'?`<tr><td>${t}</td><td class="r">${B.r}</td><td class="r">${iN(B.avg,1)}</td><td class="r">${pfHs(B)}</td></tr>`:`<tr><td>${t}</td><td class="r">${B.bw}</td><td class="r">${iN(B.bavg,1)}</td><td class="r">${pfBest(B)}</td></tr>`;
+  const opp={};L.forEach(r=>{(opp[r.opp||'Unknown']=opp[r.opp||'Unknown']||[]).push(r)});
+  const oR=Object.entries(opp).map(([o,l])=>({o,A:pfX(l)})).filter(x=>bt==='bat'?x.A.inn:x.A.bInn).sort((a,b)=>bt==='bat'?b.A.r-a.A.r:b.A.bw-a.A.bw||(a.A.br-b.A.br)).slice(0,6);
+  return `<div class="card" style="margin-top:12px">${tiles}<p class="sm mute" style="margin:8px 0 0">${A.m} match${A.m===1?'':'es'} scored in the app. Nets and matches with Stats unticked don't count.</p></div>
+  <div class="card" style="margin-top:12px"><b>Recent form</b>
+    ${form('Bat',lastB,r=>circ(r.bat.r+(r.bat.out?'':'*'),true))}${form('Bowl',lastW,r=>circ(r.bowl.w+'/'+r.bowl.r,true))}
+    <div class="sm mute" style="margin-top:6px">Newest on the left</div></div>
+  <div class="card" style="margin-top:12px"><b>Yearly overview</b><div style="margin-top:8px">${seg('pfyr',yr)}</div>
+    <table class="lt" style="width:100%"><thead><tr><th></th>${yr==='bat'?'<th class="r">Runs</th><th class="r">Avg</th><th class="r">HS</th>':'<th class="r">Wkts</th><th class="r">Avg</th><th class="r">Best</th>'}</tr></thead><tbody>${yRow('This year so far',pfX(inY(y)))}${yRow('Last year',pfX(inY(y-1)))}</tbody></table></div>
+  <div class="card" style="margin-top:12px"><b>Best against teams</b><div style="margin-top:8px">${seg('pfbt',bt)}</div>
+    ${oR.length?`<div class="scroll"><table class="lt" style="width:100%"><thead><tr><th>Team</th>${bt==='bat'?'<th class="r">Runs</th><th class="r">Inn</th><th class="r">SR</th>':'<th class="r">Wkts</th><th class="r">Inn</th><th class="r">Econ</th>'}</tr></thead><tbody>${oR.map(x=>`<tr><td style="white-space:normal">${esc(x.o)}</td>${bt==='bat'?`<td class="r">${x.A.r}</td><td class="r">${x.A.inn}</td><td class="r">${iN(x.A.sr)}</td>`:`<td class="r">${x.A.bw}</td><td class="r">${x.A.bInn}</td><td class="r">${iN(x.A.econ,2)}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p class="sm mute" style="margin:0">Nothing yet.</p>'}</div>`;
+}
+function pfStats(L){
+  const k=PF.st||'bat',F=PFFMT.map(([id,l,f])=>({l,A:pfX(L.filter(r=>f(r.ov)))})).filter(x=>x.A.m),cols=[{l:'All',A:pfX(L)},...F];
+  const R={bat:[['Matches',A=>A.m],['Innings',A=>A.inn],['Runs',A=>A.r],['Balls',A=>A.b],['Highest',pfHs],['Average',A=>iN(A.avg,1)],['SR',A=>iN(A.sr,1)],['Not out',A=>A.no],['Ducks',A=>A.d0],['100s',A=>A.f100],['50s',A=>A.f50],['30s',A=>A.f30],['6s',A=>A.s6],['4s',A=>A.f4]],
+    bowl:[['Matches',A=>A.m],['Innings',A=>A.bInn],['Overs',A=>ovs(A.bb)],['Runs',A=>A.br],['Dots',A=>A.bz],['Maidens',A=>A.bm],['Wickets',A=>A.bw],['Average',A=>iN(A.bavg,1)],['Economy',A=>iN(A.econ,2)],['Best',pfBest],['SR',A=>iN(A.bsr,1)],['3w',A=>A.w3],['5w',A=>A.w5]],
+    field:[['Matches',A=>A.m],['Catches',A=>A.c],['Stumpings',A=>A.st],['Run outs',A=>A.ro]]}[k];
+  return `<div class="card" style="margin-top:12px"><div class="row" style="gap:0;margin-bottom:8px">${[['bat','Bat'],['bowl','Bowl'],['field','Field']].map(([v,l])=>`<button data-a="pfst" data-v="${v}" class="${k===v?'pri':''}" style="min-height:38px;padding:0 16px;border-radius:0">${l}</button>`).join('')}</div>
+  <div class="scroll"><table class="lt" style="width:100%"><thead><tr><th></th>${cols.map(c=>`<th class="r">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><td><b>${l}</b></td>${cols.map(c=>`<td class="r">${esc(String(f(c.A)))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="sm mute" style="margin:8px 0 0">Formats by overs a side: T10 up to 10, T20 11 to 20, 40 ov 21 to 40, 50 ov over 40. Only formats played are shown.</p></div>`;
+}
+function pfMatches(L){
+  if(!L.length)return '<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No scored matches yet.</p></div>';
+  return `<div class="card list" style="margin-top:12px">${L.slice().reverse().map(r=>`<div class="item" style="gap:8px;align-items:center"><span style="flex:1;min-width:0"><b>v ${esc(r.opp||'?')}</b><span class="sm mute" style="display:block">${r.date?new Date(r.date).toLocaleDateString('en-GB'):''}${r.title?' · '+esc(r.title):''}</span></span>
+    <span class="sm" style="text-align:right;white-space:nowrap">${r.bat?`<b>${r.bat.r}${r.bat.out?'':'*'}</b> (${r.bat.b})`:'DNB'}${r.bowl&&r.bowl.b?`<br>${r.bowl.w}/${r.bowl.r} (${ovs(r.bowl.b)})`:''}${r.field.c||r.field.st||r.field.ro?`<br>${[r.field.c?r.field.c+'c':'',r.field.st?r.field.st+'st':'',r.field.ro?r.field.ro+'ro':''].filter(Boolean).join(' ')}`:''}</span>
+    <a class="btn" href="#past-${esc(r.mid)}" style="min-height:36px;padding:0 10px">View</a></div>`).join('')}</div>`;
+}
+function rProfEdit(T,p,u){
+  const sel=(k,L,ph)=>`<select id="pf_${k}" data-pf="${k}"><option value="">${esc(ph)}</option>${L.map(([v,l])=>`<option value="${v}" ${p[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const bowl=`<select id="pf_bowl" data-pf="bowl"><option value="">Choose</option><option value="none" ${p.bowl==='none'?'selected':''}>Doesn't bowl</option>${BOWLS.map(([g,L])=>`<optgroup label="${g}">${L.map(([v,l])=>`<option value="${v}" ${p.bowl===v?'selected':''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const inp=(k,l,a)=>`<div><label for="pf_${k}">${l}</label><input id="pf_${k}" data-pf="${k}" value="${esc(p[k]||'')}" ${a||''}></div>`;
+  const age=ageOf(p.dob),joined=u.at>1?new Date(u.at).toLocaleDateString('en-GB'):'';
+  const line=(k,v)=>`<div class="item" style="gap:8px"><span class="mute">${k}</span><b style="text-align:right">${v}</b></div>`;
+  return `<div class="card" style="margin-top:12px"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${p.photo?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${p.photo?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div></div>
+  <div class="card list" style="margin-top:12px"><b>Club</b>
+    ${line('Club',esc(clubName()))}${line('Role in the app',esc(roleName(T.r)))}
+    ${line('Squad name',u.mid&&memName(u.mid)?esc(memName(u.mid)):'<span class="mute" style="font-weight:500">Not linked yet (club admin links it)</span>')}
+    ${line('Email',esc(u.email||(T.self&&user.email)||''))}${joined?line('Joined',esc(joined)):''}</div>
+  <div class="card" style="margin-top:12px"><b>Personal details</b><p class="sm mute" style="margin:2px 0 6px">Only ${T.self?'you':'this player'} and the club admins can see these.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${inp('first','First name','maxlength="40" autocomplete="given-name"')}${inp('last','Last name','maxlength="40" autocomplete="family-name"')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${inp('dob','Date of birth'+(age!=null&&age>=0?` <span class="mute">(${age})</span>`:''),`type="date" max="${todayISO()}" min="1920-01-01"`)}<div><label for="pf_gender">Gender</label>${sel('gender',GENDERS,'Choose')}</div></div>
+    ${inp('post','Postcode','maxlength="9" autocapitalize="characters" autocomplete="postal-code" placeholder="e.g. MK9 3EP" style="text-transform:uppercase"')}</div>
+  <div class="card" style="margin-top:12px"><b>Cricket</b>
+    <label for="pf_prole">Playing role</label>${sel('prole',PROLES,'Choose')}
+    <label for="pf_bat">Batting style</label>${sel('bat',BATS,'Choose')}
+    <label for="pf_bowl">Bowling style</label>${bowl}</div>
+  <p id="pf_msg" class="sm" style="color:#c62828;margin:10px 0 0"></p>
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="profsave" data-v="${esc(T.uid)}" style="min-height:52px;padding:0 28px">Save profile</button></div>`;
+}
+const PFK=['first','last','dob','gender','post','prole','bat','bowl'];
+async function profWrite(uid,o){Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});delete o.id;o.at=Date.now();o.by=user.uid;await db.doc('profiles/'+uid).set(o);if(uid===user.uid)MYPROF=o;else PROFS[uid]=Object.assign({},o,{id:uid})}
+async function profSave(uid){
+  const T=profTarget(),msg=t=>{const m=$('#pf_msg');if(m)m.textContent=t};
+  const g=k=>{const el=$('#pf_'+k);return el?String(el.value||'').trim():''};
+  const o=Object.assign({},T.p);PFK.forEach(k=>o[k]=g(k));
+  o.first=o.first.replace(/\s+/g,' ');o.last=o.last.replace(/\s+/g,' ');o.post=postFix(o.post);
+  if(!o.first)return msg('Enter a first name.');
+  if(!/[A-Za-z]/.test(o.first.normalize('NFD')))return msg('The first name needs at least one letter.');
+  if(!postOk(o.post))return msg('That postcode doesn\'t look right. Example: MK9 3EP.');
+  const a=ageOf(o.dob);if(o.dob&&(a==null||isNaN(a)||a<4||a>100))return msg('Check the date of birth.');
+  PF.busy=true;
+  try{if(!o.pid&&uid===user.uid){o.pid=await pidMake(o.first);if(!o.pid){msg('Could not make a profile id. Check your connection and try again.');return}}
+    await profWrite(uid,o);PF.d={};if(!T.p.first)PF.tab='ov';toast(o.pid&&!T.p.pid?'Saved. Your profile id is '+o.pid:'Profile saved');render()}
+  catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{PF.busy=false}
+}
 /* ---------- views ---------- */
 function nav(){
   if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · ${ENVTAG()} CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
-  const L=[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['avail','Availability'],...(can('finesSee')||can('finesEdit')?[['fines','Fines']]:[]),['analysis','Analysis'],...(can('squad')?[['club','Club']]:[]),...(can('stream')?[['stream','Stream']]:[]),...(can('users')?[['users','Users']]:[])];
-  return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h||(h==='avail'&&view==='availweek')||(h==='users'&&view==='roles')||(h==='fines'&&view.startsWith('fines-'))?'cur':''}">${t}</a>`).join('')+'</nav>';
+  const L=[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['avail','Availability'],...(can('finesSee')||can('finesEdit')?[['fines','Fines']]:[]),['analysis','Analysis'],...(can('squad')?[['club','Club']]:[]),...(can('stream')?[['stream','Stream']]:[]),...(can('users')?[['users','Users']]:[]),['profile','Profile']];
+  return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h||(h==='avail'&&view==='availweek')||(h==='users'&&(view==='roles'||view.startsWith('profile-')))||(h==='fines'&&view.startsWith('fines-'))?'cur':''}">${t}</a>`).join('')+'</nav>';
 }
 function render(){
   if(WQ){wRender();return}
@@ -1051,6 +1204,7 @@ function render(){
   if((view==='fines'||view.startsWith('fines-'))&&!can('finesSee')&&!can('finesEdit')){rNoAccess();return}
   if(view==='score'&&!can('score'))scoreExit=true;
   if(view.startsWith('fines-')){rFinesMatch(view.slice(6));return}
+  if(view==='profile'||view.startsWith('profile-')){rProfile();return}
   if(isPast()){rPast();return}
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
@@ -1099,7 +1253,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.32.1-ai1 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.32.1-ah9 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <a href="#profile">My profile</a> · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -1113,7 +1267,7 @@ function rMatches(){
 /* ---------- Club squad + Fixtures ---------- */
 const ROLES=['Batter','All-rounder','Bowler','Wicket-keeper'];
 const ROLE_SHORT={'Batter':'BAT','All-rounder':'AR','Bowler':'BWL','Wicket-keeper':'WK'};
-let CLUB={name:'Milton Keynes CC',short:'MKCC',col:'#0b4169',teams:['1st XI','2nd XI'],members:[]},FIX=[],fxPrefill=null,fxEdit=null,fxPreview=null;
+let CLUB_OK=false,CLUB={name:'Milton Keynes CC',short:'MKCC',col:'#0b4169',teams:['1st XI','2nd XI'],members:[]},FIX=[],fxPrefill=null,fxEdit=null,fxPreview=null;
 const XI={a:null,b:null};// per side: {team:'1st XI', order:[memberId], cap:id, wk:id}
 const clubSave=async()=>{try{await db.doc('club/main').set(JSON.parse(JSON.stringify(CLUB)))}catch(e){toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'Only signed-in scorers can change the club squad.':'Could not save')}};
 const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -1121,6 +1275,7 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const fmtDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
 function clubSub(){
   db.doc('club/main').onSnapshot(s=>{if(s.exists&&s.data()){const d=JSON.parse(JSON.stringify(s.data()));CLUB=Object.assign({teams:['1st XI','2nd XI'],members:[]},d);CLUB.members=Array.isArray(CLUB.members)?CLUB.members.filter(Boolean):Object.values(CLUB.members||{});CLUB.teams=Array.isArray(CLUB.teams)?CLUB.teams:Object.values(CLUB.teams||{})}
+    const first=!CLUB_OK;CLUB_OK=true;if(first)profEnsureMe();if(first&&INS.data&&INS.noClub){INS.data=null;if((view==='profile'||view.startsWith('profile-')||view==='players'||view.startsWith('player-'))&&!afBusy())render()}
     if(view==='new'){refreshSquadSel();['a','b'].forEach(k=>{if(XI[k])xiSync(k)})}
     if(view==='club'&&!(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName)))render()},()=>{});
   db.list('fixtures',a=>{FIX=a.sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));if(['fixtures','home'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()});
@@ -2760,6 +2915,7 @@ function rLogin(){
   <div class="row" style="margin-top:14px;align-items:center"><button class="pri" type="submit">Sign in</button><button type="button" data-a="forgotpw" style="background:none;border:none;text-decoration:underline;color:inherit;padding:8px 4px">Forgot password?</button></div>
   <details style="margin-top:14px" ${(()=>{try{return sessionStorage.getItem('pcs_su_open')?'open':''}catch(e){return''}})()}><summary style="font-weight:700;cursor:pointer">New here? Create an account</summary>
   <p class="sm mute" style="margin:6px 0 0">Use the email and password boxes above, then:</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="lfn">First name</label><input id="lfn" maxlength="40" autocomplete="given-name"></div><div><label for="lln">Last name</label><input id="lln" maxlength="40" autocomplete="family-name"></div></div>
   <label for="lcode">Club code <span class="mute" style="font-weight:400">(ask your club admin or club WhatsApp)</span></label><input id="lcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. MKCC7KQ2PX9A">
   <p class="sm mute" style="margin:4px 0 0">With your club's code you're in straight away as a player. No code? Leave it empty: next you can ask to join your club or register a new club.</p>
   <div class="row" style="margin-top:10px"><button type="button" data-a="signup">Create account</button></div></details>
@@ -3297,6 +3453,12 @@ function netsOvUpdate(){
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.pf){PF.d[e.target.dataset.pf]=e.target.value;if(e.target.tagName==='SELECT'||e.target.type==='date')return}
+  if(e.target.dataset&&e.target.dataset.pidshow){const on=e.target.checked,o=Object.assign({},MYPROF||{});if(on)delete o.hid;else o.hid=true;
+    profWrite(user.uid,o).then(()=>{toast(on?'Profile ID shown':'Profile ID hidden');render()},()=>{toast('Could not save');render()});return}
+  if(e.target.dataset&&e.target.dataset.pphoto&&e.target.files&&e.target.files[0]){const uid=e.target.dataset.pphoto,f=e.target.files[0];toast('Uploading photo…');
+    cropSquare(f,320).then(u=>{const T=profTarget();return profWrite(uid,Object.assign({},T.p,{photo:u}))},()=>{throw 'img'})
+      .then(()=>{toast('Photo saved');render()},x=>toast(x==='img'?'That photo format can’t be read here. Try a JPG or PNG (on iPhone: share the photo as “Most Compatible”).':'Could not save the photo: '+(x&&(x.code||x.message)||x),7000));return}
   const t=e.target;
   if(t.dataset&&t.dataset.ntch){chSet(+t.value);location.reload();return}
   if(t.id==='rules'||t.id==='tier'){rulesApply();return}
@@ -3339,6 +3501,7 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.pf){PF.d[e.target.dataset.pf]=e.target.value;return}
   if(e.target.id==='overs'){maxBoAuto();return}
   if(e.target.dataset.cut&&sheet&&sheet.t==='cut'){sheet.tot=e.target.value;const o=$('#cut_out');if(o)o.textContent=cutText(sheet.tot);return}
   if(e.target.id==='maxbo'){e.target.dataset.touched='1';return}
@@ -3526,10 +3689,20 @@ document.addEventListener('click',async e=>{
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
     case 'chswitch':chSet(+v);location.reload();break;
     case 'signout':firebase.auth().signOut();break;
+    case 'profsave':await profSave(v);break;
+    case 'pftab':PF.tab=v;render();break;
+    case 'pidsall':{el.disabled=true;toast('Giving out profile IDs…');const r=await pidsAssignAll();toast(r.n+' profile ID'+(r.n===1?'':'s')+' given'+(r.f?', '+r.f+' could not be done':''),6000);render();break}
+    case 'pfst':PF.st=v;render();break;
+    case 'pfyr':PF.yr=v;render();break;
+    case 'pfbt':PF.bt=v;render();break;
+    case 'pidshare':{const t='My Pitch Comedians Pavilion profile ID: '+v;try{if(navigator.share){await navigator.share({title:'Profile ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
+      try{await navigator.clipboard.writeText(v);toast('Profile ID copied')}catch(x){toast('Profile ID: '+v,6000)}break}
+    case 'pphotodel':{const T=profTarget();const o=Object.assign({},T.p);delete o.photo;try{await profWrite(v,o);toast('Photo removed');render()}catch(x){toast('Could not remove the photo')}break}
     case 'forgotpw':{const m=$('#lmsg'),em=$('#le').value.trim();if(!em){m.textContent='Type your email in the box above, then tap Forgot password? again.';$('#le').focus();break}
       m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
     case 'signup':{const m=$('#lmsg'),em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<6){m.textContent='Enter an email and a password of 6+ characters.';break}
-      const su={code:((($('#lcode')||{}).value)||'').trim().toUpperCase(),em:em.toLowerCase()};try{sessionStorage.setItem('pcs_su',JSON.stringify(su))}catch(x){}
+      const fn=(($('#lfn')||{}).value||'').trim().replace(/\s+/g,' '),ln=(($('#lln')||{}).value||'').trim().replace(/\s+/g,' ');if(!/[A-Za-z]/.test(fn.normalize('NFD'))){m.textContent='Enter your first name. It is used for your profile ID.';break}
+      const su={code:((($('#lcode')||{}).value)||'').trim().toUpperCase(),em:em.toLowerCase(),nm:(fn+' '+ln).trim()};try{sessionStorage.setItem('pcs_su',JSON.stringify(su))}catch(x){}
       try{await authPersist();await firebase.auth().createUserWithEmailAndPassword(em,pw)}catch(x){m.textContent=authMsg(x);try{sessionStorage.removeItem('pcs_su')}catch(y){}}break}
     case 'joincode':{const c=((($('#pcode')||{}).value)||'').trim().toUpperCase();if(!c){toast('Enter the club code');break}if(await joinByCode(c)){clubSwitch(CLUB_ID)}else{const m=$('#pmsg');if(m)m.textContent="That code didn't work. Check it with the club admin, or wait to be approved."}break}
     case 'jcsave':{const c=((($('#jc_code')||{}).value)||'').trim().toUpperCase();if(c&&(c.length<6||!/^[A-Z0-9]+$/.test(c))){toast('Use at least 6 letters or numbers');break}try{const r=await clubCodeSet(c);if(r==='taken'){toast('Another club uses that code. Tap New code.');break}toast(c?'Club code saved':'Club code turned off');render()}catch(x){toast('Not allowed or no connection')}break}

@@ -13,6 +13,22 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Initials go in every version, PR title, commit message and tracker row.
 - No app or rules change.
 
+**v1.32.1-ah9 – 18 Dec (Ahsan, player profile)**
+- New **Profile** page (`#profile`, in the menu and the home footer) for every approved user. Shows their club, role in the app, linked squad name, email and join date.
+- Personal details: first name, last name, date of birth (age shown), gender (Male, Female, Other, Prefer not to say) and UK postcode (checked and tidied, e.g. `MK9 3EP`). First and last name start from the linked squad name. Only the player and the club's admins (people with the Users permission) can see them.
+- Cricket: playing role (Batter, Bowler, All Rounder, Wicketkeeping Batter), batting style (Right / Left Hand Bat) and bowling style (Pace: Right/Left Arm Fast/Medium; Spin: Right Arm Off Break, Right Arm Leg Break, Left Arm Orthodox Spin, Left Arm Wrist Spin; or Doesn't bowl).
+- Profile photo: upload, cropped square to 320 px, kept with the profile. Career-card photos are separate and unchanged.
+- Profile ID: every approved login gets a distinct id, `pc-` + the first 3 letters of their first name + 3 digits (e.g. `pc-ahs026`), unique across every club. It never changes, even if the name does.
+  - **Sign-up** now asks for first and last name (first name required). They are saved on the club `users/<uid>` record as `name`, and a player who joins with a club code gets their ID straight away. Someone waiting for approval gets it when they first open the app after approval.
+  - **Existing players** get theirs automatically the next time they open the app signed in (name from their profile, else their user record, else their linked squad name, else their email).
+  - **Users page**: a "Give profile IDs to N users" button gives IDs to every approved user still without one, including people who never sign in. Pending and removed users are skipped.
+- Profile page has tabs. **Overview**: bio (photo, name, playing role | batting style, bowling style, club), profile ID with Share, Batting/Bowling/Fielding tiles, recent form (last 5 bat and bowl), yearly overview (this year v last year) and best against teams. **Statistics**: Bat, Bowl and Field tables split by format (T10, T20, 40 ov, 50 ov by overs a side; only formats played). **Matches**: each scored match with bat, bowl and fielding figures and a View link. **Edit**: photo, club info, personal and cricket details. Stats come from the Player insights figures for the linked squad name (nets and matches with Stats unticked don't count).
+- **Show my profile ID** toggle (`hid: true` when hidden). Hidden IDs show no Share button; admins still see them, marked "hidden by player".
+- Player insights no longer stays empty for 2 minutes when opened straight from a link before the squad has loaded.
+- Users page: each user shows their profile id and a Profile button; admins can view and correct a player's profile (`#profile-<uid>`).
+- New data: `clubs/<club>/profiles/<uid>` and shared `pids/<pid>` `{u, c, at}` (the club's user managers can reserve an ID for a login in their club). New Firebase rules for both (complete file in `database.rules.json`); `tests/rulecheck.js` now has 199 checks. Existing paths unchanged.
+- Tests: new `tests/test_profile.py` and `tests/test_profile_stats.py`.
+
 **v1.32.1-ai2 – 18 Dec (Aamir, rules auto-publish)**
 - New GitHub Action `.github/workflows/publish-dev-rules.yml`. When a change to `database.rules.json` is merged into `main`, it checks the rules (`tests/rulecheck.js`), removes the version line, puts in the Master email and publishes to **mkcc-dev**. It can also be run by hand from the Actions tab. It never touches Live.
 - Needs two repository secrets: `FIREBASE_SERVICE_ACCOUNT_DEV` (mkcc-dev key) and `MASTER_EMAIL`.
