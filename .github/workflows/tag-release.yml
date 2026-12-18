@@ -1,0 +1,39 @@
+# When a release PR ("Release 1.33") is merged, main's footer shows a plain
+# version number. This tags that commit v1.33 so it appears in the
+# "Release to Live" drop-down. Builds (1.32.1-ah9 and so on) are not tagged.
+# It also tags every commit on the claude/releases-* branches (older Live
+# versions kept as index.html only, e.g. claude/releases-1.27 for 1.27.3/1.27.4).
+name: Tag release
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, .github/workflows/tag-release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag plain versions
+        run: |
+          git config user.name "Pavilion release"
+          git config user.email "release-bot@users.noreply.github.com"
+          tag_commit() {   # $1 = commit
+            VER=$(git show "$1:index.html" 2>/dev/null | grep -o 'Version [0-9][0-9.a-z-]*' | head -1 | cut -d' ' -f2)
+            if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'; then echo "$1: $VER is not a release number"; return; fi
+            if git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then echo "v$VER already exists"; return; fi
+            git tag -a "v$VER" -m "Pitch Comedians Pavilion $VER" "$1"
+            git push origin "v$VER"
+            echo "Tagged v$VER"
+          }
+          tag_commit HEAD
+          for b in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/claude/releases-*'); do
+            for c in $(git rev-list --reverse "$b"); do tag_commit "$c"; done
+          done

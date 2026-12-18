@@ -1,0 +1,53 @@
+# Checks every pull request into main before anyone merges it.
+# A red cross means: don't merge yet, open the run to see why.
+#   1. files:   config.js and live/index.html are never changed
+#   2. version: title ends with (x.y.z-<initials><n>), not used before, set in the
+#               footer / rules header / changelog
+#   3. rules:   node tests/rulecheck.js
+#   4. tests:   every tests/test_*.py (python3 tests/ci_check.py)
+name: PR check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Files and version number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          NUM: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.number != $NUM) | .title" > "$RUNNER_TEMP/others.txt"
+          python3 tests/check_pr.py "$TITLE" "origin/${{ github.base_ref }}" "$RUNNER_TEMP/others.txt"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Firebase rules checks
+        run: node tests/rulecheck.js database.rules.json
+
+      - name: App tests (mock database)
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          pip install --quiet playwright
+          python3 tests/ci_check.py

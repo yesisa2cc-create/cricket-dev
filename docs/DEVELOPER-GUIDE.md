@@ -4,12 +4,13 @@ For anyone adding to the app, with or without Claude. `CLAUDE.md` in the top fol
 
 ## 1. What you need
 
-- A GitHub account. Send your username to Aamir. He adds you to **cricket-dev** only.
-- An account on the Dev app. Open https://yesisa2cc-create.github.io/cricket-dev/, tap **Create account**, and wait for Aamir to approve you.
-- To run the tests: Python 3.10+, `pip install playwright`, then `playwright install chromium`.
-- Optional: Claude (Claude Code, or the Claude app with this repo attached).
+The app is run by four Masters who share the same GitHub (`yesisa2cc-create`), Firebase and Google Drive (Pitch Comedians) logins: Aamir Iqbal (`ai`), Ahsan Rana (`ah`), Hassan Kyanai (`hk`) and Muhammad Ali (`ma`). See **Team** in `CLAUDE.md`.
 
-You don't need Firebase access. The tests use a fake database, and the Dev site uses `mkcc-dev`.
+- The shared GitHub login, and the Dev app: https://yesisa2cc-create.github.io/cricket-dev/
+- To run the tests: Python 3.10+, `pip install playwright`, then `playwright install chromium`.
+- Optional: Claude, connected to GitHub, Google Drive and Google Sheets with the shared accounts. Start each chat with the starter prompt from the Team guide.
+
+You don't need Firebase keys. The tests use a fake database, Dev rules publish themselves through GitHub, and the Dev site uses `mkcc-dev`.
 
 ## 2. Getting the code
 
@@ -43,9 +44,9 @@ Check its work. Read the diff, run the tests yourself, and try it on your phone 
 2. **Follow the patterns** in `CLAUDE.md`: hash routes, `rXxx()` render functions, `data-a` buttons with a `case` in the click handler, events through `push()`.
 3. **Don't break old data.** Matches already saved must still open, score and show in highlights and insights. New fields must be optional.
 4. **Check the three modes** if you touch shared code: the normal app, `?ov=1` (overlay) and `?watch=1` (supporters).
-5. **Version numbers (every PR gets one).** Aamir's releases use plain numbers (`1.33`, `1.33.1`); nobody else uses plain numbers. A contributor's PR uses the plain version it is built on, plus their initials and a running count: `1.32.1-ah1`, `1.32.1-ah2` (Ahsan); another contributor uses their own initials. Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry.
-6. **Test:** `bash tests/run_all.sh`. Every test's last line must be `[]`. Add a test for your feature.
-7. **Commit and push**, then open a pull request into `main`.
+5. **Version numbers (every PR gets one).** Live releases use plain numbers (`1.33`, `1.33.1`); builds never do. Every PR uses the plain version it is built on, plus the author's initials (`ai`, `ah`, `hk`, `ma`) and a running count: `1.32.1-ah1`, `1.32.1-ah2`. The PR title ends with it in brackets, and commit messages start with the initials (`[ah] …`). Before picking one, check the footer on `main`, the changelog and the open PRs, and take the next unused count. Every existing file the PR overwrites carries that number: the `index.html` footer (`Version 1.32.1-ah2`), the first line of `database.rules.json` (`/* ... Firebase rules · Version 1.32.1-ah1 */`) and a changelog entry under that number. New files are listed in the changelog entry.
+6. **Test:** `python3 tests/ci_check.py` (or `bash tests/run_all.sh`). Every test must end with page errors `[]`. Add a test for your feature.
+7. **Commit and push**, then open a pull request into `main`. The **PR check** runs by itself; don't merge on a red cross.
 
 ### Pull request checklist
 
@@ -56,30 +57,25 @@ Check its work. Read the diff, run the tests yourself, and try it on your phone 
 - [ ] Firebase rules change? If yes, the complete new `database.rules.json` is in the PR
 - [ ] No change to `config.js` or `live/index.html`
 
-## 5. Review and release (Aamir)
+## 5. Merge and release (any Master)
 
-1. Review the PR and merge it into `main` on cricket-dev.
-2. If the rules changed, publish the complete rules on **mkcc-dev** first.
-3. Wait about a minute, then test on the Dev site (hard refresh; GitHub can cache for up to 10 minutes).
-4. When happy, release to Live:
-   - publish the same rules on the Live Firebase project (if they changed), with the master email in all five places
-   - upload **only** `index.html` (plus any new asset files) to the top level of the `cricket` repo
-   - never copy `config.js`, and never upload into the `live/` folder by mistake
-5. Set the version: the next plain number, in the footer `Version 1.xx` and (if the rules changed) the first line of `database.rules.json`. Move the Contributor builds entries under the new version in `CHANGELOG.md`, and add a plain entry, including the Install line, to `RELEASE-NOTES.md`.
-6. Tag it: GitHub → Releases → Draft a new release → tag `v1.xx`, paste the release notes. Rolling back means re-uploading the `index.html` from the previous tag.
+1. Merge the PR into `main` once the PR check is green. If the rules changed, **Publish Dev rules** sends them to mkcc-dev by itself (green tick under Actions).
+2. Wait about a minute, then test on the Dev site from a phone (hard refresh; GitHub can cache for up to 10 minutes).
+3. Release with the **Release to Live** button: see **Release to Live** in `CLAUDE.md`. In short: a release PR sets the plain number and adds it to the drop-down; publish Live rules by hand if they changed; then Actions → Release to Live → pick the version → Run.
+4. Roll back by running **Release to Live** again with the previous version.
 
 ## 6. Firebase rules
 
-`database.rules.json` in this repo is the current complete set, with the master email shown as `your.email@example.com` in five places. Aamir swaps in the real email when publishing. The first line, `/* ... Version ... */`, says which version last changed the rules; Firebase accepts it as a comment, so paste the whole file. Rules go in **before** the `index.html` that needs them, otherwise pages get stuck loading ("permission denied"). A missing read rule is the most common cause of a blank or stuck page.
+`database.rules.json` in this repo is the current complete set, with the master email shown as `your.email@example.com` in five places. The first line, `/* ... Version ... */`, says which version last changed the rules. The Firebase console won't publish with that line, so when publishing by hand (Live), delete it and swap in the real email. Dev rules are published automatically. Rules go in **before** the `index.html` that needs them, otherwise pages get stuck loading ("permission denied"). A missing read rule is the most common cause of a blank or stuck page.
 
-## 7. Branch protection (one-off, Aamir)
+## 7. Branch protection (one-off)
 
 On cricket-dev: Settings → Branches → Add rule for `main`:
 
-- Require a pull request before merging (1 approval)
-- Do not allow bypassing (optional; leave it off if Aamir wants to push hot-fixes himself)
+- Require a pull request before merging, with 0 approvals (everyone uses the same GitHub login, so nobody can approve their own PR)
+- Require status checks to pass: **check** (from PR check)
 
-Contributors are added under Settings → Collaborators with **Write** access, on cricket-dev only. The Live `cricket` repo stays Aamir-only.
+On the Live `cricket` repo, changes go through the **Release to Live** button only.
 
 ## 8. Troubleshooting
 

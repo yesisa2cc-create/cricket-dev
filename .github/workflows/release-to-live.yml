@@ -1,0 +1,175 @@
+# Release to Live: pick a version from the drop-down and press Run workflow
+# (Actions tab -> "Release to Live" -> Run workflow). It copies that version's
+# index.html to the Live repo (yesisa2cc-create/cricket), tags it and makes a
+# GitHub Release. Picking an older version rolls Live back to it.
+#
+# It never copies config.js or live/index.html, and it never touches the Live
+# Firebase project: if the rules changed, publish them to Live by hand FIRST.
+# Only one release runs at a time.
+#
+# One-off setup (cricket-dev Settings -> Secrets and variables -> Actions):
+#   LIVE_REPO_TOKEN  a fine-grained GitHub token for the yesisa2cc-create account,
+#                    repository access: only "cricket", permission Contents: Read and write.
+#
+# Each release PR ("Release 1.33") adds its number at the top of the version list
+# below; the PR check fails if it's missing. Every version listed has a v<version>
+# tag on cricket-dev (added automatically when a release PR is merged).
+name: Release to Live
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to put on Live (pick an older one to roll back)"
+        type: choice
+        required: true
+        options:
+          - "1.27.4"
+          - "1.27.3"
+      who:
+        description: "Who is releasing"
+        type: choice
+        required: true
+        options: [ai, ah, hk, ma]
+      rules:
+        description: "Firebase rules"
+        type: choice
+        required: true
+        options:
+          - "No rules change"
+          - "Rules changed - I have already published them to Live Firebase"
+      extra_files:
+        description: "Other files to copy, if the release notes list any (space-separated, e.g. icon-192-green.png). Usually empty."
+        type: string
+        required: false
+        default: ""
+      checked_on_dev:
+        description: "I have checked this version on the Dev site from a phone"
+        type: boolean
+        required: true
+        default: false
+
+concurrency:
+  group: release-to-live
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VER: ${{ inputs.version }}
+      WHO: ${{ inputs.who }}
+      RULES: ${{ inputs.rules }}
+      EXTRA: ${{ inputs.extra_files }}
+      CHECKED: ${{ inputs.checked_on_dev }}
+      LIVE_REPO: yesisa2cc-create/cricket
+    steps:
+      - name: Safety checks
+        env:
+          LIVE_REPO_TOKEN: ${{ secrets.LIVE_REPO_TOKEN }}
+        run: |
+          [ "$CHECKED" = "true" ] || { echo "::error::Tick 'I have checked this version on the Dev site' first."; exit 1; }
+          [ -n "$LIVE_REPO_TOKEN" ] || { echo "::error::The LIVE_REPO_TOKEN secret is missing (see the top of this workflow file)."; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: dev
+
+      - name: Get the files for v${{ inputs.version }}
+        working-directory: dev
+        run: |
+          git rev-parse -q --verify "refs/tags/v$VER" >/dev/null || { echo "::error::There is no tag v$VER on cricket-dev."; exit 1; }
+          mkdir -p ../out
+          git show "v$VER:index.html" > ../out/index.html
+          grep -q "Version $VER[ <]" ../out/index.html || { echo "::error::index.html at v$VER doesn't say Version $VER in its footer."; exit 1; }
+          if git cat-file -e "v$VER:database.rules.json" 2>/dev/null; then git show "v$VER:database.rules.json" > ../out/database.rules.json; fi
+          : > ../out/extra.txt
+          for f in $EXTRA; do
+            case "$f" in
+              config.js|live/*|*..*|/*|database.rules.json|index.html|.github/*) echo "::error::$f can't be copied to Live."; exit 1;;
+            esac
+            git cat-file -e "v$VER:$f" 2>/dev/null || { echo "::error::$f isn't in v$VER."; exit 1; }
+            mkdir -p "../out/files/$(dirname "$f")"
+            git show "v$VER:$f" > "../out/files/$f"
+            echo "$f" >> ../out/extra.txt
+          done
+          echo "Files: index.html $(cat ../out/extra.txt | tr '\n' ' ')"
+
+      - name: Copy to the Live repo
+        env:
+          LIVE_REPO_TOKEN: ${{ secrets.LIVE_REPO_TOKEN }}
+        run: |
+          git clone --quiet "https://x-access-token:${LIVE_REPO_TOKEN}@github.com/${LIVE_REPO}.git" live
+          cd live
+          git config user.name "Pavilion release ($WHO)"
+          git config user.email "release-bot@users.noreply.github.com"
+          OLD=$(grep -o 'Version [0-9][0-9.a-z-]*' index.html | head -1 | cut -d' ' -f2)
+          echo "Live is on $OLD, releasing $VER"
+
+          # Rules: Live keeps a copy of the rules it runs (master email left as the placeholder)
+          if [ -f ../out/database.rules.json ]; then
+            norm() { sed '1{/^\/\*/d}' "$1" | tr -d '[:space:]'; }
+            if [ -f database.rules.json ] && [ "$(norm database.rules.json)" != "$(norm ../out/database.rules.json)" ] \
+               && [ "$RULES" = "No rules change" ]; then
+              echo "::error::The rules in v$VER differ from the rules Live has. Publish them to the Live Firebase project by hand first, then run again with 'Rules changed - I have already published them'."
+              exit 1
+            fi
+            if [ "$RULES" != "No rules change" ] || [ ! -f database.rules.json ]; then
+              [ "$RULES" != "No rules change" ] || echo "::warning::Live has no copy of its rules yet, so they can't be compared. Recording v$VER's rules as the Live copy."
+              cp ../out/database.rules.json database.rules.json
+            fi
+          fi
+
+          cp ../out/index.html index.html
+          while read -r f; do [ -n "$f" ] && mkdir -p "$(dirname "$f")" && cp "../out/files/$f" "$f"; done < ../out/extra.txt
+          git add -A
+          git diff --cached --quiet && { echo "Live already has exactly these files."; } || {
+            if git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then MSG="[$WHO] Roll Live back to $VER (was $OLD)"; else MSG="[$WHO] Release $VER to Live (was $OLD)"; fi
+            git commit --quiet -m "$MSG"
+            git push --quiet origin HEAD
+            echo "$MSG"
+          }
+          if ! git rev-parse -q --verify "refs/tags/v$VER" >/dev/null; then
+            git tag -a "v$VER" -m "Pitch Comedians Pavilion $VER (released by $WHO)"
+            git push --quiet origin "v$VER"
+          fi
+          echo "OLD=$OLD" >> "$GITHUB_ENV"
+
+      - name: GitHub Release on cricket-dev
+        working-directory: dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "Release v$VER already exists."; exit 0; fi
+          awk -v v="$VER" '
+            /^#/ { if (on) exit; if (index($0, v)) { on=1; next } }
+            on { print }' docs/RELEASE-NOTES.md > ../notes.md || true
+          [ -s ../notes.md ] || echo "Pitch Comedians Pavilion $VER." > ../notes.md
+          printf '\nReleased to Live by %s.\n' "$WHO" >> ../notes.md
+          gh release create "v$VER" --title "Pitch Comedians Pavilion $VER" --notes-file ../notes.md --verify-tag
+
+      - name: Wait for the Live site to show $VER
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsSL "https://yesisa2cc-create.github.io/cricket/?nocache=$RANDOM" | grep -q "Version $VER[ <]"; then
+              echo "Live is showing Version $VER."; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::Live didn't show Version $VER within 10 minutes. GitHub Pages can be slow; check again from a phone."
+
+      - name: Summary
+        run: |
+          {
+            echo "## Live is now $VER (was $OLD)"
+            echo "Released by **$WHO**. Rules: $RULES."
+            echo
+            echo "Still to do:"
+            echo "1. Check Live from a phone: the scorer app and https://yesisa2cc-create.github.io/cricket/live"
+            echo "2. Ask your Claude to update Google Drive (Prod, RELEASE-HISTORY, Source code -> Live) and mark the tracker rows Done."
+            echo
+            echo "To roll back, run this again and pick $OLD."
+          } >> "$GITHUB_STEP_SUMMARY"
