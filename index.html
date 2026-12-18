@@ -250,6 +250,39 @@ const toast=(t,ms)=>{const d=document.createElement('div');d.className='toast';d
 const OUTNB=['run out','retired hurt','retired out'];
 
 /* ---------- scoring engine: replays the event log ---------- */
+/* ---------- CCL match rules (Cherwell League Win-Lose / Win-Lose-Draw, 2025 rules "until further notice") ---------- */
+/* match.rules is a snapshot made at setup by CCL.make(); matches without it score exactly as before.
+   WLD first-innings overs come from the league's Appendix 4 table, not 53% maths (they differ on many rows). */
+const CCL=(()=>{
+  const sp=(top,s)=>{const o={};s.split(',').forEach((v,i)=>o[top-i]=+v);return o};
+  const SPLIT={'t1-4':sp(100,'53,52,52,51,51,50,50,49,49,48,48,47,47,46,46,45,45,44,43,43,42,42,41,41,40,40,39,39,38,38,37,37,36,36,35,34,34,33,33,32,32'),
+    't5-7':sp(90,'47,46,46,45,45,44,44,43,43,42,42,41,41,40,40,39,39,38,38,37,37,36,36,35,35,34,34,33,33,32,32,31,31,30,30,29,29,28,28,27,27'),
+    't8-9':sp(80,'42,41,41,40,40,39,39,38,38,37,37,36,36,35,35,34,34,33,33,32,32,31,31,30,30,29,29,28,28,27,27,26,26,25,25,24,24,23,23,22,22')};
+  const T={'t1-4':{lbl:'Tiers 1-4',start:'12:30',wl:50,wld:100,minMatch:60,min2nd:20,reserve:30,bat:[100,125,150,175,200,225,250]},
+    't5-7':{lbl:'Tiers 5-7',start:'13:00',wl:45,wld:90,minMatch:50,min2nd:20,reserve:30,bat:[80,100,125,150,175,200,225]},
+    't8-9':{lbl:'Tiers 8-9',start:'13:00',wl:40,wld:80,minMatch:40,min2nd:18,reserve:60,bat:[80,100,120,140,160,180,200]}};
+  const PRESETS={'ccl-wl':'Cherwell League: Win-Lose','ccl-wld':'Cherwell League: Win-Lose-Draw'};
+  const PTS={WIN:25,TIE:18,WDRAW:7,LDRAW:2,LOSS:0,ABAN:7};
+  const inn1Max=(R,tot)=>{const s=SPLIT[R.tier]||{};return s[tot]!=null?s[tot]:Math.floor(tot*.53)};
+  function make(preset,tier){
+    const t=T[tier];if(!PRESETS[preset]||!t)return null;
+    const base={preset,tier,ver:'ccl-2025',declare:'inn1'};
+    if(preset==='ccl-wl')return Object.assign(base,{overs:t.wl,freeHit:true,minEach:20});
+    return Object.assign(base,{total:t.wld,inn1Max:inn1Max({tier},t.wld),minMatch:t.minMatch,min2nd:t.min2nd,reserve:t.reserve,freeHit:false});
+  }
+  /* Bowler limit for an innings of n overs. WL: a fifth, plus one extra over for the fewest bowlers needed (rule 3.2).
+     WLD: a third, rounded down (rule 3.2 / Appendix 6). */
+  const caps=(R,n)=>R.preset==='ccl-wl'?{base:Math.floor(n/5),extra:n%5}:{base:Math.floor(n/3),extra:0};
+  const batPts=(R,runs)=>(T[R.tier]||T['t5-7']).bat.filter(x=>runs>=x).length;
+  const bowlPts=(wk,allout)=>allout?7:[4,5,6,7,8,9,10].filter(x=>wk>=x).length;
+  function note(R){
+    if(!R)return '';const t=T[R.tier];
+    if(R.preset==='ccl-wl')return `${t.lbl}: ${R.overs} overs a side, bowlers ${Math.floor(R.overs/5)} overs each. Free hit after a no-ball. Declarations allowed in the 1st innings. Rain: DLS.`;
+    return `${t.lbl}: ${R.total} overs in the match, ${R.inn1Max} at most for the side batting first; the side batting second gets the rest. Bowlers: a third of their innings (${Math.floor(R.inn1Max/3)} of ${R.inn1Max}). No free hit. Declarations in the 1st innings only. Not all out and short at the end = Winning or Losing Draw on run rate.`;
+  }
+  return {T,SPLIT,PRESETS,PTS,inn1Max,make,caps,batPts,bowlPts,note};
+})();
+window.CCL=CCL;
 function compute(m){
   const S={inn:[],feed:[],target:null,result:'',done:false,cur:null};
   const wl=t=>Math.max(1,Math.min(10,(m.teams[t].players.length||11)-1));
@@ -259,13 +292,21 @@ function compute(m){
   const B=p=>I.bt[p]||(I.bt[p]={r:0,b:0,f:0,s:0,out:false,how:'not out'},I.ba_ord.push(p),I.bt[p]);
   const W=p=>I.bw[p]||(I.bw[p]={b:0,r:0,w:0,m:0,wd:0,nb:0,z:0,f4:0,f6:0,sp:{b:0,r:0,w:0,m:0}},I.bo_ord.push(p),I.bw[p]);
   if(m.batFirst==null)return S;
+  const R=m.rules&&CCL.PRESETS[m.rules.preset]?m.rules:null,WLD=!!R&&R.preset==='ccl-wld';
+  if(R)S.rules=R;
   mk(m.batFirst);
+  if(R){S.total=WLD?R.total:null;I.maxOv=WLD?CCL.inn1Max(R,R.total):R.overs}
   m.ev.forEach((e,i)=>{
     if(S.ended)return;
     if(e.k==='end'){if(!I.closed){I.closed=true;I.why='Match ended'}S.ended=e.res||'auto';S.endT=e.t;return}
     if(e.k==='setinn'){if(!I.closed){I.runs=e.runs;I.w=e.wkts;I.lb=e.lb;I.why='From Play-Cricket';I.closed=true}return}
     if(e.k==='dls'){if(S.inn.length===2){I.maxOv=e.ov;S.dlsT=e.tgt;S.dls={r1:e.r1,r2:e.r2,ov:e.ov,tgt:e.tgt,how:e.how};if(I.lb>=I.maxOv*6){I.closed=true;I.why='Overs complete'}if(I.runs>=e.tgt){I.closed=true;I.why='Target reached'}}return}
-    if(e.k==='inn'){if(!I.closed){I.closed=true;I.why='Innings closed'}if(S.inn.length<2)mk(1-m.batFirst);return}
+    if(e.k==='decl'){if(!I.closed&&S.inn.length===1){I.closed=true;I.decl=true;I.why='Declared'}return}
+    if(e.k==='cut'&&WLD){const tot=Math.max(1,+e.tot||0);S.total=tot;S.cuts=(S.cuts||0)+1;
+      if(S.inn.length===1){I.maxOv=CCL.inn1Max(R,tot)}else{I.maxOv=Math.max(0,tot-S.o1)}
+      if(!I.closed&&I.lb>=I.maxOv*6){I.closed=true;I.why='Overs complete'}return}
+    if(e.k==='inn'){if(!I.closed){I.closed=true;I.why='Innings closed'}if(S.inn.length<2){const I1=I;mk(1-m.batFirst);
+      if(R){if(WLD){S.o1=Math.ceil(I1.lb/6);I.maxOv=Math.max(0,S.total-S.o1)}else I.maxOv=I1.maxOv}}return}
     if(I.closed)return;
     if(e.k==='bat'){I[e.s]=e.p;const b=B(e.p);if(b.how==='retired hurt'){b.how='not out';b.out=false}return}
     if(e.k==='bowl'){const k=Math.floor(I.lb/6),bw0=W(e.p);if(I.ovB[k-2]!==e.p&&I.ovB[k-1]!==e.p)bw0.sp={b:0,r:0,w:0,m:0};I.ovB[k]=e.p;I.bo=e.p;return}
@@ -274,7 +315,7 @@ function compute(m){
       const op=e.w.p,ob=B(op);ob.how=e.w.how;ob.out=e.w.how==='retired out';
       if(ob.out){I.w++;I.fow.push({w:I.w,r:I.runs,p:op,ov:ovs(I.lb)})}
       if(I.st===op)I.st=null;else if(I.ns===op)I.ns=null;
-      if(I.w>=wl(I.bat)){I.closed=true;I.why='All out'}
+      if(I.w>=wl(I.bat)){I.closed=true;I.why='All out';I.allout=true}
       return;
     }
     if(e.k!=='ball'||I.st==null||I.bo==null)return;
@@ -316,7 +357,7 @@ function compute(m){
     if(legal&&I.lb%6===0){if(I.oRuns===0){bw.m++;bw.sp.m++}I.prevOver=I.over;I.over=[];I.oRuns=0;[I.st,I.ns]=[I.ns,I.st];I.lastBo=I.bo;I.bo=null;f.oe=true}
     const tgt=S.inn.length===2?(S.dlsT||S.inn[0].runs+1):null;
     if(I.lb>=I.maxOv*6){I.closed=true;I.why='Overs complete'}
-    if(I.w>=wl(I.bat)){I.closed=true;I.why='All out'}
+    if(I.w>=wl(I.bat)){I.closed=true;I.why='All out';I.allout=true}
     if(tgt&&I.runs>=tgt){I.closed=true;I.why='Target reached'}
     if(I.closed)f.ie=true;
     f.score=I.runs+'-'+I.w;f.lb=I.lb;
@@ -325,7 +366,8 @@ function compute(m){
   if(S.inn.length===2)S.target=S.dlsT||S.inn[0].runs+1;
   const a=S.inn[0],b=S.inn[1];
   const n=t=>m.teams[t].name;
-  if(S.ended&&S.ended!=='auto'){S.result=S.ended;S.done=true}
+  if(R&&(S.ended||(b&&b.closed)))cclResult(S,m,R,a,b,wl);
+  else if(S.ended&&S.ended!=='auto'){S.result=S.ended;S.done=true}
   else if(S.ended&&!b){S.result='No result';S.done=true}
   else if(b&&(b.closed||S.ended)){
     if(b.runs>=S.target){const k=wl(b.bat)-b.w;S.result=n(b.bat)+' won by '+k+' wicket'+(k===1?'':'s')}
@@ -958,7 +1000,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.32.1-ah3 · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.32.1-ah5 · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -1048,12 +1090,17 @@ function xiChoose(k,team){
   xiSync(k);
 }
 /* ----- Fixtures page ----- */
+function fxRulesOpts(v){return `<option value="">Friendly / custom</option>`+Object.entries(CCL.PRESETS).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}
+function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}v=CCL.T[v]?v:CCL.T[lt]?lt:'t5-7';return Object.entries(CCL.T).map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${esc(t.lbl)}</option>`).join('')}
+/* Reads the format from a pasted fixture line when it names one ("Win/Lose/Draw", "WLD", "Win-Lose"). */
+function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
 function fxForm(f){
   f=f||{};
   return `<div class="card sheet" id="fxform"><h3>${f.id?'Edit fixture':'Add a fixture'}</h3>
   <div class="grid2"><div class="grid2"><div><label for="fx_date">Date</label><input id="fx_date" type="date" value="${esc(f.date||'')}"></div><div><label for="fx_time">Start</label><input id="fx_time" type="time" value="${esc(f.time||'12:30')}"></div></div>
   <div class="grid2"><div><label for="fx_team">Our team</label><select id="fx_team">${CLUB.teams.map(t=>`<option ${f.team===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="fx_venue">Home or away</label><select id="fx_venue"><option ${f.venue!=='Away'?'selected':''}>Home</option><option ${f.venue==='Away'?'selected':''}>Away</option></select></div></div></div>
   <div class="grid2"><div><label for="fx_opp">Opponent</label><input id="fx_opp" value="${esc(f.opp||'')}" placeholder="e.g. ATCC 2nd XI"></div><div class="grid2"><div><label for="fx_overs">Overs</label><input id="fx_overs" type="number" min="1" max="100" value="${esc(f.overs||45)}"></div><div><label for="fx_comp">Competition</label><input id="fx_comp" value="${esc(f.comp||'')}" placeholder="e.g. Cherwell League"></div></div></div>
+  <div class="grid2"><div><label for="fx_rules">Match rules</label><select id="fx_rules">${fxRulesOpts(f.rules)}</select></div><div><label for="fx_tier">League tier</label><select id="fx_tier">${fxTierOpts(f.tier)}</select></div></div>
   <label for="fx_pc">Play-Cricket match link</label><input id="fx_pc" value="${esc(f.pc||'')}" placeholder="https://miltonkeynes.play-cricket.com/website/results/…">
   <label for="fx_yt">YouTube stream link (optional)</label><input id="fx_yt" value="${esc(f.yt||'')}" placeholder="https://youtube.com/live/…">
   <div class="row" style="margin-top:12px"><button class="pri" data-a="fxsave" data-v="${esc(f.id||'')}">Save fixture</button><button data-a="fxcancel">Cancel</button></div></div>`;
@@ -1069,7 +1116,9 @@ function rFixtures(){
   const today=todayISO(),up=FIX.filter(f=>f.date>=today),past=FIX.filter(f=>f.date<today).reverse();
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Fixtures</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load the season once. On the day, tap Start match and everything is filled in.</p>`)+`<div class="band">
   ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><a class="btn" href="#club">Club squad</a></div>`}
-  ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check before saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}</div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="pri" data-a="fxpastesave">Save all</button><button data-a="fxpastecancel">Cancel</button></div></div>`:''}
+  ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check before saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}${f.rules?' · <b>'+(f.rules==='ccl-wld'?'Win-Lose-Draw':'Win-Lose')+'</b>':''}</div></div>`).join('')}</div>
+  <div class="grid2" style="margin-top:10px"><div><label for="fx_brules">Match rules for the rest</label><select id="fx_brules">${fxRulesOpts('')}</select></div><div><label for="fx_btier">League tier</label><select id="fx_btier">${fxTierOpts('')}</select></div></div>
+  <p class="sm mute" style="margin:4px 0 0">Fixtures marked Win-Lose or Win-Lose-Draw above keep that format. You can change any fixture later with Edit.</p><div class="row" style="margin-top:10px"><button class="pri" data-a="fxpastesave">Save all</button><button data-a="fxpastecancel">Cancel</button></div></div>`:''}
   <div id="fxpaste" style="display:none" class="card"><h3>Paste fixtures</h3><p class="sm">Copy the fixtures list from your club's Play-Cricket site (Matches → Fixtures & Results) and paste it here, or type one per line, e.g. <code>02/05/2026 12:30 MKCC 2nd XI v ATCC 2nd XI</code>. Links on the same line are kept. You'll see a preview before anything is saved.</p>
   <textarea id="fx_text" style="min-height:180px"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-a="fxparse">Preview</button></div></div>
   <div class="card list" style="margin-top:14px"><h2>Coming up</h2>${up.map(f=>fxRow(f,today)).join('')||'<p class="mute">No fixtures yet.</p>'}</div>
@@ -1089,13 +1138,14 @@ function fxParse(text){
     if(v.length<2||!lastDate)continue;
     const time=(line.match(/\b(\d{1,2}):(\d{2})\b/)||[])[0]||'';
     const url=(line.match(/https:\/\/\S+/)||[])[0]||'';
-    const clean=s=>s.replace(/https:\/\/\S+/g,'').replace(/\b\d{1,2}:\d{2}\b/g,'').replace(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/g,'').replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*/i,'').replace(/\b\d{1,2}(st|nd|rd|th)?\s+[A-Za-z]{3,9}\s*\d{0,4}\b/g,'').replace(/[@|]/g,' ').replace(/\s+/g,' ').trim();
+    const clean=s=>s.replace(/https:\/\/\S+/g,'').replace(/\(?\b(win\W{0,3}lose(\W{0,3}draw)?|W\/L(\/D)?|WLD)\b\)?/ig,'').replace(/\b\d{1,2}:\d{2}\b/g,'').replace(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/g,'').replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s*/i,'').replace(/\b\d{1,2}(st|nd|rd|th)?\s+[A-Za-z]{3,9}\s*\d{0,4}\b/g,'').replace(/[@|]/g,' ').replace(/\s+/g,' ').trim();
     const L=clean(v[0]),R=clean(v.slice(1).join(' v '));
     const isUs=s=>new RegExp('\\b('+[CLUB.short,CLUB.name.split(' ')[0]].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','i').test(s);
     const usLeft=isUs(L)||!isUs(R),ours=usLeft?L:R,opp=usLeft?R:L;
     const tm=(ours.match(/\b(1st|2nd|3rd|4th|first|second|third|1s|2s|3s)\b/i)||[])[1]||'';
     const teamIdx=/^(1|first)/i.test(tm)?0:/^(2|second)/i.test(tm)?1:/^(3|third)/i.test(tm)?2:0;
-    out.push({date:lastDate,time,team:CLUB.teams[teamIdx]||CLUB.teams[0],venue:usLeft?'Home':'Away',opp,overs:45,comp:'',pc:url,yt:''});
+    const rules=fxRulesGuess(line);
+    out.push({date:lastDate,time,team:CLUB.teams[teamIdx]||CLUB.teams[0],venue:usLeft?'Home':'Away',opp,overs:45,comp:'',rules,tier:'',pc:url,yt:''});
   }
   return out;
 }
@@ -1105,7 +1155,7 @@ function fxStart(f){
 function fxApplyPrefill(){
   const f=fxPrefill;if(!f)return;fxPrefill=null;NEWFIX=f.id;
   const us=f.venue==='Away'?'b':'a',them=us==='a'?'b':'a';
-  $('#title').value=`${f.comp?f.comp+' · ':''}${CLUB.short} ${f.team} v ${f.opp||''}`.trim();$('#overs').value=f.overs||45;maxBoAuto();
+  $('#title').value=`${f.comp?f.comp+' · ':''}${CLUB.short} ${f.team} v ${f.opp||''}`.trim();$('#overs').value=f.overs||45;maxBoAuto();rulesSet(f.rules||'',f.tier||'');
   const sel=$('#'+us+'saved');if(sel){sel.value='club:'+f.team;xiChoose(us,f.team)}
   const sq=teams.find(t=>t.name.toLowerCase()===String(f.opp||'').toLowerCase());
   if(sq){$('#'+them+'saved').value=sq.id;fillTeam(them,sq.id)}else $('#'+them+'name').value=f.opp||'';
@@ -1124,9 +1174,12 @@ function teamFields(k,label){
 }
 function rNew(){
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">New match</h1>`)+`<div class="band"><form id="nf">
-  <div class="card"><div class="grid2"><div><label for="title">Match title</label><input id="title" placeholder="e.g. League Div 2 · Round 4"></div>
+  <div class="card">
+  <div class="grid2"><div><label for="rules">Match rules</label><select id="rules"><option value="">Friendly / custom</option>${Object.entries(CCL.PRESETS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div><div id="tierbox" style="display:none"><label for="tier">League tier</label><select id="tier">${Object.entries(CCL.T).map(([k,t])=>`<option value="${k}">${esc(t.lbl)}</option>`).join('')}</select></div></div>
+  <p id="rulesnote" class="sm" style="margin:4px 0 0;display:none"></p>
+  <div class="grid2"><div><label for="title">Match title</label><input id="title" placeholder="e.g. League Div 2 · Round 4"></div>
   <div class="grid2"><div><label for="overs">Overs per innings</label><input id="overs" type="number" min="1" max="100" value="20" inputmode="numeric"></div><div><label for="maxbo">Max overs per bowler</label><input id="maxbo" type="number" min="0" max="100" value="4" inputmode="numeric" placeholder="No limit"></div></div></div>
-  <p class="sm mute" style="margin:4px 0 0">Max overs per bowler fills in as one fifth of the overs (4 in a 20 over game). Change it to suit your league, or clear it for no limit.</p>
+  <p class="sm mute" id="maxbonote" style="margin:4px 0 0">Max overs per bowler fills in as one fifth of the overs (4 in a 20 over game). Change it to suit your league, or clear it for no limit.</p>
   <div class="grid2"><div><label for="wdR">Runs for a wide</label><input id="wdR" type="number" min="0" max="5" value="1"></div><div><label for="nbR">Runs for a no-ball</label><input id="nbR" type="number" min="0" max="5" value="1"></div></div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="fh" type="checkbox" checked style="width:22px;min-height:22px"> Free hit after a no-ball <span class="sm mute">(default; you can change it on each no-ball)</span></label>
   <label for="pcurl">Play-Cricket match link (optional, for Follow Play-Cricket)</label><input id="pcurl" placeholder="https://miltonkeynes.play-cricket.com/website/results/…"></div>
@@ -1137,7 +1190,7 @@ function rNew(){
   <label for="nyt">YouTube link for supporters (optional; you can add or change it later on the Score screen)</label><input id="nyt" placeholder="Paste the stream link from YouTube Share">
   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="savesq" type="checkbox" checked style="width:22px;min-height:22px"> Save both squads for next time</label>
   <div class="row" style="margin-top:14px"><div id="chwarn" class="card" style="display:none;border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin:10px 0"></div><button class="pri" type="submit">Start match</button><a class="btn" href="#home">Cancel</a></div></div></form></div>`;
-  XI.a=null;XI.b=null;if(!fxPrefill)NEWFIX=null;fxApplyPrefill();
+  XI.a=null;XI.b=null;if(!fxPrefill)NEWFIX=null;rulesSet('','');fxApplyPrefill();
 }
 function fillTeam(k,id){
   if(String(id).startsWith('club:')){xiChoose(k,id.slice(5));return}
@@ -1164,7 +1217,9 @@ async function createMatch(){
   const id=Date.now().toString(36);
   const pcu=($('#pcurl')&&$('#pcurl').value.trim())||'';
   scoreExit=false;scTab='live';scInn=null;
+  const RU=CCL.make(($('#rules')||{}).value||'',($('#tier')||{}).value||'');
   match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
+  if(RU){match.rules=RU;match.freeHit=RU.freeHit;match.overs=RU.preset==='ccl-wl'?RU.overs:RU.inn1Max;match.maxBo=CCL.caps(RU,match.overs).base}
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
   S=compute(match);const M0=match;
   try{
@@ -1194,6 +1249,31 @@ function edHtml(){
    If DLS cuts this innings' overs, the limit is cut in proportion, rounded up (e.g. 4 of 20 becomes 3 of 12). */
 function boOvers(I,p){return (I.ovB||[]).filter(x=>x===p).length}
 function boLimit(I){const mb=+(match&&match.maxBo)||0;if(!mb)return 0;const full=+match.overs||I.maxOv;return I.maxOv<full?Math.max(1,Math.ceil(I.maxOv*mb/full)):mb}
+/* Per-bowler cap. Under CCL rules: WL a fifth of the innings overs, with one extra over for the fewest bowlers
+   needed to make up the rest (rule 3.2, e.g. 37 overs = two on 8, the rest on 7); WLD a third, rounded down. */
+function boCap(I,p){
+  const R=match&&match.rules;if(!(R&&CCL.PRESETS[R.preset]))return boLimit(I);
+  const c=CCL.caps(R,I.maxOv),n=boOvers(I,p);if(!c.extra||n>c.base)return c.extra?c.base+1:c.base;
+  const ext=[...new Set(I.ovB||[])].filter(q=>q!=null&&boOvers(I,q)>c.base).length;
+  return ext<c.extra?c.base+1:c.base;
+}
+/* Setup: a CCL preset fills in and locks overs, bowler limit and free hit. Last tier used is remembered on this phone. */
+function cutText(v){
+  const R=S.rules,tot=parseInt(v,10),first=S.inn.length===1;if(!(tot>0&&tot<S.total))return 'Enter a total lower than '+S.total+'.';
+  const a1=first?CCL.inn1Max(R,tot):S.o1,a2=tot-a1,mine=first?a1:a2;
+  return `1st innings ${a1} overs, 2nd innings ${a2} overs. Bowlers: ${Math.floor(mine/3)} overs each this innings.`+(first&&S.cur&&S.cur.lb>=a1*6?' The 1st innings has already had that many, so it closes now.':'')+(tot<R.minMatch?` Below the ${R.minMatch}-over minimum: rule 4.8 applies (captains may agree to abandon, or play on until 7.30pm).`:'');
+}
+function rulesApply(){
+  const r=$('#rules'),t=$('#tier');if(!r||!t)return;
+  const R=CCL.make(r.value,t.value),o=$('#overs'),b=$('#maxbo'),fh=$('#fh'),nt=$('#rulesnote');
+  $('#tierbox').style.display=R?'':'none';nt.style.display=R?'':'none';nt.textContent=CCL.note(R);
+  if($('#maxbonote'))$('#maxbonote').style.display=R?'none':'';
+  for(const x of [o,b,fh])if(x)x.disabled=!!R;
+  const ol=document.querySelector('label[for=overs]');if(ol)ol.textContent=R&&R.preset==='ccl-wld'?'1st innings overs (max)':'Overs per innings';
+  if(R){try{localStorage.setItem('cclTier',t.value)}catch(x){}
+    const ov=R.preset==='ccl-wl'?R.overs:R.inn1Max;o.value=ov;if(b)b.value=CCL.caps(R,ov).base+(CCL.caps(R,ov).extra?1:0);if(fh)fh.checked=R.freeHit}
+}
+function rulesSet(preset,tier){const r=$('#rules'),t=$('#tier');if(!r||!t)return;r.value=CCL.PRESETS[preset]?preset:'';let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}t.value=CCL.T[tier]?tier:CCL.T[lt]?lt:'t5-7';rulesApply()}
 function maxBoAuto(){const o=$('#overs'),b=$('#maxbo');if(!o||!b||b.dataset.touched)return;const n=+o.value||0;b.value=n>0?Math.ceil(n/5):''}
 function picker(I){
   let slot=null,team=I.bat;
@@ -1202,11 +1282,11 @@ function picker(I){
   const pl=match.teams[team].players;
   let opts=pl.map((_,p)=>p);
   let capped=[],lim=0;
-  if(slot==='bo'){opts=opts.filter(p=>p!==I.lastBo);lim=boLimit(I);if(lim){capped=opts.filter(p=>boOvers(I,p)>=lim);const ok=opts.filter(p=>!capped.includes(p));if(ok.length)opts=ok;else capped=[]}}
+  if(slot==='bo'){opts=opts.filter(p=>p!==I.lastBo);lim=boCap(I,0)||boLimit(I);if(lim){capped=opts.filter(p=>{const c=boCap(I,p);return c&&boOvers(I,p)>=c});const ok=opts.filter(p=>!capped.includes(p));if(ok.length)opts=ok;else capped=[]}}
   else opts=opts.filter(p=>p!==I.st&&p!==I.ns&&(!I.bt[p]||I.bt[p].how==='retired hurt'));
   const title=slot==='bo'?(I.lb?'New over: who is bowling?':'Opening bowler'):(I.lb||I.w?'New batter':slot==='st'?'Opening batter on strike':'Opening batter at non-striker end');
-  return `<div class="card sheet"><h3>${title}</h3><div class="opts">${opts.map(p=>`<button data-a="pick" data-s="${slot}" data-v="${p}">${esc(nm(team,p))}${lim?` <span class="sm mute">${boOvers(I,p)}/${lim}</span>`:''}</button>`).join('')}</div>
-  ${capped.length?`<p class="sm mute">Bowled their ${lim} overs: ${capped.map(p=>esc(nm(team,p))).join(', ')}.</p>`:''}${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?'<div class="row" style="margin-top:10px"><button data-a="undo">↶ Undo last</button></div>':''}</div>`;
+  return `<div class="card sheet"><h3>${title}</h3><div class="opts">${opts.map(p=>`<button data-a="pick" data-s="${slot}" data-v="${p}">${esc(nm(team,p))}${lim?` <span class="sm mute">${boOvers(I,p)}/${boCap(I,p)}</span>`:''}</button>`).join('')}</div>
+  ${capped.length?`<p class="sm mute">Bowled their overs: ${capped.map(p=>esc(nm(team,p))).join(', ')}.</p>`:''}${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?'<div class="row" style="margin-top:10px"><button data-a="undo">↶ Undo last</button></div>':''}</div>`;
 }
 function sheetHtml(I){
   if(!sheet)return '';
@@ -1239,14 +1319,22 @@ function sheetHtml(I){
     const two=S.inn.length===2;
     return `<div class="card sheet"><h3>End the match</h3><p class="sm mute">Pick how it finished. You can undo this afterwards.</p><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
     ${two?b('endmok','auto','Result from the scores'):''}
-    ${b('endmok','No result (abandoned)','Abandoned: no result')}
+    ${S.rules?b('endmok','rain','Rain or light: no more play'):b('endmok','No result (abandoned)','Abandoned: no result')}
+    ${S.rules&&S.rules.preset==='ccl-wld'&&two?b('endmok','cutoff','7.30pm cut-off reached (rule 4.8)'):''}
     ${b('endmok',esc(tn(0))+' won (conceded)',esc(tn(1))+' concede')}
     ${b('endmok',esc(tn(1))+' won (conceded)',esc(tn(0))+' concede')}
-    ${b('endmok','Match drawn','Draw')}</div>
+    ${S.rules?'':b('endmok','Match drawn','Draw')}</div>${S.rules?`<p class="sm mute" style="margin:8px 0 0">League rules decide the result: a win, a tie, ${S.rules.preset==='ccl-wld'?'a winning or losing draw on run rate, ':''}or abandoned.${S.rules.preset==='ccl-wl'?' If the umpires give a result on the DLS par score, type it below.':''}</p>`:''}
     <label for="endtxt">Or type the result</label><div class="row"><input id="endtxt" style="flex:1" placeholder="e.g. Home won by 12 runs (DLS)"><button class="dang" data-a="endmtxt">End match</button></div>
     <div class="row" style="margin-top:10px"><button data-a="cancel">Cancel</button></div></div>`;
   }
-  if(sheet.t==='end')return `<div class="card sheet"><h3>End this innings now?</h3><p class="sm mute">Use this for a declaration or a shortened game. Overs, all out and target reached end it automatically.</p><div class="row"><button class="dang" data-a="endok">End innings</button><button data-a="cancel">Cancel</button></div></div>`;
+  if(sheet.t==='end'){const R=S.rules,d=R&&S.inn.length===1;
+    return `<div class="card sheet"><h3>End this innings now?</h3><p class="sm mute">${d?'Declare to close the 1st innings (league rules: declarations are allowed in the 1st innings only). Use End innings for anything else, such as a shortened game.':R?'League rules do not allow a declaration in the 2nd innings. Use this only for a shortened game.':'Use this for a declaration or a shortened game.'} Overs, all out and target reached end it automatically.</p><div class="row">${d?'<button class="dang" data-a="decl">Declare</button>':''}<button class="${d?'':'dang'}" data-a="endok">End innings</button><button data-a="cancel">Cancel</button></div></div>`}
+  if(sheet.t==='cut'){const first=S.inn.length===1;
+    return `<div class="card sheet"><h3>Reduce overs (rain or bad light)</h3><p class="sm mute">Enter the umpires' new total for the whole match. Win-Lose-Draw has no revised target: the target stays ${S.inn.length===2?S.target:'the 1st innings score + 1'}. The league's table gives the 1st innings its share.</p>
+    <p class="sm">Now: ${S.total} overs in the match${first?`, ${I.maxOv} for ${esc(tn(I.bat))}`:`; ${esc(tn(S.inn[0].bat))} used ${S.o1}, ${esc(tn(I.bat))} has ${I.maxOv}`}.</p>
+    <label for="cut_tot">New total overs for the match</label><input id="cut_tot" data-cut="1" inputmode="numeric" value="${esc(sheet.tot||'')}">
+    <p class="sm" id="cut_out">${esc(cutText(sheet.tot))}</p>
+    <div class="row"><button class="pri" data-a="cutok">Apply</button><button data-a="cancel">Cancel</button></div></div>`}
   if(sheet.t==='w'){
     const H=I.fh?['run out','stumped','retired hurt','retired out']:['bowled','caught','lbw','run out','stumped','hit wicket','retired hurt','retired out'];
     const needF=['caught','run out','stumped'].includes(sheet.how),choose=['run out','retired hurt','retired out'].includes(sheet.how);
@@ -1261,6 +1349,58 @@ function sheetHtml(I){
 }
 let dlsTab=null;
 const dlsLook=(balls,w)=>{if(!dlsTab||balls<0||balls%6||w>9)return '';const r=dlsTab[balls/6];return r?String(r[w]):''};
+/* CCL result: S.res = {code: WIN|TIE|WDRAW|ABAN|CONC|TEXT, winner, method, rr:[A,B], text}; S.pts[team] = {m,bat,bowl,tot,r}.
+   End reasons: 'auto' = result from the scores, 'rain' = no more play possible, 'cutoff' = 7.30pm under WLD rule 4.8. */
+function cclResult(S,m,R,a,b,wl){
+  const n=t=>m.teams[t].name,WLD=R.preset==='ccl-wld',E=S.ended,ov=I=>Math.ceil(I.lb/6),pl=(x,w)=>x+' '+w+(x===1?'':'s');
+  let res;
+  if(E&&!['auto','rain','cutoff'].includes(E)){
+    const c=/^(.*) won \(conceded\)$/.exec(E),w=c?m.teams.findIndex(t=>t.name===c[1]):-1;
+    res=w>=0?{code:'CONC',winner:w}:/abandon|no result/i.test(E)?{code:'ABAN',winner:null}:{code:'TEXT',winner:null};
+    res.text=E;res.manual=true;
+  }else if(!b){if(!E)return;res={code:'ABAN',winner:null,text:'Abandoned'}}
+  else{
+    const tgt=S.target,dl=S.dlsT?' (DLS)':'';
+    if(b.runs>=tgt)res={code:'WIN',winner:b.bat,method:S.dlsT?'DLS':'WKTS',text:n(b.bat)+' won by '+pl(wl(b.bat)-b.w,'wicket')+dl};
+    else if(!WLD){
+      const done=b.allout||b.lb>=b.maxOv*6;
+      if(E==='rain'&&!done)res={code:'ABAN',winner:null,text:'Abandoned'};
+      else if(b.runs===tgt-1)res={code:'TIE',winner:null,text:'Match tied'+dl};
+      else res={code:'WIN',winner:a.bat,method:'RUNS',text:n(a.bat)+' won by '+pl(tgt-1-b.runs,'run')+dl};
+    }else if(b.allout){
+      res=b.runs===a.runs?{code:'TIE',winner:null,text:'Match tied'}:{code:'WIN',winner:a.bat,method:'RUNS',text:n(a.bat)+' won by '+pl(a.runs-b.runs,'run')};
+    }else{
+      const faced=ov(b),bowled=ov(a)+faced;
+      const aban=E==='rain'?bowled<R.minMatch:E==='cutoff'?faced<R.min2nd:b.maxOv<R.min2nd;
+      if(aban)res={code:'ABAN',winner:null,text:'Abandoned'};
+      else{const rA=a.runs/Math.max(1,a.allout?a.maxOv:ov(a)),rB=b.runs/Math.max(1,faced),w=rB>rA?b.bat:a.bat;
+        res={code:'WDRAW',winner:w,method:'RR',rr:[+rA.toFixed(2),+rB.toFixed(2)],text:'Match drawn: winning draw to '+n(w)+' (run rate '+rA.toFixed(2)+' v '+rB.toFixed(2)+')'}}
+    }
+  }
+  S.res=res;S.result=res.text;S.done=true;S.pts=cclPoints(R,res,a,b);
+}
+/* League points (rule 5.2 / 8.2). Bonus points only for a loss, a winning or losing draw, or an abandoned game.
+   Abandoned: 7 match points, or the bonus points instead when a side has more than 7. */
+/* League points line, e.g. "League points: MKCC 1st XI 7 (WD + 2 bat + 3 bowl) · ATCC 4 (LD + 1 bat + 1 bowl)" */
+function ptsText(S){
+  if(!S||!S.pts||!S.done||!match)return '';
+  return 'League points: '+S.pts.map((o,t)=>{const b=[o.bat?o.bat+' bat':'',o.bowl?o.bowl+' bowl':''].filter(Boolean);return `${tn(t)} ${o.tot}`+(b.length?` (${o.m} + ${b.join(' + ')})`:'')}).join(' · ');
+}
+function ptsHtml(S){const t=ptsText(S);return t?`<p class="sm" style="margin:6px 0 0">${esc(t)}</p>`:''}
+function cclPoints(R,res,a,b){
+  if(res.code==='TEXT')return null;
+  const WL=R.preset==='ccl-wl',c=res.code,w=res.winner,inn=t=>[a,b].find(I=>I&&I.bat===t);
+  return [0,1].map(t=>{
+    const mine=inn(t),theirs=inn(1-t),o={bat:mine?CCL.batPts(R,mine.runs):0,bowl:theirs?CCL.bowlPts(theirs.w,!!theirs.allout||(WL&&!!theirs.decl)):0};
+    const bonus=o.bat+o.bowl;
+    if(c==='WIN'){o.r=t===w?'W':'L';o.m=t===w?25:0;if(t===w)o.bat=o.bowl=0}
+    else if(c==='CONC'){o.r=t===w?'W':'L';o.m=t===w?25:0;o.bat=o.bowl=0}
+    else if(c==='TIE'){o.r='T';o.m=18;o.bat=o.bowl=0}
+    else if(c==='WDRAW'){o.r=t===w?'WD':'LD';o.m=t===w?7:2}
+    else{o.r='A';o.m=bonus>7?0:7;if(bonus<=7)o.bat=o.bowl=0}
+    o.tot=o.m+o.bat+o.bowl;return o;
+  });
+}
 function dlsOpen(I){
   sheet={t:'dls',mode:'calc',n2:'',tg:'',r1:match.overs>=50?'100':dlsLook(match.overs*6,0),a:dlsLook(I.maxOv*6-I.lb,I.w),b:''};
 }
@@ -1418,7 +1558,7 @@ function rScore(){
   if(sheet&&['endm','dls'].includes(sheet.t))body=sheetHtml(I);
   else if(pcOn()&&!I.closed)body=pcPanel(I);
   else if(I.closed){
-    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}</p><div class="row"><button class="pri" data-a="nextinn">Start 2nd innings</button><button data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div>`:`<p><b>${esc(S.result)}</b></p><div class="row"><a class="btn pri" href="#report">📝 Match report</a><a class="btn" href="#card">Final scorecard</a><a class="btn" href="#hl">Highlights</a><button data-a="undo">↶ Undo last</button></div>`}</div>`;
+    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="row"><button class="pri" data-a="nextinn">Start 2nd innings</button><button data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="row"><a class="btn pri" href="#report">📝 Match report</a><a class="btn" href="#card">Final scorecard</a><a class="btn" href="#hl">Highlights</a><button data-a="undo">↶ Undo last</button></div>`}</div>`;
   }else body=(sheet&&sheet.t==='bm'?sheetHtml(I):'')||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="pad">
     ${[0,1,2,3].map(v=>`<button data-a="run" data-v="${v}">${v===0?'•':v}</button>`).join('')}
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5" class="ku">5</button><button data-a="undo" class="ku">↶ Undo</button>
@@ -1430,7 +1570,7 @@ function rScore(){
    <div class="sm mute" style="margin-top:8px">${I.over.length?'This over':'Last over'}</div><div class="chips">${(I.over.length?I.over:I.prevOver).map(chip).join('')||'<span class="sm mute">No balls yet</span>'}</div>
    <div class="sm mute" style="margin-top:8px">Partnership ${I.part.r} (${I.part.b}) · Extras ${I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb}</div></div></div>
    <div class="l-body">${body}</div>
-   <div class="l-ctrl">${!S.done&&!I.closed?`<div class="card" style="margin-bottom:14px"><h3>This innings</h3><div class="row"><button data-a="pcmode" data-v="score" class="${pcOn()?'':'on'}">Score here</button><button data-a="pcmode" data-v="follow" class="${pcOn()?'on':''}">Follow Play-Cricket</button></div><p class="sm mute" style="margin:8px 0 0">Use Follow when the opposition score on Play-Cricket and nobody is free to score here.</p></div>`:''}${!S.done?`<div class="card"><h3>Match</h3><div class="row">${!I.closed?'<button data-a="end">End innings</button>':''}${S.inn.length===2?'<button data-a="dls">DLS / reduce overs</button>':''}<button class="dang" data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div><p class="sm mute" style="margin:8px 0 0">Innings end by themselves on overs, all out or target reached. Use these for declarations, rain or a concession.</p></div>`:''}
+   <div class="l-ctrl">${!S.done&&!I.closed?`<div class="card" style="margin-bottom:14px"><h3>This innings</h3><div class="row"><button data-a="pcmode" data-v="score" class="${pcOn()?'':'on'}">Score here</button><button data-a="pcmode" data-v="follow" class="${pcOn()?'on':''}">Follow Play-Cricket</button></div><p class="sm mute" style="margin:8px 0 0">Use Follow when the opposition score on Play-Cricket and nobody is free to score here.</p></div>`:''}${!S.done?`<div class="card"><h3>Match</h3><div class="row">${!I.closed?'<button data-a="end">End innings</button>':''}${S.rules&&S.rules.preset==='ccl-wld'?'<button data-a="cut">Reduce overs</button>':S.inn.length===2?'<button data-a="dls">DLS / reduce overs</button>':''}<button class="dang" data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div><p class="sm mute" style="margin:8px 0 0">Innings end by themselves on overs, all out or target reached. Use these for declarations, rain or a concession.</p></div>`:''}
    <div class="card" style="margin-top:14px"><h3>Stream</h3><div class="row">
     <button data-a="mark">★ Mark moment</button><button data-a="golive" class="${live.streamStart?'on':''}">${live.streamStart?'Live since '+new Date(live.streamStart).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Stream is live now'}</button>
     <button data-a="showcard" class="${live.show==='card'?'on':''}">${live.show==='card'?'Hide scorecard':'Scorecard on stream'}</button>
@@ -1979,7 +2119,7 @@ function scorecardHtml(edit){
   ${I.fow.length?`<div class="sm mute" style="font-weight:700">FALL OF WICKETS</div><div class="sm">${I.fow.map(f=>`<b>${f.w}-${f.r}</b> (${esc(nm(I.bat,f.p))}, ${f.ov} ov)`).join(', ')}</div>`:''}</div>
   <div class="scroll" style="padding:0 12px 10px"><table class="lt"><thead><tr><th>Bowling</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">Econ</th><th class="r">0s</th><th class="r">WD</th><th class="r">NB</th></tr></thead><tbody>
   ${I.bo_ord.map(p=>{const b=I.bw[p];return `<tr><td><b>${esc(nm(I.fld,p))}</b></td><td class="r">${ovs(b.b)}</td><td class="r">${b.m}</td><td class="r">${b.r}</td><td class="r"><b>${b.w}</b></td><td class="r">${rr(b.r,b.b)}</td><td class="r">${b.z||0}</td><td class="r">${b.wd}</td><td class="r">${b.nb}</td></tr>`}).join('')}</tbody></table></div></div>
-  ${S.result?`<div class="card" style="margin-top:12px"><b>${esc(S.result)}</b>${S.done?`<div class="row" style="margin-top:10px"><button class="pri" data-a="report">📝 Match report for WhatsApp</button></div>`:''}</div>`:''}`;
+  ${S.result?`<div class="card" style="margin-top:12px"><b>${esc(S.result)}</b>${ptsHtml(S)}${S.done?`<div class="row" style="margin-top:10px"><button class="pri" data-a="report">📝 Match report for WhatsApp</button></div>`:''}</div>`:''}`;
 }
 /* ---------- match report (WhatsApp) ---------- */
 /* ---------- match story (narrative report) ---------- */
@@ -2126,7 +2266,7 @@ function repText(o){
   L.push([m.title,d,m.overs+' overs'].filter(Boolean).join(' · '));
   if(m.toss)L.push(`Toss: ${T(m.toss.w)} won and chose to ${m.toss.el}`);
   L.push('');
-  if(S.result){L.push(`🏆 *${S.result}*`);L.push('')}
+  if(S.result){L.push(`🏆 *${S.result}*`);const pt=ptsText(S);if(pt)L.push(pt);L.push('')}
   try{const st=repStory(o.seed||0);if(st.length){st.slice(0,-1).forEach(p=>{L.push(p);L.push('')})}}catch(e){console.log('story',e)}
   if(o.potm){L.push(`🏅 *Player of the match:* ${o.potm}`);L.push('')}
   if(o.notes){L.push(`📝 *Captain's notes*`);L.push(o.notes.trim());L.push('')}
@@ -3043,6 +3183,7 @@ function netsOvUpdate(){
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='rules'||t.id==='tier'){rulesApply();return}
   if(t.dataset.up&&t.files&&t.files[0]){saveClip(t.dataset.up,t.files[0],studioWho,t.dataset.x==='1');t.value=''}
   if(t.dataset.fill)fillTeam(t.dataset.fill,t.value);
   if(t.dataset.cm){const m=CLUB.members[+t.dataset.i];if(m){const k=t.dataset.cm,v=t.value.trim();if(k==='name'&&!v){t.value=m.name}else{m[k]=v;clubSave()}}}
@@ -3083,6 +3224,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='overs'){maxBoAuto();return}
+  if(e.target.dataset.cut&&sheet&&sheet.t==='cut'){sheet.tot=e.target.value;const o=$('#cut_out');if(o)o.textContent=cutText(sheet.tot);return}
   if(e.target.id==='maxbo'){e.target.dataset.touched='1';return}
   if(e.target.id==='rep_potm'||e.target.id==='rep_notes'||e.target.id==='rep_card'){const mid=($('#rep_potm')||{}).dataset.m,o={potm:$('#rep_potm').value,notes:$('#rep_notes').value};
     if(isPast())withPast(()=>repFill());else repFill();
@@ -3154,6 +3296,9 @@ document.addEventListener('click',async e=>{
     case 'undo':if(match&&match.ev.length){match.ev.pop();S=compute(match);sheet=null;save();render()}break;
     case 'end':sheet={t:'end'};render();break;
     case 'endok':case 'nextinn':push({k:'inn'});break;
+    case 'decl':push({k:'decl',t:now});break;
+    case 'cut':sheet={t:'cut',tot:''};render();break;
+    case 'cutok':{const tot=parseInt(($('#cut_tot')||{}).value,10);if(!(tot>0&&tot<S.total)){toast('Enter a total lower than '+S.total);break}push({k:'cut',tot,t:now});toast('Overs reduced to '+tot);break}
     case 'endm':sheet={t:'endm'};render();break;
     case 'dls':dlsOpen(I);render();dlsOut();break;
     case 'dlsmode':sheet.mode=v;render();dlsOut();break;
@@ -3201,7 +3346,7 @@ document.addEventListener('click',async e=>{
     case 'fxnew':fxEdit='';render();break;
     case 'fxedit':fxEdit=v;render();window.scrollTo(0,0);break;
     case 'fxcancel':fxEdit=null;render();break;
-    case 'fxsave':{const d={date:$('#fx_date').value,time:$('#fx_time').value,team:$('#fx_team').value,venue:$('#fx_venue').value,opp:$('#fx_opp').value.trim(),overs:+$('#fx_overs').value||45,comp:$('#fx_comp').value.trim(),pc:$('#fx_pc').value.trim(),yt:$('#fx_yt').value.trim()};
+    case 'fxsave':{const d={date:$('#fx_date').value,time:$('#fx_time').value,team:$('#fx_team').value,venue:$('#fx_venue').value,opp:$('#fx_opp').value.trim(),overs:+$('#fx_overs').value||45,comp:$('#fx_comp').value.trim(),rules:$('#fx_rules').value,tier:$('#fx_rules').value?$('#fx_tier').value:'',pc:$('#fx_pc').value.trim(),yt:$('#fx_yt').value.trim()};
       if(!d.date){toast('Choose a date');break}if(d.pc&&!/^https:\/\/[^ ]*play-cricket\.com\//i.test(d.pc)){toast('The Play-Cricket link should be a play-cricket.com address');break}if(d.yt&&!/^https:\/\//.test(d.yt)){toast('The YouTube link should start with https://');break}
       const old=v?FIX.find(f=>f.id===v):null;if(old&&old.matchId)d.matchId=old.matchId;
       try{await db.doc('fixtures/'+(v||mid())).set(d);fxEdit=null;toast('Fixture saved');render()}catch(x){toast('Could not save')}break}
@@ -3209,7 +3354,7 @@ document.addEventListener('click',async e=>{
     case 'fxpastebox':{const b=$('#fxpaste');if(b)b.style.display='';break}
     case 'fxparse':{const r=fxParse($('#fx_text').value);if(!r.length){toast('No fixtures found. Each line needs a date and “Team v Team”.');break}fxPreview=r;render();break}
     case 'fxpastecancel':fxPreview=null;render();break;
-    case 'fxpastesave':{let n=0;for(const f of fxPreview||[]){const dup=FIX.find(x=>x.date===f.date&&x.team===f.team);try{await db.doc('fixtures/'+(dup?dup.id:mid())).set(Object.assign({},f,dup&&dup.matchId?{matchId:dup.matchId}:{}));n++}catch(x){}}fxPreview=null;toast(n+' fixtures saved');render();break}
+    case 'fxpastesave':{let n=0;const br=($('#fx_brules')||{}).value||'',bt=($('#fx_btier')||{}).value||'t5-7';for(const f of fxPreview||[]){if(!f.rules)f.rules=br;f.tier=f.rules?bt:'';const dup=FIX.find(x=>x.date===f.date&&x.team===f.team);try{await db.doc('fixtures/'+(dup?dup.id:mid())).set(Object.assign({},f,dup&&dup.matchId?{matchId:dup.matchId}:{}));n++}catch(x){}}fxPreview=null;toast(n+' fixtures saved');render();break}
     case 'fxstart':{const f=FIX.find(x=>x.id===v);if(f)fxStart(f);break}
     case 'hlty':hlF.ty=v;render();break;
     case 'hlclear':hlF={tm:'',bt:'',bw:'',ty:''};render();break;

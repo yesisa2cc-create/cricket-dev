@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
 
+**v1.32.1-ah5 – 18 Dec (Ahsan, PR 5)**
+- Cherwell League match rules, part 1. New match and fixtures get *Match rules* (Friendly / CCL Win-Lose / CCL Win-Lose-Draw) and *League tier*; a CCL preset locks overs, bowler limit and free hit and saves `match.rules` (matches without it score as before). Pasted fixture lines naming the format are picked up.
+- Win-Lose-Draw: 1st-innings cap from the league's Appendix 4 table (`CCL.SPLIT`), unused overs carry over to the side batting second, declarations in the 1st innings only (`{k:'decl'}`), *Reduce overs* sheet (`{k:'cut',tot}`) instead of DLS.
+- Bowler limits per league rules (WL a fifth plus the rule 3.2 extra over, WLD a third). Results: win, tie, Winning/Losing Draw on run rate, abandoned (rules 4.7, 4.8, 5.1), with league match and bonus points (abandoned = 7 or the bonus points if higher). Test: `tests/test_ccl_rules.py`.
+
 **v1.32.1-ah3 – 18 Dec (Ahsan, PR 3)**
 - Max overs per bowler on New match (auto-fills as one fifth of the overs, blank = no limit), saved as `match.maxBo`. The bowler picker hides bowlers who have used their quota and shows overs used (e.g. 2/4); a DLS cut reduces the limit in proportion, rounded up. Test: `tests/test_max_overs.py`.
 
