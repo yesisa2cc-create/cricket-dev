@@ -1756,7 +1756,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah11 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai8 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2316,7 +2316,7 @@ function rScore(){
   if(sheet&&['endm','dls'].includes(sheet.t))body=sheetHtml(I);
   else if(pcOn()&&!I.closed)body=pcPanel(I);
   else if(I.closed){
-    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="row"><button class="pri" data-a="nextinn">Start 2nd innings</button><button data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="row"><a class="btn pri" href="#report">📝 Match report</a><a class="btn" href="#card">Final scorecard</a><a class="btn" href="#hl">Highlights</a><button data-a="undo">↶ Undo last</button></div>`}</div>`;
+    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="row"><button class="pri" data-a="nextinn">Start 2nd innings</button><button data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="row"><a class="btn pri" href="#report">📝 Match report</a><a class="btn" href="#card">Final scorecard</a><a class="btn" href="#hl">Highlights</a>${finesBtn()}<button data-a="undo">↶ Undo last</button></div>`}</div>`;
   }else body=(sheet&&sheet.t==='bm'?sheetHtml(I):'')||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="pad">
     ${[0,1,2,3].map(v=>`<button data-a="run" data-v="${v}">${v===0?'•':v}</button>`).join('')}
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5" class="ku">5</button><button data-a="undo" class="ku">↶ Undo</button>
@@ -2876,6 +2876,12 @@ function liveInfoHtml(I){
   <div class="sm lfoot"><span><b>Partnership:</b> ${I.part.r} runs, ${I.part.b} b (RR: ${rr(I.part.r,I.part.b)})</span>${lo?`<span><b>Last bat:</b> ${esc(nm(I.bat,lo.p))} ${lo.r} (${lo.b}b)</span>`:''}${fw?`<span><b>FOW:</b> ${fw.r}/${fw.w} (${fw.ov} ov)</span>`:''}</div></div>`;
 }
 /* full scorecard (app) */
+// 💷 button to this match's fines, once it has a result (1.32.1-ai8). Fines need finesSee or finesEdit; not on the supporters' page.
+function finesBtn(){
+  if(WQ||!match||!match.id||!(can('finesSee')||can('finesEdit')))return '';
+  const L=(FINES||[]).filter(f=>f.matchId===match.id),t=L.length?` (${L.length} · ${gbp(L.reduce((x,f)=>x+(+f.amt||0),0))})`:'';
+  return `<a class="btn" href="#fines-${esc(match.id)}">💷 ${can('finesEdit')?'Add fines':'Fines'}${t}</a>`;
+}
 function scorecardHtml(edit){
   if(!match||!S||!S.inn.length)return '<p class="mute">No innings yet.</p>';
   const k=scInn!=null&&S.inn[scInn]?scInn:S.inn.length-1,I=S.inn[k],T=match.teams[I.bat],ex=I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb;
@@ -2890,7 +2896,7 @@ function scorecardHtml(edit){
   ${I.fow.length?`<div class="sm mute" style="font-weight:700">FALL OF WICKETS</div><div class="sm">${I.fow.map(f=>`<b>${f.w}-${f.r}</b> (${esc(nm(I.bat,f.p))}, ${f.ov} ov)`).join(', ')}</div>`:''}</div>
   <div class="scroll" style="padding:0 12px 10px"><table class="lt"><thead><tr><th>Bowling</th><th class="r">O</th><th class="r">M</th><th class="r">R</th><th class="r">W</th><th class="r">Econ</th><th class="r">0s</th><th class="r">WD</th><th class="r">NB</th></tr></thead><tbody>
   ${I.bo_ord.map(p=>{const b=I.bw[p];return `<tr><td><b>${esc(nm(I.fld,p))}</b></td><td class="r">${ovs(b.b)}</td><td class="r">${b.m}</td><td class="r">${b.r}</td><td class="r"><b>${b.w}</b></td><td class="r">${rr(b.r,b.b)}</td><td class="r">${b.z||0}</td><td class="r">${b.wd}</td><td class="r">${b.nb}</td></tr>`}).join('')}</tbody></table></div></div>
-  ${S.result?`<div class="card" style="margin-top:12px"><b>${esc(S.result)}</b>${ptsHtml(S)}${S.done?`<div class="row" style="margin-top:10px"><button class="pri" data-a="report">📝 Match report for WhatsApp</button></div>`:''}</div>`:''}`;
+  ${S.result?`<div class="card" style="margin-top:12px"><b>${esc(S.result)}</b>${ptsHtml(S)}${S.done?`<div class="row" style="margin-top:10px;gap:8px"><button class="pri" data-a="report">📝 Match report for WhatsApp</button>${finesBtn()}</div>`:''}</div>`:''}`;
 }
 /* ---------- match report (WhatsApp) ---------- */
 /* ---------- match story (narrative report) ---------- */

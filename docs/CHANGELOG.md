@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai8 – 18 Dec (Aamir, fines buttons at the end of a match)**
+- Once a match has a result, a **💷 Add fines** button (for people with fines access) shows on the scoring screen's result box, on the scorecard and on the past match's page (All matches → match). It opens that match's fines with the playing XI, and shows how many fines and the total once some are added. Not shown on the supporters' page. New `finesBtn()`.
+- New test `tests/test_fines_buttons.py`.
+- No rules change.
+
 **v1.32.1-ah11 – 18 Dec (Ahsan, junior sign-ups via parents and guardians)**
 - Players under 18 have **no login of their own**. A parent or legal guardian signs up (with the club code as usual) and adds each child on the new **My juniors** page (`#myjuniors`, Home → Juniors, and a link on My profile): first and last name, date of birth, optional gender, the guardian's name, relationship (parent, legal guardian, other carer with parental responsibility) and phone, plus a declaration tick. No photo, postcode, email or medical details are kept for juniors.
 - Three consents per junior, **all off until the guardian ticks them** and changeable at any time, saved with the date and who changed them: full name in public, appearing in the live stream, photo on their player card. The guardian can delete the junior (two taps), which also frees their profile ID.
