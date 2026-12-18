@@ -1,25 +1,33 @@
 import json,sys
-# Usage: python3 gen_rules.py <master email> <out file> <version, e.g. 1.32.1-ah1>
+# Usage: python3 gen_rules.py <master email> <out file> <version, e.g. 1.32.1-ah7>
+# Multi-club (1.32.1-ah7): every club's data lives under clubs/$club and every check reads that club's own users and roles.
 MAIL=sys.argv[1]; out=sys.argv[2]; VER=sys.argv[3] if len(sys.argv)>3 else 'UNSET'
 E=f"auth.token.email == '{MAIL}'"
-U="root.child('users').child(auth.uid)"
-RV=f"{U}.child('r')"
-LEG=f"(!{RV}.exists() && ({U}.child('ok').val() === true || {U}.child('pl').val() === true))"
-def has(x): return f"({RV}.exists() && root.child('roles').child({RV}.val()).child('p').child('{x}').val() === true) || ({LEG} && root.child('roles').child('player').child('p').child('{x}').val() === true)"
-APPROVED=f"({RV}.exists() && root.child('roles').child({RV}.val()).exists()) || {LEG}"
-def A(*xs): return "auth != null && (" + " || ".join([E]+[f"({has(x)})" for x in xs]) + ")"
-APP=f"auth != null && ({E} || {APPROVED})"
+def CL(club="$club"): return f"root.child('clubs').child({club})"
+def U(club="$club"): return f"{CL(club)}.child('users').child(auth.uid)"
+def RV(club="$club"): return f"{U(club)}.child('r')"
+def LEG(club="$club"): return f"(!{RV(club)}.exists() && ({U(club)}.child('ok').val() === true || {U(club)}.child('pl').val() === true))"
+def has(x,club="$club"): return f"({RV(club)}.exists() && {CL(club)}.child('roles').child({RV(club)}.val()).child('p').child('{x}').val() === true) || ({LEG(club)} && {CL(club)}.child('roles').child('player').child('p').child('{x}').val() === true)"
+APPROVED=f"({RV()}.exists() && {CL()}.child('roles').child({RV()}.val()).exists()) || {LEG()}"
+ST="root.child('clubIndex').child($club).child('status').val()"
+NOTSUSP=f"{ST} !== 'suspended'"
+ACTIVE=f"{ST} === 'active'"
+OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
+def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
+APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
 PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
-    return f"(!{child}.exists() || root.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
+    return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
 NRD=NR("data.child('r')");NRN=NR("newData.child('r')")
 role_esc=" && ".join([f"(newData.child('p').child('{x}').val() !== true || ({has(x)}))" for x in PK])
-rules={"rules":{
- ".read":False,
- ".write":f"auth != null && {E}",
+CLUBID="$club.matches(/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/)"
+def USERS_IN(snap): # signed-in person may manage users in the club named by snap's 'c'
+    c=f"{snap}.child('c').val()"
+    return f"({c} !== null && root.child('clubIndex').child({c}).child('status').val() !== 'suspended' && ({has('users',c)}))"
+club={
  "live":{".read":True,".write":A('score','stream')},
  "matches":{".read":True,".indexOn":["created"],".write":A('clear'),
-   "$match":{".write":f"({A('score')}) && (!root.child('locks').child($match).exists() || root.child('locks').child($match).child('uid').val() === auth.uid || root.child('locks').child($match).child('at').val() < now - 2700000)"}},
+   "$match":{".write":f"({A('score')}) && (!{CL()}.child('locks').child($match).exists() || {CL()}.child('locks').child($match).child('uid').val() === auth.uid || {CL()}.child('locks').child($match).child('at').val() < now - 2700000)"}},
  "locks":{".read":APP,"$match":{".write":A('score'),".validate":"!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('at').isNumber())"}},
  "nets":{".read":True,".write":A('score')},
  "league":{".read":True,".write":APP},
@@ -28,23 +36,42 @@ rules={"rules":{
  "sponsors":{".read":True,".write":A('media')},
  "logos":{".read":True,".write":A('media')},
  "fixtures":{".read":True,".write":A('fixtures'),"$fixture":{"matchId":{".write":A('score')}}},
- "settings":{"join":{".read":A('users'),".write":A('users')},"master":{".read":f"auth != null && {E}"},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
- "club":{".read":APP,".write":A('squad')},
+ "settings":{"join":{".read":A('users'),".write":A('users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
+ "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},
  "avail":{".read":APP,".write":A('availAll'),
-   "$fixture":{"$member":{".write":f"auth != null && ({APPROVED}) && {U}.child('mid').val() === $member",
+   "$fixture":{"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
  "fines":{".read":A('finesSee','finesEdit'),".write":A('finesEdit')},
  "roles":{".read":APP,
-   "$role":{".write":f"auth != null && ({has('users')}) && $role !== 'admin' && data.child('p').child('users').val() !== true && newData.child('p').child('users').val() !== true && {role_esc}"}},
+   ".write":f"auth != null && {OWN} && !data.exists()",
+   "$role":{".write":f"auth != null && {NOTSUSP} && (({OWN}) || (({has('users')}) && $role !== 'admin' && data.child('p').child('users').val() !== true && newData.child('p').child('users').val() !== true && {role_esc}))"}},
  "users":{".read":A('users'),
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
-       f"(auth.uid === $uid && !data.exists() && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
-       f" || (auth.uid === $uid && (!data.exists() || (!data.child('r').exists() && data.child('ok').val() !== false)) && newData.child('r').val() === 'player' && newData.child('code').isString() && newData.child('code').val().length >= 6 && newData.child('code').val() === root.child('settings').child('join').child('code').val() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
-       f" || (auth.uid === $uid && data.exists() && newData.child('r').val() === data.child('r').val() && newData.child('ok').val() === data.child('ok').val() && newData.child('pl').val() === data.child('pl').val() && ({has('users')}))"
-       f" || (auth.uid !== $uid && ({has('users')}) && data.child('email').val() !== '{MAIL}' && {NRD} && {NRN})"
+       f"(auth.uid === $uid && !data.exists() && {OWN} && !{CL()}.child('users').exists() && newData.child('r').val() === 'admin')"
+       f" || (auth.uid === $uid && !data.exists() && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
+       f" || (auth.uid === $uid && {ACTIVE} && (!data.exists() || (!data.child('r').exists() && data.child('ok').val() !== false)) && newData.child('r').val() === 'player' && newData.child('code').isString() && newData.child('code').val().length >= 6 && newData.child('code').val() === {CL()}.child('settings').child('join').child('code').val() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
+       f" || (auth.uid === $uid && {NOTSUSP} && data.exists() && newData.child('r').val() === data.child('r').val() && newData.child('ok').val() === data.child('ok').val() && newData.child('pl').val() === data.child('pl').val() && newData.child('owner').val() === data.child('owner').val() && ({has('users')}))"
+       f" || (auth.uid !== $uid && {NOTSUSP} && ({has('users')}) && data.child('email').val() !== '{MAIL}' && !data.child('owner').exists() && !newData.child('owner').exists() && (({OWN}) || ({NRD} && {NRN})))"
      ")"}}
+}
+rules={"rules":{
+ ".read":f"auth != null && {E}",
+ ".write":f"auth != null && {E}",
+ "settings":{"master":{".read":f"auth != null && {E}"}},
+ "clubIndex":{".read":True,
+   "$club":{".write":"auth != null && ("
+       f"(!data.exists() && {CLUBID} && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
+       f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && ({has('users')}))"
+     ")",
+     ".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60 && newData.child('status').val().matches(/^(pending|active|suspended)$/) && newData.child('by').isString())"}},
+ "codes":{"$code":{".read":True,
+   ".write":f"auth != null && (!data.exists() || {USERS_IN('data')}) && (!newData.exists() || {USERS_IN('newData')})",
+   ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
+ "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
+   ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
+ "clubs":{"$club":club}
 }}
 with open(out,'w') as f:
   f.write(f'/* Pitch Comedians Pavilion · Firebase rules · Version {VER} */\n')

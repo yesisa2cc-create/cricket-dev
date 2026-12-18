@@ -38,7 +38,8 @@ async def main():
     # users page (master in mock)
     await pg.goto(U+'#users');await pg.wait_for_timeout(500);print('users page',await pg.evaluate("document.querySelector('h1').innerText"))
     # pending role
-    await pg.evaluate("localStorage.setItem('mockrole','pending')");await pg.goto(U+'#home');await pg.reload();await pg.wait_for_timeout(800)
+    # (1.32.1-ah7) someone who asked to join MKCC: members/u1 points at MKCC but they have no club record yet
+    await pg.evaluate("localStorage.setItem('mockrole','pending');(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.members=Object.assign(d.members||{},{u1:{c:'mkcc'}});localStorage.setItem('mockdb',JSON.stringify(d))})()");await pg.goto(U+'#home');await pg.reload();await pg.wait_for_timeout(800)
     print('pending screen',await pg.evaluate("document.body.innerText.includes('Waiting for approval')"),'req written',json.dumps((await db()).get('users',{}).get('u1')))
     # approve as master -> scorer
     await pg.evaluate("localStorage.setItem('mockrole','master')");await pg.reload();await pg.wait_for_timeout(700);await pg.goto(U+'#users');await pg.wait_for_timeout(500)

@@ -18,10 +18,11 @@ bash tests/run_all.sh
 | test_player_insights.py | Simulates 2 full matches, then the insights list, player picker, player page and compare |
 | test_availability_fines.py | Player sets own availability, captain sets others, This week view, XI picker order, fines, paid, report, CSV |
 | test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
+| test_clubs.py | Clubs: register a club, set and reset the club code, join by code, wrong code, Master approves, MKCC one-time copy, `?club=` links |
 | test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, club code sign-up, icon per address |
 | test_stumped_keeper.py | Stumped fills in the Playing XI wicketkeeper, Change picks another, the new keeper is remembered, no WK = picker as before |
 
-**Rules checker:** `node tests/rulecheck.js database.rules.json` runs 81 allowed/blocked checks against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json 1.32.1-ah1` (the last argument is the version written into the file's first line).
+**Rules checker:** `node tests/rulecheck.js database.rules.json` runs 152 allowed/blocked checks (including cross-club checks: one club's members can't read or write another club) against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json 1.32.1-ah7` (the last argument is the version written into the file's first line).
 
 Each test prints its checks. The last line is the list of page errors and must be `[]`. Screenshots are saved in `_build/`.
 
