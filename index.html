@@ -58,6 +58,14 @@ body.wq .lnk{pointer-events:none}
 .top nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .top nav a{font-size:14px;color:var(--topm,#cfe3d8);text-decoration:none;padding:6px 10px;border-radius:8px;background:var(--topn,rgba(255,255,255,.08))}
 .top nav a.cur{background:var(--topt,#fff);color:var(--top,var(--g))}
+.top nav .nb{font-size:14px;min-height:0;padding:5px 10px;border-radius:8px;border:1px solid var(--topm,#cfe3d8);background:transparent;color:var(--topt,#fff);font-weight:700;cursor:pointer}
+.top .subnav{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 10px;padding-bottom:2px;scrollbar-width:none}
+.top .subnav a{flex:none;font-size:13px;color:var(--topm,#cfe3d8);text-decoration:none;padding:5px 10px;border-radius:14px;border:1px solid var(--topn,rgba(255,255,255,.25))}
+.top .subnav a.cur{background:var(--topn,rgba(255,255,255,.22));color:var(--topt,#fff);font-weight:700}
+.hubg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.hubg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hubt{display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:92px;padding:14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#e3e3e3);text-decoration:none;color:inherit;text-align:left}
+.hubt b{font-size:17px}.hubt .ic{font-size:24px;line-height:1}.hubt span.sm{color:var(--mute)}
 .big{font:800 clamp(52px,14vw,84px)/.95 'Barlow Condensed',sans-serif;white-space:nowrap}
 .big small{font-size:.38em;font-weight:600;color:var(--topm,#bcd8c9);margin-left:8px}
 .chase{font:600 18px Barlow;color:var(--chase,var(--gold))}
@@ -1207,15 +1215,62 @@ async function profSave(uid){
   catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{PF.busy=false}
 }
 /* ---------- views ---------- */
+/* ---------- menus: Home + 4 sections, each with a sub-menu ---------- */
+// [view, label, permission or '' (fines: finesSee/finesEdit), short description for the hub tile]
+const SECS=[
+  {id:'mc',t:'Match centre',ic:'🏏',d:'Score, scorecards, fixtures, availability and nets',items:[
+    ['new','Start a new match','score','Teams, overs and rules'],['score','Score','','The live match'],['card','Scorecard','','Current match'],['report','Match report','','Story of the current match'],
+    ['matches','All matches','','Past and live matches'],['fixtures','Fixtures','','The season ahead'],['avail','Availability','','Who can play'],['fines','Fines','fines','Club fines'],
+    ['nets','Nets','score','Nets sessions'],['dls','DLS calculator','settings','Rain-reduced targets']]},
+  {id:'media',t:'Media',ic:'🎥',d:'Highlights, the live stream, sponsors and sounds',items:[
+    ['hl','Highlights','','Clips and moments'],['stream','Stream and overlay','stream','YouTube, PRISM links, channels'],['sponsors','Sponsors','media','Logos and offers on the stream'],
+    ['logos','Club logos','media','Badges for teams'],['sounds','Sounds and commentary','media','Voices and crowd'],['colours','App colours','','Look of the app']]},
+  {id:'stats',t:'Analytics',ic:'📊',d:'Player insights, comparisons and league analysis',items:[
+    ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
+  {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
+    ['users','Users','users','Approve and manage logins'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
+    ['cleardata','Clear test data','clear','Remove test matches']]}];
+const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):!it[2]||can(it[2]);
+const secItems=S=>S.items.filter(secOk);
+// which section a view belongs to ('' = home or profile)
+function secOf(v){
+  if(SECS.some(S=>S.id===v))return v;
+  if(/^(past-|fines-|netsum-|m-)/.test(v)||v==='availweek')return 'mc';
+  if(/^(player-|analysis-)/.test(v))return 'stats';
+  if(v.startsWith('profile-'))return 'admin';
+  const S=SECS.find(S=>S.items.some(it=>it[0]===v));return S?S.id:'';
+}
+// which sub-menu item to highlight
+function subOf(v){
+  if(v.startsWith('past-')||v.startsWith('m-'))return 'matches';if(v.startsWith('fines-'))return 'fines';if(v.startsWith('netsum-'))return 'nets';if(v==='availweek')return 'avail';
+  if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';return v;
+}
+let NAVST=[],NAVBK=false;   // in-app history for the Back button
+function navTrack(h){if(NAVBK){NAVBK=false;return}if(NAVST[NAVST.length-1]!==h)NAVST.push(h);if(NAVST.length>40)NAVST.shift()}
+function navBack(){
+  NAVST.pop();const prev=NAVST[NAVST.length-1];
+  if(prev&&prev!==view){NAVBK=true;location.hash='#'+prev;return}
+  const sec=secOf(view);location.hash='#'+(sec&&sec!==view?sec:'home');
+}
 function nav(){
   if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · ${ENVTAG()} CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
-  const L=[['home','Home'],['score','Score'],['card','Scorecard'],['hl','Highlights'],['matches','Matches'],['fixtures','Fixtures'],['avail','Availability'],...(can('finesSee')||can('finesEdit')?[['fines','Fines']]:[]),['analysis','Analysis'],...(can('squad')?[['club','Club']]:[]),...(can('stream')?[['stream','Stream']]:[]),...(can('users')?[['users','Users']]:[]),['profile','Profile']];
-  return '<nav>'+L.map(([h,t])=>`<a href="#${h}" class="${view===h||(h==='avail'&&view==='availweek')||(h==='users'&&(view==='roles'||view.startsWith('profile-')))||(h==='fines'&&view.startsWith('fines-'))?'cur':''}">${t}</a>`).join('')+'</nav>';
+  const cur=secOf(view),Ss=SECS.filter(S=>secItems(S).length);
+  const tabs=[['home','Home'],...Ss.map(S=>[S.id,S.t]),['profile','Profile']];
+  const isCur=h=>h==='home'?view==='home':h==='profile'?view==='profile':h===cur;
+  let out='<nav>'+(view!=='home'?'<button class="nb" data-a="navback" aria-label="Back">← Back</button>':'')+tabs.map(([h,t])=>`<a href="#${h}" class="${isCur(h)?'cur':''}">${t}</a>`).join('')+'</nav>';
+  const S=SECS.find(x=>x.id===cur);
+  if(S&&view!==S.id){const sub=subOf(view);out+='<div class="subnav">'+secItems(S).map(([h,t])=>`<a href="#${h}" class="${sub===h?'cur':''}">${esc(t)}</a>`).join('')+'</div>'}
+  return out;
+}
+function rHub(id){
+  const S=SECS.find(x=>x.id===id),L=secItems(S);
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${S.ic} ${esc(S.t)}</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(S.d)}</p>`)+`<div class="band">
+  ${L.length?`<div class="hubg">${L.map(([h,t,,d])=>`<a class="hubt" href="#${h}"><b>${esc(t)}</b><span class="sm">${esc(d||'')}</span></a>`).join('')}</div>`:'<div class="card"><p class="mute" style="margin:0">Nothing here for your role yet.</p></div>'}</div>`;
 }
 function render(){
   if(WQ){wRender();return}
   document.body.className=view==='overlay'?'ov':'';
-  if(view==='overlay'){ovBuild();return}
+  if(view==='overlay'){ovBuild();ovPvBar();return}
   if(cfgMissing){app.innerHTML=`<div class="band"><h1>One setup step left</h1><p>Paste your Firebase web config into <b>config.js</b> (see SETUP.md), upload it, then reload this page.</p></div>`;return}
   if(!ready||!authReady){return}
   if(!user){rLogin();return}
@@ -1231,6 +1286,7 @@ function render(){
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
+  if(SECS.some(x=>x.id===view)){rHub(view);return}
   ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
@@ -1274,8 +1330,8 @@ function rHome(){
       ${inPlay?`<div class="big" style="font-size:40px;color:var(--g2)">${esc(m.teams[S.cur.bat].short||tn(S.cur.bat))} ${S.cur.runs}-${S.cur.w} <small style="color:var(--mute)">${ovs(S.cur.lb)} ov</small></div>`:''}
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
-    <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.32.1-ai5 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <a href="#profile">My profile</a> · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a></div>
+    <p class="sm mute">Version 1.32.1-ai6 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -2006,6 +2062,18 @@ function chSet(c){myCh=c===2?2:1;try{localStorage.setItem('pcs_ch',String(myCh))
 function ovLink(ch){
   const q=new URLSearchParams({ov:'1',sz:String(stCfg.sz),bg:stCfg.bg,voice:stCfg.ov?'1':'0',mode:stCfg.mode,fu:stCfg.fu?'1':'0',overs:stCfg.overs?'1':'0',chat:stCfg.chat?'1':'0',crowd:stCfg.crowdOv?'1':'0',cvol:String(stCfg.cvol),rec:stCfg.rec?'1':'0'});if(ch===2)q.set('ch','2');if(CLUB_ID!==DEF_CLUB)q.set('club',CLUB_ID);
   return location.origin+location.pathname+'?'+q.toString()+'#overlay';
+}
+// Preview of the overlay inside the app: same link plus pv=1, which adds a Back / Home bar (the PRISM link never has it)
+function ovPreview(ch){return ovLink(ch).replace('?ov=1','?ov=1&pv=1')}
+const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
+function ovPvBar(){
+  if(!OVPV||document.getElementById('ovpv'))return;
+  const app=location.origin+location.pathname+(CLUB_ID!==DEF_CLUB?'?club='+encodeURIComponent(CLUB_ID):'');
+  const d=document.createElement('div');d.id='ovpv';
+  d.style.cssText='position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:99999;display:flex;flex-direction:column;gap:6px;font:600 15px system-ui,sans-serif;text-align:center';   // mid-right: clear of the score bar, tags and sponsor corners
+  const b='background:#fff;color:#0b3b2c;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';
+  d.innerHTML=`<a href="${app}#stream" style="${b}">← Back</a><a href="${app}#home" style="${b}">Home</a><span style="${b};background:#ffd54a">Preview</span>`;
+  document.body.appendChild(d);
 }
 /* ---------- Player career cards (MKCC only; match stats only, nets never count) ---------- */
 const DEF_PHOTO=svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#17324f"/><circle cx="100" cy="78" r="38" fill="#8fa6bf"/><path d="M58 72 Q60 30 100 30 Q140 30 142 72 L150 76 Q150 84 140 84 L60 84 Q50 84 50 76 Z" fill="#0b3b2c"/><rect x="62" y="80" width="76" height="5" fill="#d4af37"/><path d="M30 200 Q32 132 100 128 Q168 132 170 200 Z" fill="#0b3b2c"/><path d="M84 128 L100 150 L116 128" fill="#fff" opacity=".85"/></svg>`);
@@ -2911,9 +2979,9 @@ function rStream(){
   <label for="st_sz">Score ribbon size</label><select id="st_sz" data-st="1"><option value="1">Normal</option><option value="1.15">Medium</option><option value="1.3">Large</option><option value="1.5">Extra large</option></select>
   <label for="st_bg">Background</label><select id="st_bg" data-st="1"><option value="transparent">Transparent (PRISM, OBS Browser Source)</option><option value="green">Green screen (chroma key)</option></select>
   <label for="st_link">${chName(1)}: paste this into PRISM or OBS</label><textarea id="st_link" readonly style="min-height:90px;font-size:14px">${esc(ovLink())}</textarea>
-  <div class="row" style="margin-top:8px"><button class="pri" data-a="stcopy">Copy link</button><a class="btn" href="${esc(ovLink())}" target="_blank" rel="noopener">Preview</a></div>
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="stcopy">Copy link</button><a class="btn" href="${esc(ovPreview(1))}">Preview</a></div>
   <label for="st_link2">${chName(2)}: for a second match at the same time</label><textarea id="st_link2" readonly style="min-height:90px;font-size:14px">${esc(ovLink(2))}</textarea>
-  <div class="row" style="margin-top:8px"><button class="pri" data-a="stcopy2">Copy link</button><a class="btn" href="${esc(ovLink(2))}" target="_blank" rel="noopener">Preview</a></div>
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="stcopy2">Copy link</button><a class="btn" href="${esc(ovPreview(2))}">Preview</a></div>
   <label for="st_watch">Live score page for supporters (no sign-in, both channels)</label><textarea id="st_watch" readonly style="min-height:60px;font-size:14px">${esc(wLink())}</textarea>
   <div class="row" style="margin-top:8px"><button class="pri" data-a="stcopyw">Copy supporters' link</button><a class="btn" href="${esc(wLink())}" target="_blank" rel="noopener">Open</a></div>
   <div class="card" style="margin-top:12px;background:var(--bg)"><b>This device is on ${chName(myCh)}.</b><p class="sm mute" style="margin:4px 0 8px">New matches and nets started here go to this channel unless you pick another on the New match form.</p><button data-a="chswitch" data-v="${myCh===2?1:2}">Switch this device to ${chName(myCh===2?1:2)}</button></div>
@@ -3571,6 +3639,7 @@ document.addEventListener('click',async e=>{
     case 'scinn':scInn=+v;render();break;
     case 'locktake':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to take over';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Take over scoring'}},4000);break}
       if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;render()}break}
+    case 'navback':navBack();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Exit scoring mode'}},3000);break}scoreExit=true;render();break}
     case 'batmenu':sheet={t:'bm',p:+v};render();window.scrollTo(0,document.querySelector('.l-body')?.offsetTop||0);break;
     case 'bmstrike':{const p0=sheet.p;sheet=null;if(I&&p0===I.ns)push({k:'swap'});else render();break}
@@ -3777,7 +3846,7 @@ function route(){
   if(view==='overlay'&&h!=='overlay'){ovBuilt=false;ovOn=false;location.reload();return}
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata')CLR=null;
-  view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
+  navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
 
