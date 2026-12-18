@@ -14,9 +14,12 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 - Cricket: playing role (Batter, Bowler, All Rounder, Wicketkeeping Batter), batting style (Right / Left Hand Bat) and bowling style (Pace: Right/Left Arm Fast/Medium; Spin: Right Arm Off Break, Right Arm Leg Break, Left Arm Orthodox Spin, Left Arm Wrist Spin; or Doesn't bowl).
 - Profile photo: upload, cropped square to 320 px, kept with the profile. Career-card photos are separate and unchanged.
 - Profile id: the first save gives each player a distinct id, `pc-` + the first 3 letters of their first name + 3 digits (e.g. `pc-ahs026`), unique across every club. It never changes, even if the name does.
+- Profile page has tabs. **Overview**: bio (photo, name, playing role | batting style, bowling style, club), profile ID with Share, Batting/Bowling/Fielding tiles, recent form (last 5 bat and bowl), yearly overview (this year v last year) and best against teams. **Statistics**: Bat, Bowl and Field tables split by format (T10, T20, 40 ov, 50 ov by overs a side; only formats played). **Matches**: each scored match with bat, bowl and fielding figures and a View link. **Edit**: photo, club info, personal and cricket details. Stats come from the Player insights figures for the linked squad name (nets and matches with Stats unticked don't count).
+- **Show my profile ID** toggle (`hid: true` when hidden). Hidden IDs show no Share button; admins still see them, marked "hidden by player".
+- Player insights no longer stays empty for 2 minutes when opened straight from a link before the squad has loaded.
 - Users page: each user shows their profile id and a Profile button; admins can view and correct a player's profile (`#profile-<uid>`).
-- New data: `clubs/<club>/profiles/<uid>` and shared `pids/<pid>` `{u, at}`. New Firebase rules for both (complete file in `database.rules.json`); `tests/rulecheck.js` now has 190 checks. Existing paths unchanged.
-- Tests: new `tests/test_profile.py`.
+- New data: `clubs/<club>/profiles/<uid>` and shared `pids/<pid>` `{u, at}`. New Firebase rules for both (complete file in `database.rules.json`); `tests/rulecheck.js` now has 192 checks. Existing paths unchanged.
+- Tests: new `tests/test_profile.py` and `tests/test_profile_stats.py`.
 
 **v1.32.1-ai1 – 18 Dec (Aamir, channel safety)**
 - Start nets session has a **Stream these nets to** channel choice. If the phone is on Channel 2 it warns, with a Switch to Channel 1 button.

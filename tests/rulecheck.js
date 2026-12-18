@@ -5,7 +5,7 @@ const fs=require('fs');
 const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
 class Snap{constructor(v){this.v=v===undefined?null:v}
   child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
-  val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}}
+  val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
 String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
 function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:null;if(v===undefined)return null}return v===undefined?null:v}
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
@@ -103,7 +103,7 @@ if(require.main===module){
     ['P','w','clubs/mkcc/profiles/uP',PR(),true],['P','w','clubs/mkcc/profiles/uP',PR({photo:'data:image/webp;base64,AAA'}),true],['P','w','clubs/mkcc/profiles/uC',PR({pid:null}),false],
     ['A','w','clubs/mkcc/profiles/uP',PR({first:'Patrick'}),true],['C','w','clubs/mkcc/profiles/uP',PR(),false],['BA','w','clubs/mkcc/profiles/uP',PR(),false],
     ['P','w','clubs/mkcc/profiles/uP',PR({pid:'pc-pat456'}),false],['P','w','clubs/mkcc/profiles/uP',PR({pid:null}),false],['A','w','clubs/mkcc/profiles/uC',PR(),false],
-    ['P','w','clubs/mkcc/profiles/uP',PR({gender:'z'}),false],['P','w','clubs/mkcc/profiles/uP',PR({bowl:'fast'}),false],['P','w','clubs/mkcc/profiles/uP',PR({prole:'captain'}),false],['P','w','clubs/mkcc/profiles/uP',PR({photo:'https://x/y.jpg'}),false],['P','w','clubs/mkcc/profiles/uP',PR({dob:'1 May 1990'}),false],['P','w','clubs/mkcc/profiles/uP',PR({first:'x'.repeat(41)}),false],
+    ['P','w','clubs/mkcc/profiles/uP',PR({hid:true}),true],['P','w','clubs/mkcc/profiles/uP',PR({hid:'yes'}),false],['P','w','clubs/mkcc/profiles/uP',PR({gender:'z'}),false],['P','w','clubs/mkcc/profiles/uP',PR({bowl:'fast'}),false],['P','w','clubs/mkcc/profiles/uP',PR({prole:'captain'}),false],['P','w','clubs/mkcc/profiles/uP',PR({photo:'https://x/y.jpg'}),false],['P','w','clubs/mkcc/profiles/uP',PR({dob:'1 May 1990'}),false],['P','w','clubs/mkcc/profiles/uP',PR({first:'x'.repeat(41)}),false],
     ['N','w','clubs/mkcc/profiles/uN',{first:'Nia',at:1},false],['R','w','clubs/mkcc/profiles/uR',{first:'Rob',at:1},false],['T','w','clubs/mkcc/profiles/uT',{first:'Tom',at:1},true],
     ['Y','w','pids/pc-yyy111',{u:'uY',at:1},true],['Y','w','pids/pc-pla123',{u:'uY',at:1},false],['Y','w','pids/pc-zzz111',{u:'uX',at:1},false],['Y','w','pids/PC-YYY111',{u:'uY',at:1},false],['Y','w','pids/pc-yy1111',{u:'uY',at:1},false],
     ['anon','r','pids/pc-pla123',null,false],['Y','r','pids/pc-pla123',null,true],['Y','r','pids',null,false],['P','w','pids/pc-pla123',null,true],['Y','w','pids/pc-pla123',null,false],

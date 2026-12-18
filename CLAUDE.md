@@ -129,7 +129,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `roles/<id>` | `{name, o (order), p:{perm:true}}` | approved users | Master; users-perm holders (not `admin`, not roles with `users`, only perms they have) |
 | `locks/<matchId>` | `{uid, name, email, at}`: the one phone allowed to score; stale after 45 min | club users | anyone with `score` (Take over) |
 | `settings/join` | `{code}` club code for self sign-up as Player | users perm | users perm |
-| `profiles/<uid>` | player profile (1.32.1-ah9): `{first, last, dob 'YYYY-MM-DD', gender m/f/o/x, post, prole bat/bowl/ar/wkbat, bat rhb/lhb, bowl none/raf/ram/laf/lam/rob/rlb/lao/law, photo (data URL), pid, at, by}` | the player; users perm | the player (approved); users perm. `pid` must be theirs in `pids/` and never changes |
+| `profiles/<uid>` | player profile (1.32.1-ah9): `{first, last, dob 'YYYY-MM-DD', gender m/f/o/x, post, prole bat/bowl/ar/wkbat, bat rhb/lhb, bowl none/raf/ram/laf/lam/rob/rlb/lao/law, photo (data URL), pid, hid (true = ID hidden), at, by}` | the player; users perm | the player (approved); users perm. `pid` must be theirs in `pids/` and never changes |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 

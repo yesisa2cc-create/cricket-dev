@@ -41,7 +41,15 @@ async def main():
     d=await dbv();P=d['profiles']['u1'];pid=P.get('pid','')
     print('saved',{k:P.get(k) for k in ['first','last','dob','gender','post','prole','bat','bowl']})
     print('profile id',pid,'format ok',bool(re.fullmatch(r'pc-ahs\d{3}',pid)),'| reserved for me',d.get('pids',{}).get(pid,{}).get('u')=='u1')
-    print('header shows id and styles',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("document.querySelector('.card .sm.mute').innerText"))
+    print('after first save shows overview',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"))
+    print('header shows id and bio',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("[...document.querySelectorAll('.card')][0].innerText.split('\\n').slice(1,4).join(' / ')"))
+    print('no squad stats yet',await pg.evaluate("document.body.innerText.includes('No scored matches')||document.body.innerText.includes('0 matches scored')"))
+    # hide / show profile id
+    await pg.uncheck('[data-pidshow]');await pg.wait_for_timeout(400)
+    print('id hidden',(await dbv())['profiles']['u1'].get('hid'),await pg.inner_text('#pf_pid'))
+    await pg.check('[data-pidshow]');await pg.wait_for_timeout(400)
+    print('id shown again',(await dbv())['profiles']['u1'].get('hid'),await pg.inner_text('#pf_pid'))
+    await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
     # photo
     await pg.set_input_files('[data-pphoto=u1]',files=[{'name':'me.png','mimeType':'image/png','buffer':PNG}]);await pg.wait_for_timeout(800)
     ph=(await dbv())['profiles']['u1'].get('photo','')
@@ -54,6 +62,7 @@ async def main():
     d=await dbv();taken={('pc-ben%03d'%i):{'u':'zz','at':1} for i in range(1000) if i!=417};d['pids'].update(taken)
     d['users']['u2']={'email':'ben@test.com','r':'player','mid':'m1'}
     await boot(d,uid='u2',email='ben@test.com')
+    print('new player opens on Edit',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"))
     print('name filled from squad name',await pg.input_value('#pf_first'),await pg.input_value('#pf_last'))
     await pg.fill('#pf_first','Ben');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(2500)
     print('clash avoided',(await dbv())['profiles'].get('u2',{}).get('pid'),'(only pc-ben417 was free)')
@@ -63,7 +72,7 @@ async def main():
     # 2. admin sees ids on Users and can open and edit a profile
     d=await dbv();await boot(d,uid='ua',email='adm@test.com',h='#users')
     t=await pg.evaluate("document.body.innerText");print('users page shows id',pid in t,'| profile button',await pg.evaluate("[...document.querySelectorAll('a[href^=\"#profile-\"]')].map(a=>a.textContent)"))
-    await pg.click('a[href="#profile-u1"]');await pg.wait_for_timeout(500)
+    await pg.click('a[href="#profile-u1"]');await pg.wait_for_timeout(500);await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
     print('admin sees details',await pg.input_value('#pf_dob'),await pg.input_value('#pf_post'),await pg.input_value('#pf_bowl'))
     await pg.fill('#pf_last','Hussain-Khan');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(500)
     P=(await dbv())['profiles']['u1'];print('admin edit saved',P['last'],'| id kept',P['pid']==pid,'| photo kept',P.get('photo','')[:10])
