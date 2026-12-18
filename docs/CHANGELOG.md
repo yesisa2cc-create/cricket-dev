@@ -5,8 +5,13 @@ Newest first. Add a line for every change you make: version, date, what changed.
 
 ## 2026-12
 
-## Unreleased
-Add your change here in your pull request: one line per change, with your name and the PR number. Don't change the version number; Aamir assigns it when releasing.
+## Contributor builds (on Dev, not yet released to Live)
+Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
+
+**v1.32.1-ah1 – 18 Dec (Ahsan, PR 1)**
+- Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
+- `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).
+- Version numbering for contributors added to CLAUDE.md and the developer guide.
 
 - Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`. (Munteha Ahsan, PR #2)
 

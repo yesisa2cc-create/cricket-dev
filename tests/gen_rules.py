@@ -1,5 +1,6 @@
 import json,sys
-MAIL=sys.argv[1]; out=sys.argv[2]
+# Usage: python3 gen_rules.py <master email> <out file> <version, e.g. 1.32.1-ah1>
+MAIL=sys.argv[1]; out=sys.argv[2]; VER=sys.argv[3] if len(sys.argv)>3 else 'UNSET'
 E=f"auth.token.email == '{MAIL}'"
 U="root.child('users').child(auth.uid)"
 RV=f"{U}.child('r')"
@@ -45,5 +46,7 @@ rules={"rules":{
        f" || (auth.uid !== $uid && ({has('users')}) && data.child('email').val() !== '{MAIL}' && {NRD} && {NRN})"
      ")"}}
 }}
-json.dump(rules,open(out,'w'),indent=2)
+with open(out,'w') as f:
+  f.write(f'/* Pitch Comedians Pavilion · Firebase rules · Version {VER} */\n')
+  json.dump(rules,f,indent=2)
 print(len(open(out).read()),'bytes')
