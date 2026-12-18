@@ -1,0 +1,190 @@
+# Changelog – Pitch Comedians Pavilion
+
+Newest first. Add a line for every change you make: version, date, what changed.
+"Live" shows which version is on the Production site.
+
+## 2026-12
+
+## Contributor builds (on Dev, not yet released to Live)
+Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
+
+**v1.32.1-ah5 – 18 Dec (Ahsan, PR 5)**
+- Cherwell League match rules, part 1. New match and fixtures get *Match rules* (Friendly / CCL Win-Lose / CCL Win-Lose-Draw) and *League tier*; a CCL preset locks overs, bowler limit and free hit and saves `match.rules` (matches without it score as before). Pasted fixture lines naming the format are picked up.
+- Win-Lose-Draw: 1st-innings cap from the league's Appendix 4 table (`CCL.SPLIT`), unused overs carry over to the side batting second, declarations in the 1st innings only (`{k:'decl'}`), *Reduce overs* sheet (`{k:'cut',tot}`) instead of DLS.
+- Bowler limits per league rules (WL a fifth plus the rule 3.2 extra over, WLD a third). Results: win, tie, Winning/Losing Draw on run rate, abandoned (rules 4.7, 4.8, 5.1), with league match and bonus points (abandoned = 7 or the bonus points if higher). Test: `tests/test_ccl_rules.py`.
+
+**v1.32.1-ah3 – 18 Dec (Ahsan, PR 3)**
+- Max overs per bowler on New match (auto-fills as one fifth of the overs, blank = no limit), saved as `match.maxBo`. The bowler picker hides bowlers who have used their quota and shows overs used (e.g. 2/4); a DLS cut reduces the limit in proportion, rounded up. Test: `tests/test_max_overs.py`.
+
+**v1.32.1-ah2 – 18 Dec (Ahsan, PR 2)**
+- Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`.
+
+**v1.32.1-ah1 – 18 Dec (Ahsan, PR 1)**
+- Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
+- `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).
+- Version numbering for contributors added to CLAUDE.md and the developer guide.
+
+## Released
+
+**v1.32.1 – 16 Dec (Dev)**
+- Home-screen icon and name are written into the page head as it loads (not changed later), so iPhone "Add to Home Screen" picks the right colour. Dev is also detected from the `/cricket-dev/` address.
+
+**v1.32 – 16 Dec**
+- One scorer per match:
+  - The phone that starts a match holds a lock at `locks/<matchId>`. Other phones see the match live and read-only, with a **Take over scoring** button.
+  - The database refuses match writes from anyone else while the lock is fresh (45 minutes since the last ball). The lock is released when the match ends.
+- Channel in use warning: Start match checks the chosen channel. If an unfinished match is live there, it shows who is scoring it and needs a second tap to take over the stream.
+- Sign-up: "I am a club player" plus a **club code**. The right code gives the Player role straight away; a wrong code or "something else" waits for an admin. Pending users can also enter the code later. Master and Admins set the code on the Users page (`settings/join`, at least 6 characters).
+- Home-screen icon, name and colour follow the URL: Live scorer blue "PC Pavilion", Live audience green "PC Live Score", Dev scorer red "PC DEV Pavilion", Dev audience yellow "PC DEV Live Score". New files: `icon-{32,180,192,512}-{blue,green,red,yellow}.png`. The manifest is generated in the page, so the audience start URL keeps `?watch=1`.
+- Error bar ignores "Script error." noise from other sites' scripts (e.g. the browser Share menu); real app errors still show.
+- New Firebase rules: locks, the per-match lock check, `settings/join`, and self sign-up with the code.
+
+**v1.31 – 10 Dec**
+- Roles and permissions page (Users → Roles and permissions). The Master and anyone whose role has "Approve users and assign roles" can create, rename and delete roles and tick 11 features per role: score, stream, squad, fixtures, sponsors/logos/sounds, DLS and settings, see fines, edit fines, anyone's availability, users and roles, clear test data.
+- Roles are stored in `roles/<id>` ({name, o, p:{feature:true}}). The database rules read the same ticks, so the ticks are enforced, not just hidden.
+- Admin, Captain and Player start ticked exactly like v1.30. The Master's first sign-in creates them if missing.
+- Safety:
+  - The Master is detected by reading `settings/master` (Master-only) and always has everything.
+  - The Admin role always keeps Users and can't be changed except by the Master.
+  - Non-Masters can only tick features they have, and can't create, change or assign roles that manage users.
+  - A role in use can't be deleted.
+- Users page: approve with a role dropdown; one section per role.
+- `tests/rulecheck.js`: a small rules evaluator with 61 allow/deny checks (`node tests/rulecheck.js database.rules.json`).
+
+**v1.30 – 10 Dec**
+- Four roles, stored as `users/<uid>.r`:
+  - **Master** (the one email in the rules): everything, and the only one who makes or removes Admins.
+  - **Admin**: everything in the app plus the Users page (approve logins, set Captain/Player, remove them). Can't touch Admins or the Master.
+  - **Captain**: everything in the app (squad, fixtures, sponsors, logos, sounds, DLS, fines, anyone's availability), but no Users page or Clear test data.
+  - **Player**: scores, nets and stream; reads everything else; sets only their own availability; sees all fines.
+- Users page: grouped by Waiting / Admins / Captains / Players / Removed, with a Role dropdown per user.
+- Fixtures edit buttons and the Club page show only for Captains and above.
+- Older logins (`ok:true` scorers, `pl:true` players) count as Player until re-assigned.
+- New Firebase rules (role-based).
+
+**v1.29 – 10 Dec**
+- Player logins: the master approves a login as **Player** (availability, fines, matches and insights only) or **Scorer**, and links it to a squad name on the Users page. The master can link their own login too.
+- Availability tab: each player sets Yes / No / Yes (H) / Back-up for every upcoming fixture. Scorers and captains can set anyone's.
+- This week: a read-only view per fixture showing who is available, with counts and who hasn't replied.
+- Playing XI picker: when a match is started from a fixture, available players are listed first, with their reply shown.
+- Fines: a Fines button on every match report adds £ fines (with a reason) for the playing XI or any club member. The club Fines tab shows totals fined, paid and owed per player, Mark paid / Paid all, a WhatsApp report and a CSV download.
+- Clear test data also removes availability and fines.
+- New Firebase rules: `avail`, `fines`, and `pl`/`mid` on users.
+
+**v1.28.1 – 8 Dec**
+- Player insights: a "Find a player" dropdown on the insights and player pages. It lists every club member, grouped by team (1st & 2nd XI, 1st XI, 2nd XI, other members), and marks anyone with no matches yet.
+- Compare: both dropdowns now list the whole club, grouped the same way.
+
+**v1.28 – 8 Dec**
+- Analysis → Player insights: a player list with filters (season, 1st/2nd XI, last 5/10 matches).
+- Player page: form chart, batting and bowling tiles, runs by batting position, dismissals, runs by phase, scoring pattern, wickets by phase, position and type, fielding.
+- Compare two players.
+- New matches save `team.pids` (club member ids), so stats follow the player, not the name.
+
+**v1.27.3 – 16 Dec (Live)**
+- v1.27.2 added the coloured home-screen icons (blue scorer, green audience); v1.27.3 sets them as the page loads so iPhone picks them up.
+
+**v1.27.2 – 16 Dec (Live)**
+- Coloured home-screen icons on Live (blue scorer, green audience), plus the 16 icon files.
+
+**v1.27.1 – 16 Dec (Live hotfix)**
+- Error bar ignores "Script error." noise from other sites' scripts (seen when tapping Share in the browser). Nothing else changed.
+
+**v1.27 – 8 Dec**
+- Clear test data (master only, `#cleardata`). It downloads a JSON backup first and needs CLEAR typed. It then removes matches, nets, opposition saved squads and club members outside the 1st/2nd XI, and resets both live channels (keeping the theme).
+- A DEV strip and "[DEV]" tab title appear when `config.js` sets `APP_ENV='dev'`.
+
+**v1.26.1 – 8 Dec**
+- A YouTube link per match on the New match form and the Score screen, used by the supporters' page and highlights.
+- Short supporters' link `/live`.
+
+**v1.26 – 8 Dec**
+- Commentary on/off and Crowd on/off buttons on the match and nets scoring screens. They switch the stream instantly and reset to on for each new match.
+
+**v1.25.1 – 8 Dec**
+- Supporters' page: Pitch Comedians logo and club logos.
+
+**v1.25 – 8 Dec**
+- Supporters' live score page (`?watch=1`): no sign-in.
+  - Live now cards for both channels.
+  - Live, Scorecard, Summary (ball by ball plus match story) and Highlights tabs.
+  - Recent results.
+  - Watch on YouTube, plus Watch here (embedded, never autoplays).
+
+**v1.24.3 – 7 Dec**
+- Fix: `clubKeyOf` infinite recursion for some club names (e.g. short "X11", team "X11 1ST X1"), which stopped Start scoring.
+
+**v1.24.2 – 7 Dec**
+- A red error bar shows uncaught errors on screen.
+
+**v1.24.1 – 7 Dec**
+- Fix: a sign-in loop after setPersistence that made Start match do nothing.
+
+**v1.24 – 7 Dec**
+- Two live channels: 1st XI and 2nd XI can stream at once. Channel 2 overlay adds `ch=2`. The channel is picked on New match, and each device has a switch on the Stream page.
+- User accounts: Create account, then master approves on the Users page. Scorers can't edit squad, logos, sponsors, sounds or settings. Scorers are signed out when the app closes unless they tick "Keep me signed in"; master stays signed in.
+- New Firebase rules (users).
+
+**v1.23 – 7 Dec** (base version for end-to-end testing)
+- Written match story from the ball-by-ball record, with a Reword button and an optional scorecard in the report.
+
+**v1.21–v1.22 – 7 Dec**
+- App renamed to Pitch Comedians Pavilion.
+- Match report for WhatsApp: player of the match, captain's notes, batting and bowling, key performances, YouTube link. Share, Copy, also on past matches.
+- Selecting batters or bowlers updates the overlay straight away.
+
+**v1.20 – 7 Dec**
+- Pre-match intro on stream: the logo animation (`intro-logo.webp`) plus an animated home v away card with club logos.
+
+**v1.19 – 7 Dec**
+- Free hit choice on every no-ball, carried through wides and repeat no-balls. On a free hit only run out or stumped are allowed. FREE HIT banner on the scoring screen and the stream.
+- Stream boards (scorecard, summaries) can follow the app colours.
+- Fix: the innings-break summary shows when an innings is ended by hand.
+
+**v1.18 – 7 Dec**
+- App colours: top bar and background picker with presets. Text turns black or white automatically. Saved per device.
+
+**v1.17 – 7 Dec**
+- UI overhaul:
+  - batter menu (On strike, Retire, Change name)
+  - Cricinfo-style Live Score with Live, Scorecard and Highlights tabs
+  - Scoring mode, club logos page, duck icons
+  - dismissal card on stream, unknown fielder with edit dismissal later
+  - Scorecard on stream (5 s), Drinks scorecard loop, innings-break and match summary boards
+
+**v1.15–v1.16 – Dec**
+- Analysis: auto-detect divisions and season, auto refresh Mon–Thu, last-season division and finish, Last/This season toggle, guidance across both seasons.
+
+**v1.14 (approx.) – Dec**
+- Analysis tab (Cherwell League): league table with threat level, and an Analyst report per opponent, linked from Fixtures. Data comes via the relay and is cached in Firebase.
+
+**v1.13–v1.13.3 – 4 Dec**
+- Player career cards on stream: photo, style, career stats from our own matches (nets never count), plus optional starting figures. v1.13.1 adds a default photo and import by first name. v1.13.3 updates the rules.
+
+**v1.12 – 4 Dec**
+- Sponsors: corner logos plus timed offer banners.
+
+**v1.11 – 4 Dec**
+- Highlights: choose any recent match, or pick a batter or bowler across one, several or all matches. A YouTube link makes times clickable.
+
+**v1.10–v1.10.4 – 4 Dec**
+- Nets mode with its own overlay, timer, end-of-session summary, past sessions and WhatsApp copy.
+- v1.10.2 fixes the missing "nets" rule. v1.10.4 adds recorded clips for singles, twos and threes.
+
+**v1.9–v1.9.4 – 3 Dec**
+- Fixtures tab (add or paste), Club squad and Playing XI picker, Play-Cricket link per match.
+- v1.9.1 adds captain and vice-captain. v1.9.3 tightens the Firebase security rules. v1.9.4 fixes the overlay link.
+
+**v1.8 – 3 Dec**
+- Follow Play-Cricket via the Cloudflare relay (team, score, wickets, overs, result).
+
+**v1.0–v1.7 – Nov–Dec**
+- First builds:
+  - ball-by-ball scoring with undo, match setup, scorecard, end innings/match, DLS
+  - Matches tab, home screen
+  - Firebase sign-in and GitHub Pages hosting
+  - score overlay with pop-ups
+  - highlights markers and YouTube chapters
+  - automated commentary, Sound studio, crowd noise
+
+(Early version-by-version details weren't recorded. The list above is rebuilt from the project tracker.)

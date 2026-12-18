@@ -1,0 +1,30 @@
+# Tests
+
+These run the app in headless Chrome against a **fake database** (`mockfb.js`), so they never touch Dev or Live.
+
+```bash
+pip install playwright && playwright install chromium   # once
+bash tests/run_all.sh
+```
+
+`build_test_page.py` copies `../index.html` to `_build/index.html`, swapping the 3 Firebase script lines and `config.js` for `mockfb.js`. Run it again after every change (run_all.sh does it for you).
+
+| Test | Checks |
+|---|---|
+| test_channels.py | New match on Channel 1 / 2, live paths, footer version, scorer vs master access |
+| test_supporters_page.py | `?watch=1`: no menus, live cards, YouTube buttons, live updates, match tabs |
+| test_commentary_mute.py | Commentary/crowd mute buttons in matches and nets |
+| test_clear_test_data.py | Clear test data: confirm word, backup download, what is kept and removed |
+| test_player_insights.py | Simulates 2 full matches, then the insights list, player picker, player page and compare |
+| test_availability_fines.py | Player sets own availability, captain sets others, This week view, XI picker order, fines, paid, report, CSV |
+| test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
+| test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, club code sign-up, icon per address |
+| test_stumped_keeper.py | Stumped fills in the Playing XI wicketkeeper, Change picks another, the new keeper is remembered, no WK = picker as before |
+
+**Rules checker:** `node tests/rulecheck.js database.rules.json` runs 81 allowed/blocked checks against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json 1.32.1-ah1` (the last argument is the version written into the file's first line).
+
+Each test prints its checks. The last line is the list of page errors and must be `[]`. Screenshots are saved in `_build/`.
+
+**Fake DB tips:** data lives in `localStorage['mockdb']` (seed it with `localStorage.setItem('mockdb', JSON.stringify({...}))` then reload). Set `localStorage['mockrole']='scorer'` to act as a scorer; default is master.
+
+**Chrome:** tests use `/usr/bin/google-chrome`. Set `CHROME=/path/to/chrome`, or delete `executable_path=CHROME` to use Playwright's own Chromium.
