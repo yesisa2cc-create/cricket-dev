@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai5 – 18 Dec (Aamir, profile career totals)**
+- Player profile (Overview and Statistics) now shows **career totals**: the imported starting figures (Play-Cricket, set on the career card under Club) plus app matches after their "Figures up to" date. Same sums as the overlay career card (`careerOf`), so the two always agree. New `pfCareer()` and `pfCareerNote()`.
+- Statistics gets a bold **Career** column next to **App** and the formats; rows the imported figures don't carry (ducks, 30s, 4s, 6s, dots, maidens and so on) show –. Fielding, recent form, yearly overview, best against teams and the match list stay app-only. Players with no starting figures see the app figures as before.
+- New test `tests/test_profile_career.py`.
+- No rules change.
+
 **v1.32.1-ai4 – 18 Dec (Aamir, PR check and Release to Live button)**
 - New `.github/workflows/pr-check.yml`: every PR into `main` is checked for files that must not change (`config.js`, `live/index.html`), its version number (title, footer, rules header, changelog, not used before), the rules checks and every test. New `tests/check_pr.py` and `tests/ci_check.py` (runs each test, fails on page errors, retries a timing-flaky test once).
 - New `.github/workflows/release-to-live.yml`: Actions → **Release to Live** → pick a version from the drop-down to put it on Live, or an older one to roll back. Copies `index.html` (plus listed extra files) to the `cricket` repo, tags it, makes a GitHub Release and waits for the Live site. Never touches `config.js`, `live/index.html` or the Live Firebase project. Needs the `LIVE_REPO_TOKEN` secret.

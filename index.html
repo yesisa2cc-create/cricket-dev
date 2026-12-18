@@ -1097,7 +1097,7 @@ function rProfile(){
   if(tab==='ed')body=rProfEdit(T,p,u);
   else if(!u.mid)body=`<div class="card" style="margin-top:12px"><p style="margin:0">${T.self?'Your':'This'} login isn't linked to a squad name yet, so there are no stats to show. ${T.self?'Ask your club admin to link you on the Users page.':'Link it on the Users page.'}</p></div>`;
   else if(!INS.data)body=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working out the stats from the scored matches…</p></div>`;
-  else{const x=INS.data[u.mid],L=x?x.recs:[];body=tab==='st'?pfStats(L):tab==='mt'?pfMatches(L):pfOverview(L)}
+  else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):pfOverview(L,C)}
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My profile':'Player profile'}</h1>`)+`<div class="band" style="max-width:600px">
   ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
   <div class="card" style="text-align:center">
@@ -1110,8 +1110,28 @@ function rProfile(){
   <div class="row" style="gap:6px;margin:12px 0 0;flex-wrap:wrap">${tb('ov','Overview')}${tb('st','Statistics')}${tb('mt','Matches')}${tb('ed',T.self?'Edit my details':'Edit details')}</div>
   ${body}</div>`;
 }
-function pfOverview(L){
-  const A=pfX(L),y=new Date().getFullYear(),yr=PF.yr||'bat',bt=PF.bt||'bat';
+// Career totals = imported starting figures (e.g. Play-Cricket, set on the career card) + app matches after their "Figures up to" date.
+// Same sums as careerOf(), so the profile and the overlay career card agree. null when the member has no starting figures.
+function pfCareer(mid,L){
+  const mem=(CLUB.members||[]).find(x=>x.id===mid),base=mem&&mem.base||{},n=x=>+x||0;
+  if(!['m','inn','r','bw','ov','hs','best'].some(k=>String(base[k]||'').trim()))return null;
+  const asOf=base.asOf||'',after=asOf?L.filter(r=>new Date(r.date||0).toISOString().slice(0,10)>asOf):L,A=pfX(after),C=Object.assign({},A);
+  const all=pfX(L);C.c=all.c;C.st=all.st;C.ro=all.ro;   // fielding isn't in the imported figures: all app matches
+  C.m+=n(base.m);C.inn+=n(base.inn);C.no+=n(base.no);C.r+=n(base.r);C.f50+=n(base.f50);C.f100+=n(base.f100);
+  const bhs=parseInt(base.hs,10)||0,bhsNo=/\*/.test(String(base.hs||''));if(bhs>C.hs||(bhs===C.hs&&bhsNo)){C.hs=bhs;C.hsNo=bhsNo}
+  const bo=String(base.ov||'').split('.');C.bb+=n(bo[0])*6+n(bo[1]);C.br+=n(base.br);C.bw+=n(base.bw);
+  const bb=String(base.best||'').match(/(\d+)\s*[-\/]\s*(\d+)/);if(bb){const x={w:+bb[1],r:+bb[2]};if(!C.best||x.w>C.best.w||(x.w===C.best.w&&x.r<C.best.r))C.best=x}
+  const sr=n(base.b)>0;C.b=sr?A.b+n(base.b):null;
+  C.avg=C.inn-C.no>0?C.r/(C.inn-C.no):null;C.sr=sr&&C.b?C.r*100/C.b:null;
+  C.bavg=C.bw?C.br/C.bw:null;C.econ=C.bb?C.br*6/C.bb:null;C.bsr=C.bw?C.bb/C.bw:null;
+  return {A:C,asOf,app:after.length,early:L.length-after.length};
+}
+function pfCareerNote(C){
+  const d=C.asOf?new Date(C.asOf+'T12:00').toLocaleDateString('en-GB'):'';
+  return `Career: Play-Cricket figures${d?' up to '+d:''} + ${C.app} match${C.app===1?'':'es'} scored in the app${d?' since':''}.${C.early?` ${C.early} earlier app match${C.early===1?' is':'es are'} already in the Play-Cricket figures.`:''}`;
+}
+function pfOverview(L,C){
+  const A=C?C.A:pfX(L),y=new Date().getFullYear(),yr=PF.yr||'bat',bt=PF.bt||'bat';
   const col=(t,c,rows)=>`<div style="border-radius:12px;overflow:hidden;background:${c}22;text-align:center"><div style="background:${c};color:#fff;font-weight:700;padding:6px">${t}</div>${rows.map(([v,l])=>`<div style="padding:8px 4px"><div style="font:800 26px 'Barlow Condensed',sans-serif">${v}</div><div class="sm mute">${l}</div></div>`).join('')}</div>`;
   const tiles=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${col('Batting','#8a6d6f',[[A.r,'Runs'],[iN(A.avg,1),'Average'],[pfHs(A),'High score']])}${col('Bowling','#6b7d6b',[[A.bw,'Wickets'],[iN(A.bavg,1),'Average'],[pfBest(A),'Best']])}${col('Fielding','#5f7287',[[A.c,'Catches'],[A.st,'Stumpings'],[A.ro,'Run outs']])}</div>`;
   const circ=(v,on)=>`<span style="width:46px;height:46px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:14px;flex:none;background:${on?'var(--g)':'var(--line)'};color:${on?'#fff':'var(--mute)'}">${esc(v)}</span>`;
@@ -1122,7 +1142,7 @@ function pfOverview(L){
   const yRow=(t,B)=>yr==='bat'?`<tr><td>${t}</td><td class="r">${B.r}</td><td class="r">${iN(B.avg,1)}</td><td class="r">${pfHs(B)}</td></tr>`:`<tr><td>${t}</td><td class="r">${B.bw}</td><td class="r">${iN(B.bavg,1)}</td><td class="r">${pfBest(B)}</td></tr>`;
   const opp={};L.forEach(r=>{(opp[r.opp||'Unknown']=opp[r.opp||'Unknown']||[]).push(r)});
   const oR=Object.entries(opp).map(([o,l])=>({o,A:pfX(l)})).filter(x=>bt==='bat'?x.A.inn:x.A.bInn).sort((a,b)=>bt==='bat'?b.A.r-a.A.r:b.A.bw-a.A.bw||(a.A.br-b.A.br)).slice(0,6);
-  return `<div class="card" style="margin-top:12px">${tiles}<p class="sm mute" style="margin:8px 0 0">${A.m} match${A.m===1?'':'es'} scored in the app. Nets and matches with Stats unticked don't count.</p></div>
+  return `<div class="card" style="margin-top:12px">${tiles}<p class="sm mute" style="margin:8px 0 0">${C?esc(pfCareerNote(C))+' Fielding, form and the tables below are from app matches only.':`${A.m} match${A.m===1?'':'es'} scored in the app.`} Nets and matches with Stats unticked don't count.</p></div>
   <div class="card" style="margin-top:12px"><b>Recent form</b>
     ${form('Bat',lastB,r=>circ(r.bat.r+(r.bat.out?'':'*'),true))}${form('Bowl',lastW,r=>circ(r.bowl.w+'/'+r.bowl.r,true))}
     <div class="sm mute" style="margin-top:6px">Newest on the left</div></div>
@@ -1131,14 +1151,16 @@ function pfOverview(L){
   <div class="card" style="margin-top:12px"><b>Best against teams</b><div style="margin-top:8px">${seg('pfbt',bt)}</div>
     ${oR.length?`<div class="scroll"><table class="lt" style="width:100%"><thead><tr><th>Team</th>${bt==='bat'?'<th class="r">Runs</th><th class="r">Inn</th><th class="r">SR</th>':'<th class="r">Wkts</th><th class="r">Inn</th><th class="r">Econ</th>'}</tr></thead><tbody>${oR.map(x=>`<tr><td style="white-space:normal">${esc(x.o)}</td>${bt==='bat'?`<td class="r">${x.A.r}</td><td class="r">${x.A.inn}</td><td class="r">${iN(x.A.sr)}</td>`:`<td class="r">${x.A.bw}</td><td class="r">${x.A.bInn}</td><td class="r">${iN(x.A.econ,2)}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p class="sm mute" style="margin:0">Nothing yet.</p>'}</div>`;
 }
-function pfStats(L){
-  const k=PF.st||'bat',F=PFFMT.map(([id,l,f])=>({l,A:pfX(L.filter(r=>f(r.ov)))})).filter(x=>x.A.m),cols=[{l:'All',A:pfX(L)},...F];
+// Stats the imported figures carry; other rows show – in the Career column
+const PFCAREER=['Matches','Innings','Runs','Balls','Highest','Average','SR','Not out','100s','50s','Overs','Wickets','Economy','Best'];
+function pfStats(L,C){
+  const k=PF.st||'bat',F=PFFMT.map(([id,l,f])=>({l,A:pfX(L.filter(r=>f(r.ov)))})).filter(x=>x.A.m),cols=[...(C&&k!=='field'?[{l:'Career',A:C.A,c:1}]:[]),{l:C?'App':'All',A:pfX(L)},...F];
   const R={bat:[['Matches',A=>A.m],['Innings',A=>A.inn],['Runs',A=>A.r],['Balls',A=>A.b],['Highest',pfHs],['Average',A=>iN(A.avg,1)],['SR',A=>iN(A.sr,1)],['Not out',A=>A.no],['Ducks',A=>A.d0],['100s',A=>A.f100],['50s',A=>A.f50],['30s',A=>A.f30],['6s',A=>A.s6],['4s',A=>A.f4]],
     bowl:[['Matches',A=>A.m],['Innings',A=>A.bInn],['Overs',A=>ovs(A.bb)],['Runs',A=>A.br],['Dots',A=>A.bz],['Maidens',A=>A.bm],['Wickets',A=>A.bw],['Average',A=>iN(A.bavg,1)],['Economy',A=>iN(A.econ,2)],['Best',pfBest],['SR',A=>iN(A.bsr,1)],['3w',A=>A.w3],['5w',A=>A.w5]],
     field:[['Matches',A=>A.m],['Catches',A=>A.c],['Stumpings',A=>A.st],['Run outs',A=>A.ro]]}[k];
   return `<div class="card" style="margin-top:12px"><div class="row" style="gap:0;margin-bottom:8px">${[['bat','Bat'],['bowl','Bowl'],['field','Field']].map(([v,l])=>`<button data-a="pfst" data-v="${v}" class="${k===v?'pri':''}" style="min-height:38px;padding:0 16px;border-radius:0">${l}</button>`).join('')}</div>
-  <div class="scroll"><table class="lt" style="width:100%"><thead><tr><th></th>${cols.map(c=>`<th class="r">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><td><b>${l}</b></td>${cols.map(c=>`<td class="r">${esc(String(f(c.A)))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="sm mute" style="margin:8px 0 0">Formats by overs a side: T10 up to 10, T20 11 to 20, 40 ov 21 to 40, 50 ov over 40. Only formats played are shown.</p></div>`;
+  <div class="scroll"><table class="lt" style="width:100%"><thead><tr><th></th>${cols.map(c=>`<th class="r">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><td><b>${l}</b></td>${cols.map(c=>`<td class="r"${c.c?' style="font-weight:700"':''}>${esc(c.c&&!PFCAREER.includes(l)?'–':String(f(c.A)??'–'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="sm mute" style="margin:8px 0 0">Formats by overs a side: T10 up to 10, T20 11 to 20, 40 ov 21 to 40, 50 ov over 40. Only formats played are shown.${C&&k!=='field'?' '+esc(pfCareerNote(C)):''}</p></div>`;
 }
 function pfMatches(L){
   if(!L.length)return '<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No scored matches yet.</p></div>';
@@ -1253,7 +1275,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.32.1-ah9 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <a href="#profile">My profile</a> · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.32.1-ai5 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <a href="#profile">My profile</a> · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
