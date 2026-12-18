@@ -21,7 +21,8 @@ async def one(pg,opp,first):
       if await pg.query_selector('a[href="#report"]'):break
       picks=await pg.query_selector_all('[data-a=pick]:not([disabled])')
       if picks:
-        await random.choice(picks).click();await pg.wait_for_timeout(30);continue
+        c=random.choice(picks);sel='[data-a=pick][data-s="%s"][data-v="%s"]'%(await c.get_attribute('data-s'),await c.get_attribute('data-v'))
+        await pg.click(sel);await pg.wait_for_timeout(30);continue  # by selector: the score screen can re-render just after the picker opens
       r=random.random()
       if r<0.07:
         await pg.click('[data-a=wk]');await pg.wait_for_timeout(30)

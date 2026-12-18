@@ -18,6 +18,20 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 - New Firebase rules: everything moves under `clubs/$club`, every check reads that club's own users and roles, suspended clubs are read-only, plus rules for `clubIndex`, `codes` and `members`. `tests/rulecheck.js` now has 152 checks, including cross-club ones.
 - Tests: new `tests/test_clubs.py`; `tests/mockfb.js` stores `clubs/mkcc/...` at the top so older tests keep working (set `localStorage.mockclubs` to turn that off).
 
+**v1.32.1-ah5 – 18 Dec (Ahsan, PR 5)**
+- Cherwell League match rules, part 1. New match and fixtures get *Match rules* (Friendly / CCL Win-Lose / CCL Win-Lose-Draw) and *League tier*; a CCL preset locks overs, bowler limit and free hit and saves `match.rules` (matches without it score as before). Pasted fixture lines naming the format are picked up.
+- Win-Lose-Draw: 1st-innings cap from the league's Appendix 4 table (`CCL.SPLIT`), unused overs carry over to the side batting second, declarations in the 1st innings only (`{k:'decl'}`), *Reduce overs* sheet (`{k:'cut',tot}`) instead of DLS.
+- Bowler limits per league rules (WL a fifth plus the rule 3.2 extra over, WLD a third). Results: win, tie, Winning/Losing Draw on run rate, abandoned (rules 4.7, 4.8, 5.1), with league match and bonus points (abandoned = 7 or the bonus points if higher). Test: `tests/test_ccl_rules.py`.
+
+**v1.32.1-ah4 – 18 Dec (Ahsan, PR 4)**
+- Sign-in screen: **Forgot password?** link sends a Firebase password reset email to the address typed in the Email box.
+
+**v1.32.1-ah3 – 18 Dec (Ahsan, PR 3)**
+- Max overs per bowler on New match (auto-fills as one fifth of the overs, blank = no limit), saved as `match.maxBo`. The bowler picker hides bowlers who have used their quota and shows overs used (e.g. 2/4); a DLS cut reduces the limit in proportion, rounded up. Test: `tests/test_max_overs.py`.
+
+**v1.32.1-ah2 – 18 Dec (Ahsan, PR 2)**
+- Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`.
+
 **v1.32.1-ah1 – 18 Dec (Ahsan, PR 1)**
 - Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
 - `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).
