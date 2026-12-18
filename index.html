@@ -227,6 +227,11 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .pop .d{margin-top:1vw;font-size:2.6vw;font-weight:700;background:rgba(0,0,0,.75);padding:.5vw 1.6vw;border-radius:.6vw;display:inline-block}
 .board{position:absolute;left:12vw;right:12vw;top:7vh;bottom:12vw;background:rgba(9,20,16,.94);border-radius:1vw;padding:2vw 2.4vw;opacity:0;transform:translateY(2vw);transition:.4s;overflow:hidden}
 .board.show{opacity:1;transform:none}
+/* boards always fit the screen (1.32.1-ai10): JS sets --fit; the final summary sits full screen in the middle */
+.board.show.sc,.board.show.sum{transform-origin:top center;transform:scale(var(--fit,1))}
+.board.show.sum.full{left:50%;right:auto;top:50%;width:76vw;transform-origin:center;transform:translate(-50%,-50%) scale(var(--fit,1))}
+.ovidle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s;pointer-events:none}
+.ovidle.show{opacity:1}.ovidle img{height:min(46vh,34vw);width:auto;filter:drop-shadow(0 1.2vh 3vh rgba(0,0,0,.55))}
 .board h2{font-size:3vw;margin:0 0 1vw}
 .board table{font-size:1.75vw;color:#fff}.board th{color:#9fb8ab;font-size:1.3vw}.board td,.board th{border-color:#2a3a33;padding:.35vw .5vw}
 .panel{position:fixed;inset:auto 0 0 0;top:0;background:var(--bg);color:var(--ink);overflow:auto;z-index:5;font-family:Barlow,sans-serif}
@@ -1854,7 +1859,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai9 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai10 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3380,11 +3385,11 @@ function ovBoard(force,kind,ms){
   let html='',cls='';
   if(live.drinks){if(!drinksT)drinksT=setInterval(()=>{drinksAlt^=1;ovBoard(false)},10000);html=drinksAlt?bBowling(done):bScorecard(done);cls='sc'}
   else{if(drinksT){clearInterval(drinksT);drinksT=null}
-    if(S.done&&!pcOn()){html=bSummary(true);cls='sum'}
+    if(S.done&&!pcOn()){html=bSummary(true);cls='sum full'}
     else if(Date.now()<boardUntil){html=boardKind==='ibreak'?bSummary(false):bScorecard(done);cls=boardKind==='ibreak'?'sum':'sc'}
     else if(live.show==='card'){html=bScorecard(done);cls='sc'}}
   if(!html){bd.classList.remove('show');return}
-  bd.className='board show '+cls;bd.innerHTML=html;
+  bd.className='board show '+cls;bd.innerHTML=html;ovFit(bd);
   const pc=$('#pcard');if(pc)pc.classList.remove('show');
 }
 async function dcardShow(f){
@@ -3474,6 +3479,7 @@ function ovBuild(){
   app.innerHTML=`<div class="ovwrap" id="ovw"><div id="ovtitle"></div><div class="bar hide" id="bar"></div><div class="pop" id="pop"></div><div class="board" id="board"></div></div>`;
   seen=S?S.feed.length:-1;
   sponRender();
+  addEventListener('resize',()=>{const bd=$('#board');if(bd&&bd.classList.contains('show'))ovFit(bd)});
   ovUpdate();
 }
 function rStream(){
@@ -3564,6 +3570,7 @@ function ovBar(){
   if(!match||!S||!S.cur){bar.classList.add('hide');ttl.innerHTML='';delete ttl.dataset.key;return}
   if(pcOn()&&pcBar(bar,ttl)){delete ttl.dataset.key;return}
   const I=S.cur,m=match,started=S.feed.length>0||I.st!=null;
+  if(S.done&&!pcOn()){bar.classList.add('hide');if(ttl.dataset.key){delete ttl.dataset.key}ttl.innerHTML='';return}   // finished: the full-screen summary takes over (1.32.1-ai10)
   if(!started){bar.classList.add('hide');const tw=m.toss,A=m.teams[0],B=m.teams[1];
     const key=[m.id,A.name,B.name,A.col,B.col,!!logoFor(A.name),!!logoFor(B.name),m.title,tw.w,tw.el,m.overs].join('|');
     if(ttl.dataset.key!==key){ttl.dataset.key=key;
@@ -3886,10 +3893,37 @@ function ovEvent(f){
   if(f.type==='W'&&f.how!=='retired hurt')setTimeout(()=>dcardShow(f),3800);
   if(f.ie){if(f.res)ovBoard(false);else{ibShown.add(f.inn);ovBoard(true,'ibreak',30000)}}
 }
+/* idle (1.32.1-ai10): the Pitch Comedians logo shows when there's nothing to show: no match on this channel,
+   a match that finished more than OV_OLD ago, a set-up match more than OV_OLDPRE old that never started,
+   or nets with no batter in yet. */
+const OV_OLD=2*3600e3,OV_OLDPRE=18*3600e3;
+function ovLastT(){let t=0;((match&&match.ev)||[]).forEach(e=>{if(e&&+e.t>t)t=+e.t});return t||+(match&&match.created)||0}
+function ovIdleWhy(){
+  if(!live||!live.matchId||!match||!S||!S.cur)return 'none';
+  const started=S.feed.length>0||S.cur.st!=null;
+  if(S.done&&Date.now()-ovLastT()>OV_OLD)return 'old';
+  if(!started&&Date.now()-(+match.created||0)>OV_OLDPRE)return 'old';
+  return '';
+}
+function ovIdle(on){
+  const w=$('#ovw');if(!w)return;let el=$('#ovidle');
+  if(!el){el=document.createElement('div');el.id='ovidle';el.className='ovidle';el.innerHTML=`<img src="${PCLOGO}" alt="Pitch Comedians">`;w.prepend(el)}
+  el.classList.toggle('show',!!on);
+}
+// shrink a board so it never runs off the screen; the final summary is centred full screen
+function ovFit(bd){
+  if(!bd)return;bd.style.setProperty('--fit','1');
+  requestAnimationFrame(()=>{const h=bd.offsetHeight,w=bd.offsetWidth;if(!h)return;const full=bd.classList.contains('full');
+    const top=full?0:bd.offsetTop,bar=$('#bar'),bh=!full&&bar&&!bar.classList.contains('hide')?bar.offsetHeight+innerHeight*.02:0;
+    const availH=full?innerHeight*.94:innerHeight-top-bh-innerHeight*.03,availW=innerWidth*.96;
+    bd.style.setProperty('--fit',String(Math.max(.4,Math.min(1,availH/h,availW/w))))});
+}
 function ovUpdate(){ovTag();
   if(view!=='overlay'||!ovBuilt)return;
   if(netsOn()){netsOvUpdate();return}
   netsSeen=-1;bdTheme();
+  if(ovIdleWhy()){ovIdle(true);const bar=$('#bar'),ttl=$('#ovtitle'),bd=$('#board');if(bar)bar.classList.add('hide');if(ttl){ttl.innerHTML='';delete ttl.dataset.key}if(bd)bd.classList.remove('show');if(S)seen=S.feed.length;return}
+  ovIdle(false);
   if(S&&S.inn){const n=S.inn.length;if(ovInnN>=0&&n>ovInnN&&n>=2&&!S.done){const k=n-2;if(!ibShown.has(k)){ibShown.add(k);ovBoard(true,'ibreak',30000)}}ovInnN=n}
   if(live.card5&&live.card5!==seenCard5){seenCard5=live.card5;if(Date.now()-live.card5<15000)ovBoard(true,'card',5000)}
   try{if(CROWD.master)CROWD.master.gain.value=live.muteX?0:live.drinks?(ovCfg.cvol||.6)*.2:(ovCfg.cvol||.6)}catch(e){}
@@ -4070,6 +4104,7 @@ function netsOvUpdate(){
   netsBar(bar,ttl);
   const bd=$('#board');if(bd)bd.classList.remove('show');
   const R=netsCompute(NETS);
+  if(!R.cur){bar.classList.add('hide');ttl.innerHTML='';ovIdle(true)}else ovIdle(false);
   if(netsSeen<0)netsSeen=R.feed.length;
   if(R.feed.length>netsSeen)netsEvent(R.feed[R.feed.length-1]);
   netsSeen=R.feed.length;

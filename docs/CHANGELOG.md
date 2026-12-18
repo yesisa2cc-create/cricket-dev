@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai10 – 18 Dec (Aamir, overlay: logo when idle, full-screen summary)**
+- The stream overlay shows the **Pitch Comedians logo** in the middle when there's nothing live: no match on the channel, a match that finished more than 2 hours ago, a set-up match that never started and is more than 18 hours old, or nets with no batter in yet. Before, it kept showing the last match. New `ovIdleWhy()`, `ovIdle()`, `OV_OLD`, `OV_OLDPRE`.
+- When a match **finishes**, the bottom score bar goes and the **match summary** shows full screen in the middle.
+- Boards (match summary, innings break, scorecard) now **shrink to fit the screen**, so they're never cut off at the top or bottom on a wide phone screen, and refit when the screen turns. New `ovFit()`.
+- While a match is live, only the bottom bar shows, plus the boards you ask for (scorecard, drinks) and the innings break.
+- New test `tests/test_overlay_idle.py`.
+- No rules change.
+
 **v1.32.1-ai9 – 18 Dec (Aamir, membership)**
 - New **Admin → Membership** page (`#membership`, `rMemb()`): pick a season, set membership types and fees (Full playing, Junior, Student, Social by default; add, rename, remove), and record for each squad member their type, what they owe (filled in from the type's fee), what they've paid, how (bank, cash, card, other), the date and a note, or mark them exempt. Status is worked out: **Paid**, **Part paid**, **Not paid**, **Exempt**. Totals for members, paid, part paid, not paid, collected and still owed; filter chips and name search; **✓ Paid in full today**; Clear (tap twice); Copy for WhatsApp (who still has to pay) and CSV download.
 - Players see their own membership for this season at the top of their profile Overview.
