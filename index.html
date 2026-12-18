@@ -1000,7 +1000,7 @@ function rHome(){
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <p style="margin-top:26px"><a href="#fixtures">Fixtures</a> · ${can('squad')?'<a href="#club">Club squad</a> · ':''}<a href="#matches">Recent matches</a> · <a href="#stream">Stream setup</a> · <a href="#sponsors">Sponsors</a> · <a href="#colours">App colours</a></p>
-    <p class="sm mute">Version 1.32.1-ah5 · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute">Version 1.32.1-ah4 · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · ${can('users')?'<a href="#users">Users</a> · ':''}<button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -2658,7 +2658,7 @@ function rLogin(){
   <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" minlength="6" required>
   <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin-top:12px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:22px;min-height:22px"> Keep me signed in on this device</label>
   <p class="sm mute" style="margin:4px 0 0">Leave unticked on shared or borrowed phones: you'll be signed out when the app is closed.</p>
-  <div class="row" style="margin-top:14px"><button class="pri" type="submit">Sign in</button></div>
+  <div class="row" style="margin-top:14px;align-items:center"><button class="pri" type="submit">Sign in</button><button type="button" data-a="forgotpw" style="background:none;border:none;text-decoration:underline;color:inherit;padding:8px 4px">Forgot password?</button></div>
   <details style="margin-top:14px" ${(()=>{try{return sessionStorage.getItem('pcs_su_open')?'open':''}catch(e){return''}})()}><summary style="font-weight:700;cursor:pointer">New here? Create an account</summary>
   <p class="sm mute" style="margin:6px 0 0">Use the email and password boxes above, then:</p>
   <label for="lrole">I am</label><select id="lrole"><option value="player">A club player</option><option value="">Something else (the club admin will choose my role)</option></select>
@@ -3409,6 +3409,8 @@ document.addEventListener('click',async e=>{
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
     case 'chswitch':chSet(+v);location.reload();break;
     case 'signout':firebase.auth().signOut();break;
+    case 'forgotpw':{const m=$('#lmsg'),em=$('#le').value.trim();if(!em){m.textContent='Type your email in the box above, then tap Forgot password? again.';$('#le').focus();break}
+      m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
     case 'signup':{const m=$('#lmsg'),em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<6){m.textContent='Enter an email and a password of 6+ characters.';break}
       const su={r:($('#lrole')||{}).value||'',code:((($('#lcode')||{}).value)||'').trim().toUpperCase()};try{sessionStorage.setItem('pcs_su',JSON.stringify(su))}catch(x){}
       try{await authPersist();await firebase.auth().createUserWithEmailAndPassword(em,pw)}catch(x){m.textContent=authMsg(x);try{sessionStorage.removeItem('pcs_su')}catch(y){}}break}
