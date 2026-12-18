@@ -40,7 +40,7 @@ if(require.main===module){
       rtreas:{name:'Treasurer',p:P({finesSee:true,finesEdit:true})}},
     users:{uM:{email:MAIL},uA:{email:'a@x',r:'admin'},uC:{email:'c@x',r:'captain'},uP:{email:'p@x',r:'player',mid:'m1'},uT:{email:'t@x',r:'rtreas'},
       uL:{email:'old@x',ok:true},uN:{email:'n@x',req:true},uR:{email:'r@x',r:'removed',ok:false}},
-    matches:{x:{a:1},lk:{a:1},old:{a:1}},fines:{f1:{amt:1}},settings:{join:{code:'MKCCAB12'}},locks:{lk:{uid:'uC',at:Date.now()},old:{uid:'uC',at:Date.now()-3*3600e3}}};
+    matches:{x:{a:1},lk:{a:1},old:{a:1}},fines:{f1:{amt:1}},settings:{join:{code:'MKCCAB12'}},tournaments:{t1:{name:'Summer Cup',fx:{f1:{a:'ta',b:'tb'}}}},locks:{lk:{uid:'uC',at:Date.now()},old:{uid:'uC',at:Date.now()-3*3600e3}}};
   // Multi-club (1.32.1-ah7): the club above is MKCC, stored under clubs/mkcc. Club B (bcc) has its own admin and player.
   const mk=JSON.parse(JSON.stringify(db0));
   const bcc={roles:JSON.parse(JSON.stringify(mk.roles)),users:{uBA:{email:'ba@x',r:'admin',owner:true},uBP:{email:'bp@x',r:'player',mid:'b1'}},matches:{bm:{a:1}},fines:{bf:{amt:5}},settings:{join:{code:'BCCCODE99'}},avail:{fx:{b1:{v:'yes'}}},club:{main:{name:'B'}}};
@@ -59,6 +59,10 @@ if(require.main===module){
     // one photo (1.32.1-ai7): a player sets or removes only their own linked card photo
     ['P','w','cards/m1/photo','data:image/jpeg;base64,AA',true],['P','w','cards/m1/photo',null,true],['P','w','cards/m2/photo','data:image/jpeg;base64,AA',false],['T','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['N','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['P','w','cards/m1/photo','data:text/html,x',false],
     ['P','w','fixtures/fx1/matchId','x',true],['P','w','fixtures/fx1',{d:1},false],['C','w','fixtures/fx1',{d:1},true],
+    // tournaments (1.32.1-ah12): public to read; fixtures permission sets up; a scorer may only link a match to a fixture
+    ['anon','r','tournaments',null,true],['anon','w','tournaments/t2',{name:'Cup'},false],['P','w','tournaments/t2',{name:'Cup X'},false],['T','w','tournaments/t1/fx/f1/matchId','m1',false],
+    ['C','w','tournaments/t2',{name:'Winter Cup'},true],['A','w','tournaments/t2',{name:'Winter Cup'},true],['C','w','tournaments/t2',{name:'X'},false],['C','w','tournaments/t1',null,true],
+    ['P','w','tournaments/t1/fx/f1/matchId','m1',true],['P','w','tournaments/t1/fx/f1',{a:'ta',b:'tc'},false],['P','w','tournaments/t1/fx/f1/matchId',{x:1},false],['C','w','tournaments/t1/fx/f1',{a:'ta',b:'tb',date:'2027-05-01'},true],
     ['P','w','sponsors/s',{a:1},false],['C','w','sponsors/s',{a:1},true],['P','w','settings/dls',{a:1},false],
     ['A','r','users',null,true],['C','r','users',null,false],['P','r','users/uP',null,true],
     ['A','w','users/uN',{email:'n@x',r:'captain'},true],['A','w','users/uN',{email:'n@x',r:'admin'},false],['A','w','users/uC',{email:'c@x',r:'player'},true],

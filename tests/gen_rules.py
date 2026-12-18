@@ -73,6 +73,10 @@ club={
  "sponsors":{".read":True,".write":A('media')},
  "logos":{".read":True,".write":A('media')},
  "fixtures":{".read":True,".write":A('fixtures'),"$fixture":{"matchId":{".write":A('score')}}},
+ # tournaments (1.32.1-ah12): fixtures permission sets them up; a scorer may only link the match they start to a fixture
+ "tournaments":{".read":True,".write":A('fixtures'),
+   "$tour":{".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60)",
+     "fx":{"$fx":{"matchId":{".write":A('score'),".validate":"newData.isString() && newData.val().length <= 40"}}}}},
  "settings":{"join":{".read":A('users'),".write":A('users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},

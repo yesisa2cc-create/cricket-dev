@@ -441,7 +441,7 @@ function subMatch(id){
 }
 function subList(){
   if(unsubList||!db)return;
-  unsubList=db.matchesList(a=>{matches=a.map(norm);if(view==='home'||view==='matches'||isPast())render()});
+  unsubList=db.matchesList(a=>{matches=a.map(norm);if(view==='home'||view==='matches'||isPast()||view.startsWith('tour-'))render()});
 }
 let privOn=false;
 const PERMS=[
@@ -913,7 +913,7 @@ function privSub(){// needs sign-in: squads, club members, relay address
   cardsSub();afSub();profSub();cpSub();jrSub();
   db.doc('settings/pc').onSnapshot(s=>{const d=s.exists?s.data():{};PC.cfg.worker=d.worker||''},()=>{});
 }
-function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
+function onData(){if(view==='tournaments')return;if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
 
 /* ---------- availability + fines (v1.29) ---------- */
 let MYMID=null,AVAIL={},FINES=[],afOn=false;
@@ -1641,7 +1641,7 @@ function cpAffil(P){
 const SECS=[
   {id:'mc',t:'Match centre',ic:'🏏',d:'Score, scorecards, fixtures, availability and nets',items:[
     ['new','Start a new match','score','Teams, overs and rules'],['score','Score','','The live match'],['card','Scorecard','','Current match'],['report','Match report','','Story of the current match'],
-    ['matches','All matches','','Past and live matches'],['fixtures','Fixtures','','The season ahead'],['avail','Availability','','Who can play'],['fines','Fines','fines','Club fines'],
+    ['matches','All matches','','Past and live matches'],['fixtures','Fixtures','','The season ahead'],['tournaments','Tournaments','','Leagues and cups with their own rules'],['avail','Availability','','Who can play'],['fines','Fines','fines','Club fines'],
     ['nets','Nets','score','Nets sessions'],['dls','DLS calculator','settings','Rain-reduced targets']]},
   {id:'media',t:'Media',ic:'🎥',d:'Highlights, the live stream, sponsors and sounds',items:[
     ['hl','Highlights','','Clips and moments'],['stream','Stream and overlay','stream','YouTube, PRISM links, channels'],['sponsors','Sponsors','media','Logos and offers on the stream'],
@@ -1656,14 +1656,14 @@ const secItems=S=>S.items.filter(secOk);
 // which section a view belongs to ('' = home or profile)
 function secOf(v){
   if(SECS.some(S=>S.id===v))return v;
-  if(/^(past-|fines-|netsum-|m-)/.test(v)||v==='availweek')return 'mc';
+  if(/^(past-|fines-|netsum-|m-|tour-)/.test(v)||v==='availweek')return 'mc';
   if(/^(player-|analysis-)/.test(v))return 'stats';
   if(v.startsWith('profile-')||v==='clubsetup'||v==='clubprofile')return 'admin';
   const S=SECS.find(S=>S.items.some(it=>it[0]===v));return S?S.id:'';
 }
 // which sub-menu item to highlight
 function subOf(v){
-  if(v.startsWith('past-')||v.startsWith('m-'))return 'matches';if(v.startsWith('fines-'))return 'fines';if(v.startsWith('netsum-'))return 'nets';if(v==='availweek')return 'avail';
+  if(v.startsWith('past-')||v.startsWith('m-'))return 'matches';if(v.startsWith('tour-'))return 'tournaments';if(v.startsWith('fines-'))return 'fines';if(v.startsWith('netsum-'))return 'nets';if(v==='availweek')return 'avail';
   if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';if(v==='clubsetup')return 'clubprofile';return v;
 }
 let NAVST=[],NAVBK=false;   // in-app history for the Back button
@@ -1710,6 +1710,7 @@ function render(){
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
+  if(view==='tournaments'||view.startsWith('tour-')){rTours();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
   ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines}[view]||rHome)();
 }
@@ -1756,7 +1757,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah11 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ah12 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -1907,7 +1908,7 @@ function fxParse(text){
   return out;
 }
 function fxStart(f){
-  fxPrefill=f;location.hash='new';
+  fxPrefill=f;tourPrefill=null;location.hash='new';
 }
 function fxApplyPrefill(){
   const f=fxPrefill;if(!f)return;fxPrefill=null;NEWFIX=f.id;
@@ -1947,7 +1948,7 @@ function rNew(){
   <label for="nyt">YouTube link for supporters (optional; you can add or change it later on the Score screen)</label><input id="nyt" placeholder="Paste the stream link from YouTube Share">
   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="savesq" type="checkbox" checked style="width:22px;min-height:22px"> Save both squads for next time</label>
   <div class="row" style="margin-top:14px"><div id="chwarn" class="card" style="display:none;border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin:10px 0"></div><button class="pri" type="submit">Start match</button><a class="btn" href="#home">Cancel</a></div></div></form></div>`;
-  XI.a=null;XI.b=null;if(!fxPrefill)NEWFIX=null;rulesSet('','');fxApplyPrefill();
+  XI.a=null;XI.b=null;if(!fxPrefill)NEWFIX=null;if(!tourPrefill)NEWTOUR=null;rulesSet('','');fxApplyPrefill();tourApplyPrefill();
 }
 function fillTeam(k,id){
   if(String(id).startsWith('club:')){xiChoose(k,id.slice(5));return}
@@ -1976,6 +1977,7 @@ async function createMatch(){
   scoreExit=false;scTab='live';scInn=null;
   const RU=CCL.make(($('#rules')||{}).value||'',($('#tier')||{}).value||'');
   match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
+  if(NEWTOUR)match.tour=NEWTOUR;
   if(RU){match.rules=RU;match.freeHit=RU.freeHit;match.overs=RU.preset==='ccl-wl'?RU.overs:RU.inn1Max;match.maxBo=CCL.caps(RU,match.overs).base}
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
   try{jrMaskTeams(match.teams)}catch(e){}   // juniors without full name consent: first name + last initial in the public match
@@ -1984,6 +1986,7 @@ async function createMatch(){
     await db.doc('matches/'+id).set(M0);CHWARN='';
     try{const L={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+id).set(L);LOCK=L;lockAt=L.at}catch(x){}
     if(NEWFIX){try{const f=FIX.find(x=>x.id===NEWFIX);if(f){await db.doc('fixtures/'+f.id+'/matchId').set(id);f.matchId=id}}catch(x){}NEWFIX=null}
+    if(M0.tour){try{await db.doc('tournaments/'+M0.tour.t+'/fx/'+M0.tour.f+'/matchId').set(id)}catch(x){}NEWTOUR=null}
     if($('#savesq').checked){for(const t of [A,Bt]){if(t.club)continue;const slug=t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team';await db.doc('teams/'+slug).set(t)}}
     const chg=M0.ch!==myCh;if(chg)chSet(M0.ch);
     live={matchId:id,streamStart:null,show:'',pcUrl:M0.pcUrl||null,pcMode:'score',theme:chg?null:(live.theme||null)};await db.doc(LP()).set(live);
@@ -2196,6 +2199,173 @@ function rDls(){
   <label for="tabtxt">Table</label><textarea id="tabtxt" style="min-height:260px;font-family:ui-monospace,monospace;font-size:14px"></textarea>
   <div class="row" style="margin-top:10px"><button class="pri" data-a="tabsave">Check and save</button><a class="btn" href="#score">Back to scoring</a></div>
   <p id="tabmsg" class="sm">${dlsTab?`Saved table loaded (50 overs, 0 wickets = ${dlsTab[50][0]}%; 20 overs, 0 wickets = ${dlsTab[20][0]}%).`:'No table saved yet.'}</p></div></div>`;
+}
+/* ---------- tournaments (1.32.1-ah12): league + optional knockout finals, each with its own match rules and points ---------- */
+/* tournaments/<tid>: {name, season, rounds 1|2, ko 0|2|4, teams[{id,name,short}],
+     rules{preset ''|'ccl-wl'|'ccl-wld', tier, overs, maxBo, wdR, nbR, freeHit}, pts{w,t,nr,l,bonus},
+     fx{<fid>:{n, rd, st 'lg'|'sf'|'f', a, b (team ids; a = home), date, time, venue, matchId, man{r 'a'|'b'|'tie'|'nr', a{r,w,o}, b{r,w,o}}}}, at, by}
+   A match started from a tournament fixture carries match.tour={t, f, a, b}: the team ids of match.teams[0] and [1]. */
+let TOURS=[],tourOn=false,tourEdit=null,tourFxEd=null,tourMan=null,tourPrefill=null,NEWTOUR=null;
+const TOURM={};   // matches older than the latest 30, fetched once for tournament tables
+const TOUR_PTS={w:2,t:1,nr:1,l:0};
+function tourSub(){if(tourOn||!db)return;tourOn=true;db.list('tournaments',a=>{TOURS=a.sort((x,y)=>(y.at||0)-(x.at||0));if((view==='tournaments'||view.startsWith('tour-'))&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
+const tourFx=T=>Object.entries(T.fx||{}).map(([id,f])=>Object.assign({},f,{id})).sort((x,y)=>(x.n||0)-(y.n||0));
+const tourTeam=(T,id)=>(T.teams||[]).find(t=>t.id===id)||{name:'TBC',short:'TBC'};
+const tourStage=st=>st==='sf'?'Semi-final':st==='f'?'Final':'';
+/* Round robin (circle method). Two rounds = home and away. */
+function tourRR(ids,rounds){
+  const T=ids.slice();if(T.length%2)T.push(null);const n=T.length,out=[];
+  for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const x=T[i],y=T[n-1-i];if(x&&y){const sw=i===0&&r%2===1;out.push({rd:r+1,a:sw?y:x,b:sw?x:y})}}T.splice(1,0,T.pop())}
+  if(rounds===2)out.slice().forEach(f=>out.push({rd:f.rd+n-1,a:f.b,b:f.a}));
+  return out;
+}
+function tourMatch(id){
+  const m=matches.find(x=>x.id===id);if(m)return m;
+  if(TOURM[id]===undefined&&db){TOURM[id]=null;db.get('matches/'+id).then(d=>{if(d){TOURM[id]=norm(d);if(view.startsWith('tour-'))render()}}).catch(()=>{})}
+  return TOURM[id]||null;
+}
+/* One fixture's result: winner id (or tie / no result), balls and runs for net run rate, and Cherwell points if used. */
+function tourFxRes(T,f){
+  if(f.man&&f.man.r){const M=f.man,sc={};
+    for(const k of ['a','b']){const s=M[k]||{},o=String(s.o||'0').split('.');const balls=(+o[0]||0)*6+(+o[1]||0);if(balls>0)sc[f[k]]={r:+s.r||0,b:balls}}
+    return {w:M.r==='a'?f.a:M.r==='b'?f.b:null,tie:M.r==='tie',nr:M.r==='nr',sc,manual:true}}
+  const m=f.matchId&&tourMatch(f.matchId);if(!m)return null;
+  let S;try{S=compute(m)}catch(e){return null}
+  if(!S||!S.done)return null;
+  const ids=m.tour&&m.tour.a?[m.tour.a,m.tour.b]:[f.a,f.b],R={w:null,tie:false,nr:false,sc:{},text:S.result};
+  if(S.res){const c=S.res.code;
+    if(['WIN','CONC','WDRAW'].includes(c))R.w=ids[S.res.winner];else if(c==='TIE')R.tie=true;else R.nr=true;
+    if(S.pts&&T.pts&&T.pts.bonus)R.pts={[ids[0]]:S.pts[0].tot,[ids[1]]:S.pts[1].tot}}
+  else{const a=S.inn[0],b=S.inn[1],E=S.ended;
+    if(E&&E!=='auto'){const i=m.teams.findIndex(t=>t.name&&String(E).startsWith(t.name+' won'));if(i>=0)R.w=ids[i];else if(/tie/i.test(E))R.tie=true;else R.nr=true}
+    else if(!b)R.nr=true;
+    else if(b.runs>=S.target)R.w=ids[b.bat];else if(b.runs===S.target-1)R.tie=true;else R.w=ids[a.bat]}
+  if(!R.nr)S.inn.forEach(I=>{const balls=I.allout?(I.maxOv||m.overs)*6:I.lb;if(balls>0)R.sc[ids[I.bat]]={r:I.runs,b:balls}});
+  return R;
+}
+function tourTable(T){
+  const P=Object.assign({},TOUR_PTS,T.pts||{}),row={};
+  (T.teams||[]).forEach(t=>row[t.id]={id:t.id,name:t.name,p:0,w:0,l:0,t:0,nr:0,pts:0,rf:0,bf:0,ra:0,ba:0});
+  tourFx(T).filter(f=>(f.st||'lg')==='lg').forEach(f=>{
+    const R=tourFxRes(T,f),A=row[f.a],B=row[f.b];if(!R||!A||!B)return;
+    A.p++;B.p++;
+    if(R.nr){A.nr++;B.nr++}else if(R.tie){A.t++;B.t++}else{const W=R.w===f.a?A:B,L=W===A?B:A;W.w++;L.l++}
+    if(R.pts){A.pts+=R.pts[f.a]||0;B.pts+=R.pts[f.b]||0}
+    else for(const X of [A,B])X.pts+=R.nr?+P.nr:R.tie?+P.t:R.w===X.id?+P.w:+P.l;
+    const sa=R.sc[f.a],sb=R.sc[f.b];
+    if(sa&&sb){A.rf+=sa.r;A.bf+=sa.b;A.ra+=sb.r;A.ba+=sb.b;B.rf+=sb.r;B.bf+=sb.b;B.ra+=sa.r;B.ba+=sa.b}
+  });
+  return Object.values(row).map(r=>Object.assign(r,{nrr:r.bf&&r.ba?(r.rf/r.bf-r.ra/r.ba)*6:0}))
+    .sort((x,y)=>y.pts-x.pts||y.w-x.w||y.nrr-x.nrr||x.name.localeCompare(y.name));
+}
+window.tourRR=tourRR;window.tourTable=tourTable;
+const tourRulesTxt=T=>{const R=T.rules||{};
+  if(CCL.PRESETS[R.preset]){const r=CCL.make(R.preset,R.tier);return r?CCL.PRESETS[R.preset]+' ('+CCL.T[R.tier].lbl+'). '+CCL.note(r):''}
+  return `${R.overs||20} overs a side · bowlers ${R.maxBo?R.maxBo+' overs each':'no limit'} · wide ${R.wdR??1} run, no-ball ${R.nbR??1} run · free hit ${R.freeHit===false?'off':'on'}`};
+const tourPtsTxt=T=>{const P=Object.assign({},TOUR_PTS,T.pts||{});return P.bonus&&CCL.PRESETS[(T.rules||{}).preset]?'Cherwell League points, with batting and bowling bonus points':`Win ${P.w} · Tie ${P.t} · No result ${P.nr} · Loss ${P.l}`};
+window.tourRulesTxt=tourRulesTxt;window.tourPtsTxt=tourPtsTxt;
+function rTours(){
+  tourSub();
+  if(view.startsWith('tour-')){rTour(view.slice(5));return}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Tournaments</h1><p style="color:var(--topm,#cfe3d8);margin:0">Leagues and cups with their own match rules, points table and finals.</p>`)+`<div class="band">
+  ${can('fixtures')?(tourEdit==='new'?tourForm({}):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="tournew">+ New tournament</button></div>`):''}
+  <div class="card list">${TOURS.map(T=>{const fx=tourFx(T),done=fx.filter(f=>tourFxRes(T,f)).length;
+    return `<a class="item" href="#tour-${esc(T.id)}" style="text-decoration:none;color:inherit"><div><b>${esc(T.name)}</b> <span class="mute sm">${esc(T.season||'')}</span><br><span class="sm mute">${(T.teams||[]).length} teams · ${done} of ${fx.length} games played${T.ko?' · '+(T.ko===4?'semi-finals and final':'final'):''}</span></div><span>›</span></a>`}).join('')||'<p class="mute">No tournaments yet.</p>'}</div></div>`;
+}
+function tourForm(T){
+  const R=T.rules||{},P=Object.assign({},TOUR_PTS,T.pts||{}),num=(id,l,v,mn,mx)=>`<div><label for="${id}">${l}</label><input id="${id}" type="number" min="${mn}" max="${mx}" inputmode="numeric" value="${esc(v)}"></div>`;
+  return `<div class="card sheet" id="tourform"><h3>${T.id?'Edit tournament':'New tournament'}</h3>
+  <div class="grid2"><div><label for="to_name">Name</label><input id="to_name" maxlength="60" value="${esc(T.name||'')}" placeholder="e.g. Summer T20 Cup"></div><div><label for="to_season">Season</label><input id="to_season" maxlength="20" value="${esc(T.season||new Date().getFullYear())}"></div></div>
+  <label for="to_teams">Teams, one per line</label><textarea id="to_teams" style="min-height:120px" placeholder="${esc(CLUB.short)} ${esc(CLUB.teams[0]||'1st XI')}\nATCC\nWolverton Town">${esc((T.teams||[]).map(t=>t.name).join('\n'))}</textarea>
+  <p class="sm mute" style="margin:4px 0 0">Write your own sides as <b>${esc(CLUB.short)} ${esc(CLUB.teams[0]||'1st XI')}</b> and the Playing XI picker opens for them on match day.</p>
+  <div class="grid2"><div><label for="to_rounds">League</label><select id="to_rounds"><option value="1" ${T.rounds!==2?'selected':''}>Play each team once</option><option value="2" ${T.rounds===2?'selected':''}>Home and away</option></select></div>
+  <div><label for="to_ko">Finals</label><select id="to_ko"><option value="0" ${!T.ko?'selected':''}>None: league only</option><option value="2" ${T.ko===2?'selected':''}>Final: top 2</option><option value="4" ${T.ko===4?'selected':''}>Semi-finals and final: top 4</option></select></div></div>
+  <h3 style="margin-top:14px">Match rules</h3>
+  <div class="grid2"><div><label for="to_rules">Preset</label><select id="to_rules">${fxRulesOpts(R.preset||'').replace('Friendly / custom','Custom')}</select></div><div><label for="to_tier">League tier</label><select id="to_tier">${fxTierOpts(R.tier)}</select></div></div>
+  <div class="grid2">${num('to_overs','Overs per innings',R.overs||20,1,100)}${num('to_maxbo','Max overs per bowler (0 = no limit)',R.maxBo??4,0,100)}</div>
+  <div class="grid2">${num('to_wd','Runs for a wide',R.wdR??1,0,5)}${num('to_nb','Runs for a no-ball',R.nbR??1,0,5)}</div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="to_fh" type="checkbox" ${R.freeHit===false?'':'checked'} style="width:22px;min-height:22px"> Free hit after a no-ball</label>
+  <p class="sm mute" style="margin:4px 0 0">A Cherwell League preset sets the overs, bowler limit and free hit itself; the custom boxes are for everything else.</p>
+  <h3 style="margin-top:14px">Points</h3>
+  <div class="grid2"><div class="grid2">${num('to_pw','Win',P.w,0,50)}${num('to_pt','Tie',P.t,0,50)}</div><div class="grid2">${num('to_pnr','No result',P.nr,0,50)}${num('to_pl','Loss',P.l,0,50)}</div></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="to_bonus" type="checkbox" ${P.bonus?'checked':''} style="width:22px;min-height:22px"> With a Cherwell preset, use Cherwell points (25 a win, bonus points)</label>
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="toursave" data-v="${esc(T.id||'')}">Save tournament</button><button data-a="tourcancel">Cancel</button>${T.id?`<button data-a="tourdel" data-v="${esc(T.id)}">Delete tournament</button>`:''}</div></div>`;
+}
+function tourRead(old){
+  const name=$('#to_name').value.trim();if(name.length<3)throw new Error('Give the tournament a name');
+  const names=[...new Set($('#to_teams').value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  if(names.length<2)throw new Error('Add at least two teams');if(names.length>24)throw new Error('24 teams at most');
+  const ko=+$('#to_ko').value||0;if(ko>names.length)throw new Error('Finals for the top '+ko+' need at least '+ko+' teams');
+  const prev=(old&&old.teams)||[],used=new Set(prev.map(t=>t.id));
+  const teams=names.map(n=>{const p=prev.find(t=>t.name.toLowerCase()===n.toLowerCase());if(p)return Object.assign({},p,{name:n});
+    let id;do{id='t'+Math.random().toString(36).slice(2,7)}while(used.has(id));used.add(id);return {id,name:n.slice(0,60),short:n.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).map(w=>w[0]).join('').slice(0,4).toUpperCase()||n.slice(0,3).toUpperCase()}});
+  const gone=tourFx(old||{}).filter(f=>(f.matchId||(f.man&&f.man.r))&&!(teams.some(t=>t.id===f.a)&&teams.some(t=>t.id===f.b)));
+  if(gone.length)throw new Error('A team with results in can\'t be removed or renamed');
+  const n=(id,d)=>{const v=+$('#'+id).value;return isNaN(v)?d:Math.max(0,v)},preset=$('#to_rules').value;
+  return {name,season:$('#to_season').value.trim().slice(0,20),rounds:+$('#to_rounds').value===2?2:1,ko,teams,
+    rules:{preset,tier:preset?$('#to_tier').value:'',overs:Math.max(1,n('to_overs',20)),maxBo:Math.floor(n('to_maxbo',0)),wdR:n('to_wd',1),nbR:n('to_nb',1),freeHit:$('#to_fh').checked},
+    pts:{w:n('to_pw',2),t:n('to_pt',1),nr:n('to_pnr',1),l:n('to_pl',0),bonus:!!preset&&$('#to_bonus').checked}};
+}
+function tourScore(T,f){
+  const R=tourFxRes(T,f);if(!R)return '';
+  const s=id=>{const x=R.sc[id];return x?`${x.r} (${Math.floor(x.b/6)}${x.b%6?'.'+x.b%6:''})`:''};
+  const res=R.text||(R.nr?'No result':R.tie?'Tied':tourTeam(T,R.w).name+' won');
+  return `<div class="sm"><b>${esc(res)}</b>${R.sc[f.a]&&R.sc[f.b]?` · ${esc(tourTeam(T,f.a).short)} ${s(f.a)} · ${esc(tourTeam(T,f.b).short)} ${s(f.b)}`:''}${R.manual?' <span class="mute">(entered by hand)</span>':''}</div>`;
+}
+function tourFxRow(T,f){
+  const A=tourTeam(T,f.a),B=tourTeam(T,f.b),tbc=!f.a||!f.b,ed=can('fixtures'),M=f.man||{};
+  let h=`<div class="item" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><div>${tourStage(f.st)?`<span class="sm" style="font-weight:700;color:var(--g2)">${tourStage(f.st).toUpperCase()}</span><br>`:''}<b>${esc(A.name)}</b> <span class="mute">v</span> <b>${esc(B.name)}</b><br><span class="sm mute">${f.date?esc(fmtDate(f.date))+' '+esc(f.time||''):'Date to be set'}${f.venue?' · '+esc(f.venue):''}</span>${tourScore(T,f)}</div>
+  <div class="row">${f.matchId?`<a class="btn" href="#past-${esc(f.matchId)}">Open</a>`:(!tbc&&can('score')&&!(M.r)?`<button class="pri" data-a="tourstart" data-v="${esc(T.id)}:${esc(f.id)}">Start match</button>`:'')}${ed?`<button data-a="tourfxed" data-v="${esc(f.id)}">Date</button>${f.matchId&&(f.st||'lg')==='lg'?'':`<button data-a="tourman" data-v="${esc(f.id)}">Result</button>`}`:''}</div></div>`;
+  if(ed&&tourFxEd===f.id)h+=`<div class="grid2" style="margin-top:8px"><div class="grid2"><div><label for="tf_date">Date</label><input id="tf_date" type="date" value="${esc(f.date||'')}"></div><div><label for="tf_time">Start</label><input id="tf_time" type="time" value="${esc(f.time||'')}"></div></div><div><label for="tf_venue">Ground</label><input id="tf_venue" maxlength="60" value="${esc(f.venue||'')}"></div></div>
+    <div class="row" style="margin-top:8px"><button class="pri" data-a="tourfxsave" data-v="${esc(T.id)}:${esc(f.id)}">Save</button><button data-a="tourfxcancel">Cancel</button></div>`;
+  if(ed&&tourMan===f.id){const sc=(k,X)=>{const s=M[k]||{};return `<div><b class="sm">${esc(X.name)}</b><div class="grid2" style="grid-template-columns:1fr 1fr 1fr"><div><label for="tm_${k}r">Runs</label><input id="tm_${k}r" type="number" min="0" value="${esc(s.r??'')}"></div><div><label for="tm_${k}w">Wkts</label><input id="tm_${k}w" type="number" min="0" max="10" value="${esc(s.w??'')}"></div><div><label for="tm_${k}o">Overs</label><input id="tm_${k}o" inputmode="decimal" placeholder="20.0" value="${esc(s.o??'')}"></div></div></div>`};
+    h+=`<div style="margin-top:8px"><p class="sm mute" style="margin:0">For a game not scored in the app. Scores are optional; they count towards net run rate.</p>
+    <label for="tm_r">Result</label><select id="tm_r"><option value="">No result yet</option><option value="a" ${M.r==='a'?'selected':''}>${esc(A.name)} won</option><option value="b" ${M.r==='b'?'selected':''}>${esc(B.name)} won</option>${f.st&&f.st!=='lg'?'':`<option value="tie" ${M.r==='tie'?'selected':''}>Tied</option><option value="nr" ${M.r==='nr'?'selected':''}>No result / abandoned</option>`}</select>
+    <div class="grid2">${sc('a',A)}${sc('b',B)}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="tourmansave" data-v="${esc(T.id)}:${esc(f.id)}">Save result</button><button data-a="tourmancancel">Cancel</button></div></div>`}
+  return h+'</div>';
+}
+/* Knockout winner: the match winner, or the hand-entered one (e.g. after a super over). */
+const tourKoW=(T,f)=>{const R=f&&tourFxRes(T,f);return R&&R.w||null};
+function tourKoNext(T){
+  if(!T.ko)return null;const fx=tourFx(T),lg=fx.filter(f=>(f.st||'lg')==='lg'),sf=fx.filter(f=>f.st==='sf'),fin=fx.find(f=>f.st==='f');
+  if(!lg.length||fin)return null;
+  if(T.ko===4&&!sf.length)return {k:'sf',t:'Draw up the semi-finals (1st v 4th, 2nd v 3rd)'};
+  if(T.ko===4){const w=sf.map(f=>tourKoW(T,f));return w.every(Boolean)?{k:'f',t:'Draw up the final'}:{k:'',t:'The final is drawn once both semi-finals have a winner. After a tie, enter the winner with Result.'}}
+  return {k:'f',t:'Draw up the final (1st v 2nd)'};
+}
+function rTour(id){
+  const T=TOURS.find(x=>x.id===id);
+  if(!T){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Tournament</h1>`)+`<div class="band"><div class="card"><p class="mute" style="margin:0">${tourOn&&TOURS.length?'This tournament was not found.':'Loading…'}</p></div></div>`;return}
+  const fx=tourFx(T),lg=fx.filter(f=>(f.st||'lg')==='lg'),ko=fx.filter(f=>f.st&&f.st!=='lg'),tab=tourTable(T),ed=can('fixtures'),nx=ed&&tourKoNext(T),fin=fx.find(f=>f.st==='f'),champ=fin&&tourKoW(T,fin);
+  const rounds=[...new Set(lg.map(f=>f.rd||1))];
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">🏆 ${esc(T.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(T.season||'')} · ${(T.teams||[]).length} teams${T.ko?' · '+(T.ko===4?'semi-finals and final':'final'):''}</p>`)+`<div class="band">
+  ${champ?`<div class="card" style="text-align:center"><div class="sm mute">Winners</div><h2 style="margin:4px 0">🏆 ${esc(tourTeam(T,champ).name)}</h2></div>`:''}
+  ${ed&&tourEdit===T.id?tourForm(T):''}
+  <div class="card"><h2>Points table</h2><div style="overflow-x:auto"><table class="sm" id="tourtab" style="width:100%;border-collapse:collapse"><thead><tr style="text-align:right"><th style="text-align:left">#</th><th style="text-align:left">Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>NRR</th><th>Pts</th></tr></thead>
+  <tbody>${tab.map((r,i)=>`<tr style="text-align:right;border-top:1px solid var(--line,#ddd);${T.ko&&i<T.ko?'font-weight:700':''}"><td style="text-align:left">${i+1}</td><td style="text-align:left">${esc(r.name)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.nr}</td><td>${r.bf&&r.ba?(r.nrr>=0?'+':'')+r.nrr.toFixed(3):'–'}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>
+  <p class="sm mute" style="margin:6px 0 0">${esc(tourPtsTxt(T))}. Level on points: most wins, then net run rate.${T.ko?' Top '+T.ko+' go through to the '+(T.ko===4?'semi-finals':'final')+'.':''}</p></div>
+  <div class="card" style="margin-top:14px"><h2>Match rules</h2><p class="sm" style="margin:0">${esc(tourRulesTxt(T))}</p></div>
+  ${T.ko?`<div class="card list" style="margin-top:14px"><h2>Finals</h2>${ko.map(f=>tourFxRow(T,f)).join('')||'<p class="mute sm">Drawn from the table when the league is done.</p>'}${nx?(nx.k?`<div class="row" style="margin-top:10px"><button class="pri" data-a="tourko" data-v="${esc(T.id)}:${nx.k}">${esc(nx.t)}</button></div>`:`<p class="sm mute">${esc(nx.t)}</p>`):''}</div>`:''}
+  <div class="card list" style="margin-top:14px"><h2>Fixtures</h2>
+  ${ed&&!lg.some(f=>f.matchId||(f.man&&f.man.r))?`<div class="row" style="margin-bottom:8px"><button class="${lg.length?'':'pri'}" data-a="tourdraw" data-v="${esc(T.id)}">${lg.length?'Draw the fixtures again':'Draw up the fixtures'}</button></div>`:''}
+  ${rounds.map(r=>`<h3 style="margin:12px 0 4px">Round ${r}</h3>${lg.filter(f=>(f.rd||1)===r).map(f=>tourFxRow(T,f)).join('')}`).join('')||'<p class="mute sm">No fixtures yet.</p>'}</div>
+  ${ed&&tourEdit!==T.id?`<div class="row" style="margin-top:14px"><button data-a="touredit" data-v="${esc(T.id)}">Edit tournament</button></div>`:''}</div>`;
+}
+function tourStart(tid,fid){tourPrefill={t:tid,f:fid};fxPrefill=null;location.hash='new'}
+function tourClubTeam(name){const n=String(name||'').toLowerCase();return CLUB.teams.find(t=>[CLUB.short+' '+t,CLUB.name+' '+t].some(s=>s.toLowerCase()===n))}
+function tourApplyPrefill(){
+  const P=tourPrefill;if(!P)return;tourPrefill=null;
+  const T=TOURS.find(x=>x.id===P.t),f=T&&(T.fx||{})[P.f];if(!T||!f)return;
+  const R=T.rules||{},A=tourTeam(T,f.a),B=tourTeam(T,f.b);
+  NEWTOUR={t:T.id,f:P.f,a:f.a,b:f.b};
+  $('#title').value=`${T.name}${tourStage(f.st)?' · '+tourStage(f.st):''} · ${A.name} v ${B.name}`.slice(0,120);
+  rulesSet(R.preset||'',R.tier||'');
+  if(!CCL.PRESETS[R.preset]){$('#overs').value=R.overs||20;const b=$('#maxbo');if(b){b.value=R.maxBo||'';b.dataset.touched='1'}if($('#fh'))$('#fh').checked=R.freeHit!==false}
+  if($('#wdR'))$('#wdR').value=R.wdR??1;if($('#nbR'))$('#nbR').value=R.nbR??1;
+  [['a',A],['b',B]].forEach(([k,X])=>{const ct=tourClubTeam(X.name),sel=$('#'+k+'saved');
+    if(ct&&sel){sel.value='club:'+ct;xiChoose(k,ct);return}
+    const sq=teams.find(t=>String(t.name||'').toLowerCase()===X.name.toLowerCase());
+    if(sq&&sel){sel.value=sq.id;fillTeam(k,sq.id)}else{$('#'+k+'name').value=X.name;$('#'+k+'short').value=X.short||''}});
 }
 /* ---------- Follow Play-Cricket (fielding innings) ----------
    The scoring device polls a relay (Cloudflare Worker) that reads the Play-Cricket match page and returns:
@@ -4166,6 +4336,38 @@ document.addEventListener('click',async e=>{
     case 'fxparse':{const r=fxParse($('#fx_text').value);if(!r.length){toast('No fixtures found. Each line needs a date and “Team v Team”.');break}fxPreview=r;render();break}
     case 'fxpastecancel':fxPreview=null;render();break;
     case 'fxpastesave':{let n=0;const br=($('#fx_brules')||{}).value||'',bt=($('#fx_btier')||{}).value||'t5-7';for(const f of fxPreview||[]){if(!f.rules)f.rules=br;f.tier=f.rules?bt:'';const dup=FIX.find(x=>x.date===f.date&&x.team===f.team);try{await db.doc('fixtures/'+(dup?dup.id:mid())).set(Object.assign({},f,dup&&dup.matchId?{matchId:dup.matchId}:{}));n++}catch(x){}}fxPreview=null;toast(n+' fixtures saved');render();break}
+    /* tournaments (1.32.1-ah12) */
+    case 'tournew':tourEdit='new';render();break;
+    case 'touredit':tourEdit=v;render();break;
+    case 'tourcancel':tourEdit=null;render();break;
+    case 'toursave':{const old=v?TOURS.find(x=>x.id===v):null;let d;try{d=tourRead(old)}catch(x){toast(x.message);break}
+      const id=v||mid();d=Object.assign({},old||{},d,{at:(old&&old.at)||Date.now(),by:(old&&old.by)||(user&&user.email)||''});delete d.id;
+      try{await db.doc('tournaments/'+id).set(d);tourEdit=null;toast('Tournament saved');if(!v)location.hash='tour-'+id;else render()}catch(x){toast('Could not save')}break}
+    case 'tourdel':{const T=TOURS.find(x=>x.id===v);if(!T)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to delete';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Delete tournament'}},3000);break}
+      try{await db.doc('tournaments/'+v).set(null);tourEdit=null;toast('Tournament deleted. Its matches are kept.');location.hash='tournaments'}catch(x){toast('Could not delete')}break}
+    case 'tourdraw':{const T=TOURS.find(x=>x.id===v);if(!T)break;const fx=tourFx(T);
+      if(fx.some(f=>(f.st||'lg')==='lg'&&(f.matchId||(f.man&&f.man.r)))){toast('Results are in already, so the fixtures can\'t be drawn again');break}
+      const keep={};fx.filter(f=>f.st&&f.st!=='lg').forEach(f=>{const o=Object.assign({},f);delete o.id;keep[f.id]=o});
+      tourRR((T.teams||[]).map(t=>t.id),T.rounds).forEach((f,i)=>{keep['f'+String(i+1).padStart(3,'0')]={n:i+1,rd:f.rd,st:'lg',a:f.a,b:f.b}});
+      try{await db.doc('tournaments/'+v+'/fx').set(keep);toast('Fixtures drawn. Set dates with Date.')}catch(x){toast('Could not save')}break}
+    case 'tourko':{const [tid,k]=v.split(':'),T=TOURS.find(x=>x.id===tid);if(!T)break;const tab=tourTable(T),fx=tourFx(T),n=fx.reduce((a,f)=>Math.max(a,f.n||0),0);
+      const put=(id,o)=>db.doc('tournaments/'+tid+'/fx/'+id).set(Object.assign({rd:0},o));
+      try{if(k==='sf'){await put('sf1',{n:n+1,st:'sf',a:tab[0].id,b:tab[3].id});await put('sf2',{n:n+2,st:'sf',a:tab[1].id,b:tab[2].id})}
+        else{const sf=fx.filter(f=>f.st==='sf'),w=sf.map(f=>tourKoW(T,f));if(sf.length&&!w.every(Boolean)){toast('Both semi-finals need a winner first');break}
+          await put('fin',{n:n+1,st:'f',a:sf.length?w[0]:tab[0].id,b:sf.length?w[1]:tab[1].id})}
+        toast('Drawn')}catch(x){toast('Could not save')}break}
+    case 'tourfxed':tourFxEd=tourFxEd===v?null:v;tourMan=null;render();break;
+    case 'tourfxcancel':tourFxEd=null;render();break;
+    case 'tourfxsave':{const [tid,fid]=v.split(':'),T=TOURS.find(x=>x.id===tid),f=T&&(T.fx||{})[fid];if(!f)break;
+      const o=Object.assign({},f,{date:$('#tf_date').value,time:$('#tf_time').value,venue:$('#tf_venue').value.trim().slice(0,60)});
+      try{await db.doc('tournaments/'+tid+'/fx/'+fid).set(o);tourFxEd=null;toast('Saved');render()}catch(x){toast('Could not save')}break}
+    case 'tourman':tourMan=tourMan===v?null:v;tourFxEd=null;render();break;
+    case 'tourmancancel':tourMan=null;render();break;
+    case 'tourmansave':{const [tid,fid]=v.split(':'),T=TOURS.find(x=>x.id===tid),f=T&&(T.fx||{})[fid];if(!f)break;
+      const r=$('#tm_r').value,sc=k=>{const o={r:$('#tm_'+k+'r').value,w:$('#tm_'+k+'w').value,o:$('#tm_'+k+'o').value.trim()};return o.r===''&&o.o===''?null:{r:+o.r||0,w:Math.min(10,+o.w||0),o:o.o||'0'}};
+      const o=Object.assign({},f);if(r){o.man={r};const a=sc('a'),b=sc('b');if(a)o.man.a=a;if(b)o.man.b=b}else delete o.man;
+      try{await db.doc('tournaments/'+tid+'/fx/'+fid).set(o);tourMan=null;toast(r?'Result saved':'Result cleared');render()}catch(x){toast('Could not save')}break}
+    case 'tourstart':{const [tid,fid]=v.split(':');tourStart(tid,fid);break}
     case 'fxstart':{const f=FIX.find(x=>x.id===v);if(f)fxStart(f);break}
     case 'hlty':hlF.ty=v;render();break;
     case 'hlclear':hlF={tm:'',bt:'',bw:'',ty:''};render();break;
