@@ -1102,7 +1102,7 @@ function fxStart(f){
 function fxApplyPrefill(){
   const f=fxPrefill;if(!f)return;fxPrefill=null;NEWFIX=f.id;
   const us=f.venue==='Away'?'b':'a',them=us==='a'?'b':'a';
-  $('#title').value=`${f.comp?f.comp+' · ':''}${CLUB.short} ${f.team} v ${f.opp||''}`.trim();$('#overs').value=f.overs||45;
+  $('#title').value=`${f.comp?f.comp+' · ':''}${CLUB.short} ${f.team} v ${f.opp||''}`.trim();$('#overs').value=f.overs||45;maxBoAuto();
   const sel=$('#'+us+'saved');if(sel){sel.value='club:'+f.team;xiChoose(us,f.team)}
   const sq=teams.find(t=>t.name.toLowerCase()===String(f.opp||'').toLowerCase());
   if(sq){$('#'+them+'saved').value=sq.id;fillTeam(them,sq.id)}else $('#'+them+'name').value=f.opp||'';
@@ -1122,7 +1122,8 @@ function teamFields(k,label){
 function rNew(){
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">New match</h1>`)+`<div class="band"><form id="nf">
   <div class="card"><div class="grid2"><div><label for="title">Match title</label><input id="title" placeholder="e.g. League Div 2 · Round 4"></div>
-  <div><label for="overs">Overs per innings</label><input id="overs" type="number" min="1" max="100" value="20" inputmode="numeric"></div></div>
+  <div class="grid2"><div><label for="overs">Overs per innings</label><input id="overs" type="number" min="1" max="100" value="20" inputmode="numeric"></div><div><label for="maxbo">Max overs per bowler</label><input id="maxbo" type="number" min="0" max="100" value="4" inputmode="numeric" placeholder="No limit"></div></div></div>
+  <p class="sm mute" style="margin:4px 0 0">Max overs per bowler fills in as one fifth of the overs (4 in a 20 over game). Change it to suit your league, or clear it for no limit.</p>
   <div class="grid2"><div><label for="wdR">Runs for a wide</label><input id="wdR" type="number" min="0" max="5" value="1"></div><div><label for="nbR">Runs for a no-ball</label><input id="nbR" type="number" min="0" max="5" value="1"></div></div>
   <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="fh" type="checkbox" checked style="width:22px;min-height:22px"> Free hit after a no-ball <span class="sm mute">(default; you can change it on each no-ball)</span></label>
   <label for="pcurl">Play-Cricket match link (optional, for Follow Play-Cricket)</label><input id="pcurl" placeholder="https://miltonkeynes.play-cricket.com/website/results/…"></div>
@@ -1160,7 +1161,7 @@ async function createMatch(){
   const id=Date.now().toString(36);
   const pcu=($('#pcurl')&&$('#pcurl').value.trim())||'';
   scoreExit=false;scTab='live';scInn=null;
-  match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
+  match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
   S=compute(match);const M0=match;
   try{
@@ -1186,17 +1187,23 @@ function edHtml(){
   <p class="sm mute">Runs, balls and the result don't change. Saved as a correction, so you can change it again.</p>
   <div class="row"><button class="pri" data-a="edsave">Save</button><button data-a="cancel">Cancel</button></div></div>`;
 }
+/* Max overs per bowler (match.maxBo, 0 or missing = no limit). Counts overs a bowler has started this innings.
+   If DLS cuts this innings' overs, the limit is cut in proportion, rounded up (e.g. 4 of 20 becomes 3 of 12). */
+function boOvers(I,p){return (I.ovB||[]).filter(x=>x===p).length}
+function boLimit(I){const mb=+(match&&match.maxBo)||0;if(!mb)return 0;const full=+match.overs||I.maxOv;return I.maxOv<full?Math.max(1,Math.ceil(I.maxOv*mb/full)):mb}
+function maxBoAuto(){const o=$('#overs'),b=$('#maxbo');if(!o||!b||b.dataset.touched)return;const n=+o.value||0;b.value=n>0?Math.ceil(n/5):''}
 function picker(I){
   let slot=null,team=I.bat;
   if(I.st==null)slot='st';else if(I.ns==null)slot='ns';else if(I.bo==null){slot='bo';team=I.fld}
   if(!slot)return '';
   const pl=match.teams[team].players;
   let opts=pl.map((_,p)=>p);
-  if(slot==='bo')opts=opts.filter(p=>p!==I.lastBo);
+  let capped=[],lim=0;
+  if(slot==='bo'){opts=opts.filter(p=>p!==I.lastBo);lim=boLimit(I);if(lim){capped=opts.filter(p=>boOvers(I,p)>=lim);const ok=opts.filter(p=>!capped.includes(p));if(ok.length)opts=ok;else capped=[]}}
   else opts=opts.filter(p=>p!==I.st&&p!==I.ns&&(!I.bt[p]||I.bt[p].how==='retired hurt'));
   const title=slot==='bo'?(I.lb?'New over: who is bowling?':'Opening bowler'):(I.lb||I.w?'New batter':slot==='st'?'Opening batter on strike':'Opening batter at non-striker end');
-  return `<div class="card sheet"><h3>${title}</h3><div class="opts">${opts.map(p=>`<button data-a="pick" data-s="${slot}" data-v="${p}">${esc(nm(team,p))}</button>`).join('')}</div>
-  ${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?'<div class="row" style="margin-top:10px"><button data-a="undo">↶ Undo last</button></div>':''}</div>`;
+  return `<div class="card sheet"><h3>${title}</h3><div class="opts">${opts.map(p=>`<button data-a="pick" data-s="${slot}" data-v="${p}">${esc(nm(team,p))}${lim?` <span class="sm mute">${boOvers(I,p)}/${lim}</span>`:''}</button>`).join('')}</div>
+  ${capped.length?`<p class="sm mute">Bowled their ${lim} overs: ${capped.map(p=>esc(nm(team,p))).join(', ')}.</p>`:''}${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?'<div class="row" style="margin-top:10px"><button data-a="undo">↶ Undo last</button></div>':''}</div>`;
 }
 function sheetHtml(I){
   if(!sheet)return '';
@@ -3072,6 +3079,8 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='overs'){maxBoAuto();return}
+  if(e.target.id==='maxbo'){e.target.dataset.touched='1';return}
   if(e.target.id==='rep_potm'||e.target.id==='rep_notes'||e.target.id==='rep_card'){const mid=($('#rep_potm')||{}).dataset.m,o={potm:$('#rep_potm').value,notes:$('#rep_notes').value};
     if(isPast())withPast(()=>repFill());else repFill();
     clearTimeout(repSaveT);repSaveT=setTimeout(()=>{if(mid&&user){db.doc('matches/'+mid+'/rep').set(o).catch(()=>{});const mm=mid===(match&&match.id)?match:matches.find(x=>x.id===mid);if(mm)mm.rep=o}},800);return}
