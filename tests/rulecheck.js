@@ -55,7 +55,9 @@ if(require.main===module){
     ['P','w','fines/f2',{amt:2},false],['T','w','fines/f2',{amt:2},true],['C','w','fines/f2',{amt:2},true],['P','r','fines',null,true],['T','r','fines',null,true],['N','r','fines',null,false],
     ['P','w','avail/fx1/m1',{v:'yes'},true],['P','w','avail/fx1/m2',{v:'yes'},false],['C','w','avail/fx1/m2',{v:'no'},true],['P','w','avail/fx1/m1',{v:'maybe'},false],['A','w','avail',null,true],['P','w','avail',null,false],
     ['C','w','club/main',{a:1},true],['P','w','club/main',{a:1},false],['P','r','club',null,true],['N','r','club',null,false],
-    ['P','w','cards/m1/m',{s:1},true],['P','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','x',true],
+    ['P','w','cards/m1/m',{s:1},true],['P','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','data:image/jpeg;base64,AA',true],
+    // one photo (1.32.1-ai7): a player sets or removes only their own linked card photo
+    ['P','w','cards/m1/photo','data:image/jpeg;base64,AA',true],['P','w','cards/m1/photo',null,true],['P','w','cards/m2/photo','data:image/jpeg;base64,AA',false],['T','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['N','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['P','w','cards/m1/photo','data:text/html,x',false],
     ['P','w','fixtures/fx1/matchId','x',true],['P','w','fixtures/fx1',{d:1},false],['C','w','fixtures/fx1',{d:1},true],
     ['P','w','sponsors/s',{a:1},false],['C','w','sponsors/s',{a:1},true],['P','w','settings/dls',{a:1},false],
     ['A','r','users',null,true],['C','r','users',null,false],['P','r','users/uP',null,true],

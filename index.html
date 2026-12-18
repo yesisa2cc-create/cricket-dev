@@ -1113,6 +1113,7 @@ function rProfile(){
   const u=T.u||{},sq=memName(u.mid)||'',pre=!T.p.first&&!T.p.last&&sq?{first:sq.split(/\s+/)[0],last:sq.split(/\s+/).slice(1).join(' ')}:{};
   const p=Object.assign({},pre,T.p,PF.d),nm=[p.first,p.last].filter(Boolean).join(' ')||sq||(u.email||'').split('@')[0]||'Player';
   if(!T.self&&!T.u){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Player profile</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p class="mute">Loading… If nothing appears, this login isn't in ${esc(clubName())}.</p><a class="btn" href="#users">← Users</a></div></div>`;return}
+  if(T.self&&u.mid&&T.p.photo&&CARDS_OK&&!(CARDS[u.mid]&&CARDS[u.mid].photo)&&!rProfile.bf){rProfile.bf=1;cardPhotoSet(u.mid,T.p.photo).then(()=>render(),()=>{})}
   const tab=PF.tab||(T.p.first?'ov':'ed');
   if(u.mid&&tab!=='ed'&&!INS.data&&!INS.busy)insLoad();
   const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
@@ -1126,7 +1127,7 @@ function rProfile(){
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My profile':'Player profile'}</h1>`)+`<div class="band" style="max-width:600px">
   ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
   <div class="card" style="text-align:center">
-    ${p.photo?`<img src="${esc(p.photo)}" alt="" style="width:104px;height:104px;border-radius:50%;object-fit:cover">`:`<span style="width:104px;height:104px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:36px">${esc(ini)}</span>`}
+    ${photoOf(u.mid,p)?`<img src="${esc(photoOf(u.mid,p))}" alt="" style="width:104px;height:104px;border-radius:50%;object-fit:cover">`:`<span style="width:104px;height:104px;border-radius:50%;display:inline-grid;place-items:center;background:var(--g);color:#fff;font-weight:800;font-size:36px">${esc(ini)}</span>`}
     <div style="font-size:24px;font-weight:800;margin-top:6px">${esc(nm)}</div>
     ${bio.length?bio.map(b=>`<div class="mute">${esc(b)}</div>`).join(''):`<div class="sm mute">No playing role or styles yet${T.self?' · tap Edit':''}</div>`}
     <div class="sm" style="margin-top:4px"><a href="#clubprofile" style="color:inherit;text-decoration:none;font-weight:700">${crestTag(CPUB&&CPUB.crest,clubName(),22)} ${esc(clubName())}</a>${clubCid()?' <span class="mute">· Club ID '+esc(clubCid())+'</span>':''}${sq?' · '+esc(sq):''}</div>
@@ -1199,7 +1200,9 @@ function rProfEdit(T,p,u){
   const inp=(k,l,a)=>`<div><label for="pf_${k}">${l}</label><input id="pf_${k}" data-pf="${k}" value="${esc(p[k]||'')}" ${a||''}></div>`;
   const age=ageOf(p.dob),joined=u.at>1?new Date(u.at).toLocaleDateString('en-GB'):'';
   const line=(k,v)=>`<div class="item" style="gap:8px"><span class="mute">${k}</span><b style="text-align:right">${v}</b></div>`;
-  return `<div class="card" style="margin-top:12px"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${p.photo?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${p.photo?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div></div>
+  const ph=photoOf(u.mid,p);
+  return `<div class="card" style="margin-top:12px"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${ph?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div>
+  <p class="sm mute" style="margin:6px 0 0">${u.mid?'The same photo is used on '+(T.self?'your':'this player\'s')+' career card, which can show on the live stream. Changing it here or on the card changes both.':'Once '+(T.self?'you are':'this login is')+' linked to a squad name, this photo is also used on the career card.'}</p></div>
   <div class="card list" style="margin-top:12px"><b>Club</b>
     ${line('Club',`<a href="#clubprofile">${esc(clubName())}</a>`)}${clubCid()?line('Club ID',esc(clubCid())):''}${line('Role in the app',esc(roleName(T.r)))}
     ${line('Squad name',u.mid&&memName(u.mid)?esc(memName(u.mid)):'<span class="mute" style="font-weight:500">Not linked yet (club admin links it)</span>')}
@@ -1216,6 +1219,16 @@ function rProfEdit(T,p,u){
   <div class="row" style="margin-top:8px"><button class="pri" data-a="profsave" data-v="${esc(T.uid)}" style="min-height:52px;padding:0 28px">Save profile</button></div>`;
 }
 const PFK=['first','last','dob','gender','post','prole','bat','bowl'];
+/* one photo (1.32.1-ai7): the career card (cards/<member>/photo, shown on the stream) and the linked player's profile share one picture.
+   Changing it in either place writes both; the profile shows the card photo first, so a change made on the card shows there straight away. */
+let CARDS_OK=false;
+const photoOf=(mid,p)=>(mid&&CARDS[mid]&&CARDS[mid].photo)||(p&&p.photo)||'';
+async function cardPhotoSet(mid,u){await db.doc('cards/'+mid+'/photo').set(u||null);const c=Object.assign({},CARDS[mid],{id:mid});if(u)c.photo=u;else delete c.photo;CARDS[mid]=c}
+async function profPhotoSync(mid,u){ // after a card change: update every linked profile whose full record this login can see
+  const ids=new Set((USERS||[]).filter(x=>x&&x.mid===mid&&x.id).map(x=>x.id));if(user&&MYMID===mid)ids.add(user.uid);
+  for(const id of ids){const P=id===(user&&user.uid)?MYPROF:PROFS[id];if(!P||(P.photo||null)===(u||null))continue;
+    const o=Object.assign({},P);if(u)o.photo=u;else delete o.photo;try{await profWrite(id,o)}catch(e){}}
+}
 async function profWrite(uid,o){Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});delete o.id;o.at=Date.now();o.by=user.uid;await db.doc('profiles/'+uid).set(o);if(uid===user.uid)MYPROF=o;else PROFS[uid]=Object.assign({},o,{id:uid})}
 async function profSave(uid){
   const T=profTarget(),msg=t=>{const m=$('#pf_msg');if(m)m.textContent=t};
@@ -2341,7 +2354,7 @@ let cardsErr=false,cardImpReport=null,CARDS={},cardsSubbed=false,cardEdit=null,S
 const clubTeam=t=>!!t&&(t.club||new RegExp('\\b('+[CLUB.short,CLUB.name].filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','i').test(t.name||''));
 const memberByName=n=>{n=String(n||'').trim().toLowerCase();return n?CLUB.members.find(m=>m.name.trim().toLowerCase()===n):null};
 function cardsSub(){if(cardsSubbed||!db)return;cardsSubbed=true;
-  db.list('cards',a=>{cardsErr=false;CARDS={};a.forEach(c=>{CARDS[c.id]=c});if((view==='club'||view==='players'||view==='compare'||view.startsWith('player-'))&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{cardsErr=true;if(view==='club')render()})}
+  db.list('cards',a=>{cardsErr=false;CARDS={};CARDS_OK=true;a.forEach(c=>{CARDS[c.id]=c});if((view==='club'||view==='players'||view==='compare'||view.startsWith('player-'))&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{cardsErr=true;if(view==='club')render()})}
 async function statMatches(force){
   if(force||!STATM||Date.now()-STATM_AT>120000){
     let all=null;try{all=await db.get('matches')}catch(e){}
@@ -2434,6 +2447,7 @@ function cardEditor(){
   return `<div class="card sheet" style="margin-top:14px" id="cardedit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Player card · ${esc(mem.name)}</h2><button data-a="cardclose">Done</button></div>
   <div class="row" style="align-items:center;gap:14px;margin-top:12px"><img src="${esc(ph||DEF_PHOTO)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px">
    <div class="row"><label class="btn" style="cursor:pointer">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-cphoto="${esc(mem.id)}" style="display:none"></label>${ph?`<button data-a="cphotodel" data-v="${esc(mem.id)}">Remove photo</button>`:''}</div></div>
+  <p class="sm mute" style="margin:6px 0 0">The same photo is used on the player's profile (if their login is linked to ${esc(mem.name)}). Changing it here or on the profile changes both.</p>
   ${cardsErr?'<p class="sm" style="color:var(--red)"><b>Firebase is blocking player cards.</b> Add <code>"cards": { ".read": true },</code> to your Firebase rules and publish, or photos and cards won’t show.</p>':''}
   <p class="sm mute">Head and shoulders works best. It's cropped square and shrunk automatically. It will appear on the public stream.</p>
   <div class="grid2"><div><label for="cm_hand">Batting</label><select id="cm_hand" data-cmx="hand"><option value="">–</option>${['RHB','LHB'].map(x=>`<option ${mem.hand===x?'selected':''}>${x}</option>`).join('')}</select></div>
@@ -3812,8 +3826,9 @@ document.addEventListener('change',e=>{
   if(e.target.dataset&&e.target.dataset.pidshow){const on=e.target.checked,o=Object.assign({},MYPROF||{});if(on)delete o.hid;else o.hid=true;
     profWrite(user.uid,o).then(()=>{toast(on?'Profile ID shown':'Profile ID hidden');render()},()=>{toast('Could not save');render()});return}
   if(e.target.dataset&&e.target.dataset.pphoto&&e.target.files&&e.target.files[0]){const uid=e.target.dataset.pphoto,f=e.target.files[0];toast('Uploading photo…');
-    cropSquare(f,320).then(u=>{const T=profTarget();return profWrite(uid,Object.assign({},T.p,{photo:u}))},()=>{throw 'img'})
-      .then(()=>{toast('Photo saved');render()},x=>toast(x==='img'?'That photo format can’t be read here. Try a JPG or PNG (on iPhone: share the photo as “Most Compatible”).':'Could not save the photo: '+(x&&(x.code||x.message)||x),7000));return}
+    let card='';
+    cropSquare(f,320).then(u=>{const T=profTarget(),mid=T.u&&T.u.mid;return profWrite(uid,Object.assign({},T.p,{photo:u})).then(()=>mid?cardPhotoSet(mid,u).then(()=>{card=' (profile and career card)'},()=>{card=' on the profile (the career card could not be updated)'}):0)},()=>{throw 'img'})
+      .then(()=>{toast('Photo saved'+card);render()},x=>toast(x==='img'?'That photo format can’t be read here. Try a JPG or PNG (on iPhone: share the photo as “Most Compatible”).':'Could not save the photo: '+(x&&(x.code||x.message)||x),7000));return}
   const t=e.target;
   if(t.dataset&&t.dataset.ntch){chSet(+t.value);location.reload();return}
   if(t.id==='rules'||t.id==='tier'){rulesApply();return}
@@ -3827,7 +3842,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.nostats){const id=t.dataset.nostats,m=matches.find(x=>x.id===id);if(m)m.noStats=!t.checked;db.doc('matches/'+id+'/noStats').set(t.checked?null:true).then(()=>{STATM=null;toast(t.checked?'Counts in career stats':'Left out of career stats')},()=>toast('Could not save'))}
   if(t.dataset.cphoto&&t.files&&t.files[0]){const id=t.dataset.cphoto,f=t.files[0];toast('Uploading photo…');let pu='';
     cropSquare(f,320).then(u=>{pu=u;return db.doc('cards/'+id+'/photo').set(u)},e=>{toast('That photo format can’t be read here. Try a JPG or PNG (on iPhone: share the photo as “Most Compatible”).',7000);throw 'img'})
-    .then(()=>{CARDS[id]=Object.assign({},CARDS[id],{photo:pu,id});toast('Photo saved');render();const mem=CLUB.members.find(x=>x.id===id);if(mem)cardPublish(mem).catch(()=>{})},e=>{if(e!=='img')toast('Could not save the photo: '+(e&&(e.code||e.message)||e),7000)})}
+    .then(()=>{CARDS[id]=Object.assign({},CARDS[id],{photo:pu,id});profPhotoSync(id,pu);toast('Photo saved');render();const mem=CLUB.members.find(x=>x.id===id);if(mem)cardPublish(mem).catch(()=>{})},e=>{if(e!=='img')toast('Could not save the photo: '+(e&&(e.code||e.message)||e),7000)})}
   if(t.dataset.cmx){const mem=CLUB.members.find(x=>x.id===cardEdit);if(mem){mem[t.dataset.cmx]=t.value.trim();clubSave()}}
   if(t.dataset.cb){const mem=CLUB.members.find(x=>x.id===cardEdit);if(mem){mem.base=Object.assign({},mem.base);const v=t.value.trim();if(v)mem.base[t.dataset.cb]=v;else delete mem.base[t.dataset.cb];clubSave()}}
   if(t.dataset.sp){const s=SPON.list[+t.dataset.i];if(s){const k=t.dataset.sp;s[k]=t.type==='checkbox'?t.checked:k==='every'?+t.value:t.value;if(k==='banner'&&t.checked)sponLast[s.id]=0;sponSave();if(k==='pos'||k==='show')render()}}
@@ -4015,7 +4030,7 @@ document.addEventListener('click',async e=>{
       await clubSave();cardImpReport=rep2;render();toast(n+' players updated'+(a?', '+a+' added':''));break}
     case 'cardedit':cardEdit=v;render();setTimeout(()=>{const e=$('#cardedit');if(e)e.scrollIntoView({behavior:'smooth'})},50);break;
     case 'cardclose':cardEdit=null;render();break;
-    case 'cphotodel':await db.doc('cards/'+v+'/photo').set(null);toast('Photo removed');break;
+    case 'cphotodel':await cardPhotoSet(v,null);await profPhotoSync(v,null);toast('Photo removed');render();break;
     case 'cardprev':{const mem=CLUB.members.find(x=>x.id===v);const o=$('#cardprevout');if(o)o.textContent='Working…';
       try{const s=await cardPublish(mem);if($('#cardprevout'))$('#cardprevout').innerHTML=`<b>Batting:</b> ${s.bat.m} matches, ${s.bat.r} runs, HS ${s.bat.hs}, avg ${s.bat.avg}, SR ${s.bat.sr}, 50s/100s ${s.bat.f} · <b>Bowling:</b> ${s.bowl.w} wkts, best ${s.bowl.best}, avg ${s.bowl.avg}, econ ${s.bowl.econ}`}catch(e){if($('#cardprevout'))$('#cardprevout').textContent='Could not work out stats'}break}
     case 'cardnow':cardQueue(v,el.dataset.k||'bat');toast('Card sent to the stream');break;
@@ -4053,7 +4068,7 @@ document.addEventListener('click',async e=>{
     case 'pfbt':PF.bt=v;render();break;
     case 'pidshare':{const t='My Pitch Comedians Pavilion profile ID: '+v;try{if(navigator.share){await navigator.share({title:'Profile ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
       try{await navigator.clipboard.writeText(v);toast('Profile ID copied')}catch(x){toast('Profile ID: '+v,6000)}break}
-    case 'pphotodel':{const T=profTarget();const o=Object.assign({},T.p);delete o.photo;try{await profWrite(v,o);toast('Photo removed');render()}catch(x){toast('Could not remove the photo')}break}
+    case 'pphotodel':{const T=profTarget(),mid=T.u&&T.u.mid;const o=Object.assign({},T.p);delete o.photo;try{await profWrite(v,o);if(mid)await cardPhotoSet(mid,null).catch(()=>{});toast('Photo removed');render()}catch(x){toast('Could not remove the photo')}break}
     case 'forgotpw':{const m=$('#lmsg'),em=$('#le').value.trim();if(!em){m.textContent='Type your email in the box above, then tap Forgot password? again.';$('#le').focus();break}
       m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
     case 'signup':{const m=$('#lmsg'),em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<6){m.textContent='Enter an email and a password of 6+ characters.';break}
