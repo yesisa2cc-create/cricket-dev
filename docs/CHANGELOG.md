@@ -11,6 +11,9 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 **v1.32.1-ah4 – 18 Dec (Ahsan, PR 4)**
 - Sign-in screen: **Forgot password?** link sends a Firebase password reset email to the address typed in the Email box.
 
+**v1.32.1-ah3 – 18 Dec (Ahsan, PR 3)**
+- Max overs per bowler on New match (auto-fills as one fifth of the overs, blank = no limit), saved as `match.maxBo`. The bowler picker hides bowlers who have used their quota and shows overs used (e.g. 2/4); a DLS cut reduces the limit in proportion, rounded up. Test: `tests/test_max_overs.py`.
+
 **v1.32.1-ah2 – 18 Dec (Ahsan, PR 2)**
 - Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`.
 
