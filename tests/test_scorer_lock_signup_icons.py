@@ -14,7 +14,7 @@ async def main():
     errs=[]
     A=await ctx.new_page();A.on('pageerror',lambda e:errs.append('A:'+str(e)))
     await A.goto(U+'#home');await A.wait_for_timeout(300)
-    await A.evaluate("localStorage.clear();localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','uA');sessionStorage.setItem('mockemail','ali@x')"%json.dumps(json.dumps(base)))
+    await A.evaluate("localStorage.clear();localStorage.setItem('pcs_ch','1');localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','uA');sessionStorage.setItem('mockemail','ali@x')"%json.dumps(json.dumps(base)))
     await A.goto(U+'#new');await A.reload();await A.wait_for_timeout(900)
     await A.fill('#aname','MKCC 1st XI');await A.fill('#bname','Chinnor 1');await A.click('button[type=submit]');await A.wait_for_timeout(1200)
     db=lambda: A.evaluate("JSON.parse(localStorage.getItem('mockdb'))")

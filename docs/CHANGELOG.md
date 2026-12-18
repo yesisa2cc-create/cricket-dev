@@ -22,6 +22,12 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Rules change**: `tournaments` (public read; fixtures permission or club owner; co-admins write everything but the co-admin list, creator and host; images must be `data:image/` under 300 KB; a scorer may only write a fixture's `matchId`) and `treq` (the person creates their own request with the current code while applications are open, reads and withdraws their own; tournament admins read and decide all). `tests/rulecheck.js` now 371 checks.
 - New test `tests/test_tournaments.py`.
 
+**v1.32.1-ai11 – 18 Dec (Aamir, Channel 2 by default)**
+- Phones now start on **Channel 2** (`DEFCH=2`). A phone where someone already picked a channel keeps it; switch on the New match form, the nets screen or Stream and overlay.
+- The nets warning now shows when the phone is not on the default channel, with a button to switch to Channel 2.
+- Tests: `test_channels.py` checks the new default; `test_channel_safety.py` updated.
+- No rules change.
+
 **v1.32.1-ai10 – 18 Dec (Aamir, overlay: logo when idle, full-screen summary)**
 - The stream overlay shows the **Pitch Comedians logo** in the middle when there's nothing live: no match on the channel, a match that finished more than 2 hours ago, a set-up match that never started and is more than 18 hours old, or nets with no batter in yet. Before, it kept showing the last match. New `ovIdleWhy()`, `ovIdle()`, `OV_OLD`, `OV_OLDPRE`.
 - When a match **finishes**, the bottom score bar goes and the **match summary** shows full screen in the middle.

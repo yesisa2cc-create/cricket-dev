@@ -3023,7 +3023,8 @@ function barCols(bar,bc,fc){bc=bc||'#0b3b2c';fc=fc||'#1b2621';const txt=c=>{cons
 const OVQ=new URLSearchParams(location.search).get('ov')==='1';applyTheme();
 const WQ=!OVQ&&new URLSearchParams(location.search).get('watch')==='1';
 const OVCH=OVQ&&new URLSearchParams(location.search).get('ch')==='2'?2:1;
-let myCh=1;try{myCh=localStorage.getItem('pcs_ch')==='2'?2:1}catch(e){}
+const DEFCH=2;   // phones start on Channel 2 (1.32.1-ai11); a phone keeps a channel someone picked on it
+let myCh=DEFCH;try{const c=localStorage.getItem('pcs_ch');myCh=c==='1'?1:c==='2'?2:DEFCH}catch(e){}
 function LP(){return (OVQ?OVCH:myCh)===2?'live/ch2':'live/current'}
 const chName=c=>c===2?'Channel 2 (2nd XI)':'Channel 1 (1st XI)';
 function chSet(c){myCh=c===2?2:1;try{localStorage.setItem('pcs_ch',String(myCh))}catch(e){}}
@@ -4469,7 +4470,7 @@ function rNets(){
   setTimeout(netsTicker,0);
   const hd=head(`<h1 style="color:var(--topt,#fff)">Nets session</h1><p style="color:var(--topm,#cfe3d8);margin:0">One batter at a time. Separate from matches, so nothing else changes.</p>`);
   if(!NETS||NETS.ended){
-    app.innerHTML=hd+`<div class="band">${chBanner(myCh===2?'<div style="margin-top:8px;padding:8px;border-radius:8px;background:#fff6e5;color:#5a3a00"><b>⚠️ This phone is on Channel 2.</b> If PRISM has the Channel 1 link, these nets will not show on the stream.<div class="row" style="margin-top:6px"><button data-a="chswitch" data-v="1">Switch this phone to Channel 1</button></div></div>':'')}${chStatusCard()}
+    app.innerHTML=hd+`<div class="band">${chBanner(myCh!==DEFCH?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:#fff6e5;color:#5a3a00"><b>⚠️ This phone is on Channel ${myCh}.</b> If PRISM has the Channel ${DEFCH} link, these nets will not show on the stream.<div class="row" style="margin-top:6px"><button data-a="chswitch" data-v="${DEFCH}">Switch this phone to Channel ${DEFCH}</button></div></div>`:'')}${chStatusCard()}
     <div id="ntbusy">${ntBusyHtml()}</div>
     <div class="card"><label for="nt_ch">Stream these nets to</label><select id="nt_ch" data-ntch="1"><option value="1" ${myCh===1?'selected':''}>${esc(chName(1))}</option><option value="2" ${myCh===2?'selected':''}>${esc(chName(2))}</option></select>
     <label for="nt_title">Session name</label><input id="nt_title" value="Nets · ${esc(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}">
