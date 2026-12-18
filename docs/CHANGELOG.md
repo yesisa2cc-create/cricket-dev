@@ -8,6 +8,18 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai6 – 18 Dec (Aamir, menus and Back button)**
+- New top bar on every page: **← Back**, Home, **Match centre**, **Media**, **Analytics**, **Admin** and Profile, instead of 15 tabs. Each section has its own page of big tiles (`#mc`, `#media`, `#stats`, `#admin`, `rHub()`) and a scrollable sub-menu under the top bar on its pages. Sections and items come from `SECS`; items a role can't use are hidden (Admin disappears for players).
+  - Match centre: Start a new match, Score, Scorecard, Match report, All matches, Fixtures, Availability, Fines, Nets, DLS calculator.
+  - Media: Highlights, Stream and overlay, Sponsors, Club logos, Sounds and commentary, App colours.
+  - Analytics: Player insights, Compare players, League and opposition.
+  - Admin: Users, Roles and permissions, Club squad and career cards, Clear test data.
+- **Back** goes to the page you came from in the app; opened from a link, it goes to the section page, then Home.
+- Home is tidier: the start match / nets buttons and the live match card stay, the row of text links is replaced by section tiles and My profile.
+- Overlay **Preview** (Stream page) now opens in the app with a Back / Home bar (link has `pv=1`). The PRISM / OBS links are unchanged and never show the bar.
+- New test `tests/test_menus.py`. `CLAUDE.md`: how to add a page to the menus.
+- No rules change.
+
 **v1.32.1-ai5 – 18 Dec (Aamir, profile career totals)**
 - Player profile (Overview and Statistics) now shows **career totals**: the imported starting figures (Play-Cricket, set on the career card under Club) plus app matches after their "Figures up to" date. Same sums as the overlay career card (`careerOf`), so the two always agree. New `pfCareer()` and `pfCareerNote()`.
 - Statistics gets a bold **Career** column next to **App** and the formats; rows the imported figures don't carry (ducks, 30s, 4s, 6s, dots, maidens and so on) show –. Fielding, recent form, yearly overview, best against teams and the match list stay app-only. Players with no starting figures see the app figures as before.
