@@ -455,12 +455,13 @@ const PERMS=[
   ['finesEdit','Add fines and mark paid','Add, delete and mark fines paid'],
   ['availAll',"Set anyone's availability",'Own availability is always allowed'],
   ['users','Approve users and assign roles','Users page and Roles page'],
-  ['clear','Clear test data','Wipe test matches, nets, availability and fines']];
+  ['clear','Clear test data','Wipe test matches, nets, availability and fines'],
+  ['juniors','Juniors and safeguarding',"See under-18s, their parents' or guardians' contact details and consents; link juniors to squad names"]];
 const PK=PERMS.map(p=>p[0]);
 const allP=v=>Object.fromEntries(PK.map(k=>[k,v]));
 const DEF_ROLES={
   admin:{name:'Admin',o:1,p:allP(true)},
-  captain:{name:'Captain',o:2,p:Object.assign(allP(true),{users:false,clear:false})},
+  captain:{name:'Captain',o:2,p:Object.assign(allP(true),{users:false,clear:false,juniors:false})},
   player:{name:'Player',o:3,p:Object.assign(allP(false),{score:true,stream:true,finesSee:true})}};
 const BUILTIN=['admin','captain','player'];
 let UROLES=JSON.parse(JSON.stringify(DEF_ROLES)),rolesOn=false,rolesLoaded=false;
@@ -629,7 +630,7 @@ function rUsers(){
       `<div class="row" style="gap:6px;align-items:center"><select data-uappr="${esc(u.id)}" style="width:auto;min-height:40px" aria-label="Role to approve as">${opts.map(x=>`<option value="${esc(x.id)}" ${x.id==='player'?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="pri" data-a="userappr" data-k="${esc(u.id)}">Approve</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
       r==='removed'?`<div class="row" style="gap:6px"><button data-a="userset" data-k="${esc(u.id)}" data-v="player">Restore as ${esc(roleName('player'))}</button><button data-a="userdel" data-k="${esc(u.id)}">Delete</button></div>`:
       `<div class="row" style="gap:6px;align-items:center"><label class="sm" for="ur_${esc(u.id)}" style="margin:0">Role</label><select id="ur_${esc(u.id)}" data-urole="${esc(u.id)}" style="width:auto;min-height:40px">${UROLES[r]?'':`<option value="" selected>(deleted role)</option>`}${opts.map(x=>`<option value="${esc(x.id)}" ${r===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button data-a="userset" data-k="${esc(u.id)}" data-v="off">Remove access</button></div>`;
-    return `<div class="card" style="margin-top:10px"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${esc(roleName(r))}${u.self?' · joined with club code':u.want==='player'?' · says they are a player':''}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at>1?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}${PROFS[u.id]&&PROFS[u.id].pid?' · <b>'+esc(PROFS[u.id].pid)+'</b>'+(PROFS[u.id].hid?' (hidden by player)':''):''}</div></div>
+    return `<div class="card" style="margin-top:10px"><div><b>${esc(u.email||u.id)}</b><div class="sm mute">${esc(roleName(r))}${u.self?' · joined with club code':u.want==='player'?' · says they are a player':''}${u.mid?' · '+esc(memName(u.mid)||'linked'):''}${u.at>1?' · joined '+new Date(u.at).toLocaleDateString('en-GB'):''}${PROFS[u.id]&&PROFS[u.id].pid?' · <b>'+esc(PROFS[u.id].pid)+'</b>'+(PROFS[u.id].hid?' (hidden by player)':''):''}${PROFS[u.id]&&jrAge(PROFS[u.id].dob)!=null&&jrAge(PROFS[u.id].dob)<18?' · <b style="color:#c62828">Under 18 by their date of birth: juniors should be added by a parent or guardian</b>':''}</div></div>
     <div style="margin-top:8px">${ctl}</div>${r==='removed'||locked?'':link(u)}${r==='pending'?'':`<div style="margin-top:8px"><a class="btn" href="#profile-${esc(u.id)}" style="min-height:38px">Profile${PROFS[u.id]&&(PROFS[u.id].first||PROFS[u.id].last)?': '+esc([PROFS[u.id].first,PROFS[u.id].last].filter(Boolean).join(' ')):''}</a></div>`}</div>`};
   const others=USERS.filter(u=>!(u.id===(user&&user.uid)&&!u.req));
   const by=k=>others.filter(u=>userRole(u)===k);
@@ -649,7 +650,7 @@ function rUsers(){
   ${by('removed').length?sec('Removed','removed',''):''}</div>`;
 }
 const RP={sel:null};
-const PSHORT={score:'Score',stream:'Stream',squad:'Squad',fixtures:'Fixtures',media:'Sponsors etc',settings:'Settings',finesSee:'See fines',finesEdit:'Edit fines',availAll:'All availability',users:'Users',clear:'Clear data'};
+const PSHORT={score:'Score',stream:'Stream',squad:'Squad',fixtures:'Fixtures',media:'Sponsors etc',settings:'Settings',finesSee:'See fines',finesEdit:'Edit fines',availAll:'All availability',users:'Users',clear:'Clear data',juniors:'Juniors'};
 function rRoles(){
   if(!can('users')){rNoAccess();return}
   const M=canManageAdmins(),RL=roleList(),mine=permsOf(role);
@@ -892,7 +893,7 @@ function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
   clubSub();
-  cardsSub();afSub();profSub();
+  cardsSub();afSub();profSub();jrSub();
   db.doc('settings/pc').onSnapshot(s=>{const d=s.exists?s.data():{};PC.cfg.worker=d.worker||''},()=>{});
 }
 function onData(){if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
@@ -1115,6 +1116,7 @@ function rProfile(){
     <div class="sm" style="margin-top:2px">${esc(clubName())}${sq?' · '+esc(sq):''}</div>
     <div class="row" style="justify-content:center;align-items:center;gap:8px;margin-top:10px">${!p.pid?`<span id="pf_pid" class="sm mute">Profile id comes when the first name is saved</span>`:p.hid&&T.self?`<span id="pf_pid" class="sm mute">Profile ID hidden</span>`:`<span id="pf_pid" style="background:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.03em">Profile ID: ${esc(p.pid)}${p.hid?' <span class="sm mute" style="font-weight:500">(hidden by player)</span>':''}</span>${p.hid?'':`<button data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile id" style="min-height:38px;padding:0 12px">Share</button>`}`}</div>
     ${p.pid&&T.self?`<label class="sm" style="display:inline-flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:600;cursor:pointer"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} style="width:22px;height:22px"> Show my profile ID</label>`:''}</div>
+  ${T.self?'<p class="sm" style="margin:10px 0 0;text-align:center"><a href="#myjuniors">Parent or guardian of an under-18 player? My juniors →</a></p>':''}
   <div class="row" style="gap:6px;margin:12px 0 0;flex-wrap:wrap">${tb('ov','Overview')}${tb('st','Statistics')}${tb('mt','Matches')}${tb('ed',T.self?'Edit my details':'Edit details')}</div>
   ${body}</div>`;
 }
@@ -1209,10 +1211,126 @@ async function profSave(uid){
   if(!/[A-Za-z]/.test(o.first.normalize('NFD')))return msg('The first name needs at least one letter.');
   if(!postOk(o.post))return msg('That postcode doesn\'t look right. Example: MK9 3EP.');
   const a=ageOf(o.dob);if(o.dob&&(a==null||isNaN(a)||a<4||a>100))return msg('Check the date of birth.');
+  if(o.dob&&a<18&&o.dob!==T.p.dob)return msg('Under-18s can\'t have their own login. A parent or guardian adds juniors under My juniors. If the date is wrong, fix it and save again.');
   PF.busy=true;
   try{if(!o.pid&&uid===user.uid){o.pid=await pidMake(o.first);if(!o.pid){msg('Could not make a profile id. Check your connection and try again.');return}}
     await profWrite(uid,o);PF.d={};if(!T.p.first)PF.tab='ov';toast(o.pid&&!T.p.pid?'Saved. Your profile id is '+o.pid:'Profile saved');render()}
   catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{PF.busy=false}
+}
+/* ---------- juniors (1.32.1-ah11): under-18s are added by a parent or guardian; juniors never have their own login ---------- */
+// clubs/<club>/juniors/<guardian uid>/<jid>: name, date of birth, gender, relationship, guardian name and phone, consents.
+//   Read by that guardian and by people with the Juniors or Users permission only.
+// clubs/<club>/jflags/<jid>: {g, mid, name, stream, photo}: the squad link and yes/no consents only, read by approved users so scorers see warnings.
+// ECB guidance: arrange things through parents, consent before filming or photos, don't pair a child's name with their picture.
+// ICO Children's Code: high privacy by default (every consent starts off), the least data needed, easy to change or delete.
+const JCONS=[['name','Show their full name in public','On the supporters\' page, stream overlay, commentary and match reports. Without this they show as first name and last initial (e.g. Sam K).'],
+  ['stream','Appear in the live stream','Matches are filmed and shown live on YouTube. Without this the scorer and captain are told to keep them out of shot, or not to stream.'],
+  ['photo','Photo on their player card','Player cards can be seen by anyone. Without this no photo of them is used.']];
+const JRELS=[['parent','Parent'],['guardian','Legal guardian'],['carer','Other carer with parental responsibility']];
+const JR={mine:{},all:null,flags:{},edit:null,del:null,busy:false};
+const canJr=()=>can('juniors')||can('users');
+const jrAge=d=>{const a=ageOf(d);return a==null||isNaN(a)?null:a};
+const jrIs18=d=>{const a=jrAge(d);return a!=null&&a>=18};
+const jr18On=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+18);return x.toLocaleDateString('en-GB')};
+const jrPubName=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase():(w[0]||'')};
+const jrFlagOf=mid=>mid?Object.values(JR.flags).find(f=>f&&f.mid===mid)||null:null;
+function jrSub(){if(jrSub.on||!db||!user)return;jrSub.on=true;
+  db.list('juniors/'+user.uid,a=>{JR.mine=Object.fromEntries(a.map(x=>[x.id,x]));if(view==='myjuniors'&&!afBusy()&&!JR.busy)render()},()=>{});
+  db.list('jflags',a=>{JR.flags=Object.fromEntries(a.map(x=>[x.id,x]));if(['juniors','myjuniors','score','stream'].includes(view)&&!afBusy()&&!JR.busy)render()},()=>{})}
+function jrAllSub(){if(jrAllSub.on||!db)return;jrAllSub.on=true;
+  db.doc('juniors').onSnapshot(s=>{const d=(s.exists&&s.data())||{},o={};
+    Object.entries(d).forEach(([g,L])=>{if(L&&typeof L==='object')Object.entries(L).forEach(([id,x])=>{if(x&&typeof x==='object')o[id]=Object.assign({},x,{id,g})})});
+    JR.all=o;if(view==='juniors'&&!afBusy()&&!JR.busy)render()},()=>{JR.all={};if(view==='juniors')render()})}
+// Public match data: a junior without name consent is saved as first name and last initial. t.pids keeps the link for stats.
+function jrMaskTeams(T){(T||[]).forEach(t=>{if(!t||!Array.isArray(t.pids))return;t.players=(t.players||[]).map((n,i)=>{const f=jrFlagOf(t.pids[i]);return f&&f.name!==true?jrPubName(n):n})});return T}
+// Scorer / streamer warning: juniors in this match without consent to be filmed
+function jrStreamWarn(m){m=m||match;if(!m||!(can('score')||can('stream')))return '';const L=[];
+  (m.teams||[]).forEach(t=>(t.pids||[]).forEach((id,i)=>{const f=jrFlagOf(id);if(f&&f.stream!==true)L.push(t.players[i]||'?')}));
+  return L.length?`<div class="card" id="jrwarn" style="border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin-bottom:12px"><b>⚠️ No consent to be filmed: ${L.map(esc).join(', ')}</b><div class="sm" style="margin-top:4px">Under 18, and their parent or guardian hasn't agreed to the live stream. Tell the captain: keep ${L.length===1?'them':'these players'} out of shot, or don't stream this match (ECB guidance).</div></div>`:''}
+function rMyJuniors(){
+  const L=Object.values(JR.mine).sort((a,b)=>String(a.first).localeCompare(b.first)),E=JR.edit;
+  const yes=(f,k)=>f&&f.c&&f.c[k]===true;
+  const card=j=>{const a=jrAge(j.dob),f=JR.flags[j.id]||{};
+    return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><b style="font-size:18px">${esc([j.first,j.last].filter(Boolean).join(' '))}</b>
+      <div class="sm mute">${a!=null?'Age '+a+' · ':''}${jrIs18(j.dob)?'<b>Now 18</b>: they can make their own account, then you can delete this':'Turns 18 on '+esc(jr18On(j.dob))}${j.pid?' · '+esc(j.pid):''}</div>
+      <div class="sm" style="margin-top:4px">${f.mid?'Linked to the club squad as '+esc(memName(f.mid)||'a player'):'Not linked to the squad yet (the club does this)'}</div></div>
+      <button data-a="jredit" data-v="${esc(j.id)}" style="min-height:40px">Edit</button></div>
+      <div class="list" style="margin-top:6px">${JCONS.map(([k,l])=>`<div class="item sm" style="gap:8px"><span>${esc(l)}</span><b style="color:${yes(j,k)?'#1e8e3e':'#c62828'}">${yes(j,k)?'Yes':'No'}</b></div>`).join('')}</div>
+      ${j.cat?`<p class="sm mute" style="margin:6px 0 0">Consents last changed ${esc(new Date(j.cat).toLocaleDateString('en-GB'))}</p>`:''}</div>`};
+  let form='';
+  if(E){const j=E==='new'?{}:(JR.mine[E]||{}),c=j.c||{},me=MYPROF||{};
+    const inp=(k,l,v,a)=>`<div><label for="jr_${k}">${l}</label><input id="jr_${k}" value="${esc(v||'')}" ${a||''}></div>`;
+    const mx=todayISO(),mn=(()=>{const d=new Date();d.setFullYear(d.getFullYear()-18);d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)})();
+    form=`<div class="card" style="margin-top:12px;border:2px solid var(--g)"><h3 style="margin-top:0">${E==='new'?'Add a junior':'Edit '+esc(j.first||'junior')}</h3>
+    <b>About them</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${inp('first','First name',j.first,'maxlength="40" autocomplete="off"')}${inp('last','Last name',j.last,'maxlength="40" autocomplete="off"')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">${inp('dob','Date of birth',j.dob,`type="date" min="${mn}" max="${mx}"`)}<div><label for="jr_gender">Gender <span class="mute" style="font-weight:400">(optional)</span></label><select id="jr_gender"><option value="">Not given</option>${GENDERS.map(([v,l])=>`<option value="${v}" ${j.gender===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
+    <b style="display:block;margin-top:12px">About you</b>
+    ${inp('gname','Your name',j.gname||[me.first,me.last].filter(Boolean).join(' ')||(MYREC&&MYREC.name)||'','maxlength="80" autocomplete="name"')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="jr_rel">You are their</label><select id="jr_rel"><option value="">Choose</option>${JRELS.map(([v,l])=>`<option value="${v}" ${j.rel===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>${inp('phone','Your phone',j.phone,'type="tel" maxlength="20" autocomplete="tel" placeholder="07…"')}</div>
+    <p class="sm mute" style="margin:4px 0 0">The club contacts you, not your child, about matches and training. Your email is the one you signed in with.</p>
+    <b style="display:block;margin-top:12px">Your consent</b><p class="sm mute" style="margin:2px 0 6px">Each one is off until you tick it. You can change your mind here at any time.</p>
+    ${JCONS.map(([k,l,d])=>`<label class="item" style="align-items:flex-start;gap:12px;cursor:pointer"><input type="checkbox" id="jr_c_${k}" ${c[k]===true?'checked':''} style="width:24px;height:24px;flex:none;margin-top:2px"><span><b>${esc(l)}</b><span class="sm mute" style="display:block">${esc(d)}</span></span></label>`).join('')}
+    <label class="item" style="align-items:flex-start;gap:12px;cursor:pointer;margin-top:8px"><input type="checkbox" id="jr_ok" ${E!=='new'?'checked':''} style="width:24px;height:24px;flex:none;margin-top:2px"><span class="sm">I am this child's parent or legal guardian, or have parental responsibility for them, and I'm happy for ${esc(clubName())} to keep these details. Only you and the club's admins and safeguarding officer can see them. We don't keep medical details; give those to the club in the usual way.</span></label>
+    <p id="jr_msg" class="sm" style="color:#c62828;margin:10px 0 0"></p>
+    <div class="row" style="margin-top:8px;gap:8px"><button class="pri" data-a="jrsave" data-v="${esc(E)}" style="min-height:52px;padding:0 24px">Save</button><button data-a="jrcancel">Cancel</button>
+    ${E!=='new'?`<button data-a="jrdel" data-v="${esc(E)}" style="margin-left:auto;${JR.del===E?'background:#c62828;color:#fff;border-color:#c62828':''}">${JR.del===E?'Tap again to delete':'Delete this junior'}</button>`:''}</div>
+    ${E!=='new'&&JR.del===E?'<p class="sm" style="margin:6px 0 0">This removes their details and consents from the app. Their scores in past matches stay.</p>':''}</div>`}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">My juniors</h1><p style="color:var(--topm,#cfe3d8);margin:0">For parents and guardians of players under 18</p>`)+`<div class="band" style="max-width:600px">
+  <div class="card"><p style="margin:0">Players under 18 don't have their own login. You add them here, choose what you're happy with, and the club contacts you about them.</p>
+  <p class="sm mute" style="margin:6px 0 0">This follows ECB safeguarding guidance for junior cricket. Questions? Speak to the club's safeguarding officer.</p></div>
+  ${form}${L.map(card).join('')}
+  ${E?'':`<div class="row" style="margin-top:12px"><button class="pri" data-a="jredit" data-v="new" style="min-height:52px;padding:0 24px">+ Add a junior</button></div>`}
+  ${L.length||E?'':'<p class="sm mute" style="margin-top:10px">No juniors added yet.</p>'}</div>`;
+}
+async function jrSave(E){
+  const g=k=>{const el=$('#jr_'+k);return el?String(el.value||'').trim():''},msg=t=>{const m=$('#jr_msg');if(m){m.textContent=t;m.scrollIntoView({block:'center'})}};
+  const old=E!=='new'&&JR.mine[E]||{};
+  const o=Object.assign({},old,{first:g('first').replace(/\s+/g,' '),last:g('last').replace(/\s+/g,' '),dob:g('dob'),gender:g('gender'),gname:g('gname').replace(/\s+/g,' '),rel:g('rel'),phone:g('phone').replace(/[^0-9+ ]/g,'').replace(/\s+/g,' ')});delete o.id;delete o.g;
+  if(!/[A-Za-z]/.test(o.first.normalize('NFD')))return msg('Enter their first name.');
+  if(!o.last)return msg('Enter their last name.');
+  const a=jrAge(o.dob);if(!o.dob||a==null||a<4)return msg('Enter their date of birth.');
+  if(a>=18&&!old.dob)return msg('They are 18 or over, so they can create their own account instead.');
+  if(!o.gname)return msg('Enter your name.');if(!o.rel)return msg('Choose how you are related to them.');
+  if(o.phone.replace(/\D/g,'').length<10)return msg('Enter a phone number the club can reach you on.');
+  if(!($('#jr_ok')||{}).checked)return msg('Tick the box to confirm you are their parent or guardian.');
+  const c={};JCONS.forEach(([k])=>{c[k]=!!($('#jr_c_'+k)||{}).checked});
+  const oc=old.c||{};if(!old.cat||JCONS.some(([k])=>!!oc[k]!==c[k])){o.cat=Date.now();o.cby=user.email||''}
+  o.c=c;o.at=old.at||Date.now();o.upd=Date.now();o.by=user.uid;
+  Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});
+  JR.busy=true;
+  try{const id=E!=='new'?E:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(!o.pid){o.pid=await pidMake(o.first);if(!o.pid)delete o.pid}
+    await db.doc('juniors/'+user.uid+'/'+id).set(o);
+    const f=JR.flags[id]||{},F={g:user.uid,name:c.name,stream:c.stream,photo:c.photo,at:Date.now()};if(f.mid)F.mid=f.mid;
+    await db.doc('jflags/'+id).set(F);
+    JR.mine[id]=Object.assign({},o,{id});JR.flags[id]=Object.assign({},F,{id});JR.edit=null;JR.del=null;
+    toast(E==='new'?'Junior added. The club will link them to the squad.':'Saved');render()}
+  catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{JR.busy=false}
+}
+async function jrDelete(g,id){
+  const j=(g===user.uid?JR.mine[id]:JR.all&&JR.all[id])||{};
+  JR.busy=true;try{await db.doc('jflags/'+id).set(null);await db.doc('juniors/'+g+'/'+id).set(null);
+    if(j.pid&&g===user.uid){try{await db.doc('pids/'+j.pid).set(null)}catch(e){}}
+    delete JR.mine[id];delete JR.flags[id];if(JR.all)delete JR.all[id];JR.edit=null;JR.del=null;toast('Junior deleted');render()}
+  catch(e){toast('Could not delete ('+String(e&&(e.code||e.message)||e)+')')}finally{JR.busy=false}
+}
+function rJuniors(){
+  if(!canJr()){rNoAccess();return}
+  jrAllSub();
+  const L=Object.values(JR.all||{}).sort((a,b)=>String(a.dob).localeCompare(b.dob)*-1),usr=id=>(USERS||[]).find(u=>u.id===id)||{};
+  const ck=(j,k)=>j.c&&j.c[k]===true?'<b style="color:#1e8e3e">✓</b>':'<b style="color:#c62828">✗</b>';
+  const row=j=>{const a=jrAge(j.dob),f=JR.flags[j.id]||{},em=usr(j.g).email||'';
+    return `<div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${esc([j.first,j.last].filter(Boolean).join(' '))}</b>
+      <div class="sm mute">${a!=null?'Age '+a:''}${j.gender?' · '+esc(lab(GENDERS,j.gender)):''} · ${jrIs18(j.dob)?'<b style="color:#b26a00">18 now</b>':'turns 18 on '+esc(jr18On(j.dob))}${j.pid?' · '+esc(j.pid):''}</div></div></div>
+      <div class="sm" style="margin-top:6px"><b>${esc(j.gname||'Guardian')}</b> (${esc(lab(JRELS,j.rel)||'guardian')})${j.phone?` · <a href="tel:${esc(j.phone.replace(/\s/g,''))}">${esc(j.phone)}</a>`:''}${em?' · '+esc(em):''}</div>
+      <div class="sm" style="margin-top:4px">Full name in public ${ck(j,'name')} · Live stream ${ck(j,'stream')} · Card photo ${ck(j,'photo')}${j.cat?` <span class="mute">(set ${esc(new Date(j.cat).toLocaleDateString('en-GB'))})</span>`:''}</div>
+      <div style="margin-top:8px"><label class="sm" for="jm_${esc(j.id)}" style="margin:0 0 2px">Squad name (for picking, scoring and stats)</label><select id="jm_${esc(j.id)}" data-jrmid="${esc(j.id)}" data-g="${esc(j.g)}" style="min-height:40px">${memOpts(f.mid||'','Not linked')}</select></div>
+      <div class="row" style="margin-top:8px"><button data-a="jrdeladm" data-v="${esc(j.id)}" data-g="${esc(j.g)}" style="min-height:38px;${JR.del===j.id?'background:#c62828;color:#fff;border-color:#c62828':''}">${JR.del===j.id?'Tap again to delete':'Delete record'}</button></div></div>`};
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Juniors and safeguarding</h1><p style="color:var(--topm,#cfe3d8);margin:0">Players under 18, their parents or guardians, and consents</p>`)+`<div class="band" style="max-width:720px">
+  <div class="card"><p style="margin:0">Parents and guardians add their under-18s from <b>My juniors</b> (Home → Juniors). Juniors have no login of their own: contact the parent or guardian, never the child (ECB guidance).</p>
+  <p class="sm" style="margin:6px 0 0">To pick a junior in a match, add them to the squad on the <a href="#club">Club</a> page, then link them below. Without full name consent the match shows them as first name and last initial. The Score and Stream pages warn if a junior without stream consent is playing. These details are only for people with the Juniors or Users permission; keep them in the app, don't copy them elsewhere.</p></div>
+  ${JR.all==null?'<p class="mute">Loading…</p>':L.length?`<h3>${L.length} junior${L.length===1?'':'s'}</h3>${L.map(row).join('')}`:'<p class="mute" style="margin-top:12px">No juniors added yet.</p>'}</div>`;
 }
 /* ---------- views ---------- */
 /* ---------- menus: Home + 4 sections, each with a sub-menu ---------- */
@@ -1229,8 +1347,8 @@ const SECS=[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
     ['users','Users','users','Approve and manage logins'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
-    ['cleardata','Clear test data','clear','Remove test matches']]}];
-const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):!it[2]||can(it[2]);
+    ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]}];
+const secOk=it=>it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
 // which section a view belongs to ('' = home or profile)
 function secOf(v){
@@ -1282,6 +1400,8 @@ function render(){
   if(view==='score'&&!can('score'))scoreExit=true;
   if(view.startsWith('fines-')){rFinesMatch(view.slice(6));return}
   if(view==='profile'||view.startsWith('profile-')){rProfile();return}
+  if(view==='juniors'){rJuniors();return}
+  if(view==='myjuniors'){rMyJuniors();return}
   if(isPast()){rPast();return}
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
@@ -1330,8 +1450,8 @@ function rHome(){
       ${inPlay?`<div class="big" style="font-size:40px;color:var(--g2)">${esc(m.teams[S.cur.bat].short||tn(S.cur.bat))} ${S.cur.runs}-${S.cur.w} <small style="color:var(--mute)">${ovs(S.cur.lb)} ov</small></div>`:''}
       <div class="row" style="margin-top:10px"><a class="btn pri" href="#score">${inPlay?'Resume scoring':'Start scoring'}</a><a class="btn" href="#card">Scorecard</a></div></div>`:''}
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
-    <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a></div>
-    <p class="sm mute">Version 1.32.1-ai6 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
+    <p class="sm mute">Version 1.32.1-ah11 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -1553,6 +1673,7 @@ async function createMatch(){
   match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
   if(RU){match.rules=RU;match.freeHit=RU.freeHit;match.overs=RU.preset==='ccl-wl'?RU.overs:RU.inn1Max;match.maxBo=CCL.caps(RU,match.overs).base}
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
+  try{jrMaskTeams(match.teams)}catch(e){}   // juniors without full name consent: first name + last initial in the public match
   S=compute(match);const M0=match;
   try{
     await db.doc('matches/'+id).set(M0);CHWARN='';
@@ -1896,7 +2017,7 @@ function rScore(){
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5" class="ku">5</button><button data-a="undo" class="ku">↶ Undo</button>
     <button class="kx" data-a="x" data-v="wd">Wide</button><button class="kx" data-a="x" data-v="nb">No-ball</button><button class="kx" data-a="x" data-v="b">Bye</button><button class="kx" data-a="x" data-v="lb">Leg bye</button>
     <button class="kw" data-a="wk">WICKET</button><button data-a="swap" class="ku">⇄ Swap ends</button><button data-a="end" class="ku">End innings</button></div>`;
-  app.innerHTML=head('')+`<div class="band">${tabs}<div class="layout">
+  app.innerHTML=head('')+`<div class="band">${tabs}${S.done?'':jrStreamWarn()}<div class="layout">
   <div class="l-info">${liveInfoHtml(I)}<div style="display:none"><div class="who">${pl(I.st,true)}${pl(I.ns,false)}</div>
    <div class="who" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="n">${I.bo!=null?esc(nm(I.fld,I.bo)):'<span class="mute">Bowler to choose</span>'}</div><div class="v">${bw?`${bw.w}-${bw.r}<i>(${ovs(bw.b)})</i>`:''}</div></div>
    <div class="sm mute" style="margin-top:8px">${I.over.length?'This over':'Last over'}</div><div class="chips">${(I.over.length?I.over:I.prevOver).map(chip).join('')||'<span class="sm mute">No balls yet</span>'}</div>
@@ -2946,7 +3067,7 @@ function ovBuild(){
 }
 function rStream(){
   const ck=(id,on,t)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="${id}" data-st="1" type="checkbox" ${on?'checked':''} style="width:22px;min-height:22px;flex:none"><span>${t}</span></label>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band">${chBanner()}${chStatusCard()}<div class="grid2">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band">${chBanner()}${chStatusCard()}${match&&S&&!S.done?jrStreamWarn():''}<div class="grid2">
   <div class="card"><h2>Commentary</h2>
   <label for="st_mode">Commentators</label><select id="st_mode" data-st="1"><option value="R">Both, at random (two-person box)</option><option value="A">Australian commentator only</option><option value="B">Indian commentator only</option></select>
   ${ck('st_fu',stCfg.fu,'Second commentator adds a quick reaction after big moments')}
@@ -3008,6 +3129,7 @@ function rLogin(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="lfn">First name</label><input id="lfn" maxlength="40" autocomplete="given-name"></div><div><label for="lln">Last name</label><input id="lln" maxlength="40" autocomplete="family-name"></div></div>
   <label for="lcode">Club code <span class="mute" style="font-weight:400">(ask your club admin or club WhatsApp)</span></label><input id="lcode" autocomplete="off" autocapitalize="characters" placeholder="e.g. MKCC7KQ2PX9A">
   <p class="sm mute" style="margin:4px 0 0">With your club's code you're in straight away as a player. No code? Leave it empty: next you can ask to join your club or register a new club.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:12px"><input id="ladult" type="checkbox" style="width:22px;min-height:22px;flex:none;margin-top:2px"> <span>I'm 18 or over <span class="sm mute" style="display:block">Under 18? A parent or guardian creates the account and adds you under <b>My juniors</b>.</span></span></label>
   <div class="row" style="margin-top:10px"><button type="button" data-a="signup">Create account</button></div></details>
   <p id="lmsg" class="sm mute" style="margin-bottom:0"></p></form></div>`;
 }
@@ -3560,6 +3682,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.logo&&t.files&&t.files[0]){let k=t.dataset.logo,n=t.dataset.n||'';if(k==='__new'){n=($('#lg_newclub').value||'').trim();k=clubKeyOf(n);if(!k){toast('Type the club name first');t.value='';return}}
     shrinkImg(t.files[0],256,256).then(u=>db.doc('logos/'+k).set({name:n,img:u})).then(()=>toast('Logo saved'),()=>toast('Could not save the logo (check the "logos" rule)'))}
   if(t.dataset.nostats){const id=t.dataset.nostats,m=matches.find(x=>x.id===id);if(m)m.noStats=!t.checked;db.doc('matches/'+id+'/noStats').set(t.checked?null:true).then(()=>{STATM=null;toast(t.checked?'Counts in career stats':'Left out of career stats')},()=>toast('Could not save'))}
+  if(t.dataset.cphoto&&t.files&&t.files[0]&&jrFlagOf(t.dataset.cphoto)&&jrFlagOf(t.dataset.cphoto).photo!==true){t.value='';toast('No photo: this junior\'s parent or guardian hasn\'t agreed to a photo on their card.',7000);return}
   if(t.dataset.cphoto&&t.files&&t.files[0]){const id=t.dataset.cphoto,f=t.files[0];toast('Uploading photo…');let pu='';
     cropSquare(f,320).then(u=>{pu=u;return db.doc('cards/'+id+'/photo').set(u)},e=>{toast('That photo format can’t be read here. Try a JPG or PNG (on iPhone: share the photo as “Most Compatible”).',7000);throw 'img'})
     .then(()=>{CARDS[id]=Object.assign({},CARDS[id],{photo:pu,id});toast('Photo saved');render();const mem=CLUB.members.find(x=>x.id===id);if(mem)cardPublish(mem).catch(()=>{})},e=>{if(e!=='img')toast('Could not save the photo: '+(e&&(e.code||e.message)||e),7000)})}
@@ -3576,6 +3699,10 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.rperm){const id=t.dataset.rperm,k=t.dataset.k,o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.p=Object.assign(allP(false),o.p||{});o.p[k]=t.checked;if(id==='admin')o.p.users=true;roleWrite(id,o).then(ok=>{if(ok)toast((o.name||id)+': '+(t.checked?'can ':'cannot ')+(PERMS.find(p=>p[0]===k)||[])[1].toLowerCase())});return}
   if(t.dataset&&t.dataset.rname){const id=t.dataset.rname,n=t.value.trim();if(!n){render();return}const o=JSON.parse(JSON.stringify(UROLES[id]||{}));o.name=n;roleWrite(id,o).then(ok=>{if(ok)toast('Renamed to '+n)});return}
   if(t.dataset&&t.dataset.urole){userSetRole(t.dataset.urole,t.value);return}
+  if(t.dataset&&t.dataset.jrmid){const id=t.dataset.jrmid,val=t.value||null,f=Object.assign({},JR.flags[id]||{g:t.dataset.g,name:false,stream:false,photo:false});delete f.id;
+    const j=JR.all&&JR.all[id]||{};f.g=f.g||t.dataset.g;['name','stream','photo'].forEach(k=>{if(typeof f[k]!=='boolean')f[k]=!!(j.c&&j.c[k])});
+    if(val){const o=Object.values(JR.flags).find(x=>x.mid===val&&x.id!==id);if(o){toast('That squad name is already linked to another junior');render();return}f.mid=val}else delete f.mid;
+    db.doc('jflags/'+id).set(f).then(()=>{JR.flags[id]=Object.assign({},f,{id});toast(val?'Linked to '+memName(val):'Unlinked')},e=>{toast('Could not save');render()});return}
   if(t.dataset&&t.dataset.umid){const k=t.dataset.umid,val=t.value||null;(async()=>{try{if(k==='__me'){const cur=(await db.get('users/'+user.uid))||{email:user.email||'',at:Date.now()};if(val)cur.mid=val;else delete cur.mid;await db.doc('users/'+user.uid).set(cur);MYMID=val;AV.who=val||''}else{const u=USERS.find(x=>x.id===k);if(!u)return;const o=Object.assign({},u);delete o.id;if(val)o.mid=val;else delete o.mid;await db.doc('users/'+k).set(o)}toast(val?'Linked to '+memName(val):'Unlinked')}catch(e){toast('Could not save')}})();return}
   if(t.dataset&&t.dataset.ins){const k=t.dataset.ins;if(k==='go'){if(t.value)location.hash='#player-'+t.value;return}INS[k]=k==='lastN'?+t.value:t.value;render();return}
   if(t.id==='sc_yt'&&match){const u=t.value.trim();if(u&&!ytId(u)){toast('That doesn’t look like a YouTube video link')}else{match.yt=u;db.doc('matches/'+match.id+'/yt').set(u||null).then(()=>toast(u?'YouTube link saved':'Link removed'),()=>toast('Could not save'))}}
@@ -3788,11 +3915,17 @@ document.addEventListener('click',async e=>{
     case 'pfbt':PF.bt=v;render();break;
     case 'pidshare':{const t='My Pitch Comedians Pavilion profile ID: '+v;try{if(navigator.share){await navigator.share({title:'Profile ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
       try{await navigator.clipboard.writeText(v);toast('Profile ID copied')}catch(x){toast('Profile ID: '+v,6000)}break}
+    case 'jredit':JR.edit=v;JR.del=null;render();window.scrollTo(0,0);break;
+    case 'jrcancel':JR.edit=null;JR.del=null;render();break;
+    case 'jrsave':await jrSave(v);break;
+    case 'jrdel':if(JR.del!==v){JR.del=v;render();break}await jrDelete(user.uid,v);break;
+    case 'jrdeladm':if(JR.del!==v){JR.del=v;render();break}await jrDelete(el.dataset.g,v);break;
     case 'pphotodel':{const T=profTarget();const o=Object.assign({},T.p);delete o.photo;try{await profWrite(v,o);toast('Photo removed');render()}catch(x){toast('Could not remove the photo')}break}
     case 'forgotpw':{const m=$('#lmsg'),em=$('#le').value.trim();if(!em){m.textContent='Type your email in the box above, then tap Forgot password? again.';$('#le').focus();break}
       m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
-    case 'signup':{const m=$('#lmsg'),em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<6){m.textContent='Enter an email and a password of 6+ characters.';break}
+    case 'signup':{const m=$('#lmsg'),em=$('#le').value.trim(),pw=$('#lp').value;m.style.color='';if(!em||pw.length<6){m.textContent='Enter an email and a password of 6+ characters.';break}
       const fn=(($('#lfn')||{}).value||'').trim().replace(/\s+/g,' '),ln=(($('#lln')||{}).value||'').trim().replace(/\s+/g,' ');if(!/[A-Za-z]/.test(fn.normalize('NFD'))){m.textContent='Enter your first name. It is used for your profile ID.';break}
+      if(!(($('#ladult')||{}).checked)){m.textContent="Accounts are for people aged 18 or over. If you're under 18, ask your parent or guardian to create an account and add you as a junior player (ECB guidance for junior cricket). Parents: tick the box, it's about you.";m.style.color='#c62828';break}
       const su={code:((($('#lcode')||{}).value)||'').trim().toUpperCase(),em:em.toLowerCase(),nm:(fn+' '+ln).trim()};try{sessionStorage.setItem('pcs_su',JSON.stringify(su))}catch(x){}
       try{await authPersist();await firebase.auth().createUserWithEmailAndPassword(em,pw)}catch(x){m.textContent=authMsg(x);try{sessionStorage.removeItem('pcs_su')}catch(y){}}break}
     case 'joincode':{const c=((($('#pcode')||{}).value)||'').trim().toUpperCase();if(!c){toast('Enter the club code');break}if(await joinByCode(c)){clubSwitch(CLUB_ID)}else{const m=$('#pmsg');if(m)m.textContent="That code didn't work. Check it with the club admin, or wait to be approved."}break}

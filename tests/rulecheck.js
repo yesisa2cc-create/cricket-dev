@@ -33,7 +33,7 @@ function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);
 module.exports={canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
-  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false},o);
+  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false},o);
   const db0={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
       captain:{name:'Captain',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true})},
       player:{name:'Player',p:P({score:true,stream:true,finesSee:true})},
@@ -109,13 +109,39 @@ if(require.main===module){
     ['A','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},true],['A','w','pids/pc-pat777',{u:'uNOPE',c:'mkcc',at:1},false],['C','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},false],['BA','w','pids/pc-pat777',{u:'uP',c:'mkcc',at:1},false],['BA','w','pids/pc-pat777',{u:'uP',c:'bcc',at:1},false],['A','w','pids/pc-pla123',{u:'uP',c:'mkcc',at:1},false],['A','w','clubs/mkcc/profiles/uT',{first:'Tom',pid:'pc-pla123'},false],['anon','r','pids/pc-pla123',null,false],['Y','r','pids/pc-pla123',null,true],['Y','r','pids',null,false],['P','w','pids/pc-pla123',null,true],['Y','w','pids/pc-pla123',null,false],
   ];
   for(const x of X2)X.push(x);
+  // Juniors (1.32.1-ah11): uP is a parent who added junior j1; uW is a safeguarding officer (Juniors permission only); uC is a captain (no Juniors permission)
+  db.clubs.mkcc.roles.rsafe={name:'Safeguarding',p:P({juniors:true})};db.clubs.mkcc.users.uW={email:'w@x',r:'rsafe'};A.W={uid:'uW',token:{email:'w@x'}};
+  db.pids['pc-sam111']={u:'uP',at:1};
+  const JV=(o)=>Object.assign({first:'Sam',last:'Khan',dob:'2014-06-01',rel:'parent',gname:'Pat Khan',phone:'07700 900123',c:{name:false,stream:false,photo:false},pid:'pc-sam111',at:1},o);
+  db.clubs.mkcc.juniors={uP:{j1:JV()}};db.clubs.mkcc.jflags={j1:{g:'uP',name:false,stream:false,photo:false}};
+  const JF=(o)=>Object.assign({g:'uP',name:true,stream:false,photo:false},o);
+  const X3=[
+    ['P','r','clubs/mkcc/juniors/uP',null,true],['P','r','clubs/mkcc/juniors',null,false],['C','r','clubs/mkcc/juniors/uP',null,false],['T','r','clubs/mkcc/juniors',null,false],['anon','r','clubs/mkcc/juniors/uP',null,false],
+    ['W','r','clubs/mkcc/juniors',null,true],['A','r','clubs/mkcc/juniors',null,true],['M','r','clubs/mkcc/juniors',null,true],['BA','r','clubs/mkcc/juniors',null,false],['BA','r','clubs/mkcc/juniors/uP',null,false],
+    ['P','w','clubs/mkcc/juniors/uP/j1',JV({c:{name:true,stream:true,photo:false}}),true],['P','w','clubs/mkcc/juniors/uP/j2',JV({pid:null,first:'Ria'}),true],['P','w','clubs/mkcc/juniors/uP/j1',null,true],
+    ['T','w','clubs/mkcc/juniors/uP/j1',JV(),false],['C','w','clubs/mkcc/juniors/uC/j9',JV({pid:null}),true],['T','w','clubs/mkcc/juniors/uC/j9',JV({pid:null}),false],['N','w','clubs/mkcc/juniors/uN/j9',JV({pid:null}),false],['R','w','clubs/mkcc/juniors/uR/j9',JV({pid:null}),false],
+    ['W','w','clubs/mkcc/juniors/uP/j1',JV({phone:'07700 900999'}),true],['BA','w','clubs/mkcc/juniors/uP/j1',JV(),false],
+    ['P','w','clubs/mkcc/juniors/uP/j1',JV({rel:'uncle'}),false],['P','w','clubs/mkcc/juniors/uP/j1',JV({dob:'1 June 2014'}),false],['P','w','clubs/mkcc/juniors/uP/j1',JV({c:{name:'yes',stream:false,photo:false}}),false],['P','w','clubs/mkcc/juniors/uP/j1',JV({first:''}),false],
+    ['P','w','clubs/mkcc/juniors/uP/j1',JV({pid:'pc-pla123'}),false],['C','w','clubs/mkcc/juniors/uC/j9',JV(),false],['P','w','clubs/mkcc/juniors/uP/j1',JV({phone:'call me'}),false],
+    ['P','r','clubs/mkcc/jflags',null,true],['T','r','clubs/mkcc/jflags',null,true],['N','r','clubs/mkcc/jflags',null,false],['anon','r','clubs/mkcc/jflags',null,false],['BA','r','clubs/mkcc/jflags',null,false],
+    ['P','w','clubs/mkcc/jflags/j1',JF(),true],['P','w','clubs/mkcc/jflags/j1',JF({mid:'m1'}),false],['P','w','clubs/mkcc/jflags/j1',null,true],['P','w','clubs/mkcc/jflags/j7',JF(),false],
+    ['C','w','clubs/mkcc/jflags/j1',JF({g:'uC'}),false],['C','w','clubs/mkcc/jflags/j1',JF({mid:'m1'}),false],['W','w','clubs/mkcc/jflags/j1',JF({mid:'m1'}),true],['A','w','clubs/mkcc/jflags/j1',JF({mid:'m1'}),true],
+    ['P','w','clubs/mkcc/jflags/j1',JF({name:'yes'}),false],['BA','w','clubs/mkcc/jflags/j1',JF({mid:'m1'}),false],
+    // an Admin whose role lacks Juniors (roles saved before 1.32.1-ah11) can't hand it out; the Master or club owner can
+    ['A','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},false],['M','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},true],['W','w','clubs/mkcc/roles/rnew2',{name:'S',p:P({juniors:true})},false],
+  ];
+  for(const x of X3)X.push(x);
+  // guardian can change consents once the squad link is set, but can't move the link
+  var bad4=0;const db4=JSON.parse(JSON.stringify(db));db4.clubs.mkcc.jflags.j1.mid='m1';
+  for(const [w,p,v,exp] of [['P','clubs/mkcc/jflags/j1',JF({mid:'m1',stream:true}),true],['P','clubs/mkcc/jflags/j1',JF({mid:'m2'}),false],['P','clubs/mkcc/jflags/j1',JF(),false]]){
+    const got=canWrite(db4,A[w],p,v);if(got!==exp){bad4++;console.log('FAIL',w,'w',p,JSON.stringify(v),'expected',exp,'got',got)}}
   const db3=JSON.parse(JSON.stringify(db));db3.clubIndex.newcc={name:'New CC',status:'pending',by:'uY'};
   const Y3=[['Y','w','clubs/newcc/roles',{player:{name:'P',p:P({})}},true],['Y','w','clubs/newcc/users/uY',{email:'y@x',r:'admin',owner:true},true],['BA','w','clubs/newcc/users/uBA',{email:'ba@x',r:'admin'},false],['Y','w','clubs/newcc/club/main',{name:'New CC'},true],['Y','w','clubs/bcc/roles',{x:{name:'X',p:P({})}},false]];
-  let bad=0;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  let bad=bad4;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+1,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }

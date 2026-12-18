@@ -15,7 +15,7 @@ ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
-PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear']
+PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
 NRD=NR("data.child('r')");NRN=NR("newData.child('r')")
@@ -33,6 +33,21 @@ PROF_V=("!newData.exists() || ("
   f" && {STR('first',40)} && {STR('last',40)} && {OPT('dob','/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/')} && {OPT('gender','/^(m|f|o|x)$/')}"
   f" && {OPT('post','/^[A-Z0-9 ]{2,9}$/')} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')}"
   f" && (!newData.child('hid').exists() || newData.child('hid').isBoolean()) && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')} && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().beginsWith('data:image/'))) && {STR('photo',300000)})")
+# Juniors (1.32.1-ah11): under-18s are added by a parent or guardian (no junior logins). Details: that guardian + Juniors/Users permission only.
+# Only the fields below may be stored (no photo, postcode, email or medical details). Profile id must be reserved to the guardian and never changes.
+JR_V=("!newData.exists() || ("
+  "newData.child('first').isString() && newData.child('first').val().length >= 1 && newData.child('first').val().length <= 40"
+  " && newData.child('last').isString() && newData.child('last').val().length >= 1 && newData.child('last').val().length <= 40"
+  " && newData.child('dob').isString() && newData.child('dob').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+  f" && {OPT('gender','/^(m|f|o|x)$/')} && newData.child('rel').isString() && newData.child('rel').val().matches(/^(parent|guardian|carer)$/)"
+  f" && {STR('gname',80)} && {OPT('phone','/^[0-9+ ]{6,20}$/')} && {STR('cby',120)}"
+  " && newData.child('c').child('name').isBoolean() && newData.child('c').child('stream').isBoolean() && newData.child('c').child('photo').isBoolean()"
+  " && (!newData.child('pid').exists() || root.child('pids').child(newData.child('pid').val()).child('u').val() === $g)"
+  " && (!data.child('pid').exists() || newData.child('pid').val() === data.child('pid').val()))")
+JR_KEYS=['first','last','dob','gender','rel','gname','phone','c','cat','cby','pid','at','upd','by']
+JR_NODE={k:{".validate":True} for k in JR_KEYS};JR_NODE['$other']={".validate":False}
+JF_V=("!newData.exists() || (newData.child('g').isString() && (!newData.child('mid').exists() || newData.child('mid').isString())"
+  " && newData.child('name').isBoolean() && newData.child('stream').isBoolean() && newData.child('photo').isBoolean())")
 club={
  "live":{".read":True,".write":A('score','stream')},
  "matches":{".read":True,".indexOn":["created"],".write":A('clear'),
@@ -59,6 +74,13 @@ club={
    "$uid":{".read":"auth != null && auth.uid === $uid",
      ".write":f"(auth != null && auth.uid === $uid && {NOTSUSP} && ({APPROVED})) || ({A('users')})",
      ".validate":PROF_V}},
+ "juniors":{".read":A('users','juniors'),
+   "$g":{".read":"auth != null && auth.uid === $g",
+     "$jid":dict({".write":f"(auth != null && auth.uid === $g && {NOTSUSP} && ({APPROVED})) || ({A('users','juniors')})",".validate":JR_V},**JR_NODE)}},
+ # consent flags + squad link only (no names): approved users read them for the scorer's warnings; the guardian can't change the squad link
+ "jflags":{".read":APP,
+   "$jid":{".write":f"(auth != null && {NOTSUSP} && ({APPROVED}) && ((!newData.exists() && data.child('g').val() === auth.uid) || (newData.child('g').val() === auth.uid && (!data.exists() || data.child('g').val() === auth.uid) && newData.child('mid').val() === data.child('mid').val() && {CL()}.child('juniors').child(auth.uid).child($jid).exists()))) || ({A('users','juniors')})",
+     ".validate":JF_V}},
  "users":{".read":A('users'),
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
