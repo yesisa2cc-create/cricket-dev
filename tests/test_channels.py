@@ -11,7 +11,12 @@ async def main():
     ctx=await b.new_context(viewport={'width':420,'height':900});pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:print('CONSOLE',m.text) if 'DBG' in m.text else None)
     await pg.goto(U+'#home');await pg.wait_for_timeout(600)
     print('footer',await pg.evaluate("[...document.querySelectorAll('p')].map(x=>x.innerText).find(t=>t.includes('Version'))"))
-    # channel 1 match (default)
+    # a new phone starts on Channel 2 (1.32.1-ai11)
+    await pg.goto(U+'#new');await pg.wait_for_timeout(400)
+    print('new phone defaults to Channel 2',await pg.evaluate("(document.querySelector('#lch option:checked')||{}).value")=='2')
+    # the rest of this test picks Channel 1 first, then Channel 2
+    await pg.evaluate("localStorage.setItem('pcs_ch','1')");await pg.reload();await pg.wait_for_timeout(600)
+    # channel 1 match
     await pg.goto(U+'#new');await pg.wait_for_timeout(400)
     print('ch select',await pg.evaluate("[...document.querySelectorAll('#lch option')].map(o=>o.textContent+(o.selected?'*':''))"))
     await pg.fill('#aname','MKCC 1st XI');await pg.fill('#apl','A1\nA2\nA3');await pg.fill('#bname','Opp One');await pg.fill('#bpl','B1\nB2\nB3')

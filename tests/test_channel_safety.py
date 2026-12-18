@@ -22,7 +22,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();localStorage.setItem('mockdb',%s);localStorage.setItem('pcs_ch','2')"%json.dumps(json.dumps(base)))
     await pg.goto(U+'#nets');await pg.reload();await pg.wait_for_timeout(1200)
     t=await pg.evaluate("document.body.innerText")
-    print('banner ch2:', 'STREAMS TO' in t and 'CHANNEL 2' in t.upper(), '| ch2 warning:', 'This phone is on Channel 2' in t)
+    print('banner ch2:', 'STREAMS TO' in t and 'CHANNEL 2' in t.upper(), '| no warning on the default channel (2):', 'This phone is on Channel' not in t)
     print('status:', [l for l in t.split('\n') if l.startswith('Channel')][:2])
     await pg.screenshot(path=str(D)+'/nets_ch2.png',full_page=True)
     await pg.select_option('#nt_ch','1');await pg.wait_for_timeout(1500)
