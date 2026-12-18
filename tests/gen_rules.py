@@ -1,5 +1,5 @@
 import json,sys
-# Usage: python3 gen_rules.py <master email> <out file> <version, e.g. 1.32.1-ah7>
+# Usage: python3 gen_rules.py <master email> <out file> <version, e.g. 1.32.1-ah9>
 # Multi-club (1.32.1-ah7): every club's data lives under clubs/$club and every check reads that club's own users and roles.
 MAIL=sys.argv[1]; out=sys.argv[2]; VER=sys.argv[3] if len(sys.argv)>3 else 'UNSET'
 E=f"auth.token.email == '{MAIL}'"
@@ -24,6 +24,15 @@ CLUBID="$club.matches(/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/)"
 def USERS_IN(snap): # signed-in person may manage users in the club named by snap's 'c'
     c=f"{snap}.child('c').val()"
     return f"({c} !== null && root.child('clubIndex').child({c}).child('status').val() !== 'suspended' && ({has('users',c)}))"
+# Player profiles (1.32.1-ah9): the player and the club's user managers only; fixed choices; profile id must belong to this login
+def OPT(k,re): return f"(!newData.child('{k}').exists() || (newData.child('{k}').isString() && newData.child('{k}').val().matches({re})))"
+def STR(k,n): return f"(!newData.child('{k}').exists() || (newData.child('{k}').isString() && newData.child('{k}').val().length <= {n}))"
+PROF_V=("!newData.exists() || ("
+  "(!newData.child('pid').exists() || root.child('pids').child(newData.child('pid').val()).child('u').val() === $uid)"
+  " && (!data.child('pid').exists() || newData.child('pid').val() === data.child('pid').val())"
+  f" && {STR('first',40)} && {STR('last',40)} && {OPT('dob','/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/')} && {OPT('gender','/^(m|f|o|x)$/')}"
+  f" && {OPT('post','/^[A-Z0-9 ]{2,9}$/')} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')}"
+  f" && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')} && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().beginsWith('data:image/'))) && {STR('photo',300000)})")
 club={
  "live":{".read":True,".write":A('score','stream')},
  "matches":{".read":True,".indexOn":["created"],".write":A('clear'),
@@ -46,6 +55,10 @@ club={
  "roles":{".read":APP,
    ".write":f"auth != null && {OWN} && !data.exists()",
    "$role":{".write":f"auth != null && {NOTSUSP} && (({OWN}) || (({has('users')}) && $role !== 'admin' && data.child('p').child('users').val() !== true && newData.child('p').child('users').val() !== true && {role_esc}))"}},
+ "profiles":{".read":A('users'),
+   "$uid":{".read":"auth != null && auth.uid === $uid",
+     ".write":f"(auth != null && auth.uid === $uid && {NOTSUSP} && ({APPROVED})) || ({A('users')})",
+     ".validate":PROF_V}},
  "users":{".read":A('users'),
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
@@ -69,6 +82,9 @@ rules={"rules":{
  "codes":{"$code":{".read":True,
    ".write":f"auth != null && (!data.exists() || {USERS_IN('data')}) && (!newData.exists() || {USERS_IN('newData')})",
    ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
+ "pids":{"$pid":{".read":"auth != null",
+   ".write":"auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
+   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber())"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
  "clubs":{"$club":club}

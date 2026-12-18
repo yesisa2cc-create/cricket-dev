@@ -6,7 +6,7 @@ const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*
 class Snap{constructor(v){this.v=v===undefined?null:v}
   child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
   val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}}
-String.prototype.matches=function(re){return re.test(this)};
+String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
 function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:null;if(v===undefined)return null}return v===undefined?null:v}
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
 function ev(expr,ctx){
@@ -46,6 +46,7 @@ if(require.main===module){
   const bcc={roles:JSON.parse(JSON.stringify(mk.roles)),users:{uBA:{email:'ba@x',r:'admin',owner:true},uBP:{email:'bp@x',r:'player',mid:'b1'}},matches:{bm:{a:1}},fines:{bf:{amt:5}},settings:{join:{code:'BCCCODE99'}},avail:{fx:{b1:{v:'yes'}}},club:{main:{name:'B'}}};
   const db={settings:{master:true},clubIndex:{mkcc:{name:'Milton Keynes CC',status:'active',by:'uOwner'},bcc:{name:'Bletchley CC',status:'active',by:'uBA'},pend:{name:'Pending CC',status:'pending',by:'uQ'},susp:{name:'Gone CC',status:'suspended',by:'uS'}},
     codes:{MKCCAB12:{c:'mkcc'},BCCCODE99:{c:'bcc'}},members:{uA:{c:'mkcc'},uBA:{c:'bcc'}},
+    pids:{'pc-pla123':{u:'uP',at:1},'pc-pat456':{u:'uP',at:1}},
     clubs:{mkcc:mk,bcc,pend:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uQ:{email:'q@x',r:'admin',owner:true}},settings:{join:{code:'PENDCODE1'}}},susp:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uS:{email:'s@x',r:'admin',owner:true}}}}};
   const A={BA:{uid:'uBA',token:{email:'ba@x'}},BP:{uid:'uBP',token:{email:'bp@x'}},Q:{uid:'uQ',token:{email:'q@x'}},S:{uid:'uS',token:{email:'s@x'}},Y:{uid:'uY',token:{email:'y@x'}},M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
   const T=[ // [who, op, path, value, expected]
@@ -93,6 +94,21 @@ if(require.main===module){
     // pending club owner can set the club up; suspended club is frozen
     ['Q','w','clubs/pend/matches/z',{a:1},true],['S','w','clubs/susp/matches/z',{a:1},false],['S','r','clubs/susp/users',null,false],
   ];
+  // Player profiles (1.32.1-ah9): personal details seen by the player and the club's user managers only
+  db.clubs.mkcc.profiles={uP:{first:'Pat',pid:'pc-pla123',dob:'1990-05-01',post:'MK9 3EP'}};
+  const PR=(o)=>Object.assign({first:'Pat',last:'Lee',pid:'pc-pla123',dob:'1990-05-01',gender:'m',post:'MK9 3EP',prole:'ar',bat:'rhb',bowl:'raf',at:1},o);
+  const X2=[
+    ['P','r','clubs/mkcc/profiles/uP',null,true],['P','r','clubs/mkcc/profiles/uC',null,false],['P','r','clubs/mkcc/profiles',null,false],['A','r','clubs/mkcc/profiles',null,true],['A','r','clubs/mkcc/profiles/uP',null,true],
+    ['C','r','clubs/mkcc/profiles',null,false],['C','r','clubs/mkcc/profiles/uP',null,false],['anon','r','clubs/mkcc/profiles/uP',null,false],['BA','r','clubs/mkcc/profiles/uP',null,false],['M','r','clubs/mkcc/profiles',null,true],
+    ['P','w','clubs/mkcc/profiles/uP',PR(),true],['P','w','clubs/mkcc/profiles/uP',PR({photo:'data:image/webp;base64,AAA'}),true],['P','w','clubs/mkcc/profiles/uC',PR({pid:null}),false],
+    ['A','w','clubs/mkcc/profiles/uP',PR({first:'Patrick'}),true],['C','w','clubs/mkcc/profiles/uP',PR(),false],['BA','w','clubs/mkcc/profiles/uP',PR(),false],
+    ['P','w','clubs/mkcc/profiles/uP',PR({pid:'pc-pat456'}),false],['P','w','clubs/mkcc/profiles/uP',PR({pid:null}),false],['A','w','clubs/mkcc/profiles/uC',PR(),false],
+    ['P','w','clubs/mkcc/profiles/uP',PR({gender:'z'}),false],['P','w','clubs/mkcc/profiles/uP',PR({bowl:'fast'}),false],['P','w','clubs/mkcc/profiles/uP',PR({prole:'captain'}),false],['P','w','clubs/mkcc/profiles/uP',PR({photo:'https://x/y.jpg'}),false],['P','w','clubs/mkcc/profiles/uP',PR({dob:'1 May 1990'}),false],['P','w','clubs/mkcc/profiles/uP',PR({first:'x'.repeat(41)}),false],
+    ['N','w','clubs/mkcc/profiles/uN',{first:'Nia',at:1},false],['R','w','clubs/mkcc/profiles/uR',{first:'Rob',at:1},false],['T','w','clubs/mkcc/profiles/uT',{first:'Tom',at:1},true],
+    ['Y','w','pids/pc-yyy111',{u:'uY',at:1},true],['Y','w','pids/pc-pla123',{u:'uY',at:1},false],['Y','w','pids/pc-zzz111',{u:'uX',at:1},false],['Y','w','pids/PC-YYY111',{u:'uY',at:1},false],['Y','w','pids/pc-yy1111',{u:'uY',at:1},false],
+    ['anon','r','pids/pc-pla123',null,false],['Y','r','pids/pc-pla123',null,true],['Y','r','pids',null,false],['P','w','pids/pc-pla123',null,true],['Y','w','pids/pc-pla123',null,false],
+  ];
+  for(const x of X2)X.push(x);
   const db3=JSON.parse(JSON.stringify(db));db3.clubIndex.newcc={name:'New CC',status:'pending',by:'uY'};
   const Y3=[['Y','w','clubs/newcc/roles',{player:{name:'P',p:P({})}},true],['Y','w','clubs/newcc/users/uY',{email:'y@x',r:'admin',owner:true},true],['BA','w','clubs/newcc/users/uBA',{email:'ba@x',r:'admin'},false],['Y','w','clubs/newcc/club/main',{name:'New CC'},true],['Y','w','clubs/bcc/roles',{x:{name:'X',p:P({})}},false]];
   let bad=0;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}

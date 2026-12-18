@@ -49,7 +49,7 @@ config.js               Firebase web config + APP_ENV  (DON'T EDIT)
 live/index.html         short link → ?watch=1          (DON'T EDIT)
 icon-*-{blue,green,red,yellow}.png  home-screen icons (chosen in code by Live/Dev and scorer/?watch=1)
 intro-logo.webp         pre-match intro animation (app also accepts intro-logo.webp.mp4)
-database.rules.json     current complete Firebase rules (template: master email shown as your.email@example.com in 5 places)
+database.rules.json     current complete Firebase rules (template: master email shown as your.email@example.com; replace every one)
 CLAUDE.md               this file
 docs/DEVELOPER-GUIDE.md setup, architecture, data model, release steps
 docs/CHANGELOG.md       every version, v1.0 to now (technical)
@@ -91,7 +91,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 
 ### Patterns to follow
 
-- **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
+- **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>`, `#profile`, `#profile-<uid>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
 - **Adding a page:** write `rMyPage()`, add `mypage:rMyPage` to the lookup object at the end of `render()`, and link to `#mypage`. If only master may see it, add it to `MASTER_VIEWS`.
 - **Buttons:** use `data-a="action"` (plus `data-v` for a value), then add a `case 'action':` in the click handler in the events section. Don't attach listeners to individual elements; everything is re-rendered.
 - **Scoring:** never edit scores directly. Push an event with `push(ev)`; `compute(match)` replays `match.ev` into state `S` (innings, batters, bowlers, `S.feed`). Corrections are `fix` events. This keeps undo and history safe.
@@ -109,6 +109,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 | `clubIndex/<clubId>` | `{name, short, by (owner uid), email, at, status:'pending'|'active'|'suspended'}` | public | create own pending club (one per account); club users-perm holders edit name; only the Master changes `status` |
 | `codes/<CODE>` | `{c: clubId}`: finds the club for a sign-up code | one code at a time (no listing) | users-perm holders of that club only |
 | `members/<uid>` | `{c: clubId}`: which club a login belongs to | own | self, only to a club where they already have a `users/<uid>` record |
+| `pids/<pid>` | `{u: uid, at}`: reserves a player's profile id `pc-abc123` across all clubs (since 1.32.1-ah9) | signed-in, one id at a time (no listing) | create for yourself if free; delete your own |
 | `settings/master` | Master check | Master | Master |
 
 The club owner (`clubIndex.by`) can manage Admins in their club like the Master can. A suspended club is read-only. Players join by code only while the club is `active`. Links for other clubs carry `?club=<id>` (no parameter = `mkcc`).
@@ -128,6 +129,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `roles/<id>` | `{name, o (order), p:{perm:true}}` | approved users | Master; users-perm holders (not `admin`, not roles with `users`, only perms they have) |
 | `locks/<matchId>` | `{uid, name, email, at}`: the one phone allowed to score; stale after 45 min | club users | anyone with `score` (Take over) |
 | `settings/join` | `{code}` club code for self sign-up as Player | users perm | users perm |
+| `profiles/<uid>` | player profile (1.32.1-ah9): `{first, last, dob 'YYYY-MM-DD', gender m/f/o/x, post, prole bat/bowl/ar/wkbat, bat rhb/lhb, bowl none/raf/ram/laf/lam/rob/rlb/lao/law, photo (data URL), pid, at, by}` | the player; users perm | the player (approved); users perm. `pid` must be theirs in `pids/` and never changes |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 

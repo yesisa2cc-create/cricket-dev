@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the contributor's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Aamir's releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When Aamir releases, these entries move under the new plain version.
 
+**v1.32.1-ah9 – 18 Dec (Ahsan, player profile)**
+- New **Profile** page (`#profile`, in the menu and the home footer) for every approved user. Shows their club, role in the app, linked squad name, email and join date.
+- Personal details: first name, last name, date of birth (age shown), gender (Male, Female, Other, Prefer not to say) and UK postcode (checked and tidied, e.g. `MK9 3EP`). First and last name start from the linked squad name. Only the player and the club's admins (people with the Users permission) can see them.
+- Cricket: playing role (Batter, Bowler, All Rounder, Wicketkeeping Batter), batting style (Right / Left Hand Bat) and bowling style (Pace: Right/Left Arm Fast/Medium; Spin: Right Arm Off Break, Right Arm Leg Break, Left Arm Orthodox Spin, Left Arm Wrist Spin; or Doesn't bowl).
+- Profile photo: upload, cropped square to 320 px, kept with the profile. Career-card photos are separate and unchanged.
+- Profile id: the first save gives each player a distinct id, `pc-` + the first 3 letters of their first name + 3 digits (e.g. `pc-ahs026`), unique across every club. It never changes, even if the name does.
+- Users page: each user shows their profile id and a Profile button; admins can view and correct a player's profile (`#profile-<uid>`).
+- New data: `clubs/<club>/profiles/<uid>` and shared `pids/<pid>` `{u, at}`. New Firebase rules for both (complete file in `database.rules.json`); `tests/rulecheck.js` now has 190 checks. Existing paths unchanged.
+- Tests: new `tests/test_profile.py`.
+
 **v1.32.1-ah7 – 18 Dec (Ahsan, clubs)**
 - Pavilion can host many clubs. Each club's data lives under `clubs/<clubId>/` (MKCC is `mkcc`); shared `clubIndex/`, `codes/` and `members/` link logins and codes to clubs. App code is unchanged apart from `mkDb` adding the club prefix.
 - Sign-up: enter your club's code to join it as a Player straight away. No code: a new "Which club are you with?" screen lets you enter a code, ask to join a club (its admin approves), or register a new club.
