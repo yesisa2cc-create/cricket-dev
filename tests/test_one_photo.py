@@ -13,10 +13,11 @@ base={'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'
  'users':{'ua':{'email':'adm@test.com','r':'admin'},'u1':{'email':'me@test.com','r':'player','mid':'m0','at':1734500000000}}}
 # 2x2 red PNG for the photo upload
 PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==')
-import io
-from PIL import Image
-def png(col):
-  b=io.BytesIO();Image.new('RGB',(40,40),col).save(b,'PNG');return b.getvalue()
+import zlib,struct
+def png(col,n=40):  # plain-Python solid-colour PNG (no Pillow on the GitHub runner)
+  raw=b''.join(b'\x00'+bytes(col)*n for _ in range(n))
+  ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+  return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b'')
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
