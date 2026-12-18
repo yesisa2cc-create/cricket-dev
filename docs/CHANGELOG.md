@@ -11,6 +11,9 @@ Every PR gets its own number: the plain version it is built on, plus the contrib
 **v1.32.1-ah4 – 18 Dec (Ahsan, PR 4)**
 - Sign-in screen: **Forgot password?** link sends a Firebase password reset email to the address typed in the Email box.
 
+**v1.32.1-ah2 – 18 Dec (Ahsan, PR 2)**
+- Stumped: the wicketkeeper ticked WK in the Playing XI is filled in automatically (tap Change if someone else kept). A changed keeper is remembered for the rest of the innings; with no WK set the picker shows as before. Edit dismissal → Stumped also pre-selects the keeper. Test: `tests/test_stumped_keeper.py`.
+
 **v1.32.1-ah1 – 18 Dec (Ahsan, PR 1)**
 - Developers' pack: `tests/`, `docs/`, `CLAUDE.md`, `README-PACK.md` added to the repo.
 - `database.rules.json` replaced with the current v1.32 rules (was the v1.27 starter). The file now starts with a `/* ... Version ... */` line; `tests/rulecheck.js` skips it and `tests/gen_rules.py` writes it (third argument is the version).

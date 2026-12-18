@@ -241,6 +241,8 @@ let saving=false,dirty=false;
 const ovs=lb=>{const o=Math.floor(lb/6),b=lb%6;return b?o+'.'+b:String(o)};
 const nmm=(m,t,p)=>(m.teams[t].players[p])||('Player '+(p+1));
 const nm=(t,p)=>nmm(match,t,p);
+// Keeper for a stumping: whoever made the last stumping this innings (keeper changed), else the WK chosen in the Playing XI
+const keeperOf=(m,I)=>{if(!m||!I)return null;const T=m.teams[I.fld]||{},n=(T.players||[]).length,k=I.lastSt??T.wk;return typeof k==='number'&&k>=0&&k<n?k:null};
 const tn=t=>match.teams[t].name;
 const sr=(r,b)=>b?(r*100/b).toFixed(1):'–';
 const rr=(r,lb)=>lb?(r*6/lb).toFixed(2):'0.00';
@@ -303,6 +305,7 @@ function compute(m){
       ob.how=how==='bowled'?'b '+bn:how==='caught'?(ew.f===bp?'c & b '+bn:'c '+fn+' b '+bn):how==='lbw'?'lbw b '+bn:how==='stumped'?'st '+fn+' b '+bn:how==='hit wicket'?'hit wicket b '+bn:how==='run out'?'run out'+(fn?' ('+fn+')':''):how;
       ob.out=how!=='retired hurt';
       if(!OUTNB.includes(how)){bw.w++;bw.sp.w++}
+      if(how==='stumped'&&typeof ew.f==='number'&&ew.f>=0)I.lastSt=ew.f;
       I.disI[op]=i;if(how!=='retired hurt')I.lastOut={p:op,r:ob.r,b:ob.b,how:ob.how};
       if(how!=='retired hurt'){I.w++;I.fow.push({w:I.w,r:I.runs,p:op,ov:ovs(I.lb)})}
       if(I.st===op)I.st=null;else if(I.ns===op)I.ns=null;
@@ -1242,7 +1245,7 @@ function sheetHtml(I){
     const needF=['caught','run out','stumped'].includes(sheet.how),choose=['run out','retired hurt','retired out'].includes(sheet.how);
     return `<div class="card sheet"><h3>Wicket</h3>${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide.</p>':''}<label>How out</label><div class="opts">${H.map(h=>b('wh',h,h[0].toUpperCase()+h.slice(1),sheet.how===h)).join('')}</div>
     ${choose?`<label>Who is out</label><div class="opts">${[I.st,I.ns].filter(p=>p!=null).map(p=>b('wp',p,esc(nm(I.bat,p))+(p===I.st?' (striker)':''),sheet.p===p)).join('')}</div>`:''}
-    ${needF?`<label>${sheet.how==='stumped'?'Wicketkeeper':'Fielder'}</label><div class="opts">${match.teams[I.fld].players.map((_,p)=>b('wf',p,esc(nm(I.fld,p)),sheet.f===p)).join('')}${b('wf',-1,'Unsure / unknown',sheet.f===-1)}</div>`:''}
+    ${needF?(sheet.how==='stumped'&&sheet.fa&&sheet.f!=null&&sheet.f>=0?`<label>Wicketkeeper</label><div class="row" style="align-items:center"><b style="flex:1">${esc(nm(I.fld,sheet.f))} †</b><button data-a="wfchg">Change</button></div>`:`<label>${sheet.how==='stumped'?'Wicketkeeper':'Fielder'}</label><div class="opts">${match.teams[I.fld].players.map((_,p)=>b('wf',p,esc(nm(I.fld,p)),sheet.f===p)).join('')}${b('wf',-1,'Unsure / unknown',sheet.f===-1)}</div>`):''}
     ${sheet.how==='run out'?`<label>Runs completed before the run out</label><div class="opts">${[0,1,2,3].map(v=>b('wr',v,String(v),sheet.r===v)).join('')}</div>`:''}
     ${['run out','stumped'].includes(sheet.how)?`<label>Delivery</label><div class="opts">${I.fh&&sheet.how==='stumped'?'':b('wx','','Legal ball',!sheet.x)}${b('wx','wd','Wide',sheet.x==='wd')}${sheet.how==='run out'?b('wx','nb','No-ball',sheet.x==='nb'):''}</div>`:''}
     <div class="row" style="margin-top:12px"><button class="dang" data-a="wok">Confirm wicket</button><button data-a="cancel">Cancel</button></div></div>`;
@@ -3098,9 +3101,10 @@ document.addEventListener('click',async e=>{
     case 'nbfh':sheet.fh=v==='1';render();break;
     case 'xr':{const n=+v,x=sheet.t;push(x==='nb'?{k:'ball',x,r:n,fh:!!sheet.fh,t:now}:{k:'ball',x,xr:n,t:now});break}
     case 'wk':sheet={t:'w',how:I.fh?'run out':'bowled',p:I.st,f:null,r:0,x:''};render();break;
-    case 'wh':sheet.how=v;if(!['run out','retired hurt','retired out'].includes(v))sheet.p=I.st;if(v!=='run out'){sheet.r=0;if(v!=='stumped')sheet.x=''}if(v==='stumped'&&I.fh)sheet.x='wd';render();break;
+    case 'wh':if(sheet.fa){sheet.f=null;sheet.fa=false}if(v==='stumped'&&sheet.f==null){const kp=keeperOf(match,I);if(kp!=null){sheet.f=kp;sheet.fa=true}}sheet.how=v;if(!['run out','retired hurt','retired out'].includes(v))sheet.p=I.st;if(v!=='run out'){sheet.r=0;if(v!=='stumped')sheet.x=''}if(v==='stumped'&&I.fh)sheet.x='wd';render();break;
     case 'wp':sheet.p=+v;render();break;
-    case 'wf':sheet.f=+v;render();break;
+    case 'wf':sheet.f=+v;sheet.fa=false;render();break;
+    case 'wfchg':sheet.fa=false;render();break;
     case 'wr':sheet.r=+v;render();break;
     case 'wx':sheet.x=v;render();break;
     case 'wok':{if(I&&I.fh&&sheet.how==='stumped')sheet.x='wd';
@@ -3125,7 +3129,7 @@ document.addEventListener('click',async e=>{
     case 'editdis':{const mid2=el.dataset.m,m2=(match&&match.id===mid2)?match:matches.find(x=>x.id===mid2);if(!m2)break;const e2=m2.ev[+v];if(!e2||!e2.w)break;
       let how=e2.w.how,f=e2.w.f;(m2.ev||[]).forEach(x=>{if(x&&x.k==='fix'&&x.i===+v){if(x.how)how=x.how;if(x.f!==undefined)f=x.f}});
       sheet={t:'ed',m:mid2,i:+v,k:+el.dataset.k,how,f:f??null};render();window.scrollTo(0,0);break}
-    case 'edhow':sheet.how=v;render();break;
+    case 'edhow':sheet.how=v;if(v==='stumped'&&sheet.f==null){const m3=(match&&match.id===sheet.m)?match:matches.find(x=>x.id===sheet.m);const kp=m3?keeperOf(m3,compute(m3).inn[sheet.k]):null;if(kp!=null)sheet.f=kp}render();break;
     case 'edf':sheet.f=+v;render();break;
     case 'edsave':{if(['caught','stumped'].includes(sheet.how)&&sheet.f==null){toast('Choose the fielder, or Unsure');break}
       const ev={k:'fix',i:sheet.i,how:sheet.how,f:['caught','run out','stumped'].includes(sheet.how)?(sheet.f??-1):null,t:now};const mid3=sheet.m;
