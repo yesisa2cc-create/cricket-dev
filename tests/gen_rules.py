@@ -15,7 +15,7 @@ ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
-PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors']
+PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
 NRD=NR("data.child('r')");NRN=NR("newData.child('r')")
@@ -57,6 +57,13 @@ HEX="/^#[0-9a-fA-F]{6}$/"
 CPUB_V=("!newData.exists() || ("
   f"{STR('bio',300)} && {OPT('c1',HEX)} && {OPT('c2',HEX)} && {STR('email',120)} && {STR('county',80)} && {STR('crest',200000)}"
   " && (!newData.child('crest').exists() || newData.child('crest').val().beginsWith('data:image/')))")
+# tournaments (1.32.1-ah12)
+TOUR_HOST=f"({A('fixtures')}) || (auth != null && {OWN})"
+TOUR_CO=f"({TOUR_HOST}) || (auth != null && {NOTSUSP} && {CL()}.child('tournaments').child($tour).child('admins').child(auth.uid).exists())"
+TROOT=f"{CL()}.child('tournaments').child($tour)"
+TQ_CO=f"({TOUR_HOST}) || (auth != null && {TROOT}.child('admins').child(auth.uid).exists())"
+TIMG="!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000)"
+IMG_OK="true"
 club={
  "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V},"priv":{".read":CPRD,".write":CPRW}},
  "live":{".read":True,".write":A('score','stream')},
@@ -73,17 +80,42 @@ club={
  "sponsors":{".read":True,".write":A('media')},
  "logos":{".read":True,".write":A('media')},
  "fixtures":{".read":True,".write":A('fixtures'),"$fixture":{"matchId":{".write":A('score')}}},
- # tournaments (1.32.1-ah12): fixtures permission sets them up; a scorer may only link the match they start to a fixture
- "tournaments":{".read":True,".write":A('fixtures'),
+ # tournaments (1.32.1-ah12): the host club keeps them (fixtures permission or the club owner can always step in);
+ # tournament co-admins (admins/<uid>, any signed-in login) run that tournament only, but can't change the co-admin list or creator;
+ # a scorer may only link the match they start to a fixture
+ "tournaments":{".read":True,".write":TOUR_HOST,
    "$tour":{".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60)",
-     "fx":{"$fx":{"matchId":{".write":A('score'),".validate":"newData.isString() && newData.val().length <= 40"}}}}},
- "settings":{"join":{".read":A('users'),".write":A('users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
+     "admins":{".write":TOUR_HOST},"by":{".write":TOUR_HOST},"uid":{".write":TOUR_HOST},"host":{".write":TOUR_HOST},
+     "$k":{".write":TOUR_CO,".validate":IMG_OK},
+     "logo":{".write":TOUR_CO,".validate":TIMG},"banner":{".write":TOUR_CO,".validate":TIMG},
+     "fx":{".write":TOUR_CO,"$fx":{"matchId":{".write":A('score'),".validate":"newData.isString() && newData.val().length <= 40"}}}}},
+ # requests to enter a team (join link): the person sees and withdraws their own; tournament admins see and decide all of them
+ "treq":{".read":TOUR_HOST,
+   "$tour":{".read":TQ_CO,".write":TQ_CO,
+     "$uid":{".read":"auth != null && auth.uid === $uid",
+       "$rid":{".write":"auth != null && auth.uid === $uid && ("
+           f"(newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'withdrawn' || data.child('status').val() === 'declined') && newData.child('code').val() === {TROOT}.child('join').val() && {TROOT}.child('joinOff').val() !== true)"
+           " || (data.child('status').val() === 'pending' && newData.child('status').val() === 'withdrawn' && newData.child('team').val() === data.child('team').val()))",
+         ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
+ "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},
  "avail":{".read":APP,".write":A('availAll'),
    "$fixture":{"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
  "fines":{".read":A('finesSee','finesEdit'),".write":A('finesEdit')},
+ # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
+ "memb":{".read":A('members','users'),".write":A('members','users'),
+   "$season":{
+     "$member":{".read":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
+       ".validate":"!newData.exists() || ($season.matches(/^20[0-9][0-9]$/) && newData.child('at').isNumber() && newData.child('by').isString()"
+         " && (!newData.child('type').exists() || (newData.child('type').isString() && newData.child('type').val().length <= 24))"
+         " && (!newData.child('due').exists() || (newData.child('due').isNumber() && newData.child('due').val() >= 0 && newData.child('due').val() <= 10000))"
+         " && (!newData.child('paid').exists() || (newData.child('paid').isNumber() && newData.child('paid').val() >= 0 && newData.child('paid').val() <= 10000))"
+         " && (!newData.child('ex').exists() || newData.child('ex').isBoolean())"
+         " && (!newData.child('method').exists() || (newData.child('method').isString() && newData.child('method').val().matches(/^(bank|cash|card|other)$/)))"
+         " && (!newData.child('date').exists() || (newData.child('date').isString() && newData.child('date').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)))"
+         " && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 200)))"}}},
  "roles":{".read":APP,
    ".write":f"auth != null && {OWN} && !data.exists()",
    "$role":{".write":f"auth != null && {NOTSUSP} && (({OWN}) || (({has('users')}) && $role !== 'admin' && data.child('p').child('users').val() !== true && newData.child('p').child('users').val() !== true && {role_esc}))"}},
