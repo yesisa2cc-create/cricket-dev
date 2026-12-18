@@ -33,7 +33,17 @@ PROF_V=("!newData.exists() || ("
   f" && {STR('first',40)} && {STR('last',40)} && {OPT('dob','/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/')} && {OPT('gender','/^(m|f|o|x)$/')}"
   f" && {OPT('post','/^[A-Z0-9 ]{2,9}$/')} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')}"
   f" && (!newData.child('hid').exists() || newData.child('hid').isBoolean()) && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')} && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().beginsWith('data:image/'))) && {STR('photo',300000)})")
+# Club profile (1.32.1-ah10): pub = public club page (club owner, settings or users permission);
+# priv = secretary and officials' contact details: club owner and user managers (admins) only.
+CPED=f"({A('settings','users')}) || (auth != null && {OWN} && {NOTSUSP})"
+CPRD=f"({A('users')}) || (auth != null && {OWN})"
+CPRW=f"({A('users')}) || (auth != null && {OWN} && {NOTSUSP})"
+HEX="/^#[0-9a-fA-F]{6}$/"
+CPUB_V=("!newData.exists() || ("
+  f"{STR('bio',300)} && {OPT('c1',HEX)} && {OPT('c2',HEX)} && {STR('email',120)} && {STR('county',80)} && {STR('crest',200000)}"
+  " && (!newData.child('crest').exists() || newData.child('crest').val().beginsWith('data:image/')))")
 club={
+ "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V},"priv":{".read":CPRD,".write":CPRW}},
  "live":{".read":True,".write":A('score','stream')},
  "matches":{".read":True,".indexOn":["created"],".write":A('clear'),
    "$match":{".write":f"({A('score')}) && (!{CL()}.child('locks').child($match).exists() || {CL()}.child('locks').child($match).child('uid').val() === auth.uid || {CL()}.child('locks').child($match).child('at').val() < now - 2700000)"}},
@@ -79,9 +89,17 @@ rules={"rules":{
  "clubIndex":{".read":True,
    "$club":{".write":"auth != null && ("
        f"(!data.exists() && {CLUBID} && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
-       f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && ({has('users')}))"
+       f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && (({OWN}) || ({has('users')})))"
      ")",
-     ".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60 && newData.child('status').val().matches(/^(pending|active|suspended)$/) && newData.child('by').isString())"}},
+     # club ID (1.32.1-ah10): must be reserved for this club in cids/ and never changes
+     ".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60 && newData.child('status').val().matches(/^(pending|active|suspended)$/) && newData.child('by').isString()"
+       " && (!newData.child('short').exists() || (newData.child('short').isString() && newData.child('short').val().length <= 8))"
+       " && (!newData.child('cid').exists() || root.child('cids').child(newData.child('cid').val()).child('c').val() === $club)"
+       " && (!data.child('cid').exists() || newData.child('cid').val() === data.child('cid').val()))"}},
+ # club IDs cl-abc123 (1.32.1-ah10): unique across all clubs; the club owner or its user managers reserve one; never removed
+ "cids":{"$cid":{".read":"auth != null",
+   ".write":"auth != null && !data.exists() && newData.child('c').isString() && (root.child('clubIndex').child(newData.child('c').val()).child('by').val() === auth.uid || "+USERS_IN('newData')+")",
+   ".validate":"$cid.matches(/^cl-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber()"}},
  "codes":{"$code":{".read":True,
    ".write":f"auth != null && (!data.exists() || {USERS_IN('data')}) && (!newData.exists() || {USERS_IN('newData')})",
    ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
