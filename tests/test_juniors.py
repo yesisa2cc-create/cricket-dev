@@ -83,6 +83,13 @@ async def main():
     await pg.click('[data-a=jredit][data-v="%s"]'%jid);await pg.wait_for_timeout(200);await pg.click('[data-a=jrdel]');await pg.wait_for_timeout(200)
     print('asks again',await pg.inner_text('[data-a=jrdel]'));await pg.click('[data-a=jrdel]');await pg.wait_for_timeout(600)
     d=await dbv();print('deleted',not d.get('juniors',{}).get('u1',{}).get(jid),not d.get('jflags',{}).get(jid),not d.get('pids',{}).get(j.get('pid')))
+    # 7. privacy notice: linked from sign-in, sign-up, Home and My juniors; covers juniors, rights and the ICO
+    await pg.goto(U+'#privacy');await pg.wait_for_timeout(400);t=await body()
+    print('privacy page',all(x in t for x in ['Privacy notice','Players under 18','off until the parent or guardian','Your rights','ico.org.uk','For young players','Google Firebase']))
+    await pg.screenshot(path='privacy.png',full_page=True)
+    await pg.goto(U+'#home');await pg.wait_for_timeout(300);print('home links privacy',await pg.evaluate("!!document.querySelector('a[href=\"#privacy\"]')"))
+    await pg.goto(U+'#myjuniors');await pg.wait_for_timeout(300);print('my juniors links privacy',await pg.evaluate("!!document.querySelector('a[href=\"#privacy\"]')"))
+    await pg.evaluate("rLogin()");print('sign-in links privacy',await pg.evaluate("document.querySelectorAll('a[href=\"#privacy\"]').length"))
     print('errors',errs)
     await b.close()
 asyncio.run(main())
