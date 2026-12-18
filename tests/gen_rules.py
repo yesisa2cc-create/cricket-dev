@@ -40,7 +40,10 @@ club={
  "locks":{".read":APP,"$match":{".write":A('score'),".validate":"!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('at').isNumber())"}},
  "nets":{".read":True,".write":A('score')},
  "league":{".read":True,".write":APP},
- "cards":{".read":True,".write":A('squad'),"$member":{"m":{".write":A('score','stream','squad')}}},
+ "cards":{".read":True,".write":A('squad'),"$member":{"m":{".write":A('score','stream','squad')},
+   # one photo (1.32.1-ai7): a player may set or remove the career-card photo of their own linked squad name, from their profile
+   "photo":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
+     ".validate":"!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000)"}}},
  "sounds":{".read":True,".write":A('media')},
  "sponsors":{".read":True,".write":A('media')},
  "logos":{".read":True,".write":A('media')},
