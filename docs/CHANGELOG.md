@@ -14,6 +14,10 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New permission **Membership** (`members`) for a treasurer's role. Admins (Users permission) manage membership too, so admin roles saved before this version work without changes. Captains and players don't see it.
 - **Rules change:** new `memb/<season>/<memberId>` (Membership or Users permission; the linked player reads their own record; fields checked) and `settings/memb` (fees; approved users read, Membership or Users permission write). `members` added to `PK` in `tests/gen_rules.py`, so only people who have it can hand it out. `tests/rulecheck.js`: 35 new checks (334 in all).
 - New test `tests/test_membership.py`. `CLAUDE.md` data model updated.
+**v1.32.1-ai8 – 18 Dec (Aamir, fines buttons at the end of a match)**
+- Once a match has a result, a **💷 Add fines** button (for people with fines access) shows on the scoring screen's result box, on the scorecard and on the past match's page (All matches → match). It opens that match's fines with the playing XI, and shows how many fines and the total once some are added. Not shown on the supporters' page. New `finesBtn()`.
+- New test `tests/test_fines_buttons.py`.
+- No rules change.
 
 **v1.32.1-ah11 – 18 Dec (Ahsan, junior sign-ups via parents and guardians)**
 - Players under 18 have **no login of their own**. A parent or legal guardian signs up (with the club code as usual) and adds each child on the new **My juniors** page (`#myjuniors`, Home → Juniors, and a link on My profile): first and last name, date of birth, optional gender, the guardian's name, relationship (parent, legal guardian, other carer with parental responsibility) and phone, plus a declaration tick. No photo, postcode, email or medical details are kept for juniors.
