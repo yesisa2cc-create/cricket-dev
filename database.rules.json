@@ -25,8 +25,8 @@
     "pids": {
       "$pid": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
-        ".validate": "!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber())"
+        ".write": "auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ((newData.child('c').val() !== null && root.child('clubIndex').child(newData.child('c').val()).child('status').val() !== 'suspended' && ((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('users').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('users').val() === true))) && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && !newData.exists()))",
+        ".validate": "!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"
       }
     },
     "members": {

@@ -110,7 +110,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 | `clubIndex/<clubId>` | `{name, short, by (owner uid), email, at, status:'pending'|'active'|'suspended'}` | public | create own pending club (one per account); club users-perm holders edit name; only the Master changes `status` |
 | `codes/<CODE>` | `{c: clubId}`: finds the club for a sign-up code | one code at a time (no listing) | users-perm holders of that club only |
 | `members/<uid>` | `{c: clubId}`: which club a login belongs to | own | self, only to a club where they already have a `users/<uid>` record |
-| `pids/<pid>` | `{u: uid, at}`: reserves a player's profile id `pc-abc123` across all clubs (since 1.32.1-ah9) | signed-in, one id at a time (no listing) | create for yourself if free; delete your own |
+| `pids/<pid>` | `{u: uid, c: clubId, at}`: reserves a player's profile id `pc-abc123` across all clubs (since 1.32.1-ah9) | signed-in, one id at a time (no listing) | create if free for yourself, or (users perm) for a login in your club; delete your own |
 | `settings/master` | Master check | Master | Master |
 
 The club owner (`clubIndex.by`) can manage Admins in their club like the Master can. A suspended club is read-only. Players join by code only while the club is `active`. Links for other clubs carry `?club=<id>` (no parameter = `mkcc`).

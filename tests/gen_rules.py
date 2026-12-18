@@ -83,8 +83,9 @@ rules={"rules":{
    ".write":f"auth != null && (!data.exists() || {USERS_IN('data')}) && (!newData.exists() || {USERS_IN('newData')})",
    ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
  "pids":{"$pid":{".read":"auth != null",
-   ".write":"auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
-   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber())"}},
+   # yourself, or (club user managers) a login that has a users record in your club
+   ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && !newData.exists()))",
+   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
  "clubs":{"$club":club}

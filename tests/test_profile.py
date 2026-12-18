@@ -26,8 +26,11 @@ async def main():
     await boot(base)
     txt=await pg.evaluate("document.body.innerText")
     print('nav has Profile',await pg.evaluate("[...document.querySelectorAll('nav a')].some(a=>a.textContent==='Profile')"))
-    print('club card shows club, role, squad name',all(x in txt for x in ['Milton Keynes CC','Player','Ali Khan']))
-    print('no id before saving',"Profile id comes when the first name is saved" in txt,'| name filled from squad name',await pg.input_value('#pf_first'),await pg.input_value('#pf_last'))
+    d=await dbv();P=d.get('profiles',{}).get('u1',{});pid=P.get('pid','')
+    print('existing player gets an id on sign-in',pid,bool(re.fullmatch(r'pc-ali\d{3}',pid)),'| from squad name',P.get('first'),P.get('last'),'| reserved',d.get('pids',{}).get(pid,{}))
+    print('opens on overview',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"),'| header',await pg.inner_text('#pf_pid'))
+    await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
+    txt=await pg.evaluate("document.body.innerText");print('club card shows club, role, squad name',all(x in txt for x in ['Milton Keynes CC','Player','Ali Khan']))
     print('bowling options',await pg.evaluate("[...document.querySelectorAll('#pf_bowl optgroup')].map(g=>g.label+': '+[...g.children].map(o=>o.textContent).join(', '))"))
     # empty first name is refused
     await pg.fill('#pf_first','');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(300)
@@ -38,10 +41,10 @@ async def main():
     await pg.fill('#pf_post','zz');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(300)
     print('bad postcode refused',await pg.inner_text('#pf_msg'))
     await pg.fill('#pf_post','mk93ep');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(600)
-    d=await dbv();P=d['profiles']['u1'];pid=P.get('pid','')
+    d=await dbv();P=d['profiles']['u1']
     print('saved',{k:P.get(k) for k in ['first','last','dob','gender','post','prole','bat','bowl']})
-    print('profile id',pid,'format ok',bool(re.fullmatch(r'pc-ahs\d{3}',pid)),'| reserved for me',d.get('pids',{}).get(pid,{}).get('u')=='u1')
-    print('after first save shows overview',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"))
+    print('id unchanged by saving a new name',P.get('pid')==pid)
+    await pg.click('[data-a=pftab][data-v=ov]');await pg.wait_for_timeout(200)
     print('header shows id and bio',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("[...document.querySelectorAll('.card')][0].innerText.split('\\n').slice(1,4).join(' / ')"))
     print('no squad stats yet',await pg.evaluate("document.body.innerText.includes('No scored matches')||document.body.innerText.includes('0 matches scored')"))
     # hide / show profile id
@@ -62,15 +65,26 @@ async def main():
     d=await dbv();taken={('pc-ben%03d'%i):{'u':'zz','at':1} for i in range(1000) if i!=417};d['pids'].update(taken)
     d['users']['u2']={'email':'ben@test.com','r':'player','mid':'m1'}
     await boot(d,uid='u2',email='ben@test.com')
-    print('new player opens on Edit',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"))
-    print('name filled from squad name',await pg.input_value('#pf_first'),await pg.input_value('#pf_last'))
-    await pg.fill('#pf_first','Ben');await pg.click('[data-a=profsave]');await pg.wait_for_timeout(2500)
+    await pg.wait_for_timeout(2500)
     print('clash avoided',(await dbv())['profiles'].get('u2',{}).get('pid'),'(only pc-ben417 was free)')
     # another player can't open someone else's profile
     await pg.goto(U+'#profile-u1');await pg.wait_for_timeout(400)
     print('player blocked from others',await pg.evaluate("document.body.innerText.includes('Not part of your role')"))
-    # 2. admin sees ids on Users and can open and edit a profile
-    d=await dbv();await boot(d,uid='ua',email='adm@test.com',h='#users')
+    # 2. new sign-up with a club code: names typed at sign-up give the id straight away
+    d=await dbv();d['codes']={'MKCCTEST1234':{'c':'mkcc'}};d.setdefault('settings',{})['join']={'code':'MKCCTEST1234'};d.setdefault('clubIndex',{})['mkcc']={'name':'Milton Keynes CC','status':'active','by':'ua'}
+    await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
+    await pg.evaluate("localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','u9');sessionStorage.setItem('mockemail','zara@test.com');sessionStorage.setItem('pcs_su',JSON.stringify({code:'MKCCTEST1234',em:'zara@test.com',nm:'Zara Patel'}))"%json.dumps(json.dumps(d)))
+    await pg.reload();await pg.wait_for_timeout(2500)
+    d=await dbv();print('signed up as',d['users'].get('u9',{}).get('r'),d['users'].get('u9',{}).get('name'),'| profile',{k:d.get('profiles',{}).get('u9',{}).get(k) for k in ['first','last','pid']})
+    # sign-up form asks for first and last name; first name needed
+    await pg.evaluate("rLogin()");await pg.fill('#le','new@test.com');await pg.fill('#lp','secret99');await pg.evaluate("document.querySelector('details').open=true");await pg.click('[data-a=signup]');await pg.wait_for_timeout(200)
+    print('sign-up form names',await pg.evaluate("!!document.querySelector('#lfn')&&!!document.querySelector('#lln')"),'|',await pg.inner_text('#lmsg'))
+    # 3. admin sees ids on Users and can open and edit a profile
+    d=await dbv();d['users']['u3']={'email':'cal@test.com','r':'player','mid':'m2'};d['users']['u4']={'email':'dee@test.com','r':'captain','name':'Dee Jay'};d['users']['u5']={'email':'pend@test.com','req':True}
+    await boot(d,uid='ua',email='adm@test.com',h='#users')
+    print('button',await pg.evaluate("(document.querySelector('[data-a=pidsall]')||{}).textContent"))
+    await pg.click('[data-a=pidsall]');await pg.wait_for_timeout(1500)
+    d=await dbv();print('admin gave ids',{u:d['profiles'].get(u,{}).get('pid') for u in ['u3','u4','u5']},'| names',d['profiles']['u3'].get('first'),d['profiles']['u4'].get('first'),'| button gone',await pg.evaluate("!document.querySelector('[data-a=pidsall]')"))
     t=await pg.evaluate("document.body.innerText");print('users page shows id',pid in t,'| profile button',await pg.evaluate("[...document.querySelectorAll('a[href^=\"#profile-\"]')].map(a=>a.textContent)"))
     await pg.click('a[href="#profile-u1"]');await pg.wait_for_timeout(500);await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
     print('admin sees details',await pg.input_value('#pf_dob'),await pg.input_value('#pf_post'),await pg.input_value('#pf_bowl'))
