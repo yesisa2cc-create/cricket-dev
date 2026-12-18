@@ -225,6 +225,20 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .pop .w{font-size:13vw;font-weight:800;line-height:.9;padding:1vw 4vw;border-radius:1vw;letter-spacing:.02em;text-shadow:0 .3vw 0 rgba(0,0,0,.25);box-shadow:0 .6vw 2.4vw rgba(0,0,0,.5)}
 .pop .t4{background:var(--g2)}.pop .t6{background:linear-gradient(135deg,#1e6fd9,#0b3b2c)}.pop .tW{background:var(--red)}.pop .tM{background:var(--gold);color:#111}
 .pop .d{margin-top:1vw;font-size:2.6vw;font-weight:700;background:rgba(0,0,0,.75);padding:.5vw 1.6vw;border-radius:.6vw;display:inline-block}
+/* stream overlay (1.32.1-ai12): FOUR / SIX / WICKET is a small badge just above the middle of the score strip, so the batter stays in view */
+#ovw .pop{top:auto;bottom:calc(3.2vw + 5.4vw*var(--k,1));display:flex;align-items:center;gap:calc(.7vw*var(--k,1));transform:translate(-50%,60%) scale(.7);z-index:6;white-space:nowrap}
+#ovw .pop.show{transform:translate(-50%,0) scale(1)}
+#ovw .pop .w{font-size:calc(3vw*var(--k,1));line-height:1;padding:calc(.35vw*var(--k,1)) calc(1.4vw*var(--k,1));border-radius:calc(.5vw*var(--k,1));box-shadow:0 .3vw 1.2vw rgba(0,0,0,.45)}
+#ovw .pop .d{margin:0;font-size:calc(1.5vw*var(--k,1));padding:calc(.35vw*var(--k,1)) calc(1vw*var(--k,1));border-radius:calc(.5vw*var(--k,1))}
+/* milestone banner: 50, 100, five wickets */
+.msb{position:absolute;left:2.2vw;right:2.2vw;bottom:calc(3.2vw + 5.4vw*var(--k,1));display:flex;align-items:stretch;height:calc(6vw*var(--k,1));border-radius:calc(.6vw*var(--k,1));overflow:hidden;box-shadow:0 .5vw 1.8vw rgba(0,0,0,.5);transform:translateX(-110%);transition:transform .7s cubic-bezier(.2,1,.3,1);z-index:6;font-family:'Barlow Condensed',sans-serif}
+.msb.show{transform:none}.msb.out{transform:translateX(110%)}
+.msb .mk{display:flex;align-items:center;padding:0 calc(1.6vw*var(--k,1));background:var(--gold,#f2c200);color:#111;font:900 calc(3vw*var(--k,1)) 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.msb .mn{display:flex;align-items:center;gap:calc(1vw*var(--k,1));padding:0 calc(1.4vw*var(--k,1));background:var(--msc,#0b3b2c);color:#fff;flex:1;min-width:0}
+.msb .mn b{font-size:calc(2.8vw*var(--k,1));font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msb .mn .ms-logo{height:calc(4vw*var(--k,1));width:calc(4vw*var(--k,1));object-fit:contain}.msb .mn .ms-logo.ini{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;font-size:calc(1.4vw*var(--k,1));border:.15vw solid rgba(255,255,255,.6)}
+.msb .mf{display:flex;align-items:center;gap:calc(1.6vw*var(--k,1));padding:0 calc(1.6vw*var(--k,1));background:#fff;color:#111;font-size:calc(2vw*var(--k,1));font-weight:700;white-space:nowrap}
+.msb .mf i{font-style:normal;opacity:.6;font-size:.75em;margin-right:.3em}.msb .mf .big{font-size:1.5em;font-weight:900}
 .board{position:absolute;left:12vw;right:12vw;top:7vh;bottom:12vw;background:rgba(9,20,16,.94);border-radius:1vw;padding:2vw 2.4vw;opacity:0;transform:translateY(2vw);transition:.4s;overflow:hidden}
 .board.show{opacity:1;transform:none}
 /* boards always fit the screen (1.32.1-ai10): JS sets --fit; the final summary sits full screen in the middle */
@@ -1859,7 +1873,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai11 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai12 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3880,15 +3894,38 @@ function pop(f){
   if(f.type==='W'){w='WICKET';cls='tW';d=`${esc(nm(f.team,f.out))} ${esc(f.dis)} · ${f.or} (${f.ob})`}
   else if(f.type==='6'){w='SIX';cls='t6';d=`${esc(b)} ${f.br} (${f.bb})`}
   else if(f.type==='4'){w='FOUR';cls='t4';d=`${esc(b)} ${f.br} (${f.bb})`}
-  if(f.ms&&f.type!=='W'){const big=f.ms>=100;if(!w){w=big?'HUNDRED':'FIFTY';cls='tM';d=`${esc(b)} ${f.br} (${f.bb})`}else d+=` · ${big?'HUNDRED':'FIFTY'}!`}
   if(!w)return;
   el.innerHTML=`<div class="w ${cls}">${w}</div><div class="d">${d}</div>`;
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(popT);popT=setTimeout(()=>el.classList.remove('show'),3800);
 }
 let ibShown=new Set(),ovInnN=-1;
+/* milestone banner (1.32.1-ai12): 50 / 100 / 150… for a batter, five (and ten) wickets for a bowler, with this match's figures */
+let msQ=[],msBusy=false;
+function msLabel(n){return n>=200?'DOUBLE HUNDRED':n>=150?'150':n>=100?'HUNDRED':'FIFTY'}
+function msFromFeed(f){
+  if(!S||!match)return null;const J=S.inn[f.inn];if(!J)return null;
+  if(f.ms&&f.type!=='W'){const b=J.bt[f.bat]||{};return {k:msLabel(f.ms),team:f.team,name:nm(f.team,f.bat),
+    stats:[['','<span class="big">'+(b.r||0)+'</span>'],['BALLS',b.b||0],['4s',b.f||0],['6s',b.s||0],['SR',sr(b.r||0,b.b||0)]]}}
+  if(f.type==='W'&&f.how&&!['run out','retired hurt','obstructing the field','timed out'].includes(f.how)){const w=J.bw[f.bowl]||{};
+    if(w.w===5||w.w===10)return {k:w.w===10?'TEN WICKETS':'FIVE WICKETS',team:J.fld,name:nm(J.fld,f.bowl),
+      stats:[['','<span class="big">'+w.w+'-'+w.r+'</span>'],['OVERS',ovs(w.b)],['MAIDENS',w.m||0],['ECON',w.b?(w.r*6/w.b).toFixed(2):'–']]}}
+  return null;
+}
+function msShow(x,delay){if(!x)return;setTimeout(()=>{msQ.push(x);msPump()},delay||0)}
+function msPump(){
+  if(msBusy||!msQ.length)return;const w=$('#ovw');if(!w)return;
+  if(['#pop','#pcard','#dcard'].some(id=>{const e=$(id);return e&&e.classList.contains('show')})){setTimeout(msPump,1500);return}
+  let el=$('#msb');if(!el){el=document.createElement('div');el.id='msb';el.className='msb';w.append(el)}
+  const x=msQ.shift(),T=(match&&match.teams[x.team])||{};msBusy=true;
+  el.style.setProperty('--msc',T.col||'#0b3b2c');
+  el.innerHTML=`<div class="mk">${esc(x.k)}</div><div class="mn">${obadge(T.name||'',T.col,'ms-logo')}<b>${esc(String(x.name).toUpperCase())}</b></div><div class="mf">${x.stats.map(([l,v])=>`<span>${l?'<i>'+esc(l)+'</i>':''}${v}</span>`).join('')}</div>`;
+  el.classList.remove('show','out');void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.classList.remove('show','out');msBusy=false;setTimeout(msPump,800)},800)},8000);
+}
 function ovEvent(f){
   pop(f);
+  const ms=msFromFeed(f);if(ms)msShow(ms,f.type==='W'?12500:f.type==='4'||f.type==='6'?4000:0);
   if(!live.drinks&&!live.muteC)commentate(f,ovCfg);
   if(!live.muteX)crowdEvent(f,ovCfg);
   if(f.type==='W'&&f.how!=='retired hurt')setTimeout(()=>dcardShow(f),3800);
@@ -4081,6 +4118,7 @@ const NETS_LINES={
   'ms':['That is fifty for {b}! Well batted.']
 };
 function netsEvent(f){
+  if(f.ms)msShow({k:msLabel(f.ms),team:-1,name:f.name,stats:[['','<span class="big">'+f.br+'</span>'],['BALLS',f.bb],['SR',sr(f.br,f.bb)]]},/^[46]$/.test(f.type)?4000:0);
   const el=$('#pop');
   if(el&&/^[46W]$/.test(f.type)){
     const w=f.type==='6'?'SIX':f.type==='4'?'FOUR':'OUT',cls=f.type==='6'?'t6':f.type==='4'?'t4':'tW';

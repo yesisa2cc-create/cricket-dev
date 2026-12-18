@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai12 – 18 Dec (Aamir, small pop-ups and milestone banners)**
+- On the stream overlay, **FOUR / SIX / WICKET** is now a small badge just above the middle of the score strip, with the batter's score beside it, instead of a big block in the middle of the picture that covered the batter. The scoring app's own pop-up is unchanged.
+- New **milestone banner** that slides across above the score strip for 8 seconds, in the team's colour with its badge:
+  - **FIFTY / HUNDRED / 150 / DOUBLE HUNDRED:** name, runs, balls, 4s, 6s, strike rate for this match
+  - **FIVE WICKETS / TEN WICKETS:** name, figures, overs, maidens, economy (wickets credited to the bowler only)
+  - waits for the pop-up, player card or out card to finish, so they never overlap; nets milestones (50, 100) get it too
+- The pop-up no longer says "FIFTY!"; the banner does that. New `msFromFeed()`, `msShow()`, `msPump()`.
+- New test `tests/test_popups_milestones.py`.
+- No rules change.
+
 **v1.32.1-ai11 – 18 Dec (Aamir, Channel 2 by default)**
 - Phones now start on **Channel 2** (`DEFCH=2`). A phone where someone already picked a channel keeps it; switch on the New match form, the nets screen or Stream and overlay.
 - The nets warning now shows when the phone is not on the default channel, with a button to switch to Channel 2.
