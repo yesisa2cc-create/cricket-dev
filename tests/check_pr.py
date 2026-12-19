@@ -61,7 +61,11 @@ if ver:
         first = open('database.rules.json').readline()
         if not re.search(r'Version %s\b' % esc, first):
             errors.append('database.rules.json changed, so its first line must say "Version %s".' % ver)
-    # 6. A release must be in the "Release to Live" drop-down
+    # 6. Help page: every build that changes index.html adds a "What's new" line with its version (CLAUDE.md "Help page")
+    if 'index.html' in changed and not plain and ("{v:'%s'" % ver) not in open('index.html').read():
+        errors.append("index.html changed, so add a line for %s at the top of HELP_NEW (the Help page's What's new) "
+                      "and update any Help FAQs your change affects." % ver)
+    # 7. A release must be in the "Release to Live" drop-down
     if plain:
         wf = open('.github/workflows/release-to-live.yml').read()
         if not re.search(r'^\s*-\s*"%s"\s*$' % esc, wf, re.M):

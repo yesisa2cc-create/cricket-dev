@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah17 – 19 Dec (Ahsan, Help page with FAQs and spider map)**
+- New **Help** page (`#help`): in the top bar after Profile, as a Home tile, in the footer and on the sign-in screen. Works signed in or not.
+- Two tabs: **For players** (everyone) and **For admins** (Master or anyone with an admin permission). Each has its own FAQs (12 for players, 14 for admins) as tap-to-open questions.
+- **Spider map**: the app in the middle with its branches round it; tap a branch for a spider of its pages, tap a page to open it. The list under the map says what each page does and, on the admin map, which permission it needs. Pages you can't open are dashed. The map builds itself from the menus (`SECS`) plus `HELP_MORE` (You, Watch and share, Behind the scenes), so new menu pages show up without editing Help.
+- **What's new** (`HELP_NEW`) on the Help page. To keep Help current with every update, `tests/check_pr.py` now refuses a PR that changes `index.html` without a `HELP_NEW` line for its version (releases with plain numbers are exempt). CLAUDE.md explains it.
+- No rules or data change.
+- Tests: new `tests/test_help.py` (both tabs, every menu page on the map, players' map hides permission pages, tapping opens pages, What's new matches the footer).
+- New files: `tests/test_help.py`.
+
 **v1.32.1-ah16 – 19 Dec (Ahsan, crest circle, Inter font, hex colour codes)**
 - Player card: the club crest sits on a white circle (40 px) so it stands out on any club colour.
 - Font: text, buttons, inputs and headings now use **Inter** (Google Fonts, free, open licence; also available for iOS and Android apps). Scores, big numbers and the stream overlay keep **Barlow Condensed**, which is narrow and fits phones and broadcast graphics. Two CSS variables, `--ui` and `--num`, hold the two fonts so a native app can swap them in one place. Barlow (regular) is no longer loaded.
