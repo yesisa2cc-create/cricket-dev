@@ -16,6 +16,9 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai19 – 19 Dec (Aamir, tracker rows: no overwriting)**
+- `CLAUDE.md` working step 6: new rows in the Pavilion Project Tracker are always appended, never written to a remembered row number; a row is changed only after re-reading it and checking it carries your initials, one row at a time. Docs only.
+
 **v1.32.1-ai18 – 19 Dec (Aamir, YouTube: late Go Live and FIFA chapters)**
 - Fix (`tools/yt_schedule.py`): a scheduled stream whose start time had passed was treated as removed and deleted before anyone went live. It now stays for 12 hours after its start time, waiting for Go Live (not changed once its time has passed), and is removed only if it never went live.
 - New: once a FIFA stream has finished, the scheduler adds **Chapters** to its YouTube description: one per match started during the stream (`0:00 Intro`, `4:12 Match 1: Aamir & Ahsan v Ali & Hassan (3–1)` …), timed from YouTube's own start time, so it doesn't depend on tapping "Stream is live now". Only when there are 3 or more (YouTube's minimum), 10 s apart; done once per stream (`ytsched/<key>/chd`).
