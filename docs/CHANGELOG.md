@@ -23,6 +23,11 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai25 – 19 Dec (Aamir, overlay links in PRISM: &amp; fix, short FIFA link)**
+- Fix: PRISM's web widget can pass `&` in a link as `&amp;`, so the app only saw `ov=1`: the FIFA overlay showed the cricket overlay (idle logo, "DEV · CH1") and cricket Channel 2 links fell back to Channel 1. The first script now puts `&amp;` back to `&` before anything reads the link.
+- The FIFA overlay link is now `?ov=fifa#overlay` (no `&`). The old `?ov=1&fifa=1` still works. No rules change.
+- Test: `tests/test_overlay_links_amp.py`; `tests/test_fifa.py` updated.
+
 **v1.32.1-ai22 – 19 Dec (Aamir, FIFA night Public/Unlisted switch)**
 - FIFA → Stream setup: each scheduled night has a **Make public / Make unlisted** button (writes `fifa/plan/<id>/priv`).
 - `tools/yt_schedule.py`: a privacy change now reaches YouTube even after the start time or while the stream is live or finished (`videos.update` status only); before the start time it goes with the normal update as before. Cricket fixtures get the same through their "Schedule on YouTube" choice. No rules change.
