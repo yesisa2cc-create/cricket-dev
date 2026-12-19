@@ -23,6 +23,10 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai23 – 19 Dec (Aamir, change a FIFA night's time)**
+- FIFA → Stream setup: **Change time** on each scheduled night (name, date, start). Saves `fifa/plan/<id>` with the same privacy; the scheduler moves the **same** YouTube stream, so the link stays the same. Works before the start time, or to move a night whose time has passed to a later time. A time less than 5 minutes ahead is refused. No rules change.
+- Tests: `tests/test_yt_scheduler.py` (same stream moved, also after the old time), `tests/test_yt_ui.py`.
+
 **v1.32.1-ai22 – 19 Dec (Aamir, FIFA night Public/Unlisted switch)**
 - FIFA → Stream setup: each scheduled night has a **Make public / Make unlisted** button (writes `fifa/plan/<id>/priv`).
 - `tools/yt_schedule.py`: a privacy change now reaches YouTube even after the start time or while the stream is live or finished (`videos.update` status only); before the start time it goes with the normal update as before. Cricket fixtures get the same through their "Schedule on YouTube" choice. No rules change.

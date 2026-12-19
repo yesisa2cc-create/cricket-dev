@@ -122,6 +122,17 @@ check('...and while it is live', yt2.b[vn]['priv'] == 'unlisted')
 yt2.b[vn]['lc'] = 'ready'
 Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-20', '10:00'), lambda s: None)
 check('never went live: removed 12 hours after the start', vn not in yt2.b)
+# FIFA night moved to a new time (1.32.1-ai23): same stream, new start; also after the old time has passed
+fb4, yt4 = FakeFB({'clubs': {'mkcc': {'club': {'main': {}}, 'fixtures': {}, 'fifa': {'plan': {'m1': {'name': 'FIFA Night', 'start': Y.london_ms('2026-12-20', '20:00'), 'priv': 'unlisted'}}}}}}), FakeYT()
+R4 = fb4.d['clubs']['mkcc']
+Y.run(fb4, yt4, 'mkcc', 'x', Y.london_ms('2026-12-20', '12:00'), lambda s: None)
+v4 = R4['ytsched']['ff-m1']['vid']
+R4['fifa']['plan']['m1']['start'] = Y.london_ms('2026-12-20', '21:30')
+Y.run(fb4, yt4, 'mkcc', 'x', Y.london_ms('2026-12-20', '13:00'), lambda s: None)
+check('time change moves the same stream', yt4.n == 1 and Y.iso(yt4.b[v4]['start']) == '2026-12-20T21:30:00Z')
+R4['fifa']['plan']['m1']['start'] = Y.london_ms('2026-12-21', '20:00')
+Y.run(fb4, yt4, 'mkcc', 'x', Y.london_ms('2026-12-20', '22:00'), lambda s: None)
+check('moved to tomorrow after tonight\'s time passed: same stream, new start', yt4.n == 1 and Y.iso(yt4.b[v4]['start']) == '2026-12-21T20:00:00Z' and yt4.b[v4]['title'].endswith('Mon 21 Dec 2026'))
 # chapters after a finished FIFA stream
 t0 = Y.london_ms('2026-12-19', '21:30')
 G = lambda n, mins, a, b, ga, gb, pen='': {'n': n, 'at': t0 + mins * 60000, 'a': {'t': 'Team A', 'p': a}, 'b': {'t': 'Team B', 'p': b}, 'st': 'done', 'ga': ga, 'gb': gb, **({'pen': pen} if pen else {})}

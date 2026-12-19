@@ -2005,7 +2005,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai22 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai23 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3203,7 +3203,7 @@ const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
 // fifa/sessions/<sid> = {name, date, at, ended, games:{<gid>:{n, a:{t, p:[x,y]}, b:{t, p:[x,y]}, ga, gb, pen:'a'|'b', w:'a'|'b', st:'live'|'done', at, end}}}
 // fifa/players/<key> = {name}. Win = 3 points; games always have a winner (penalties when level).
 const FQ=OVQ&&new URLSearchParams(location.search).get('fifa')==='1';
-const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null};
+const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null,edit:null};
 const FCOL={a:'#1565c0',b:'#c62828'};
 function ffSub(){
   if(FF.on||!db)return;FF.on=true;
@@ -3307,7 +3307,13 @@ function rFifaStream(){
       <label>Who can watch<select id="ffp_priv"><option value="unlisted">Unlisted (only people with the link)</option><option value="public">Public</option></select></label>
       <button class="pri" data-a="ffplanadd" style="margin-top:8px">Schedule on YouTube</button>
       ${plans.length?`<div class="list" style="margin-top:10px">${plans.map(p=>{const r=YTS['ff-'+p.id];const st=!r?'<span class="mute">Waiting for GitHub (up to 10 minutes)</span>':r.st==='upcoming'?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Scheduled ✓ open on YouTube</a>`:r.st==='error'?`<span style="color:#c62828">Couldn't schedule: ${esc(r.err||'')}</span>`:r.st==='live'?'<b style="color:#c62828">Live now</b>':esc(r.st||'');
-        return `<div class="item"><div><b>${esc(p.name)}</b><div class="sm">${esc(ytWhen(p.start))} · ${p.priv==='public'?'Public':'Unlisted'}</div><div class="sm">${st}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button data-a="ffplanpriv" data-v="${esc(p.id)}" style="white-space:nowrap">${p.priv==='public'?'Make unlisted':'Make public'}</button><button data-a="ffplandel" data-v="${esc(p.id)}">✕</button></div></div>`}).join('')}</div>`:''}
+        if(FF.edit===p.id){const d=new Date(p.start);
+          return `<div class="item" style="display:block"><b>Change ${esc(p.name)}</b>
+          <label>Name<input id="ffe_name" maxlength="60" value="${esc(p.name)}"></label>
+          <div class="grid2"><label>Date<input id="ffe_date" type="date" value="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}"></label><label>Start<input id="ffe_time" type="time" value="${pad(d.getHours())}:${pad(d.getMinutes())}"></label></div>
+          <p class="sm mute" style="margin:4px 0 0">The same YouTube stream moves to the new time, so the link stays the same. Changes reach YouTube within 10 minutes.${(p.start||0)<now?' Its old start time has passed: the stream still works whenever you go live.':''}</p>
+          <div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffplansave" data-v="${esc(p.id)}">Save</button><button data-a="ffplanedit" data-v="">Cancel</button></div></div>`}
+        return `<div class="item"><div><b>${esc(p.name)}</b><div class="sm">${esc(ytWhen(p.start))} · ${p.priv==='public'?'Public':'Unlisted'}</div><div class="sm">${st}</div></div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end"><button data-a="ffplanedit" data-v="${esc(p.id)}">Change time</button><button data-a="ffplanpriv" data-v="${esc(p.id)}" style="white-space:nowrap">${p.priv==='public'?'Make unlisted':'Make public'}</button><button data-a="ffplandel" data-v="${esc(p.id)}">✕</button></div></div>`}).join('')}</div>`:''}
       <p class="sm mute" style="margin:8px 0 0">${ytLastRun()} <a href="#ytstreams">All scheduled streams</a></p></div>
     <div class="card"><b>Keep it apart from cricket in PRISM and YouTube</b><ol class="sm" style="padding-left:18px;margin:6px 0 0">
       <li>In PRISM, make a separate scene (or layout) called <b>FIFA</b> with this web widget and your capture of the PS5 or TV. The cricket scene keeps its own overlay link.</li>
@@ -5422,6 +5428,11 @@ document.addEventListener('click',async e=>{
     case 'ffplanadd':{if(!isMaster())break;const n=($('#ffp_name').value||'FIFA Night').trim().slice(0,60),dt=$('#ffp_date').value,tm=$('#ffp_time').value||'20:00',pv=$('#ffp_priv').value;
       if(!dt){toast('Choose a date');break}const st=new Date(dt+'T'+tm).getTime();if(!(st>Date.now()+5*60000)){toast('Pick a time at least 5 minutes from now');break}
       try{await db.doc('fifa/plan/'+mid()).set({name:n||'FIFA Night',start:st,priv:pv==='public'?'public':'unlisted',at:Date.now()});toast('Saved. It appears on YouTube within 10 minutes');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
+    case 'ffplanedit':FF.edit=v||null;render();break;
+    case 'ffplansave':{if(!isMaster())break;const P=(FF.plan||{})[v];if(!P)break;
+      const n=($('#ffe_name').value||'FIFA Night').trim().slice(0,60),dt=$('#ffe_date').value,tm=$('#ffe_time').value||'20:00';
+      if(!dt){toast('Choose a date');break}const st=new Date(dt+'T'+tm).getTime();if(!(st>Date.now()+5*60000)){toast('Pick a time at least 5 minutes from now');break}
+      try{await db.doc('fifa/plan/'+v).set(Object.assign({},P,{name:n||'FIFA Night',start:st,at:Date.now()}));FF.edit=null;toast('Saved. YouTube moves the same stream within 10 minutes');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
     case 'ffplanpriv':{if(!isMaster())break;const P=(FF.plan||{})[v];if(!P)break;const np=P.priv==='public'?'unlisted':'public';
       try{await db.doc('fifa/plan/'+v+'/priv').set(np);toast(np==='public'?'Public: anyone can find it. YouTube updates within 10 minutes':'Unlisted: only people with the link. YouTube updates within 10 minutes',5000)}catch(x){toast('Could not change: '+(x.code||x.message||x),6000)}break}
     case 'ffplandel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Remove?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}
