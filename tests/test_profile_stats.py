@@ -12,7 +12,7 @@ os.chdir(HERE/'_build')
 mem=[{'id':'m%d'%i,'name':n,'role':'Batter','team':'0'} for i,n in enumerate(A)]
 base={'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}},
  'users':{'u1':{'email':'me@test.com','r':'admin','mid':'m0'}},
- 'profiles':{'u1':{'first':'Muhammad','last':'Ali','prole':'ar','bat':'rhb','bowl':'ram','pid':'pc-muh123'}},'pids':{'pc-muh123':{'u':'u1','at':1}}}
+ 'profiles':{'u1':{'first':'Muhammad','last':'Ali','prole':'ar','bat':'rhb','bowl':'ram','pid':'pc-muh123'}},'pids':{'pc-muh123':{'u':'u1','at':1}},'clubIndex':{'mkcc':{'name':'Milton Keynes CC','short':'MKCC','status':'active','cid':'cl-mkc123','by':'u1'}}}
 async def play(pg,opp,first,overs):
     await pg.goto(U+'#new');await pg.wait_for_timeout(500)
     await pg.fill('#title','Friendly');await pg.fill('#overs',str(overs))
@@ -54,11 +54,17 @@ async def main():
     ref=await pg.evaluate("(()=>{const r=[...document.querySelectorAll('table.lt tbody tr')].find(t=>t.innerText.includes('Muhammad Ali'));return r?[...r.cells].map(c=>c.innerText):null})()")
     print('insights row',ref)
     await pg.goto(U+'#profile');await pg.wait_for_timeout(800)
-    tiles=await pg.evaluate("[...document.querySelectorAll('.card')][1].innerText.replace(/\\n+/g,' ')")
+    tiles=await pg.evaluate("document.querySelector('.pft').closest('.card').innerText.replace(/\\n+/g,' ')")
     print('overview tiles',tiles[:200])
     print('tiles match insights (matches, runs, wickets)',ref and (' %s Runs'%ref[2]) in ' '+tiles and ('%s Wickets'%ref[6]) in tiles and tiles.count(' ')>0, '| matches line',('%s match'%ref[1]) in tiles)
+    hero=await pg.inner_text('.pfh')
+    print('card: club shown',('Milton Keynes CC' in hero),'| club ID hidden by default',('cl-mkc123' not in hero),'| chips',await pg.evaluate("[...document.querySelectorAll('.pfh .chip')].map(c=>c.innerText)"))
+    print('card figures (matches, runs, wickets)',await pg.evaluate("[...document.querySelectorAll('.pfh .stats b')].map(b=>b.innerText)"),'| insights',ref and [ref[1],ref[2],ref[6]])
+    await pg.click('[data-a=pfcid]');await pg.wait_for_timeout(200);print('club ID shown on tap','cl-mkc123' in await pg.inner_text('.pfh'))
+    await pg.click('[data-a=pfcid]');await pg.wait_for_timeout(200);print('hidden again','cl-mkc123' not in await pg.inner_text('.pfh'))
+    await pg.locator('.pfh').screenshot(path='profile_card.png')
     t=await pg.evaluate("document.body.innerText")
-    print('sections',[x for x in ['Recent form','Yearly overview','This year so far','Last year','Best against teams'] if x in t])
+    print('sections',[x for x in ['Recent form','Yearly overview','This year so far','Last year','Best against teams'] if x.lower() in t.lower()])
     print('best against has both opponents',sum(x in t for x in ['Chinnor CC','Banbury CC']))
     await pg.click('[data-a=pfyr][data-v=bowl]');await pg.wait_for_timeout(200)
     print('yearly bowling headings',await pg.evaluate("[...document.querySelectorAll('table.lt')][0].tHead.innerText.replace(/\\s+/g,' ')"))
