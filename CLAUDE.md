@@ -134,8 +134,8 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | Path | What | Read | Write |
 |---|---|---|---|
 | `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl` | public | approved users |
-| `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created` | public | approved users |
-| `nets/<id>` | nets sessions | public | approved users |
+| `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created`, `chap` (1.32.1-ai24: `[[time ms, label]]` key moments for YouTube chapters, rebuilt on every save) | public | approved users |
+| `nets/<id>` | nets sessions; `chap` as on matches (each batter in, milestones, outs) | public | approved users |
 | `cards/<memberId>` | career card: photo, style, starting figures | public | approved users |
 | `league` | cached Cherwell League data | public | approved users |
 | `teams/<id>` | saved squads | signed-in + approved | approved users |
@@ -157,7 +157,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `fifa/sessions/<sid>` | `{name, date, at, ended, games:{<gid>:{n, a:{t, p:[name, name]}, b:{…}, ga, gb, pen 'a'/'b', w 'a'/'b', st 'live'/'done', at, end}}}`; win = 3 points, no draws (penalties) | public | Master only |
 | `fifa/players/<key>` | `{name}`: names for the player pickers | public | Master only |
 | `fifa/plan/<id>` | FIFA nights to schedule on YouTube (1.32.1-ai17): `{name ≤60, start (ms), priv 'public'/'unlisted', at}` | public | Master only |
-| `ytsched/<key>` | streams made by the YouTube scheduler (1.32.1-ai17): key `fx-<fixtureId>` or `ff-<planId>`: `{vid, url, title, start, priv, kind, src, st, err, h, th, at}`, plus `_run {at, n, errors}`. Fixtures set to schedule carry `ytAuto: 'public'/'unlisted'` | approved users | only the scheduler (service account) |
+| `ytsched/<key>` | streams made by the YouTube scheduler (1.32.1-ai17): key `fx-<fixtureId>` or `ff-<planId>`: `{vid, url, title, start, priv, kind, src, st, err, h, th, at}`, plus `_run {at, n, errors}`, plus `_chap/<videoId> {at, n, src}` (finished streams already given cricket/nets chapters). Fixtures set to schedule carry `ytAuto: 'public'/'unlisted'` | approved users | only the scheduler (service account) |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 
