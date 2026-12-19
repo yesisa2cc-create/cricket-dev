@@ -194,6 +194,11 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
 5. Commit messages start with your initials (`[ah] Add player profile page`). The PR title ends with the version (`… (1.32.1-ah10)`). The description says what changed, how it was tested, and whether rules change.
 6. Google Drive, folder **App - Pitch Comedians Pavilion**: add a dated release note and the built `index.html` for your version to **RELEASE-HISTORY** (`notes-1.32.1-ah10.md`, `index-v1.32.1-ah10.html`), and add or update only your own rows in **Pavilion Project Tracker**. Never delete, rename or replace existing Drive files.
+   **Tracker rows, so no one overwrites anyone else's (four people's Claudes write to the same sheet):**
+   - **New rows: always append** (Sheets "append values" to `Tracker!A4:F4`), which adds after the last row at that moment. Never write a new row to a row number you worked out earlier: someone else may have filled it since.
+   - **SR #:** read the last SR # just before appending and use the next one.
+   - **Changing a row:** read that row again just before writing, and change it only if its text carries **your** initials (`(ai)`, `1.32.1-ai…`, "(Aamir)"). If it doesn't, find your row again by its version number. Write only that one row, never a block of rows.
+   - Every row you add names your initials and version in **App Features** (`… (ai): …`) and **Notes** (`1.32.1-ai17 (Aamir), PR #29 …`), so the next person can tell whose it is.
 7. **Live steps:** if your change needs anything done by hand on Live (rules, a data copy, a button to press, a setting, extra files), add a line to **Waiting for Live** at the top of `docs/RELEASE-NOTES.md` in the same PR.
 8. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
