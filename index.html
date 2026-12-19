@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pitch Comedians Pavilion</title>
+<script>/* 1.32.1-ai25: some apps (PRISM's web widget) pass & as &amp; in links: put it back before anything reads the link */
+try{if(/&amp;/i.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/&amp;/gi,'&')+location.hash)}catch(e){}
+</script>
 <script>(function(){var q=location.search,p=location.pathname,dev=/cricket-dev/i.test(p)||/[?&]env=dev/.test(q),aud=/[?&]watch=1/.test(q),ov=/[?&]ov=1/.test(q);
 var c=dev?(aud?'yellow':'red'):(aud?'green':'blue'),n=(dev?'PC DEV':'PC')+(aud?' Live Score':' Pavilion'),t={blue:'#1b2338',green:'#0b3b2c',red:'#8e1616',yellow:'#b8860b'}[c];
 if(ov)c='blue';document.write('<link rel="apple-touch-icon" sizes="180x180" href="icon-180-'+c+'.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32-'+c+'.png"><meta name="theme-color" content="'+t+'"><meta name="apple-mobile-web-app-title" content="'+n+'"><meta name="application-name" content="'+n+'">');})();</script>
@@ -2005,7 +2008,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai22 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai25 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3183,7 +3186,7 @@ const saveSt=()=>{try{localStorage.setItem('stcfg',JSON.stringify(stCfg))}catch(
 const sn=n=>{n=String(n||'').trim();if(n.length<=14)return n;const w=n.split(/\s+/);return w.length>1?w.slice(0,-1).map(x=>x[0].toUpperCase()).join(' ')+' '+w.at(-1):n};
 function barCols(bar,bc,fc){bc=bc||'#0b3b2c';fc=fc||'#1b2621';const txt=c=>{const m=String(c).replace('#','');if(m.length<6)return '#fff';const r=parseInt(m.slice(0,2),16),g=parseInt(m.slice(2,4),16),b=parseInt(m.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)>165?'#111':'#fff'};
   bar.style.setProperty('--tc',bc);bar.style.setProperty('--tct',txt(bc));bar.style.setProperty('--fc',fc);bar.style.setProperty('--fct',txt(fc))}
-const OVQ=new URLSearchParams(location.search).get('ov')==='1';applyTheme();
+const OVQ=['1','fifa'].includes(new URLSearchParams(location.search).get('ov'));applyTheme();
 const WQ=!OVQ&&new URLSearchParams(location.search).get('watch')==='1';
 const OVCH=OVQ&&new URLSearchParams(location.search).get('ch')==='2'?2:1;
 const DEFCH=2;   // phones start on Channel 2 (1.32.1-ai11); a phone keeps a channel someone picked on it
@@ -3202,7 +3205,7 @@ const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
 // fifa/live = {sid, gid, show:'start'|'result'|'board'|'', board:'session'|'all', at, streamStart}
 // fifa/sessions/<sid> = {name, date, at, ended, games:{<gid>:{n, a:{t, p:[x,y]}, b:{t, p:[x,y]}, ga, gb, pen:'a'|'b', w:'a'|'b', st:'live'|'done', at, end}}}
 // fifa/players/<key> = {name}. Win = 3 points; games always have a winner (penalties when level).
-const FQ=OVQ&&new URLSearchParams(location.search).get('fifa')==='1';
+const FQ=OVQ&&(new URLSearchParams(location.search).get('fifa')==='1'||new URLSearchParams(location.search).get('ov')==='fifa');
 const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null};
 const FCOL={a:'#1565c0',b:'#c62828'};
 function ffSub(){
@@ -3297,10 +3300,10 @@ function rFifaStream(){
   const now=Date.now(),plans=Object.entries(FF.plan||{}).map(([id,p])=>Object.assign({id},p)).filter(p=>(p.start||0)>now-6*3600000).sort((a,b)=>a.start-b.start);
   const dflt=new Date(now+3600000);const pad=n=>String(n).padStart(2,'0');
   const dd=`${dflt.getFullYear()}-${pad(dflt.getMonth()+1)}-${pad(dflt.getDate())}`;
-  const link=location.origin+location.pathname+'?ov=1&fifa=1'+(CLUB_ID!==DEF_CLUB?'&club='+encodeURIComponent(CLUB_ID):'')+'#overlay';
+  const link=location.origin+location.pathname+'?ov=fifa'+(CLUB_ID!==DEF_CLUB?'&club='+encodeURIComponent(CLUB_ID):'')+'#overlay';
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 FIFA stream setup</h1><p style="color:var(--topm,#cfe3d8);margin:0">Separate from the cricket overlay</p>`)+`<div class="band" style="max-width:760px">
     <div class="card"><b>Overlay link for PRISM</b><p class="sm mute">Add it in PRISM as a Web (URL) widget, full screen. It's see-through: nothing shows between matches, only the match intro, the result and the leaderboards.</p>
-      <input id="ff_link" readonly value="${esc(link)}"><div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffcopylink">Copy link</button><a class="btn" href="${esc(link.replace('?ov=1','?ov=1&pv=1'))}">Preview</a></div></div>
+      <input id="ff_link" readonly value="${esc(link)}"><div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffcopylink">Copy link</button><a class="btn" href="${esc(link.replace('?ov=fifa','?ov=fifa&pv=1'))}">Preview</a></div></div>
     <div class="card"><b>Schedule a game night on YouTube</b><p class="sm mute" style="margin:4px 0 8px">Made on the Pitch Comedians channel within 10 minutes, with a FIFA title and thumbnail, in the <b>FIFA Nights</b> playlist, so it stays apart from the cricket streams.</p>
       <label>Name<input id="ffp_name" maxlength="60" value="FIFA Night"></label>
       <div class="grid2"><label>Date<input id="ffp_date" type="date" value="${dd}"></label><label>Start<input id="ffp_time" type="time" value="20:00"></label></div>
@@ -3316,7 +3319,7 @@ function rFifaStream(){
       <li>Chapters are added by themselves: within 10 minutes of ending the stream in PRISM, the YouTube description gets one chapter per match (Intro, Match 1, Match 2…), timed from when the stream really went live. YouTube needs at least 3. <b>Copy YouTube chapters</b> on the Game night page is still there if you want the list yourself.</li></ol>
 </div></div>`;
 }
-/* FIFA overlay (?ov=1&fifa=1): see-through; shows only the match intro, the result, and the leaderboards */
+/* FIFA overlay (?ov=fifa, or ?ov=1&fifa=1): see-through; shows only the match intro, the result, and the leaderboards */
 let FFOV={key:'',t:null,bk:''};
 function ffOvBuild(){document.body.className='ov';if(!$('#fw')){app.innerHTML='<div id="fw" class="fw"></div>'}ffOvUpdate()}
 function ffOvUpdate(){

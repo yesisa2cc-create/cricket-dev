@@ -70,7 +70,7 @@ async def main():
     t=await ovs();print('next match replaces the leaderboard','LEADERBOARD' not in t and 'MATCH 4' in t)
     # stream setup page: separate overlay link
     await pg.goto(U+'#fifastream');await pg.wait_for_timeout(400)
-    print('FIFA overlay link',(await pg.input_value('#ff_link')).endswith('?ov=1&fifa=1#overlay'))
+    print('FIFA overlay link (no & in it, for PRISM)',(await pg.input_value('#ff_link')).endswith('?ov=fifa#overlay'))
     await pg.screenshot(path='fifa_night.png',full_page=True)
     # players don't see any of it
     d=json.loads(await pg.evaluate("localStorage.getItem('mockdb')"))
