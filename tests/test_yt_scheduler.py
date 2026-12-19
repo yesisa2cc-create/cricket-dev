@@ -45,6 +45,10 @@ class FakeYT:
     def delete(self, v): del self.b[v]
     def thumb(self, v, jpg): self.th.append((v, len(jpg)))
     def add_to_playlist(self, t, v): self.pl.append((t, v))
+    def videos(self, vids):
+        return {v: {'snippet': {'title': self.b[v]['title'], 'description': self.b[v]['desc'], 'categoryId': '20'},
+                    'liveStreamingDetails': self.b[v].get('ld', {})} for v in vids if v in self.b}
+    def set_description(self, v, video, d): self.b[v]['desc'] = d
 
 fx = {'f1': {'date': '2027-05-08', 'time': '13:00', 'team': '2nd XI', 'venue': 'Home', 'opp': 'ATCC 2nd XI', 'comp': 'Cherwell League', 'ytAuto': 'public'},
       'f2': {'date': '2027-05-15', 'time': '12:00', 'team': '2nd XI', 'venue': 'Away', 'opp': 'Olney 2nd XI', 'ytAuto': 'unlisted'},
@@ -97,6 +101,41 @@ check('deleted on YouTube is noted, not remade', rec['fx-f1']['st'] == 'deleted'
 fx['f1']['comp'] = 'Cup'
 Y.run(fb, yt, 'mkcc', 'https://example.test/cricket-dev', NOW, lambda s: None)
 check('...but is made again once the fixture changes', rec['fx-f1']['st'] == 'upcoming' and rec['fx-f1']['vid'] != v1)
+# a late Go Live: 9pm night, still not live at 9:30 and at 8am next day -> kept; gone after 12 hours
+fb2, yt2 = FakeFB({'clubs': {'mkcc': {'club': {'main': {'short': 'MKCC'}}, 'fixtures': {},
+      'fifa': {'plan': {'n1': {'name': 'FIFA Night', 'start': Y.london_ms('2026-12-19', '21:00'), 'priv': 'unlisted', 'at': 1}}}}}}), FakeYT()
+r2 = fb2.d['clubs']['mkcc']
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '16:10'), lambda s: None)
+vn = r2['ytsched']['ff-n1']['vid']
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '21:30'), lambda s: None)
+check('not live yet at 9:30: the 9pm stream is kept', vn in yt2.b and r2['ytsched']['ff-n1']['st'] == 'upcoming')
+r2['fifa']['plan']['n1']['name'] = 'Renamed late'
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '21:40'), lambda s: None)
+check('...and not changed after its start time', yt2.b[vn]['title'].startswith('🎮 FIFA Night · Sat'))
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-20', '10:00'), lambda s: None)
+check('never went live: removed 12 hours after the start', vn not in yt2.b)
+# chapters after a finished FIFA stream
+t0 = Y.london_ms('2026-12-19', '21:30')
+G = lambda n, mins, a, b, ga, gb, pen='': {'n': n, 'at': t0 + mins * 60000, 'a': {'t': 'Team A', 'p': a}, 'b': {'t': 'Team B', 'p': b}, 'st': 'done', 'ga': ga, 'gb': gb, **({'pen': pen} if pen else {})}
+sess = {'s1': {'name': 'Game night', 'games': {'g1': G(1, 4.2, ['Aamir', 'Ahsan'], ['Ali', 'Hassan'], 3, 1), 'g2': G(2, 19.75, ['Aamir', 'Ali'], ['Hassan', 'Ahsan'], 2, 2, 'b'),
+        'g3': G(3, 65, ['Aamir', 'Hassan'], ['Ahsan', 'Ali'], 2, 0)}}, 's0': {'name': 'Old', 'games': {'x': G(9, -600, ['X'], ['Y'], 1, 0)}}}
+ch = Y.chapters(sess, t0, t0 + 90 * 60000)
+print(ch)
+check('chapters: intro then one per match, hours when needed, old session ignored', ch.split('\n') == ['0:00 Intro', '4:12 Match 1: Aamir & Ahsan v Ali & Hassan (3–1)',
+      '19:45 Match 2: Aamir & Ali v Hassan & Ahsan (2–2 pens)', '1:05:00 Match 3: Aamir & Hassan v Ahsan & Ali (2–0)'])
+check('fewer than 3 chapters: none', Y.chapters({'s': {'games': {'g': G(1, 5, ['A'], ['B'], 1, 0)}}}, t0, t0 + 3600000) == '')
+check('a match right at the start becomes 0:00 (no Intro)', Y.chapters({'s': {'games': {'a': G(1, 0.05, ['A'], ['B'], 1, 0), 'b': G(2, 10, ['A'], ['B'], 1, 0), 'c': G(3, 20, ['A'], ['B'], 1, 0)}}}, t0, t0 + 3600000).startswith('0:00 Match 1'))
+fb3 = FakeFB({'clubs': {'mkcc': {'club': {'main': {}}, 'fixtures': {}, 'fifa': {'sessions': sess, 'plan': {'n1': {'name': 'FIFA Night', 'start': Y.london_ms('2026-12-19', '21:00'), 'priv': 'unlisted'}}}}}})
+yt3 = FakeYT()
+Y.run(fb3, yt3, 'mkcc', 'x', Y.london_ms('2026-12-19', '16:00'), lambda s: None)
+R3 = fb3.d['clubs']['mkcc']['ytsched']; v3 = R3['ff-n1']['vid']
+yt3.b[v3]['lc'] = 'complete'; yt3.b[v3]['ld'] = {'actualStartTime': Y.iso(t0), 'actualEndTime': Y.iso(t0 + 90 * 60000)}
+L3 = []
+Y.run(fb3, yt3, 'mkcc', 'x', t0 + 100 * 60000, L3.append)
+check('finished stream gets chapters in its description', '\n\nChapters\n0:00 Intro\n4:12 Match 1' in yt3.b[v3]['desc'] and yt3.b[v3]['desc'].startswith('FIFA 2v2 game night'))
+check('marked done so it is added only once', R3['ff-n1'].get('chd') == 'yes' and any('chapters added' in x for x in L3))
+d_before = yt3.b[v3]['desc']; Y.run(fb3, yt3, 'mkcc', 'x', t0 + 110 * 60000, lambda s: None)
+check('not added twice', yt3.b[v3]['desc'] == d_before)
 # thumbnails render
 out = HERE / '_build'; out.mkdir(exist_ok=True)
 src = Y.sources({'short': 'MKCC'}, {'f': fx['f1']}, {'p': {'name': 'FIFA Night', 'start': NOW + 3600000, 'priv': 'unlisted'}}, 'x', NOW)
