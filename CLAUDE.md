@@ -156,6 +156,8 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `fifa/live` | FIFA game night (1.32.1-ai14): `{sid, gid, show:'start'/'result'/'board'/'', board:'session'/'all', at, streamStart}`: what the FIFA overlay shows | public (the overlay isn't signed in) | Master only |
 | `fifa/sessions/<sid>` | `{name, date, at, ended, games:{<gid>:{n, a:{t, p:[name, name]}, b:{…}, ga, gb, pen 'a'/'b', w 'a'/'b', st 'live'/'done', at, end}}}`; win = 3 points, no draws (penalties) | public | Master only |
 | `fifa/players/<key>` | `{name}`: names for the player pickers | public | Master only |
+| `fifa/plan/<id>` | FIFA nights to schedule on YouTube (1.32.1-ai17): `{name ≤60, start (ms), priv 'public'/'unlisted', at}` | public | Master only |
+| `ytsched/<key>` | streams made by the YouTube scheduler (1.32.1-ai17): key `fx-<fixtureId>` or `ff-<planId>`: `{vid, url, title, start, priv, kind, src, st, err, h, th, at}`, plus `_run {at, n, errors}`. Fixtures set to schedule carry `ytAuto: 'public'/'unlisted'` | approved users | only the scheduler (service account) |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 
@@ -218,6 +220,7 @@ Any Team member can release. The **Release to Live** button does one release at 
 | **PR check** | every PR into `main` | `config.js` and `live/index.html` untouched; title ends with an unused version; footer, rules header and changelog carry it; `tests/rulecheck.js`; every test via `tests/ci_check.py`. Don't merge on a red cross. |
 | **Publish Dev rules** | `database.rules.json` changes on `main` | checks and publishes the rules to mkcc-dev |
 | **Tag release** | `main`'s footer becomes a plain number | tags `v<version>` for the drop-down |
+| **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** and FIFA nights (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
 | **Release to Live** | pressed by hand | copies the chosen version to Live (needs the `LIVE_REPO_TOKEN` secret) |
 
 Every PR title ends with its version in brackets, including docs-only PRs, which still get a changelog entry.
