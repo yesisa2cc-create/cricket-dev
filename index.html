@@ -2003,7 +2003,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah15 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai20 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3735,11 +3735,56 @@ function finesBtn(){
   const L=(FINES||[]).filter(f=>f.matchId===match.id),t=L.length?` (${L.length} · ${gbp(L.reduce((x,f)=>x+(+f.amt||0),0))})`:'';
   return `<a class="btn" href="#fines-${esc(match.id)}">💷 ${can('finesEdit')?'Add fines':'Fines'}${t}</a>`;
 }
+/* ---------- Play-Cricket entry sheet (1.32.1-ai20): the scorecard laid out in Play-Cricket's result-entry order, to type in by hand ---------- */
+let PCV=false;
+function pcHow(b){// our dismissal text -> Play-Cricket's "How out", fielder, bowler
+  const h=(b&&b.how)||'not out';let m;
+  if(h==='not out')return['Not out','',''];
+  if((m=h.match(/^c & b (.+)$/)))return['Caught',m[1],m[1]];
+  if((m=h.match(/^c (.+) b (.+)$/)))return['Caught',m[1],m[2]];
+  if((m=h.match(/^st (.+) b (.+)$/)))return['Stumped',m[1],m[2]];
+  if((m=h.match(/^lbw b (.+)$/)))return['LBW','',m[1]];
+  if((m=h.match(/^hit wicket b (.+)$/)))return['Hit wicket','',m[1]];
+  if((m=h.match(/^b (.+)$/)))return['Bowled','',m[1]];
+  if((m=h.match(/^run out(?: \((.+)\))?$/)))return['Run out',m[1]||'',''];
+  if(h==='retired hurt')return['Retired hurt','',''];if(h==='retired out')return['Retired out','',''];
+  return[h.charAt(0).toUpperCase()+h.slice(1),'',''];
+}
+function pcRows(I){const T=match.teams[I.bat],ord=I.ba_ord.concat(T.players.map((_,p)=>p).filter(p=>!I.ba_ord.includes(p)));
+  return ord.map((p,i)=>{const b=I.bt[p];const tag=(T.cap===p?' (c)':'')+(T.wk===p?' (wk)':'');if(!b)return{n:i+1,name:nm(I.bat,p)+tag,how:'Did not bat',f:'',bw:'',r:'',bl:'',f4:'',f6:''};
+    const [how,f,bw]=pcHow(b);return{n:i+1,name:nm(I.bat,p)+tag,how,f,bw,r:b.r,bl:b.b,f4:b.f,f6:b.s}})}
+function pcSheetHtml(){
+  const m=match,tw=m.toss||{};
+  const inn=S.inn.map((I,k)=>{const R=pcRows(I),ex=I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb;
+    return `<div class="card" style="padding:0;overflow:hidden;margin-top:12px"><div class="schead"><b>Innings ${k+1} · ${esc(tn(I.bat))} batting</b> <span class="sm">${I.runs}/${I.w} in ${ovs(I.lb)} overs</span></div>
+    <div class="scroll" style="padding:0 12px"><table class="lt pcs"><thead><tr><th>#</th><th>Batter</th><th>How out</th><th>Fielder</th><th>Bowler</th><th class="r">Runs</th><th class="r">Balls</th><th class="r">4s</th><th class="r">6s</th></tr></thead><tbody>
+    ${R.map(r=>`<tr${r.how==='Did not bat'?' class="mute"':''}><td>${r.n}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.how)}</td><td>${esc(r.f)}</td><td>${esc(r.bw)}</td><td class="r"><b>${r.r}</b></td><td class="r">${r.bl}</td><td class="r">${r.f4}</td><td class="r">${r.f6}</td></tr>`).join('')}</tbody></table></div>
+    <div style="padding:8px 12px" class="sm"><b>Extras</b> · Byes ${I.ex.b} · Leg byes ${I.ex.lb} · Wides ${I.ex.wd} · No balls ${I.ex.nb} · Penalty 0 · <b>Total extras ${ex}</b><br>
+    <b>Total</b> ${I.runs} · <b>Wickets</b> ${I.w} · <b>Overs</b> ${ovs(I.lb)}${I.decl?' · Declared':''}
+    ${I.fow.length?`<br><b>Fall of wickets</b> · ${I.fow.map(f=>`${f.w}-${f.r} (${esc(nm(I.bat,f.p))}, ${f.ov})`).join(' · ')}`:''}</div>
+    <div class="scroll" style="padding:0 12px 10px"><table class="lt pcs"><thead><tr><th>Bowler</th><th class="r">Overs</th><th class="r">Maidens</th><th class="r">Runs</th><th class="r">Wickets</th><th class="r">Wides</th><th class="r">No balls</th></tr></thead><tbody>
+    ${I.bo_ord.map(p=>{const b=I.bw[p];return `<tr><td><b>${esc(nm(I.fld,p))}</b></td><td class="r">${ovs(b.b)}</td><td class="r">${b.m}</td><td class="r">${b.r}</td><td class="r"><b>${b.w}</b></td><td class="r">${b.wd}</td><td class="r">${b.nb}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');
+  return `<div class="card"><b>Play-Cricket entry sheet</b><p class="sm mute" style="margin:4px 0 0">In the same order as Play-Cricket's result entry, so you can copy it across box by box.</p>
+    <p class="sm" style="margin:8px 0 0"><b>Toss</b> ${esc(tn(tw.w||0))}, chose to ${esc(tw.el||'bat')}${S.result?` · <b>Result</b> ${esc(S.result)}`:''}</p>
+    <div class="row" style="gap:8px;margin-top:8px"><button data-a="pcview" data-v="0">← Normal scorecard</button><button class="pri" data-a="pccopy">Copy as text</button></div></div>${inn}`;
+}
+function pcSheetText(){
+  const m=match,tw=m.toss||{},L=[];
+  L.push(tn(0)+' v '+tn(1));L.push('Toss: '+tn(tw.w||0)+', chose to '+(tw.el||'bat'));if(S.result)L.push('Result: '+S.result);
+  S.inn.forEach((I,k)=>{L.push('');L.push('INNINGS '+(k+1)+': '+tn(I.bat)+' '+I.runs+'/'+I.w+' ('+ovs(I.lb)+' overs)');
+    pcRows(I).forEach(r=>L.push(r.how==='Did not bat'?`${r.n}. ${r.name} – did not bat`:`${r.n}. ${r.name} – ${r.how}${r.f?' · fielder '+r.f:''}${r.bw?' · bowler '+r.bw:''} – ${r.r} (${r.bl} balls, ${r.f4}x4, ${r.f6}x6)`));
+    L.push(`Extras: b ${I.ex.b}, lb ${I.ex.lb}, w ${I.ex.wd}, nb ${I.ex.nb}, pen 0 = ${I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb}`);
+    if(I.fow.length)L.push('Fall of wickets: '+I.fow.map(f=>`${f.w}-${f.r} (${nm(I.bat,f.p)}, ${f.ov})`).join(', '));
+    L.push('Bowling (overs-maidens-runs-wickets, wides, no balls):');
+    I.bo_ord.forEach(p=>{const b=I.bw[p];L.push(`${nm(I.fld,p)} ${ovs(b.b)}-${b.m}-${b.r}-${b.w}, w ${b.wd}, nb ${b.nb}`)})});
+  return L.join('\n');
+}
 function scorecardHtml(edit){
   if(!match||!S||!S.inn.length)return '<p class="mute">No innings yet.</p>';
+  if(PCV)return pcSheetHtml();
   const k=scInn!=null&&S.inn[scInn]?scInn:S.inn.length-1,I=S.inn[k],T=match.teams[I.bat],ex=I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb;
   const dnb=T.players.map((_,p)=>p).filter(p=>!I.ba_ord.includes(p));
-  return `<div class="row" style="gap:6px;margin-bottom:10px">${S.inn.map((J,j)=>`<button data-a="scinn" data-v="${j}" class="${j===k?'on':''}">${badge(tn(J.bat),match.teams[J.bat].col,20)} ${esc(tn(J.bat))} innings</button>`).join('')}</div>
+  return `<div class="row" style="gap:6px;margin-bottom:10px">${S.inn.map((J,j)=>`<button data-a="scinn" data-v="${j}" class="${j===k?'on':''}">${badge(tn(J.bat),match.teams[J.bat].col,20)} ${esc(tn(J.bat))} innings</button>`).join('')}${WQ?'':'<button data-a="pcview" data-v="1">🏏 Play-Cricket entry</button>'}</div>
   <div class="card" style="padding:0;overflow:hidden"><div class="schead">${badge(tn(I.bat),T.col,32)} <b>${esc(tn(I.bat))}</b> <span class="sm">(${I.maxOv} ovs maximum)</span></div>
   <div class="scroll" style="padding:0 12px"><table class="lt"><thead><tr><th>Batting</th><th></th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr></thead><tbody>
   ${I.ba_ord.map(p=>{const b=I.bt[p],di=I.disI[p],canEd=edit&&di!=null&&b.out&&!/^retired/.test(b.how);return `<tr class="${b.out?'':'notout'}"><td><b>${esc(nm(I.bat,p))}</b>${T.cap===p?' (c)':''}${T.wk===p?' †':''}</td><td class="sm">${canEd?`<button class="lnk" data-a="editdis" data-v="${di}" data-k="${k}" data-m="${esc(match.id)}">${esc(b.how)} ✎</button>`:`<span class="mute">${esc(b.how)}</span>`}</td><td class="r">${runsCell(b)}</td><td class="r">${b.b}</td><td class="r">${b.f}</td><td class="r">${b.s}</td><td class="r">${sr(b.r,b.b)}</td></tr>`}).join('')}
@@ -5018,6 +5063,8 @@ document.addEventListener('click',async e=>{
     case 'swap':push({k:'swap'});break;
     case 'sctab':scTab=v;sheet=null;render();window.scrollTo(0,0);break;
     case 'scinn':scInn=+v;render();break;
+    case 'pcview':PCV=v==='1';render();break;
+    case 'pccopy':{try{await navigator.clipboard.writeText(pcSheetText());toast('Copied. Paste it into WhatsApp or Notes')}catch(x){toast('Could not copy')}break}
     case 'locktake':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to take over';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Take over scoring'}},4000);break}
       if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;render()}break}
     case 'navback':navBack();break;

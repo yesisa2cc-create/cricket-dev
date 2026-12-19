@@ -16,6 +16,10 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai20 – 19 Dec (Aamir, Play-Cricket entry sheet)**
+- Scorecard: new **🏏 Play-Cricket entry** button (not on the supporters' page). Shows each innings in Play-Cricket's result-entry order: all 11 batters with **How out / Fielder / Bowler** in their own columns (Did not bat for the rest), runs, balls, 4s, 6s; extras by type (byes, leg byes, wides, no balls, penalty); total, wickets, overs; fall of wickets; bowling (overs, maidens, runs, wickets, wides, no balls); toss and result. **Copy as text** puts the same as plain text on the clipboard. Read-only, no data or rules change.
+- Test: `tests/test_pc_entry_sheet.py`.
+
 **v1.32.1-ai19 – 19 Dec (Aamir, tracker rows: no overwriting)**
 - `CLAUDE.md` working step 6: new rows in the Pavilion Project Tracker are always appended, never written to a remembered row number; a row is changed only after re-reading it and checking it carries your initials, one row at a time. Docs only.
 
