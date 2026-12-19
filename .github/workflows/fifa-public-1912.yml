@@ -1,0 +1,13 @@
+name: One-off - tonight's FIFA night public
+on:
+  push:
+    branches: [feature/fifa-public-1912]
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet google-auth requests
+      - env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+        run: python3 tools/fifa_public_1912.py
