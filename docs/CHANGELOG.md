@@ -16,6 +16,19 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai18 – 19 Dec (Aamir, YouTube: late Go Live and FIFA chapters)**
+- Fix (`tools/yt_schedule.py`): a scheduled stream whose start time had passed was treated as removed and deleted before anyone went live. It now stays for 12 hours after its start time, waiting for Go Live (not changed once its time has passed), and is removed only if it never went live.
+- New: once a FIFA stream has finished, the scheduler adds **Chapters** to its YouTube description: one per match started during the stream (`0:00 Intro`, `4:12 Match 1: Aamir & Ahsan v Ali & Hassan (3–1)` …), timed from YouTube's own start time, so it doesn't depend on tapping "Stream is live now". Only when there are 3 or more (YouTube's minimum), 10 s apart; done once per stream (`ytsched/<key>/chd`).
+- FIFA → Stream setup text updated. Tests: `tests/test_yt_scheduler.py` (late start, chapters). No rules change.
+
+**v1.32.1-ai17 – 19 Dec (Aamir, YouTube scheduling for cricket and FIFA)**
+- New `tools/yt_schedule.py` + `.github/workflows/yt-schedule.yml` (every 10 minutes, or Run workflow): makes, updates and deletes scheduled live streams on the Pitch Comedians channel (checked by channel ID) for fixtures set to **Schedule on YouTube** (Unlisted/Public, real opponent, future start) and for FIFA nights in `fifa/plan`. Titles 🏏 / 🎮, description with the live scores link, a drawn thumbnail, and the **MKCC Cricket** / **FIFA Nights** playlists. Streams aren't bound to a stream key: PRISM picks the scheduled stream at Go Live. Started or finished streams are never deleted; one deleted by hand on YouTube is only made again if its fixture changes. Writes `ytsched/<key>` (`fx-<fixtureId>` / `ff-<planId>`: `vid, url, title, start, priv, kind, src, st upcoming/live/done/error/deleted, err, h, th, at`; `_run {at, n, errors}`) and the link into the fixture's existing `yt` field when that is empty. Uses the secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` and `FIREBASE_SERVICE_ACCOUNT_DEV`.
+- Fixture form: **Schedule on YouTube** (Don't schedule / Unlisted / Public), new field `ytAuto` alongside the others; the row shows 📺 Scheduled / Waiting for the opponent / Not scheduled.
+- FIFA → Stream setup: **Schedule a game night on YouTube** (name, date, time, Unlisted/Public), with each night's status and a two-tap remove. Writes `fifa/plan/<id> {name, start, priv, at}`.
+- New page **Media → Scheduled streams** (`#ytstreams`, `stream` permission; FIFA streams only for Masters), with the last check time.
+- Rules: `fifa/plan` validate (Master only, as the rest of `fifa`); `ytsched` read by approved users, written only by the scheduler. Rulecheck: 400 checks.
+- Tests: `tests/test_yt_scheduler.py` (fake YouTube and Firebase), `tests/test_yt_ui.py`.
+
 **v1.32.1-ai16 – 19 Dec (Aamir, privacy page for YouTube sign-in)**
 - New file `privacy.html`: a short privacy page (who runs the app, what it stores, how the YouTube scheduler is used). Google needs a public privacy link before the YouTube scheduler's sign-in app can be published.
 - No app or rules change.
