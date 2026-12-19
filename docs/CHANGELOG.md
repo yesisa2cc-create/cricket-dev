@@ -8,6 +8,10 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai16 – 19 Dec (Aamir, privacy page for YouTube sign-in)**
+- New file `privacy.html`: a short privacy page (who runs the app, what it stores, how the YouTube scheduler is used). Google needs a public privacy link before the YouTube scheduler's sign-in app can be published.
+- No app or rules change.
+
 **v1.32.1-ai15 – 19 Dec (Aamir, Waiting for Live list)**
 - `docs/RELEASE-NOTES.md`: new **Waiting for Live** list at the top with every manual step the next Live release needs: rules by hand first, Release to Live, Master sign-in, the one-time "Copy MKCC data into its club space", club code, profile IDs, optional set-up, PRISM links, checks. "Where things stand" now says Live 1.27.4.
 - `CLAUDE.md`: every PR that needs a manual Live step adds a line to that list; Release to Live step 1 says to read it.
