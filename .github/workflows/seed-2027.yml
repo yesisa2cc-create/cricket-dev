@@ -1,0 +1,13 @@
+name: Seed 2027 placeholder fixtures (one-off)
+on:
+  push:
+    branches: [feature/seed-2027]
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet google-auth requests
+      - env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+        run: python3 tools/seed_2027.py
