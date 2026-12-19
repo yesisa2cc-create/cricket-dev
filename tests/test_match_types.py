@@ -67,6 +67,8 @@ async def main():
     # 7. Tournament wizard: picking a format fills overs and the bowler limit
     await go('#tournaments',400);await pg.click('[data-a=tournew]');await pg.wait_for_timeout(300)
     check('age group says Adults, not Veterans',await pg.evaluate("(()=>{const o=[...document.querySelectorAll('#tw_age option')].map(x=>x.textContent);return o.includes('Adults')&&!o.includes('Veterans')})()"),True)
+    check('affiliation field is optional and suggests Cherwell',await pg.evaluate("!!document.querySelector('#tw_aff')&&[...document.querySelectorAll('#tw_afflist option')].some(o=>o.value==='Cherwell League')"),True)
+    await pg.fill('#tw_aff','Cherwell League')
     await pg.fill('#tw_name','Evening T10 Bash');await pg.fill('#tw_short','T10B');await pg.click('[data-a=twgo][data-v="2"]');await pg.wait_for_timeout(300)
     vis=lambda: pg.evaluate("getComputedStyle(document.querySelector('#tw_tierbox')).display!=='none'")
     check('no league tier asked for a custom tournament',await vis(),False)
@@ -77,6 +79,13 @@ async def main():
     await pg.select_option('#tw_rules','fmt:t10');await pg.wait_for_timeout(200)
     check('T10 fills 10 overs, 2 per bowler',await pg.evaluate("[document.querySelector('#tw_overs').value,document.querySelector('#tw_maxbo').value]"),['10','2'])
     check('rules text names the format',(await pg.evaluate("tourRulesTxt({rules:{preset:'fmt:t10',overs:10,maxBo:2}})")).startswith('T10: 10 overs'),True)
+    for st in ('3',):
+      await pg.click('[data-a=twgo][data-v="3"]');await pg.wait_for_timeout(300)
+    for n in ('Alpha CC','Beta CC'):
+      await pg.fill('#tw_new',n);await pg.click('[data-a=twaddname]');await pg.wait_for_timeout(200)
+    await pg.click('[data-a=twsave]');await pg.wait_for_timeout(900)
+    d=await dbv();T=[t for t in d.get('tournaments',{}).values() if t.get('name')=='Evening T10 Bash']
+    check('affiliation saved and shown',(T and T[0].get('aff'),'Affiliated to Cherwell League' in await pg.inner_text('body')),('Cherwell League',True))
     await pg.goto(U+'#new');await pg.wait_for_timeout(500);await pg.screenshot(path='match_types_new.png')
     print('page errors',errs)
     print('FAILED:',', '.join(FAIL) or 'none')

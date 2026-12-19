@@ -2505,7 +2505,7 @@ function tourWizStart(T){TW={step:1,isNew:!T,T:T?JSON.parse(JSON.stringify(T)):t
 const twv=id=>{const e=$('#'+id);return e?(e.type==='checkbox'?e.checked:e.value):undefined};
 function tourReadStep(){
   if(!TW)return;const T=TW.T,s=TW.step;
-  if(s===1){if($('#tw_name')){T.own=twv('tw_own');T.name=twv('tw_name').trim();T.short=twv('tw_short').trim().toUpperCase();T.season=twv('tw_season').trim();T.start=twv('tw_start');T.end=twv('tw_end');
+  if(s===1){if($('#tw_name')){T.own=twv('tw_own');T.name=twv('tw_name').trim();T.short=twv('tw_short').trim().toUpperCase();T.season=twv('tw_season').trim();T.start=twv('tw_start');T.end=twv('tw_end');T.aff=twv('tw_aff').trim().replace(/\s+/g,' ').slice(0,80);if(!T.aff)delete T.aff;
     if($('#tw_c1'))T.c1=twv('tw_c1');T.fmt=twv('tw_fmt');T.ball=twv('tw_ball');T.cat={age:twv('tw_age'),gen:twv('tw_gen')};if($('#tw_sponname'))T.spon=Object.assign({},T.spon,{name:twv('tw_sponname').trim(),url:twv('tw_sponurl').trim()})}}
   if(s===2&&$('#tw_overs')){const R=T.rules,P=T.pts;R.preset=twv('tw_rules');R.tier=CCL.PRESETS[R.preset]?twv('tw_tier'):'';R.overs=Math.max(1,Math.floor(tourNum(twv('tw_overs'),20)));R.bpo=+twv('tw_bpo')||6;
     R.wk=Math.min(10,Math.max(1,Math.floor(tourNum(twv('tw_wk'),10))));R.lms=twv('tw_lms');R.wdR=tourNum(twv('tw_wd'),1);R.nbR=tourNum(twv('tw_nb'),1);R.freeHit=twv('tw_fh');R.maxBo=Math.max(0,Math.floor(tourNum(twv('tw_maxbo'),0)));R.pp=Math.max(0,Math.floor(tourNum(twv('tw_pp'),0)));
@@ -2528,6 +2528,7 @@ function rTourWiz(){
     body=`<label for="tw_own">Who runs it</label>${sel('tw_own',T.own,{club:'Club tournament (club look and admins)',solo:'Standalone (own look, sponsor, co-admins)'})}
     <div class="grid2">${inp('tw_name','Full name',T.name,'maxlength="60" placeholder="e.g. Milton Keynes Summer T20 Cup"')}<div class="grid2">${inp('tw_short','Short name (2–6)',T.short,'maxlength="6" placeholder="MKT20"')}${inp('tw_season','Season',T.season,'maxlength="20"')}</div></div>
     <div class="grid2">${inp('tw_start','Start date (optional)',T.start,'type="date"')}${inp('tw_end','End date (optional)',T.end,'type="date"')}</div>
+    ${inp('tw_aff','Affiliation (optional)',T.aff,'maxlength="80" list="tw_afflist" placeholder="e.g. Cherwell Cricket League, a county board"')}<datalist id="tw_afflist">${[...new Set([...Object.values(LGS).map(L=>L.n),...cpArr(((typeof CPUB!=='undefined'&&CPUB)||{}).leagues),...[((typeof CPUB!=='undefined'&&CPUB)||{}).county].filter(Boolean)])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
     <div class="grid2"><div><label for="tw_fmt">Format</label>${sel('tw_fmt',T.fmt,TFMT)}</div><div><label for="tw_ball">Ball type</label>${sel('tw_ball',T.ball,TBALL)}</div></div>
     <div class="grid2"><div><label for="tw_age">Age group</label>${sel('tw_age',(T.cat||{}).age,TAGE)}</div><div><label for="tw_gen">Category</label>${sel('tw_gen',(T.cat||{}).gen,TGEN)}</div></div>
     <p class="sm mute" style="margin:4px 0 0">Ball type keeps stats apart: tennis or tape-ball runs never mix with leather-ball figures.</p>
@@ -2586,7 +2587,7 @@ function tourAddTeam(name,src,club){tourReadStep();name=String(name||'').trim().
 function tourHeader(T,pub){
   const b=tourBadge(T),sp=T.spon||{};
   const inner=`${T.banner?`<img src="${esc(T.banner)}" alt="" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px">`:''}<div style="display:flex;gap:10px;align-items:center">${T.logo?`<img src="${esc(T.logo)}" alt="" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff">`:T.own!=='solo'&&typeof clubCrest==='function'&&clubCrest()?`<img src="${esc(clubCrest())}" alt="" style="width:52px;height:52px;object-fit:contain">`:'<span style="font-size:36px">🏆</span>'}
-    <div><h1 style="color:var(--topt,#fff);margin:0">${esc(T.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc([T.season,(T.teams||[]).length+' teams',tourDates(T),...b].filter(Boolean).join(' · '))}${T.own!=='solo'?' · '+esc(CLUB.name):''}</p></div></div>
+    <div><h1 style="color:var(--topt,#fff);margin:0">${esc(T.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc([T.season,T.aff?'Affiliated to '+T.aff:'',(T.teams||[]).length+' teams',tourDates(T),...b].filter(Boolean).join(' · '))}${T.own!=='solo'?' · '+esc(CLUB.name):''}</p></div></div>
     ${sp.name||sp.logo?`<p style="color:var(--topm,#cfe3d8);margin:6px 0 0;display:flex;gap:8px;align-items:center">Title sponsor ${sp.logo?`<img src="${esc(sp.logo)}" alt="" style="height:28px;background:#fff;border-radius:4px;padding:2px">`:''}${sp.url&&/^https:\/\//.test(sp.url)?`<a href="${esc(sp.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(sp.name||'Website')}</a>`:esc(sp.name||'')}</p>`:''}`;
   const st=T.own==='solo'&&/^#[0-9a-fA-F]{6}$/.test(T.c1||'')?` style="background:${T.c1}"`:'';
   return pub?`<div class="top"${st}><div class="band">${inner}</div></div>`:head(inner).replace('<div class="top">','<div class="top"'+st+'>');
