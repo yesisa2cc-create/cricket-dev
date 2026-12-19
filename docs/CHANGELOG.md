@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah15 – 19 Dec (Ahsan, profile card redesign)**
+- Player profile: new card at the top in the club's colour. Photo with a camera button to change it, name, playing role and batting and bowling styles as chips, squad name if it differs, the affiliated club with its crest (tap for the club page), and Matches / Runs / Wickets from the same figures as the Overview.
+- Club ID is hidden by default; **Show club ID** reveals it, **Hide ID** hides it again (not saved).
+- Profile ID sits in the card's footer with Share and a **Show** switch (same `hid` setting as before).
+- Tabs are a single segmented bar (Overview, Statistics, Matches, Edit). Overview sections get small headings, softer tiles (Batting, Bowling, Fielding), outlined empty form circles, and pill switches for Batting/Bowling; Statistics uses the same switch.
+- Nothing removed: every figure, table and setting is still there. No rules or data change.
+- Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
+
 **v1.32.1-ah14 – 19 Dec (Ahsan, league-based match types)**
 - Match rules now list **standard formats for every club**: T10, T20, T25, T35, 40 overs and 50 overs (plus Friendly / custom). Picking one fills the overs and the bowler limit (one fifth of the overs, free hit on); the scorer can still change them for that game. The match stores `fmt` (`t10`…`o50`), a new field; nothing existing changes.
 - **League presets only for clubs in that league.** Cherwell Win-Lose and Win-Lose-Draw show only for clubs that play in the Cherwell League. Club profile → Leagues and links has a new "League match types" tick box per league the app knows (`LGS`, Cherwell for now), saved as `profile/pub.lg` (array) and `lgSet:true`. Before a club saves that, MKCC keeps Cherwell, and so does any club whose typed leagues mention Cherwell. An old fixture or tournament already set to a Cherwell preset still starts with it.

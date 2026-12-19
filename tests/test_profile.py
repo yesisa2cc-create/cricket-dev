@@ -28,7 +28,7 @@ async def main():
     print('nav has Profile',await pg.evaluate("[...document.querySelectorAll('nav a')].some(a=>a.textContent==='Profile')"))
     d=await dbv();P=d.get('profiles',{}).get('u1',{});pid=P.get('pid','')
     print('existing player gets an id on sign-in',pid,bool(re.fullmatch(r'pc-ali\d{3}',pid)),'| from squad name',P.get('first'),P.get('last'),'| reserved',d.get('pids',{}).get(pid,{}))
-    print('opens on overview',await pg.evaluate("document.querySelector('[data-a=pftab].pri').dataset.v"),'| header',await pg.inner_text('#pf_pid'))
+    print('opens on overview',await pg.evaluate("document.querySelector('[data-a=pftab].on').dataset.v"),'| header',await pg.inner_text('#pf_pid'))
     await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
     txt=await pg.evaluate("document.body.innerText");print('club card shows club, role, squad name',all(x in txt for x in ['Milton Keynes CC','Player','Ali Khan']))
     print('bowling options',await pg.evaluate("[...document.querySelectorAll('#pf_bowl optgroup')].map(g=>g.label+': '+[...g.children].map(o=>o.textContent).join(', '))"))
@@ -45,7 +45,7 @@ async def main():
     print('saved',{k:P.get(k) for k in ['first','last','dob','gender','post','prole','bat','bowl']})
     print('id unchanged by saving a new name',P.get('pid')==pid)
     await pg.click('[data-a=pftab][data-v=ov]');await pg.wait_for_timeout(200)
-    print('header shows id and bio',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("[...document.querySelectorAll('.card')][0].innerText.split('\\n').slice(1,4).join(' / ')"))
+    print('header shows id and bio',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("[...document.querySelectorAll('.pfh .nm,.pfh .chip')].map(e=>e.innerText).join(' / ')"))
     print('no squad stats yet',await pg.evaluate("document.body.innerText.includes('No scored matches')||document.body.innerText.includes('0 matches scored')"))
     # hide / show profile id
     await pg.uncheck('[data-pidshow]');await pg.wait_for_timeout(400)
