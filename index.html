@@ -324,6 +324,23 @@ const CCL=(()=>{
   }
   return {T,SPLIT,PRESETS,PTS,inn1Max,make,caps,batPts,bowlPts,note};
 })();
+/* ---------- match types (1.32.1-ah14): standard formats for every club; league presets only for clubs in that league ---------- */
+const FMTS={t10:['T10',10],t20:['T20',20],t25:['T25',25],t35:['T35',35],o40:['40 overs',40],o50:['50 overs',50]};
+const fmtMaxBo=ov=>Math.ceil(ov/5);   // one fifth of the overs, the usual club limit
+const fmtOf=v=>{const m=/^fmt:(\w+)$/.exec(v||'');return m&&FMTS[m[1]]?m[1]:''};
+const fmtLbl=k=>FMTS[k]?FMTS[k][0]+(k[0]==='t'?' ('+FMTS[k][1]+' overs)':''):'';
+// Leagues the app knows the rules of. A club gets a league's presets once it ticks that league on its club profile.
+const LGS={ccl:{n:'Cherwell League',re:/cherwell/i,presets:['ccl-wl','ccl-wld']}};
+function clubLgs(){const P=(typeof CPUB!=='undefined'&&CPUB)||{};
+  if(P.lgSet)return cpArr(P.lg).filter(k=>LGS[k]);
+  const out=new Set(),txt=cpArr(P.leagues).join(' ');for(const [k,L] of Object.entries(LGS))if(L.re.test(txt))out.add(k);
+  if(CLUB_ID==='mkcc')out.add('ccl');   // MKCC plays in the Cherwell League
+  return [...out]}
+function rulesOpts(v,blank){v=v||'';const allow=new Set(clubLgs().flatMap(k=>LGS[k].presets));if(CCL.PRESETS[v])allow.add(v);
+  const o=(k,l)=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`;
+  const L=Object.entries(CCL.PRESETS).filter(([k])=>allow.has(k));
+  return o('',blank||'Friendly / custom')+`<optgroup label="Standard">${Object.keys(FMTS).map(k=>o('fmt:'+k,fmtLbl(k))).join('')}</optgroup>`+(L.length?`<optgroup label="League">${L.map(([k,l])=>o(k,l)).join('')}</optgroup>`:'')}
+window.rulesOpts=rulesOpts;window.clubLgs=clubLgs;
 window.CCL=CCL;
 function compute(m){
   const S={inn:[],feed:[],target:null,result:'',done:false,cur:null};
@@ -1586,7 +1603,7 @@ const cpPct=C=>Math.round(100*C.filter(c=>c[1]).length/C.length);
 function cpStart(){if(CPF.d)return;
   const P=JSON.parse(JSON.stringify(CPUB||{})),V=JSON.parse(JSON.stringify(CPRIV||{}));
   P.grounds=cpArr(P.grounds).map(g=>Object.assign({},g,{fac:cpArr(g.fac)}));if(!P.grounds.length)P.grounds=[{fac:[]}];
-  P.teams=cpArr(P.teams);P.links=P.links||{};P.leaguesTxt=cpArr(P.leagues).join(', ');V.sec=V.sec||{};V.offs=cpArr(V.offs);
+  P.teams=cpArr(P.teams);P.links=P.links||{};P.leaguesTxt=cpArr(P.leagues).join(', ');if(!P.lgs){P.lgs={};clubLgs().forEach(k=>P.lgs[k]=true)}V.sec=V.sec||{};V.offs=cpArr(V.offs);
   CPF.d={pub:P,priv:V,idx:{name:clubName(),short:(CLUBINFO&&CLUBINFO.short)||CLUB.short||''}}}
 function cpSet(o,path,v){const ks=path.split('.');let p=o;for(let i=0;i<ks.length-1;i++){const k=ks[i],nk=ks[i+1];if(p[k]==null||typeof p[k]!=='object')p[k]=/^\d+$/.test(nk)?[]:{};p=p[k]}p[ks[ks.length-1]]=v}
 // Read every form field on screen into the draft (before switching tab, adding a row or saving)
@@ -1615,6 +1632,7 @@ async function cpSave(next){
   const T=[];for(const t of cpArr(P.teams)){const n=tr(t.n,40);if(!n)continue;const o={n};const s=tr(t.s,12);if(s)o.s=s;if(TCATS.some(x=>x[0]===t.cat))o.cat=t.cat;const gi=parseInt(t.g,10);if(gi>=0&&gi<G.length)o.g=gi;T.push(o)}
   if(T.length)out.teams=T;
   const LG=String(P.leaguesTxt||'').split(/[,;\n]/).map(x=>tr(x,60)).filter(Boolean).slice(0,8);if(LG.length)out.leagues=LG;
+  out.lgSet=true;const LK=Object.keys(LGS).filter(k=>(P.lgs||{})[k]);if(LK.length)out.lg=LK;   // league match types (1.32.1-ah14)
   const links={};for(const [k,l] of CPLINKS){const raw=String((P.links||{})[k]||'').trim();if(!raw)continue;const u=cpLink(k,raw);if(!u)return msg('Check the '+l+' link.');links[k]=u}
   if(Object.keys(links).length)out.links=links;
   let priv=null;
@@ -1762,7 +1780,9 @@ function cpAffil(P){
   const L=P.links||{};
   return `<div class="card" style="margin-top:12px"><b>Leagues and county</b>
     <label for="cp_county">County board / governing body</label><input id="cp_county" data-cp="pub.county" value="${esc(P.county||'')}" maxlength="80" placeholder="e.g. Buckinghamshire Cricket Board">
-    <label for="cp_lg">Leagues <span class="mute" style="font-weight:400">(separate with commas)</span></label><input id="cp_lg" data-cp="pub.leaguesTxt" value="${esc(P.leaguesTxt||'')}" maxlength="400" placeholder="e.g. Cherwell Cricket League"></div>
+    <label for="cp_lg">Leagues <span class="mute" style="font-weight:400">(separate with commas)</span></label><input id="cp_lg" data-cp="pub.leaguesTxt" value="${esc(P.leaguesTxt||'')}" maxlength="400" placeholder="e.g. Cherwell Cricket League">
+    <p class="sm" style="margin:10px 0 4px"><b>League match types</b> <span class="mute">Tick a league you play in to add its own match rules to New match, Fixtures and Tournaments. Every club has T10, T20, T25, T35, 40 and 50 overs, Friendly and Custom.</span></p>
+    ${Object.entries(LGS).map(([k,L])=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" data-cp="pub.lgs.${k}" ${(P.lgs||{})[k]?'checked':''} style="width:22px;min-height:22px"> ${esc(L.n)} <span class="sm mute">(${L.presets.map(p=>esc(CCL.PRESETS[p].replace(/^.*?: /,''))).join(', ')})</span></label>`).join('')}</div>
   <div class="card" style="margin-top:12px"><b>Website and social links</b>${CPLINKS.map(([k,l,ph])=>`<label for="cpl_${k}">${esc(l)}</label><input id="cpl_${k}" data-cp="pub.links.${k}" value="${esc(L[k]||'')}" inputmode="url" autocapitalize="none" placeholder="${esc(ph)}">`).join('')}
   <p class="sm mute" style="margin:8px 0 0">For Instagram, X and YouTube you can type just @yourclub.</p></div>
   <div class="card" style="margin-top:12px"><b>Sponsors</b><p class="sm mute" style="margin:4px 0 8px">Sponsor logos, links and offers live on the Sponsors page, which also puts them on the stream.</p>${can('media')?'<a class="btn" href="#sponsors">Open Sponsors</a>':'<span class="sm mute">Needs the "Sponsors, logos and sounds" permission.</span>'}</div>`;
@@ -1892,7 +1912,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah12 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ah14 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -1983,7 +2003,7 @@ function xiChoose(k,team){
   xiSync(k);
 }
 /* ----- Fixtures page ----- */
-function fxRulesOpts(v){return `<option value="">Friendly / custom</option>`+Object.entries(CCL.PRESETS).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`).join('')}
+function fxRulesOpts(v){return rulesOpts(v)}
 function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}v=CCL.T[v]?v:CCL.T[lt]?lt:'t5-7';return Object.entries(CCL.T).map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${esc(t.lbl)}</option>`).join('')}
 /* Reads the format from a pasted fixture line when it names one ("Win/Lose/Draw", "WLD", "Win-Lose"). */
 function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
@@ -2068,7 +2088,7 @@ function teamFields(k,label){
 function rNew(){
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">New match</h1>`)+`<div class="band"><form id="nf">
   <div class="card">
-  <div class="grid2"><div><label for="rules">Match rules</label><select id="rules"><option value="">Friendly / custom</option>${Object.entries(CCL.PRESETS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div><div id="tierbox" style="display:none"><label for="tier">League tier</label><select id="tier">${Object.entries(CCL.T).map(([k,t])=>`<option value="${k}">${esc(t.lbl)}</option>`).join('')}</select></div></div>
+  <div class="grid2"><div><label for="rules">Match rules</label><select id="rules">${rulesOpts('')}</select></div><div id="tierbox" style="display:none"><label for="tier">League tier</label><select id="tier">${Object.entries(CCL.T).map(([k,t])=>`<option value="${k}">${esc(t.lbl)}</option>`).join('')}</select></div></div>
   <p id="rulesnote" class="sm" style="margin:4px 0 0;display:none"></p>
   <div class="grid2"><div><label for="title">Match title</label><input id="title" placeholder="e.g. League Div 2 · Round 4"></div>
   <div class="grid2"><div><label for="overs">Overs per innings</label><input id="overs" type="number" min="1" max="100" value="20" inputmode="numeric"></div><div><label for="maxbo">Max overs per bowler</label><input id="maxbo" type="number" min="0" max="100" value="4" inputmode="numeric" placeholder="No limit"></div></div></div>
@@ -2115,6 +2135,7 @@ async function createMatch(){
   const RU=CCL.make(($('#rules')||{}).value||'',($('#tier')||{}).value||'');
   match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],ball:(($('#ballt')||{}).value)||'leather',toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
   if(NEWTOUR)match.tour=NEWTOUR;
+  {const F=!RU&&fmtOf(($('#rules')||{}).value);if(F)match.fmt=F}
   {const wk=Math.floor(+(($('#maxwk')||{}).value)||10);if(wk>=1&&wk<10)match.maxWk=wk}
   if(RU){match.rules=RU;match.freeHit=RU.freeHit;match.overs=RU.preset==='ccl-wl'?RU.overs:RU.inn1Max;match.maxBo=CCL.caps(RU,match.overs).base}
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
@@ -2171,8 +2192,10 @@ function rulesApply(){
   const ol=document.querySelector('label[for=overs]');if(ol)ol.textContent=R&&R.preset==='ccl-wld'?'1st innings overs (max)':'Overs per innings';
   if(R){try{localStorage.setItem('cclTier',t.value)}catch(x){}
     const ov=R.preset==='ccl-wl'?R.overs:R.inn1Max;o.value=ov;if(b)b.value=CCL.caps(R,ov).base+(CCL.caps(R,ov).extra?1:0);if(fh)fh.checked=R.freeHit}
+  const F=!R&&fmtOf(r.value);
+  if(F){const ov=FMTS[F][1];o.value=ov;if(b){b.value=fmtMaxBo(ov);b.dataset.touched=''}if(fh)fh.checked=true;nt.style.display='';nt.textContent=`${FMTS[F][0]}: ${ov} overs a side, bowlers up to ${fmtMaxBo(ov)} overs each. You can still change them for this game.`;if($('#maxbonote'))$('#maxbonote').style.display='none'}
 }
-function rulesSet(preset,tier){const r=$('#rules'),t=$('#tier');if(!r||!t)return;r.value=CCL.PRESETS[preset]?preset:'';let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}t.value=CCL.T[tier]?tier:CCL.T[lt]?lt:'t5-7';rulesApply()}
+function rulesSet(preset,tier){const r=$('#rules'),t=$('#tier');if(!r||!t)return;if(CCL.PRESETS[preset]&&![...r.options].some(x=>x.value===preset))r.insertAdjacentHTML('beforeend',`<option value="${preset}">${esc(CCL.PRESETS[preset])}</option>`);r.value=CCL.PRESETS[preset]||fmtOf(preset)?preset:'';let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}t.value=CCL.T[tier]?tier:CCL.T[lt]?lt:'t5-7';rulesApply()}
 function maxBoAuto(){const o=$('#overs'),b=$('#maxbo');if(!o||!b||b.dataset.touched)return;const n=+o.value||0;b.value=n>0?Math.ceil(n/5):''}
 function picker(I){
   let slot=null,team=I.bat;
@@ -2456,9 +2479,9 @@ function tourStatsCalc(T){
   return {bat:o(B,(a,b)=>b.r-a.r||a.b-b.b),bowl:o(W,(a,b)=>b.w-a.w||a.r-b.r),field:o(F,(a,b)=>(b.c+b.st+b.ro)-(a.c+a.st+a.ro)),mvp:o(MV,(a,b)=>b.p-a.p)};
 }
 window.tourRR=tourRR;window.tourTable=tourTable;window.tourFill=tourFill;window.tourStatsCalc=tourStatsCalc;window.TOURS_=()=>TOURS;
-const tourRulesTxt=T=>{const R=T.rules||{};
+const tourRulesTxt=T=>{const R=T.rules||{},F=fmtOf(R.preset);
   if(CCL.PRESETS[R.preset]){const r=CCL.make(R.preset,R.tier);return r?CCL.PRESETS[R.preset]+' ('+CCL.T[R.tier].lbl+'). '+CCL.note(r):''}
-  return `${R.overs||20} overs a side${(R.bpo||6)!==6?' · '+R.bpo+'-ball overs':''} · ${R.wk||10} wickets${R.lms?' · Last Man Stands':''} · bowlers ${R.maxBo?R.maxBo+' overs each':'no limit'} · powerplay ${R.pp?R.pp+' overs':'none'} · wide ${R.wdR??1}, no-ball ${R.nbR??1} · free hit ${R.freeHit===false?'off':'on'}`};
+  return `${F?FMTS[F][0]+': ':''}${R.overs||20} overs a side${(R.bpo||6)!==6?' · '+R.bpo+'-ball overs':''} · ${R.wk||10} wickets${R.lms?' · Last Man Stands':''} · bowlers ${R.maxBo?R.maxBo+' overs each':'no limit'} · powerplay ${R.pp?R.pp+' overs':'none'} · wide ${R.wdR??1}, no-ball ${R.nbR??1} · free hit ${R.freeHit===false?'off':'on'}`};
 const tourPtsTxt=T=>{const P=tourPts(T);return P.preset==='ccl'?'Cherwell League points, with batting and bowling bonus points':`Win ${P.w} · Tie ${P.t} · No result ${P.nr} · Loss ${P.l}`};
 window.tourRulesTxt=tourRulesTxt;window.tourPtsTxt=tourPtsTxt;
 const tourBadge=T=>[TFMT[T.fmt],TBALL[T.ball]&&TBALL[T.ball]+' ball',T.cat&&[TAGE[T.cat.age],TGEN[T.cat.gen]].filter(Boolean).join(' ')].filter(Boolean);
@@ -2512,8 +2535,7 @@ function rTourWiz(){
     <div class="grid2">${inp('tw_c1','Colour',T.c1||'#0b3b2c','type="color"')}<div></div></div>
     <div class="grid2">${inp('tw_sponname','Title sponsor (optional)',(T.spon||{}).name,'maxlength="60"')}${inp('tw_sponurl','Sponsor website',(T.spon||{}).url,'placeholder="https://…"')}</div>${img('spon','Sponsor logo',(T.spon||{}).logo)}`:''}`;
   }else if(s===2){
-    const pres=Object.assign({'':'Custom'},CCL.PRESETS);
-    body=`<div class="grid2"><div><label for="tw_rules">Rules preset</label>${sel('tw_rules',R.preset||'',pres)}</div><div><label for="tw_tier">League tier</label><select id="tw_tier">${fxTierOpts(R.tier)}</select></div></div>
+    body=`<div class="grid2"><div><label for="tw_rules">Rules preset</label><select id="tw_rules">${rulesOpts(R.preset||'','Custom')}</select></div><div><label for="tw_tier">League tier</label><select id="tw_tier">${fxTierOpts(R.tier)}</select></div></div>
     <div class="grid2"><div class="grid2">${inp('tw_overs','Overs',R.overs,'type="number" min="1" max="100" inputmode="numeric"')}<div><label for="tw_bpo">Balls per over</label>${sel('tw_bpo',R.bpo||6,{4:'4',5:'5',6:'6',7:'7',8:'8'})}</div></div>
     <div class="grid2">${inp('tw_wk','Wickets',R.wk,'type="number" min="1" max="10" inputmode="numeric"')}${inp('tw_maxbo','Max overs per bowler (0 = none)',R.maxBo,'type="number" min="0" max="100" inputmode="numeric"')}</div></div>
     <div class="grid2"><div class="grid2">${inp('tw_wd','Runs for a wide',R.wdR,'type="number" min="0" max="5"')}${inp('tw_nb','Runs for a no-ball',R.nbR,'type="number" min="0" max="5"')}</div>${inp('tw_pp','Powerplay overs (0 = none)',R.pp,'type="number" min="0" max="50"')}</div>
@@ -4643,6 +4665,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.ntch){chSet(+t.value);location.reload();return}
   if(t.id==='rules'||t.id==='tier'){rulesApply();return}
+  if(t.id==='tw_rules'){const F=fmtOf(t.value),o=$('#tw_overs'),b=$('#tw_maxbo');if(F&&o){o.value=FMTS[F][1];if(b)b.value=fmtMaxBo(FMTS[F][1])}return}
   if(t.dataset.up&&t.files&&t.files[0]){saveClip(t.dataset.up,t.files[0],studioWho,t.dataset.x==='1');t.value=''}
   if(t.dataset.fill)fillTeam(t.dataset.fill,t.value);
   if(t.dataset.cm){const m=CLUB.members[+t.dataset.i];if(m){const k=t.dataset.cm,v=t.value.trim();if(k==='name'&&!v){t.value=m.name}else{m[k]=v;clubSave()}}}
