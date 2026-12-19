@@ -105,16 +105,6 @@ club={
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
  "fines":{".read":A('finesSee','finesEdit'),".write":A('finesEdit')},
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
- # FIFA game night (1.32.1-ai14): the stream overlay reads it without signing in; only the Master writes
- "fifa":{".read":True,".write":f"auth != null && {E}",
-   "live":{".validate":"!newData.exists() || newData.child('at').isNumber()"},
-   "players":{"$p":{".validate":"!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 30"}},
-   # FIFA nights to schedule on YouTube (1.32.1-ai17): tools/yt_schedule.py makes the streams
-   "plan":{"$pid":{".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('start').isNumber() && newData.child('priv').isString() && newData.child('priv').val().matches(/^(public|unlisted)$/))"}},
-   "sessions":{"$sid":{".validate":"!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 40",
-     "games":{"$g":{".validate":"!newData.exists() || (newData.child('n').isNumber() && newData.child('a').child('t').isString() && newData.child('b').child('t').isString()"
-       " && (!newData.child('ga').exists() || (newData.child('ga').isNumber() && newData.child('ga').val() >= 0 && newData.child('ga').val() < 100))"
-       " && (!newData.child('gb').exists() || (newData.child('gb').isNumber() && newData.child('gb').val() >= 0 && newData.child('gb').val() < 100)))"}}}}},
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
  "memb":{".read":A('members','users'),".write":A('members','users'),

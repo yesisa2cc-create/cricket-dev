@@ -23,6 +23,12 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai26 – 19 Dec (Aamir, FIFA game night removed)**
+- At Aamir's request, everything FIFA is taken out of the app: the FIFA menu section and its pages (Game night, Leaderboards, Stream setup), the FIFA overlay (`?ov=fifa`, `?ov=1&fifa=1` now just open the cricket overlay), its CSS and buttons, FIFA night scheduling and FIFA chapters in `tools/yt_schedule.py`, and the FIFA thumbnail. The Scheduled streams page shows cricket only.
+- Rules: the `fifa` node is removed (complete file; Dev publishes on merge). The data already under `clubs/mkcc/fifa` is left in the database, untouched; only the Master can reach it now.
+- Kept from ai25: `&amp;` in overlay links is put back to `&` (PRISM), which keeps cricket Channel 2 links working.
+- Tests: `tests/test_fifa.py` removed; `tests/test_yt_scheduler.py`, `tests/test_yt_ui.py`, `tests/test_overlay_links_amp.py`, `tests/rulecheck.js` (375 checks) updated. `CLAUDE.md` updated.
+
 **v1.32.1-ai25 – 19 Dec (Aamir, overlay links in PRISM: &amp; fix, short FIFA link)**
 - Fix: PRISM's web widget can pass `&` in a link as `&amp;`, so the app only saw `ov=1`: the FIFA overlay showed the cricket overlay (idle logo, "DEV · CH1") and cricket Channel 2 links fell back to Channel 1. The first script now puts `&amp;` back to `&` before anything reads the link.
 - The FIFA overlay link is now `?ov=fifa#overlay` (no `&`). The old `?ov=1&fifa=1` still works. No rules change.

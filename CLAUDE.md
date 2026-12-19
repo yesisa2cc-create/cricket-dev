@@ -12,6 +12,8 @@ Pitch Comedians Pavilion is the free cricket app for Milton Keynes CC. It runs i
 - Cherwell League analysis and player insights
 - a supporters' live score page
 
+It is cricket only: the FIFA game night section was removed in 1.32.1-ai26 at Aamir's request. Don't add it back unless the Team asks.
+
 The app is run by four friends, all Master users (see **Team**). Any of them can release to Live, one at a time, by following **Release to Live** below.
 
 ## Team
@@ -108,7 +110,6 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 - **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>`, `#profile`, `#profile-<uid>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
 - **Adding a page:** write `rMyPage()`, add `mypage:rMyPage` to the lookup object at the end of `render()`, and link to `#mypage`. If only master may see it, add it to `MASTER_VIEWS`.
 - **Menus (since 1.32.1-ai6):** the top bar is ← Back, Home, four sections and Profile. The sections and their sub-menus are the `SECS` list (`mc` Match centre, `media` Media, `stats` Analytics, `admin` Admin): add a new page there as `[view, label, permission, short description]` so it shows on the section page and in its sub-menu. Deep pages (`past-…`, `player-…` and so on) are mapped to a section in `secOf()`. Back follows the pages visited in the app (`NAVST`), else goes to the section, then Home. The overlay Preview link carries `pv=1`, which adds a Back / Home bar; the PRISM link never has it.
-- **FIFA (since 1.32.1-ai14):** Master-only section `fifa` (`#fifanight`, `#fifaboard`, `#fifastream`; menu items use permission `'master'`). Its overlay is `?ov=1&fifa=1` (`FQ`): see-through, showing only the 3D match intro (9 s), the victory result (11 s) and the leaderboards (until the next match). Team A blue, Team B red.
 - **Buttons:** use `data-a="action"` (plus `data-v` for a value), then add a `case 'action':` in the click handler in the events section. Don't attach listeners to individual elements; everything is re-rendered.
 - **Scoring:** never edit scores directly. Push an event with `push(ev)`; `compute(match)` replays `match.ev` into state `S` (innings, batters, bowlers, `S.feed`). Corrections are `fix` events. This keeps undo and history safe.
 - **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
@@ -153,10 +154,6 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `profile/priv` | club contacts: `{sec{n, e, p, pub}, offs[{t, n, e, p, pub}], at, by}` | club owner; users perm | club owner; users perm |
 | `memb/<season>/<memberId>` | membership (1.32.1-ai9): `{type, due, paid (£, 0–10000), ex (exempt), method bank/cash/card/other, date 'YYYY-MM-DD', note ≤200, at, by}`; season is the year `20xx`; status (paid / part paid / not paid / exempt) is worked out, not stored | `members` or `users` perm; the player linked to that `memberId` reads their own | `members` or `users` perm |
 | `settings/memb` | `{fees:[{id, n (name), a (£)}], at, by}`: membership types and fees | approved users | `members` or `users` perm |
-| `fifa/live` | FIFA game night (1.32.1-ai14): `{sid, gid, show:'start'/'result'/'board'/'', board:'session'/'all', at, streamStart}`: what the FIFA overlay shows | public (the overlay isn't signed in) | Master only |
-| `fifa/sessions/<sid>` | `{name, date, at, ended, games:{<gid>:{n, a:{t, p:[name, name]}, b:{…}, ga, gb, pen 'a'/'b', w 'a'/'b', st 'live'/'done', at, end}}}`; win = 3 points, no draws (penalties) | public | Master only |
-| `fifa/players/<key>` | `{name}`: names for the player pickers | public | Master only |
-| `fifa/plan/<id>` | FIFA nights to schedule on YouTube (1.32.1-ai17): `{name ≤60, start (ms), priv 'public'/'unlisted', at}` | public | Master only |
 | `ytsched/<key>` | streams made by the YouTube scheduler (1.32.1-ai17): key `fx-<fixtureId>` or `ff-<planId>`: `{vid, url, title, start, priv, kind, src, st, err, h, th, at}`, plus `_run {at, n, errors}`. Fixtures set to schedule carry `ytAuto: 'public'/'unlisted'` | approved users | only the scheduler (service account) |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
@@ -225,7 +222,7 @@ Any Team member can release. The **Release to Live** button does one release at 
 | **PR check** | every PR into `main` | `config.js` and `live/index.html` untouched; title ends with an unused version; footer, rules header and changelog carry it; `tests/rulecheck.js`; every test via `tests/ci_check.py`. Don't merge on a red cross. |
 | **Publish Dev rules** | `database.rules.json` changes on `main` | checks and publishes the rules to mkcc-dev |
 | **Tag release** | `main`'s footer becomes a plain number | tags `v<version>` for the drop-down |
-| **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** and FIFA nights (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
+| **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
 | **Release to Live** | pressed by hand | copies the chosen version to Live (needs the `LIVE_REPO_TOKEN` secret) |
 
 Every PR title ends with its version in brackets, including docs-only PRs, which still get a changelog entry.

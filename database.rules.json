@@ -1,4 +1,4 @@
-/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ai17 */
+/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ai26 */
 {
   "rules": {
     ".read": "auth != null && auth.token.email == 'your.email@example.com'",
@@ -211,33 +211,6 @@
         "fines": {
           ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('finesSee').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('finesSee').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('finesEdit').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('finesEdit').val() === true)))))",
           ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('finesEdit').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('finesEdit').val() === true)))))"
-        },
-        "fifa": {
-          ".read": true,
-          ".write": "auth != null && auth.token.email == 'your.email@example.com'",
-          "live": {
-            ".validate": "!newData.exists() || newData.child('at').isNumber()"
-          },
-          "players": {
-            "$p": {
-              ".validate": "!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 30"
-            }
-          },
-          "plan": {
-            "$pid": {
-              ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('start').isNumber() && newData.child('priv').isString() && newData.child('priv').val().matches(/^(public|unlisted)$/))"
-            }
-          },
-          "sessions": {
-            "$sid": {
-              ".validate": "!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 40",
-              "games": {
-                "$g": {
-                  ".validate": "!newData.exists() || (newData.child('n').isNumber() && newData.child('a').child('t').isString() && newData.child('b').child('t').isString() && (!newData.child('ga').exists() || (newData.child('ga').isNumber() && newData.child('ga').val() >= 0 && newData.child('ga').val() < 100)) && (!newData.child('gb').exists() || (newData.child('gb').isNumber() && newData.child('gb').val() >= 0 && newData.child('gb').val() < 100)))"
-                }
-              }
-            }
-          }
         },
         "ytsched": {
           ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))",

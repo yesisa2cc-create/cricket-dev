@@ -22,7 +22,7 @@ Do them in this order:
    - This one publish covers every rules change since Live 1.27.x:
      - v1.29 availability and fines; v1.30 roles; v1.31 roles and permissions; v1.32 scorer lock and club code
      - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
-     - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai14 FIFA (`fifa`); ai17 YouTube scheduling (`fifa/plan`, `ytsched`)
+     - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
 2. **Press Release to Live** for the new plain version. No extra files are needed: the 16 icon files are already on Live.
 3. **Straight away, sign in to the Live app as the Master:**
@@ -36,7 +36,7 @@ Do them in this order:
    - **Club profile** to 100% (ah10)
    - give a treasurer role the **Membership** permission (ai9)
    - give a safeguarding officer the **Juniors** permission (ah11)
-6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11). Add the **FIFA** overlay link to a separate FIFA scene (ai14).
+6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11).
 7. **Check Live from a phone:** scorer, supporters' page (`/cricket/live`), an overlay preview, and that old matches show under All matches.
 
 **YouTube scheduler (ai17): decide before Live uses it.** The scheduler (`.github/workflows/yt-schedule.yml`) runs on cricket-dev and reads the **Dev** database, posting to the real Pitch Comedians channel. Release to Live copies only `index.html`, so Live fixtures set to "Schedule on YouTube" won't get streams until we point the scheduler at the Live database too: add a `FIREBASE_SERVICE_ACCOUNT_LIVE` secret and a Live step in that workflow (with Live's database address and `SITE_URL=https://yesisa2cc-create.github.io/cricket`). Until then, schedule real matches from Dev or by hand. Don't schedule the same match from both, or it appears twice on YouTube.
