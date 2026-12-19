@@ -6,6 +6,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'tools'))
 import yt_schedule as Y
 
+try:
+    import PIL  # noqa
+    HAVE_PIL = True
+except Exception:
+    HAVE_PIL = False
+    print('Pillow not installed here: thumbnails not drawn (the scheduler workflow installs it)')
 NOW = Y.london_ms('2027-04-01', '12:00')
 fails = []
 def check(name, ok):
@@ -65,7 +71,7 @@ bf = yt.b[rec['ff-p1']['vid']]
 print('fifa title', bf['title'])
 check('FIFA title, 8pm', bf['title'] == '🎮 FIFA Night · Thu 1 Apr 2027' and Y.iso(bf['start']) == '2027-04-01T19:00:00Z')
 check('cricket into MKCC Cricket, FIFA into FIFA Nights', sorted(t for t, v in yt.pl) == ['FIFA Nights', 'MKCC Cricket', 'MKCC Cricket', 'MKCC Cricket'])
-check('a thumbnail for each', len(yt.th) == 4)
+check('a thumbnail for each', len(yt.th) == (4 if HAVE_PIL else 0))
 check('link written to fixtures with no link', fx['f1']['yt'] == rec['fx-f1']['url'] and fx['f1']['yt'].startswith('https://youtube.com/live/v'))
 check('a link someone typed in is kept', fx['f6']['yt'] == 'https://youtube.com/live/mine')
 check('last run recorded', rec['_run']['n'] == 4 and rec['_run']['errors'] == 0)
@@ -77,7 +83,7 @@ check('second run makes no new streams', yt.n == n0 and '0 changes' in logs2[0])
 fx['f1']['time'] = '12:00'; db['clubs']['mkcc']['fifa']['plan']['p1']['name'] = 'Christmas Cup'
 Y.run(fb, yt, 'mkcc', 'https://example.test/cricket-dev', NOW, lambda s: None)
 check('time change updates the same stream', yt.n == n0 and Y.iso(yt.b[rec['fx-f1']['vid']]['start']) == '2027-05-08T11:00:00Z')
-check('renamed night gets a new title and thumbnail', yt.b[rec['ff-p1']['vid']]['title'].startswith('🎮 FIFA Night · Christmas Cup') and len(yt.th) == 5)
+check('renamed night gets a new title and thumbnail', yt.b[rec['ff-p1']['vid']]['title'].startswith('🎮 FIFA Night · Christmas Cup') and len(yt.th) == (5 if HAVE_PIL else 0))
 # switch f2 off, and pretend the FIFA one is live, then remove it
 v2 = rec['fx-f2']['vid']; fx['f2']['ytAuto'] = ''
 vf = rec['ff-p1']['vid']; yt.b[vf]['lc'] = 'live'; del db['clubs']['mkcc']['fifa']['plan']['p1']
@@ -94,12 +100,6 @@ check('...but is made again once the fixture changes', rec['fx-f1']['st'] == 'up
 # thumbnails render
 out = HERE / '_build'; out.mkdir(exist_ok=True)
 src = Y.sources({'short': 'MKCC'}, {'f': fx['f1']}, {'p': {'name': 'FIFA Night', 'start': NOW + 3600000, 'priv': 'unlisted'}}, 'x', NOW)
-try:
-    import PIL  # noqa
-    HAVE_PIL = True
-except Exception:
-    HAVE_PIL = False
-    print('Pillow not installed here: thumbnails not drawn (the scheduler workflow installs it)')
 for k, it in (src.items() if HAVE_PIL else []):
     jpg = Y.thumbnail(it)
     check('thumbnail %s is a JPEG under 2 MB' % it['kind'], jpg and jpg[:2] == b'\xff\xd8' and len(jpg) < 2_000_000)
