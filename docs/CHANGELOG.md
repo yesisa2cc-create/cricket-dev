@@ -8,6 +8,19 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai14 – 19 Dec (Aamir, FIFA game night)**
+- New **FIFA** section in the menu, **Masters only**: Game night, Leaderboards, Stream setup.
+- **Game night** (`#fifanight`): start a session, then for each 2v2 match:
+  - name the teams (Team A blue, Team B red) and pick or type two players each; names are remembered for next time
+  - **Swap partners** and **Swap sides** for quick re-matches
+  - enter the score; if level, pick who won on penalties
+  - **Stream is live now** marks the start of the stream for chapters
+  - tonight's results (show again, delete), tonight's leaderboard, **Copy results for WhatsApp**, **Copy YouTube chapters** (match timestamps for the highlights video)
+- **Leaderboards** (`#fifaboard`): tonight and all time; **team rankings** by partnership and **individual rankings** (win 3 points, loss 0; ties go to wins, then goal difference, then goals scored).
+- **FIFA overlay** (`?ov=1&fifa=1`, its own link on Stream setup, separate from cricket): see-through, nothing between matches. A **3D match intro** (Team A and Team B slabs swing in, VS coin, "MATCH 3 · Game night") for 9 s when a match starts; a **VICTORY** card in the winner's colour with the score and confetti for 11 s when it ends; the **leaderboard** (team rankings left, individual right; tonight or all time) stays until the next match starts.
+- **Rules change:** new `fifa` node: anyone can read (the overlay isn't signed in), only the Master writes; scores, names and game shape checked. `tests/rulecheck.js`: 19 new checks (390 in all).
+- New test `tests/test_fifa.py`. `CLAUDE.md` data model and patterns updated.
+
 **v1.32.1-ah12 – 18 Dec (Ahsan, tournaments in the Match centre)**
 - New **Tournaments** page (`#tournaments`, Match centre), a hub per tournament (`#tour-<id>`, tabs Table, Fixtures, Teams, Leaders, Set-up), a public page with no sign-in (`?club=<id>&tour=<id>`) and a join page (`#tjoin-<id>.<code>`).
 - **3-step set-up** (fixtures permission): 1 Basics and branding: club tournament or standalone (own logo, banner, colour and title sponsor; the host club's name and look are hidden), full and short name (2–6), season, start/end dates (end not before start), format (limited overs, multi-innings, The Hundred, custom), ball type (leather, tennis, tape, soft) and age/gender category. 2 Default rules and points: Cherwell preset or custom overs, balls per over (4–8), wickets, Last Man Stands, wide/no-ball runs, free hit, max overs per bowler, powerplay overs; points Standard 2/1/1/0, Cherwell (bonus points) or custom decimals. 3 Teams and quick access: host-club teams, saved squads, clubs in the app, new names, placeholders (Team 1…), join link; 2 teams needed to publish.
