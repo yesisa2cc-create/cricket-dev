@@ -524,8 +524,35 @@ function compute(m){
 }
 
 /* ---------- data ---------- */
+/* ---------- YouTube chapters (1.32.1-ai24): [time ms, label] for the key moments, saved on the match / nets session;
+   tools/yt_schedule.py adds them to the YouTube description once a stream that covered them has ended ---------- */
+function matchChaps(m,S){
+  const out=[],seen={},wk={};let inn=-1;
+  for(const f of (S&&S.feed)||[]){
+    if(!f||typeof f.t!=='number')continue;
+    if(f.type==='end'){if(f.res)out.push([f.t,'Result: '+f.res]);continue}
+    if(f.type==='pc')continue;
+    if(f.inn!==inn&&typeof f.inn==='number'){inn=f.inn;out.push([f.t,'Innings '+(inn+1)+': '+tn(f.team)+' batting'])}
+    const sb=seen[inn]=seen[inn]||{};
+    if(typeof f.bat==='number'&&!sb[f.bat]){if(Object.keys(sb).length>=2)out.push([f.t,'New batter: '+nm(f.team,f.bat)]);sb[f.bat]=1}
+    if(f.ms)out.push([f.t,nm(f.team,f.bat)+' '+(f.ms===50?'fifty':f.ms===100?'hundred':f.ms)+' ('+f.br+' off '+f.bb+')']);
+    if(f.type==='W'&&typeof f.out==='number'){out.push([f.t,(/^retired/.test(f.dis||'')?'':'Wicket: ')+nm(f.team,f.out)+' '+(f.dis||'out')+' '+f.or+' ('+f.ob+') · '+f.score]);
+      if(f.dis&&!/^run out|^retired/.test(f.dis)){const k=inn+':'+f.bowl;wk[k]=(wk[k]||0)+1;if(wk[k]===5)out.push([f.t+1,'Five wickets for '+nm(1-f.team,f.bowl)])}}
+    if(f.ie)out.push([f.t+2,'End of innings: '+tn(f.team)+' '+f.score]);
+  }
+  return out.slice(0,150);
+}
+function netsChaps(R){
+  const out=[];
+  for(const f of (R&&R.feed)||[]){if(!f||typeof f.t!=='number')continue;
+    if(f.type==='in')out.push([f.t,f.name+' batting']);
+    else if(f.ms)out.push([f.t,f.name+' '+(f.ms===50?'fifty':'hundred')+' ('+f.br+' off '+f.bb+')']);
+    else if(f.type==='W')out.push([f.t,f.name+' out for '+f.br+(f.outs>1?' (out '+f.outs+' times)':'')])}
+  return out.slice(0,150);
+}
 async function save(){
   if(!db||!match)return;
+  try{if(S)match.chap=matchChaps(match,S)}catch(e){}
   if(saving){dirty=true;return}
   saving=true;
   try{do{dirty=false;await db.doc('matches/'+match.id).set(JSON.parse(JSON.stringify(match)))}while(dirty);lockTouch()}
@@ -2005,7 +2032,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai22 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai24 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4855,7 +4882,7 @@ function rNetSum(id){
   <div class="card"><h3>Summary</h3>${netsTable(R,true)}<p class="sm mute" style="margin-bottom:0">Batters who batted more than once are added together. Out = times dismissed.</p></div>
   <div class="row" style="margin-top:14px"><button class="pri" data-a="ntcopy" data-v="${esc(N.id)}">Copy for WhatsApp</button><a class="btn" href="#nets">Nets</a><a class="btn" href="#home">Home</a></div></div>`;
 }
-async function netsSave(){try{await db.doc('nets/'+NETS.id).set(JSON.parse(JSON.stringify(NETS)))}catch(e){toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'Only signed-in scorers can score.':'Could not save')}}
+async function netsSave(){try{try{NETS.chap=netsChaps(netsCompute(NETS))}catch(e){}await db.doc('nets/'+NETS.id).set(JSON.parse(JSON.stringify(NETS)))}catch(e){toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'Only signed-in scorers can score.':'Could not save')}}
 function netsPush(e){if(!NETS)return;e.t=Date.now();NETS.ev.push(e);render();netsSave()}
 function netsPicker(){
   const R=netsCompute(NETS),done=new Set(R.bats.map(b=>b.name.toLowerCase()));

@@ -23,6 +23,11 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai24 – 19 Dec (Aamir, YouTube chapters for cricket and nets)**
+- App: every match save also saves `matches/<id>/chap`, a list of `[time, label]` key moments worked out from the ball-by-ball feed: each innings starting, every wicket (how out, runs, balls, score), each new batter, fifties and hundreds, five wickets for a bowler, end of each innings and the result. Nets sessions save `nets/<id>/chap`: each batter in, milestones and outs. New fields only; no rules change.
+- `tools/yt_schedule.py`: every run looks at the channel's finished streams from the last 3 days (scheduled by us or made by hand in PRISM; FIFA ones are done as before). For each, the moments saved during the stream become **Chapters** in its YouTube description (from 0:00, 10 s apart, at least 3, cut to fit), once per stream (`ytsched/_chap/<videoId>`). A stream with nothing from the app is left alone. Shared chapter formatting with FIFA (`fmt_chapters`).
+- Tests: `tests/test_chapters_app.py`, `tests/test_yt_scheduler.py`.
+
 **v1.32.1-ai22 – 19 Dec (Aamir, FIFA night Public/Unlisted switch)**
 - FIFA → Stream setup: each scheduled night has a **Make public / Make unlisted** button (writes `fifa/plan/<id>/priv`).
 - `tools/yt_schedule.py`: a privacy change now reaches YouTube even after the start time or while the stream is live or finished (`videos.update` status only); before the start time it goes with the normal update as before. Cricket fixtures get the same through their "Schedule on YouTube" choice. No rules change.

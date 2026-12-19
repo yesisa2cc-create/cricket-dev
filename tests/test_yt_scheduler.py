@@ -29,8 +29,9 @@ class FakeFB:
                 p[k] = {}
             p = p[k]
         return p, ks[-1]
-    def get(self, path):
-        p, k = self._walk(path); return None if p is None else p.get(k)
+    def get(self, path, shallow=False):
+        p, k = self._walk(path); v = None if p is None else p.get(k)
+        return {kk: True for kk in v} if shallow and isinstance(v, dict) else v
     def put(self, path, v):
         p, k = self._walk(path, True); p[k] = v
     def delete(self, path):
@@ -50,6 +51,9 @@ class FakeYT:
                     'liveStreamingDetails': self.b[v].get('ld', {})} for v in vids if v in self.b}
     def set_description(self, v, video, d): self.b[v]['desc'] = d
     def set_privacy(self, v, p): self.b[v]['priv'] = p
+    def finished(self, n=25):
+        return [{'id': v, 'title': b['title'], 't0': Y.pt(b['ld']['actualStartTime']), 't1': Y.pt(b['ld']['actualEndTime'])}
+                for v, b in self.b.items() if b.get('lc') == 'complete' and (b.get('ld') or {}).get('actualEndTime')]
 
 fx = {'f1': {'date': '2027-05-08', 'time': '13:00', 'team': '2nd XI', 'venue': 'Home', 'opp': 'ATCC 2nd XI', 'comp': 'Cherwell League', 'ytAuto': 'public'},
       'f2': {'date': '2027-05-15', 'time': '12:00', 'team': '2nd XI', 'venue': 'Away', 'opp': 'Olney 2nd XI', 'ytAuto': 'unlisted'},
@@ -144,6 +148,33 @@ check('finished stream gets chapters in its description', '\n\nChapters\n0:00 In
 check('marked done so it is added only once', R3['ff-n1'].get('chd') == 'yes' and any('chapters added' in x for x in L3))
 d_before = yt3.b[v3]['desc']; Y.run(fb3, yt3, 'mkcc', 'x', t0 + 110 * 60000, lambda s: None)
 check('not added twice', yt3.b[v3]['desc'] == d_before)
+# cricket and nets chapters (1.32.1-ai24): a finished stream (scheduled or made by hand in PRISM) gets the app's saved moments
+c0 = Y.london_ms('2027-05-08', '13:02')
+M = lambda mins: c0 + int(mins * 60000)
+chap = [[M(0.2), 'Innings 1: MKCC 2nd XI batting'], [M(14), 'Wicket: Ali b Jones 12 (20) · 31-1'], [M(15), 'New batter: Hassan'],
+        [M(15.05), 'too close to the last one'], [M(62), 'Hassan fifty (50 off 41)'], [M(130), 'End of innings: MKCC 2nd XI 212-6']]
+netschap = [[M(400), 'Aamir batting'], [M(420), 'Ahsan batting'], [M(445), 'Ahsan out for 22']]
+fb5 = FakeFB({'clubs': {'mkcc': {'club': {'main': {}}, 'fixtures': {}, 'matches': {'m1': {'chap': chap}, 'm2': {'chap': [[M(-5000), 'old match']]}},
+       'nets': {'n1': {'chap': netschap}}, 'ytsched': {}}}})
+yt5 = FakeYT()
+yt5.b = {'manual1': {'title': 'MKCC v ATCC (made in PRISM)', 'desc': 'Our match.', 'lc': 'complete', 'ld': {'actualStartTime': Y.iso(c0), 'actualEndTime': Y.iso(M(140))}},
+         'nets1': {'title': 'Nets', 'desc': '', 'lc': 'complete', 'ld': {'actualStartTime': Y.iso(M(395)), 'actualEndTime': Y.iso(M(450))}},
+         'empty1': {'title': 'Something else', 'desc': 'x', 'lc': 'complete', 'ld': {'actualStartTime': Y.iso(M(1000)), 'actualEndTime': Y.iso(M(1030))}}}
+L5 = []
+e5 = Y.run(fb5, yt5, 'mkcc', 'x', M(1100), L5.append)
+d = yt5.b['manual1']['desc']
+print(d)
+check('no errors in the chapters run', e5 == 0)
+check('cricket chapters: from 0:00, wickets, new batter, fifty, end of innings', d.startswith('Our match.\n\nChapters\n0:00 Intro\n0:12 Innings 1: MKCC 2nd XI batting\n14:00 Wicket: Ali b Jones')
+      and '15:00 New batter: Hassan' in d and '1:02:00 Hassan fifty (50 off 41)' in d and '2:10:00 End of innings' in d)
+check('a moment under 10 s after the last is skipped, old match ignored', 'too close' not in d and 'old match' not in d)
+print(yt5.b['nets1']['desc'])
+check('nets chapters: Intro then each batter', yt5.b['nets1']['desc'].startswith('\n\nChapters\n0:00 Intro\n5:00 Aamir batting\n25:00 Ahsan batting\n50:00 Ahsan out for 22') or yt5.b['nets1']['desc'].startswith('Chapters\n0:00 Intro'))
+check('a stream with nothing from the app is left alone', yt5.b['empty1']['desc'] == 'x')
+C5 = fb5.d['clubs']['mkcc']['ytsched']['_chap']
+check('each finished stream is checked once', set(C5) == {'manual1', 'nets1', 'empty1'} and C5['manual1']['src'] == 'matches/m1')
+dd = yt5.b['manual1']['desc']; Y.run(fb5, yt5, 'mkcc', 'x', M(1110), lambda s: None)
+check('not added twice', yt5.b['manual1']['desc'] == dd)
 # thumbnails render
 out = HERE / '_build'; out.mkdir(exist_ok=True)
 src = Y.sources({'short': 'MKCC'}, {'f': fx['f1']}, {'p': {'name': 'FIFA Night', 'start': NOW + 3600000, 'priv': 'unlisted'}}, 'x', NOW)

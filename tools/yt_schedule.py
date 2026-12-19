@@ -166,19 +166,27 @@ def chapters(sessions, t0, t1):
                 G.append(g)
     G.sort(key=lambda g: g['at'])
     pair = lambda T: ' & '.join(x for x in ((T or {}).get('p') or []) if x) or (T or {}).get('t') or '?'
+    items = []
+    for g in G:
+        lbl = 'Match %s: %s v %s' % (g.get('n', '?'), pair(g.get('a')), pair(g.get('b')))
+        if g.get('st') == 'done' and isinstance(g.get('ga'), (int, float)):
+            lbl += ' (%d–%d%s)' % (g['ga'], g.get('gb', 0), ' pens' if g.get('pen') else '')
+        items.append([g['at'], lbl])
+    return fmt_chapters(items, t0)
+
+
+def fmt_chapters(items, t0, limit=4000):
+    """[[ms, label], …] -> YouTube chapter lines from t0 ('' if fewer than 3). 10 s apart, first at 0:00."""
     def ts(ms):
         s = max(0, int(round((ms - t0) / 1000)))
         hh, mm, ss = s // 3600, s % 3600 // 60, s % 60
         return ('%d:%02d:%02d' % (hh, mm, ss)) if hh else ('%d:%02d' % (mm, ss))
     lines, last = [], None
-    for g in G:
-        lbl = 'Match %s: %s v %s' % (g.get('n', '?'), pair(g.get('a')), pair(g.get('b')))
-        if g.get('st') == 'done' and isinstance(g.get('ga'), (int, float)):
-            lbl += ' (%d–%d%s)' % (g['ga'], g.get('gb', 0), ' pens' if g.get('pen') else '')
-        at = max(g['at'], t0)
+    for at, lbl in sorted(items, key=lambda x: x[0]):
+        at = max(at, t0)
         if last is not None and at - last < 10000:
             continue  # YouTube needs 10 seconds between chapters
-        lines.append([at, lbl])
+        lines.append([at, str(lbl)[:90]])
         last = at
     if not lines:
         return ''
@@ -188,10 +196,21 @@ def chapters(sessions, t0, t1):
         lines[0][0] = t0
     if len(lines) < 3:
         return ''  # YouTube shows chapters only when there are 3 or more
-    return '\n'.join(ts(a) + ' ' + l for a, l in lines)
+    out, n = [], 0
+    for a, l in lines:
+        row = ts(a) + ' ' + l
+        if n + len(row) + 1 > limit:
+            break
+        out.append(row)
+        n += len(row) + 1
+    return '\n'.join(out) if len(out) >= 3 else ''
 
 
 # ---------------------------------------------------------------- thumbnails
+def pt(x):
+    return int(dt.datetime.strptime(x[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+
+
 def thumbnail(it):
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -340,6 +359,15 @@ class YouTube:
                 out[it['id']] = it
         return out
 
+    def finished(self, n=25):
+        r = self.call('GET', 'liveBroadcasts', {'part': 'snippet', 'broadcastStatus': 'completed', 'broadcastType': 'all', 'maxResults': n})
+        out = []
+        for it in r.get('items', []):
+            sn = it.get('snippet') or {}
+            if sn.get('actualStartTime') and sn.get('actualEndTime'):
+                out.append({'id': it['id'], 'title': sn.get('title', ''), 't0': pt(sn['actualStartTime']), 't1': pt(sn['actualEndTime'])})
+        return out
+
     def set_description(self, vid, video, desc):
         sn = video['snippet']
         self.call('PUT', 'videos', {'part': 'snippet'}, {'id': vid, 'snippet': {
@@ -381,8 +409,8 @@ class Firebase:
         c.refresh(Request())
         self.url, self.h = url.rstrip('/'), {'Authorization': 'Bearer ' + c.token}
 
-    def get(self, path):
-        return http('GET', '%s/%s.json' % (self.url, path), headers=self.h)
+    def get(self, path, shallow=False):
+        return http('GET', '%s/%s.json%s' % (self.url, path, '?shallow=true' if shallow else ''), headers=self.h)
 
     def put(self, path, val):
         return http('PUT', '%s/%s.json' % (self.url, path), val, self.h)
@@ -481,7 +509,6 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                 if not v or not ld.get('actualStartTime'):
                     fb.put(base + 'ytsched/%s/chd' % k, 'none')
                     continue
-                pt = lambda x: int(dt.datetime.strptime(x[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
                 t0 = pt(ld['actualStartTime'])
                 t1 = pt(ld['actualEndTime']) if ld.get('actualEndTime') else now_ms
                 ch = chapters(sessions, t0, t1)
@@ -493,8 +520,45 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
         except Exception as e:
             errors += 1
             log('  ERROR chapters: %s' % e)
+    # chapters for cricket matches and nets (1.32.1-ai24): any finished stream on the channel in the last 3 days
+    # gets one chapter per key moment the app saved (matches/<id>/chap, nets/<id>/chap) during the stream (once)
+    try:
+        errors += cricket_chapters(fb, yt, base, recs, now_ms, log)
+    except Exception as e:
+        errors += 1
+        log('  ERROR cricket chapters: %s' % e)
     fb.put(base + 'ytsched/_run', {'at': now_ms, 'n': len(src), 'errors': errors})
     return errors
+
+
+def cricket_chapters(fb, yt, base, recs, now_ms, log):
+    done = recs.get('_chap') or {}
+    fifa = {r.get('vid') for r in recs.values() if isinstance(r, dict) and r.get('kind') == 'fifa'}
+    cand = [b for b in yt.finished() if b['id'] not in done and b['id'] not in fifa
+            and now_ms - 3 * 86400000 < b['t1'] < now_ms - 5 * 60000]
+    if not cand:
+        return 0
+    items = []
+    for kind in ('matches', 'nets'):
+        for k in (fb.get(base + kind, shallow=True) or {}):
+            ch = fb.get(base + '%s/%s/chap' % (kind, k))
+            if isinstance(ch, dict):
+                ch = list(ch.values())
+            for x in ch or []:
+                if isinstance(x, list) and len(x) == 2 and isinstance(x[0], (int, float)):
+                    items.append((x[0], x[1], kind, k))
+    V = yt.videos([b['id'] for b in cand])
+    for b in cand:
+        its = [[t, l] for t, l, kind, k in items if b['t0'] - 60000 <= t <= b['t1']]
+        srcs = sorted({'%s/%s' % (kind, k) for t, l, kind, k in items if b['t0'] - 60000 <= t <= b['t1']})
+        ch = fmt_chapters(its, b['t0'])
+        v = V.get(b['id'])
+        if ch and v:
+            d0 = re.sub(r'\n*Chapters\n[\s\S]*$', '', v['snippet'].get('description') or '')
+            yt.set_description(b['id'], v, (d0.rstrip() + '\n\nChapters\n' + ch)[:4900])
+            log('  chapters added to %s (%d)' % (b['title'], ch.count('\n') + 1))
+        fb.put(base + 'ytsched/_chap/' + b['id'], {'at': now_ms, 'n': (ch.count('\n') + 1) if ch else 0, 'src': ','.join(srcs)[:200]})
+    return 0
 
 
 def main():
