@@ -40,7 +40,7 @@ if(require.main===module){
       rtreas:{name:'Treasurer',p:P({finesSee:true,finesEdit:true})}},
     users:{uM:{email:MAIL},uA:{email:'a@x',r:'admin'},uC:{email:'c@x',r:'captain'},uP:{email:'p@x',r:'player',mid:'m1'},uT:{email:'t@x',r:'rtreas'},
       uL:{email:'old@x',ok:true},uN:{email:'n@x',req:true},uR:{email:'r@x',r:'removed',ok:false}},
-    matches:{x:{a:1},lk:{a:1},old:{a:1}},fines:{f1:{amt:1}},settings:{join:{code:'MKCCAB12'}},locks:{lk:{uid:'uC',at:Date.now()},old:{uid:'uC',at:Date.now()-3*3600e3}}};
+    matches:{x:{a:1},lk:{a:1},old:{a:1}},fines:{f1:{amt:1}},settings:{join:{code:'MKCCAB12'}},tournaments:{t1:{name:'Summer Cup',join:'JOIN1234',admins:{uBP:{name:'Bletchley player'}},fx:{f1:{a:'ta',b:'tb'}}},t3:{name:'Paused Cup',join:'JOIN5678',joinOff:true}},treq:{t1:{uY:{olney:{team:'Olney',status:'pending',code:'JOIN1234'}}}},locks:{lk:{uid:'uC',at:Date.now()},old:{uid:'uC',at:Date.now()-3*3600e3}}};
   // Multi-club (1.32.1-ah7): the club above is MKCC, stored under clubs/mkcc. Club B (bcc) has its own admin and player.
   const mk=JSON.parse(JSON.stringify(db0));
   const bcc={roles:JSON.parse(JSON.stringify(mk.roles)),users:{uBA:{email:'ba@x',r:'admin',owner:true},uBP:{email:'bp@x',r:'player',mid:'b1'}},matches:{bm:{a:1}},fines:{bf:{amt:5}},settings:{join:{code:'BCCCODE99'}},avail:{fx:{b1:{v:'yes'}}},club:{main:{name:'B'}}};
@@ -48,7 +48,7 @@ if(require.main===module){
     codes:{MKCCAB12:{c:'mkcc'},BCCCODE99:{c:'bcc'}},members:{uA:{c:'mkcc'},uBA:{c:'bcc'}},
     pids:{'pc-pla123':{u:'uP',at:1},'pc-pat456':{u:'uP',at:1}},
     clubs:{mkcc:mk,bcc,pend:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uQ:{email:'q@x',r:'admin',owner:true}},settings:{join:{code:'PENDCODE1'}}},susp:{roles:JSON.parse(JSON.stringify(mk.roles)),users:{uS:{email:'s@x',r:'admin',owner:true}}}}};
-  const A={BA:{uid:'uBA',token:{email:'ba@x'}},BP:{uid:'uBP',token:{email:'bp@x'}},Q:{uid:'uQ',token:{email:'q@x'}},S:{uid:'uS',token:{email:'s@x'}},Y:{uid:'uY',token:{email:'y@x'}},M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
+  const A={Own:{uid:'uOwner',token:{email:'o@x'}},BA:{uid:'uBA',token:{email:'ba@x'}},BP:{uid:'uBP',token:{email:'bp@x'}},Q:{uid:'uQ',token:{email:'q@x'}},S:{uid:'uS',token:{email:'s@x'}},Y:{uid:'uY',token:{email:'y@x'}},M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
   const T=[ // [who, op, path, value, expected]
     ['anon','r','matches',null,true],['anon','w','matches/y',{a:1},false],['anon','r','fines',null,false],
     ['P','w','matches/y',{a:1},true],['T','w','matches/y',{a:1},false],['L','w','matches/y',{a:1},true],['R','w','matches/y',{a:1},false],['N','w','matches/y',{a:1},false],
@@ -59,6 +59,10 @@ if(require.main===module){
     // one photo (1.32.1-ai7): a player sets or removes only their own linked card photo
     ['P','w','cards/m1/photo','data:image/jpeg;base64,AA',true],['P','w','cards/m1/photo',null,true],['P','w','cards/m2/photo','data:image/jpeg;base64,AA',false],['T','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['N','w','cards/m1/photo','data:image/jpeg;base64,AA',false],['P','w','cards/m1/photo','data:text/html,x',false],
     ['P','w','fixtures/fx1/matchId','x',true],['P','w','fixtures/fx1',{d:1},false],['C','w','fixtures/fx1',{d:1},true],
+    // tournaments (1.32.1-ah12): public to read; fixtures permission sets up; a scorer may only link a match to a fixture
+    ['anon','r','tournaments',null,true],['anon','w','tournaments/t2',{name:'Cup'},false],['P','w','tournaments/t2',{name:'Cup X'},false],['T','w','tournaments/t1/fx/f1/matchId','m1',false],
+    ['C','w','tournaments/t2',{name:'Winter Cup'},true],['A','w','tournaments/t2',{name:'Winter Cup'},true],['C','w','tournaments/t2',{name:'X'},false],['C','w','tournaments/t1',null,true],
+    ['P','w','tournaments/t1/fx/f1/matchId','m1',true],['P','w','tournaments/t1/fx/f1',{a:'ta',b:'tc'},false],['P','w','tournaments/t1/fx/f1/matchId',{x:1},false],['C','w','tournaments/t1/fx/f1',{a:'ta',b:'tb',date:'2027-05-01'},true],
     ['P','w','sponsors/s',{a:1},false],['C','w','sponsors/s',{a:1},true],['P','w','settings/dls',{a:1},false],
     ['A','r','users',null,true],['C','r','users',null,false],['P','r','users/uP',null,true],
     ['A','w','users/uN',{email:'n@x',r:'captain'},true],['A','w','users/uN',{email:'n@x',r:'admin'},false],['A','w','users/uC',{email:'c@x',r:'player'},true],
@@ -77,6 +81,17 @@ if(require.main===module){
   const CPx=p=>p==='settings/master'?p:'clubs/mkcc/'+p;
   for(const t of T)t[2]=CPx(t[2]);
   const X=[ // cross-club, club index, codes and members (paths are exact)
+    // tournaments (1.32.1-ah12): co-admins from any club run that tournament only; the host club owner can always step in
+    ['BP','w','clubs/mkcc/tournaments/t1/fx/f9',{a:'ta',b:'tb'},true],['BP','w','clubs/mkcc/tournaments/t1/name','Summer Cup 2',true],['BP','w','clubs/mkcc/tournaments/t1/adj/a1',{team:'ta',pts:-2,note:'x'},true],
+    ['BP','w','clubs/mkcc/tournaments/t1/admins/uY',{name:'Y'},false],['BP','w','clubs/mkcc/tournaments/t1',null,false],['BP','w','clubs/mkcc/tournaments/t3/fx/f1',{a:'x'},false],['BP','w','clubs/mkcc/fixtures/fx9',{d:1},false],['BP','r','clubs/mkcc/fines',null,false],
+    ['BP','w','clubs/mkcc/tournaments/t1/logo','data:text/html,x',false],['BP','w','clubs/mkcc/tournaments/t1/logo','data:image/png;base64,AA',true],
+    ['Own','w','clubs/mkcc/tournaments/t9',{name:'Owner Cup'},true],['Own','w','clubs/mkcc/tournaments/t1/admins/uY',{name:'Y'},true],
+    // join requests: own request with the current code, not while paused; see and withdraw your own; admins see and decide all
+    ['Y','w','clubs/mkcc/treq/t1/uY/wolves',{team:'Wolves',status:'pending',code:'JOIN1234'},true],['Y','w','clubs/mkcc/treq/t1/uY/wolves',{team:'Wolves',status:'pending',code:'OLD12345'},false],
+    ['Y','w','clubs/mkcc/treq/t1/uY/wolves',{team:'Wolves',status:'approved',code:'JOIN1234'},false],['Y','w','clubs/mkcc/treq/t3/uY/wolves',{team:'Wolves',status:'pending',code:'JOIN5678'},false],
+    ['Y','w','clubs/mkcc/treq/t1/uX/wolves',{team:'Wolves',status:'pending',code:'JOIN1234'},false],['Y','w','clubs/mkcc/treq/t1/uY/olney',{team:'Olney',status:'withdrawn',code:'JOIN1234'},true],
+    ['Y','r','clubs/mkcc/treq/t1/uY',null,true],['Y','r','clubs/mkcc/treq/t1',null,false],['anon','r','clubs/mkcc/treq/t1',null,false],['BP','r','clubs/mkcc/treq/t1',null,true],['C','r','clubs/mkcc/treq/t1',null,true],
+    ['BP','w','clubs/mkcc/treq/t1/uY/olney',{team:'Olney',status:'approved',code:'JOIN1234'},true],['P','w','clubs/mkcc/treq/t1/uY/olney',{team:'Olney',status:'approved'},false],
     ['BA','r','clubs/mkcc/users',null,false],['BA','r','clubs/mkcc/fines',null,false],['BA','r','clubs/mkcc/avail',null,false],['BA','r','clubs/mkcc/settings/join',null,false],['BA','r','clubs/mkcc/roles',null,false],
     ['BA','w','clubs/mkcc/matches/z',{a:1},false],['BA','w','clubs/mkcc/fines/f9',{amt:1},false],['BA','w','clubs/mkcc/users/uP',{email:'p@x',r:'admin'},false],['BA','w','clubs/mkcc/roles/player',{name:'P',p:P({users:true})},false],['BA','w','clubs/mkcc/settings/join',{code:'HACKED123'},false],
     ['BP','w','clubs/mkcc/avail/fx1/m1',{v:'yes'},false],['A','r','clubs/bcc/users',null,false],['A','r','clubs/bcc/fines',null,false],['A','w','clubs/bcc/matches/z',{a:1},false],['P','w','clubs/bcc/matches/z',{a:1},false],

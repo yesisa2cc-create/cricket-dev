@@ -47,7 +47,7 @@ async def main():
     await A.goto(U+'#new');await A.wait_for_timeout(700)
     await A.fill('#aname','BTCC 1st XI');await A.fill('#bname','Wolverton 1');await A.click('button[type=submit]');await A.wait_for_timeout(1200)
     d=await db()
-    check('new match saved under clubs/btcc',d['clubs']['btcc'].get('live',{}).get('current',{}).get('matchId') in d['clubs']['btcc'].get('matches',{}) and 'live' not in d)
+    L=d['clubs']['btcc'].get('live',{});check('new match saved under clubs/btcc',(L.get('ch2') or L.get('current') or {}).get('matchId') in d['clubs']['btcc'].get('matches',{}) and 'live' not in d)  # phones start on Channel 2 since 1.32.1-ai11
     lk=await A.evaluate("[ovLink(1),wLink()]");await A.close()
     # a player joins with the code (one page at a time: pages share localStorage)
     J=await ctx.new_page();J.on('pageerror',lambda e:errs.append('J:'+str(e)))

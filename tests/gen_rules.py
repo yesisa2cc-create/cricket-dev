@@ -57,6 +57,13 @@ HEX="/^#[0-9a-fA-F]{6}$/"
 CPUB_V=("!newData.exists() || ("
   f"{STR('bio',300)} && {OPT('c1',HEX)} && {OPT('c2',HEX)} && {STR('email',120)} && {STR('county',80)} && {STR('crest',200000)}"
   " && (!newData.child('crest').exists() || newData.child('crest').val().beginsWith('data:image/')))")
+# tournaments (1.32.1-ah12)
+TOUR_HOST=f"({A('fixtures')}) || (auth != null && {OWN})"
+TOUR_CO=f"({TOUR_HOST}) || (auth != null && {NOTSUSP} && {CL()}.child('tournaments').child($tour).child('admins').child(auth.uid).exists())"
+TROOT=f"{CL()}.child('tournaments').child($tour)"
+TQ_CO=f"({TOUR_HOST}) || (auth != null && {TROOT}.child('admins').child(auth.uid).exists())"
+TIMG="!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000)"
+IMG_OK="true"
 club={
  "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V},"priv":{".read":CPRD,".write":CPRW}},
  "live":{".read":True,".write":A('score','stream')},
@@ -73,6 +80,23 @@ club={
  "sponsors":{".read":True,".write":A('media')},
  "logos":{".read":True,".write":A('media')},
  "fixtures":{".read":True,".write":A('fixtures'),"$fixture":{"matchId":{".write":A('score')}}},
+ # tournaments (1.32.1-ah12): the host club keeps them (fixtures permission or the club owner can always step in);
+ # tournament co-admins (admins/<uid>, any signed-in login) run that tournament only, but can't change the co-admin list or creator;
+ # a scorer may only link the match they start to a fixture
+ "tournaments":{".read":True,".write":TOUR_HOST,
+   "$tour":{".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60)",
+     "admins":{".write":TOUR_HOST},"by":{".write":TOUR_HOST},"uid":{".write":TOUR_HOST},"host":{".write":TOUR_HOST},
+     "$k":{".write":TOUR_CO,".validate":IMG_OK},
+     "logo":{".write":TOUR_CO,".validate":TIMG},"banner":{".write":TOUR_CO,".validate":TIMG},
+     "fx":{".write":TOUR_CO,"$fx":{"matchId":{".write":A('score'),".validate":"newData.isString() && newData.val().length <= 40"}}}}},
+ # requests to enter a team (join link): the person sees and withdraws their own; tournament admins see and decide all of them
+ "treq":{".read":TOUR_HOST,
+   "$tour":{".read":TQ_CO,".write":TQ_CO,
+     "$uid":{".read":"auth != null && auth.uid === $uid",
+       "$rid":{".write":"auth != null && auth.uid === $uid && ("
+           f"(newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'withdrawn' || data.child('status').val() === 'declined') && newData.child('code').val() === {TROOT}.child('join').val() && {TROOT}.child('joinOff').val() !== true)"
+           " || (data.child('status').val() === 'pending' && newData.child('status').val() === 'withdrawn' && newData.child('team').val() === data.child('team').val()))",
+         ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
  "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},
