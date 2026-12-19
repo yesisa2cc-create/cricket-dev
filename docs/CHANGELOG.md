@@ -21,6 +21,23 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Data: `clubs/<club>/tournaments/<tid>` (see the comment at the top of the tournaments section in `index.html`) and `clubs/<club>/treq/<tid>/<uid>/<team-slug>` = `{team, club, cname, email, phone, note, code, status, why, at, dec, tid}`. No existing paths or data shapes change.
 - **Rules change**: `tournaments` (public read; fixtures permission or club owner; co-admins write everything but the co-admin list, creator and host; images must be `data:image/` under 300 KB; a scorer may only write a fixture's `matchId`) and `treq` (the person creates their own request with the current code while applications are open, reads and withdraws their own; tournament admins read and decide all). `tests/rulecheck.js` now 371 checks.
 - New test `tests/test_tournaments.py`.
+- `tests/test_clubs.py`: the new-match check now accepts Channel 2 (`live/ch2`), since phones start on Channel 2 from 1.32.1-ai11.
+
+**v1.32.1-ai13 – 19 Dec (Aamir, 3D pre-match preview)**
+- The pre-match card on the overlay (from setting up the match until the first ball) now shows both club badges as **spinning 3D coins** with a gold rim and a gleam, the **home side on the left** with **HOME / AWAY** labels when the match was started from a fixture, the **match type** (the fixture's competition, e.g. Cherwell League Division 2, plus the match title), the **date and time**, and a **countdown** ("STARTS IN 1:23:45") that turns into "LIVE SHORTLY" at the start time. Without a fixture it shows the teams in match order and "LIVE SHORTLY".
+- The card shrinks to fit short, wide screens. New `ovFixture()` (reads the public fixture), `pmStart()`, `pmCountdown()`, `pmFit()`.
+- New test `tests/test_prematch_3d.py`.
+- No rules change.
+
+**v1.32.1-ai12 – 18 Dec (Aamir, small pop-ups and milestone banners)**
+- On the stream overlay, **FOUR / SIX / WICKET** is now a small badge just above the middle of the score strip, with the batter's score beside it, instead of a big block in the middle of the picture that covered the batter. The scoring app's own pop-up is unchanged.
+- New **milestone banner** that slides across above the score strip for 8 seconds, in the team's colour with its badge:
+  - **FIFTY / HUNDRED / 150 / DOUBLE HUNDRED:** name, runs, balls, 4s, 6s, strike rate for this match
+  - **FIVE WICKETS / TEN WICKETS:** name, figures, overs, maidens, economy (wickets credited to the bowler only)
+  - waits for the pop-up, player card or out card to finish, so they never overlap; nets milestones (50, 100) get it too
+- The pop-up no longer says "FIFTY!"; the banner does that. New `msFromFeed()`, `msShow()`, `msPump()`.
+- New test `tests/test_popups_milestones.py`.
+- No rules change.
 
 **v1.32.1-ai11 – 18 Dec (Aamir, Channel 2 by default)**
 - Phones now start on **Channel 2** (`DEFCH=2`). A phone where someone already picked a channel keeps it; switch on the New match form, the nets screen or Stream and overlay.

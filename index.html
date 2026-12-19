@@ -218,6 +218,21 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 @keyframes pmUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
 @keyframes pmBlink{50%{opacity:.25}}
 @keyframes pmShine{0%{left:-30%}40%,100%{left:130%}}
+/* pre-match preview (1.32.1-ai13): 3D coin badges, HOME / AWAY, match type, date and a countdown */
+.pm-side{perspective:90vh}
+.pm-coin{position:relative;width:22vh;height:22vh;transform-style:preserve-3d;animation:pmSpin 9s 1.4s ease-in-out infinite}
+.pm-b .pm-coin{animation-delay:5.9s}
+.pm-coin .pm-lw{position:absolute;inset:0;animation:none;background:radial-gradient(circle at 32% 28%,#fff 0 40%,#e9eef0 70%,#c9d3cc);border:.9vh solid var(--gold,#f2b705);box-shadow:inset 0 0 0 .4vh rgba(0,0,0,.18),0 1.2vh 3vh rgba(0,0,0,.45)}
+.pm-coin .pm-lw.bk{transform:rotateY(180deg)}
+.pm-coin .pm-rim{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,#8a6a00,#f2c94c,#8a6a00);transform:translateZ(-1.2vh)}
+.pm-coin .pm-gl{position:absolute;inset:.9vh;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:250% 100%;animation:pmGleam 9s 1.4s ease-in-out infinite;pointer-events:none;transform:translateZ(.1vh)}
+.pm-top{padding-left:12vw!important;padding-right:12vw!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-ha{font:800 1.5vw 'Barlow Condensed',sans-serif;letter-spacing:.18em;padding:.2vw .9vw;border-radius:.4vw;background:rgba(0,0,0,.35);color:#fff}
+.pm-when{display:flex;justify-content:center;gap:2vw;align-items:center}
+.pm-cd{font:900 2.2vw 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:var(--gold,#f2b705)}
+@keyframes pmSpin{0%,55%{transform:rotateY(0) rotateX(6deg)}75%{transform:rotateY(360deg) rotateX(6deg)}88%{transform:rotateY(360deg) rotateX(-4deg)}100%{transform:rotateY(360deg) rotateX(6deg)}}
+@keyframes pmGleam{0%,55%{background-position:120% 0}75%,100%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.pm-coin,.pm-coin .pm-gl{animation:none}}
 .title{position:absolute;left:2.2vw;right:2.2vw;bottom:2.4vw;background:#0b3b2c;border-radius:calc(.6vw*var(--k,1));padding:calc(1.4vw*var(--k,1)) calc(2vw*var(--k,1));box-shadow:0 calc(.4vw*var(--k,1)) calc(1.6vw*var(--k,1)) rgba(0,0,0,.45)}
 .title h2{font-size:calc(3.4vw*var(--k,1));margin:0}.title p{margin:calc(.2vw*var(--k,1)) 0 0;font-size:calc(1.9vw*var(--k,1));font-family:'Barlow Condensed';opacity:.9}
 .pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s;text-align:center;pointer-events:none}
@@ -225,6 +240,20 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .pop .w{font-size:13vw;font-weight:800;line-height:.9;padding:1vw 4vw;border-radius:1vw;letter-spacing:.02em;text-shadow:0 .3vw 0 rgba(0,0,0,.25);box-shadow:0 .6vw 2.4vw rgba(0,0,0,.5)}
 .pop .t4{background:var(--g2)}.pop .t6{background:linear-gradient(135deg,#1e6fd9,#0b3b2c)}.pop .tW{background:var(--red)}.pop .tM{background:var(--gold);color:#111}
 .pop .d{margin-top:1vw;font-size:2.6vw;font-weight:700;background:rgba(0,0,0,.75);padding:.5vw 1.6vw;border-radius:.6vw;display:inline-block}
+/* stream overlay (1.32.1-ai12): FOUR / SIX / WICKET is a small badge just above the middle of the score strip, so the batter stays in view */
+#ovw .pop{top:auto;bottom:calc(3.2vw + 5.4vw*var(--k,1));display:flex;align-items:center;gap:calc(.7vw*var(--k,1));transform:translate(-50%,60%) scale(.7);z-index:6;white-space:nowrap}
+#ovw .pop.show{transform:translate(-50%,0) scale(1)}
+#ovw .pop .w{font-size:calc(3vw*var(--k,1));line-height:1;padding:calc(.35vw*var(--k,1)) calc(1.4vw*var(--k,1));border-radius:calc(.5vw*var(--k,1));box-shadow:0 .3vw 1.2vw rgba(0,0,0,.45)}
+#ovw .pop .d{margin:0;font-size:calc(1.5vw*var(--k,1));padding:calc(.35vw*var(--k,1)) calc(1vw*var(--k,1));border-radius:calc(.5vw*var(--k,1))}
+/* milestone banner: 50, 100, five wickets */
+.msb{position:absolute;left:2.2vw;right:2.2vw;bottom:calc(3.2vw + 5.4vw*var(--k,1));display:flex;align-items:stretch;height:calc(6vw*var(--k,1));border-radius:calc(.6vw*var(--k,1));overflow:hidden;box-shadow:0 .5vw 1.8vw rgba(0,0,0,.5);transform:translateX(-110%);transition:transform .7s cubic-bezier(.2,1,.3,1);z-index:6;font-family:'Barlow Condensed',sans-serif}
+.msb.show{transform:none}.msb.out{transform:translateX(110%)}
+.msb .mk{display:flex;align-items:center;padding:0 calc(1.6vw*var(--k,1));background:var(--gold,#f2c200);color:#111;font:900 calc(3vw*var(--k,1)) 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.msb .mn{display:flex;align-items:center;gap:calc(1vw*var(--k,1));padding:0 calc(1.4vw*var(--k,1));background:var(--msc,#0b3b2c);color:#fff;flex:1;min-width:0}
+.msb .mn b{font-size:calc(2.8vw*var(--k,1));font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msb .mn .ms-logo{height:calc(4vw*var(--k,1));width:calc(4vw*var(--k,1));object-fit:contain}.msb .mn .ms-logo.ini{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;font-size:calc(1.4vw*var(--k,1));border:.15vw solid rgba(255,255,255,.6)}
+.msb .mf{display:flex;align-items:center;gap:calc(1.6vw*var(--k,1));padding:0 calc(1.6vw*var(--k,1));background:#fff;color:#111;font-size:calc(2vw*var(--k,1));font-weight:700;white-space:nowrap}
+.msb .mf i{font-style:normal;opacity:.6;font-size:.75em;margin-right:.3em}.msb .mf .big{font-size:1.5em;font-weight:900}
 .board{position:absolute;left:12vw;right:12vw;top:7vh;bottom:12vw;background:rgba(9,20,16,.94);border-radius:1vw;padding:2vw 2.4vw;opacity:0;transform:translateY(2vw);transition:.4s;overflow:hidden}
 .board.show{opacity:1;transform:none}
 /* boards always fit the screen (1.32.1-ai10): JS sets --fit; the final summary sits full screen in the middle */
@@ -4005,6 +4034,23 @@ async function pmPlay(){
   pmT.push(setTimeout(()=>w.classList.add('p3'),3500));
 }
 setInterval(()=>{if(document.querySelector('#ovtitle .pmw')&&Date.now()-pmLast>150000)pmPlay()},5000);
+let OVFX={id:'',f:null,off:null};
+function ovFixture(m){
+  const id=m&&m.fixtureId||'';if(OVFX.id===id)return OVFX.f;
+  if(OVFX.off){OVFX.off();OVFX.off=null}OVFX.id=id;OVFX.f=null;
+  if(id&&db)OVFX.off=db.doc('fixtures/'+id).onSnapshot(x=>{OVFX.f=x.exists?x.data():null;const t=$('#ovtitle');if(t)delete t.dataset.key;ovUpdate()},()=>{});
+  return null;
+}
+function pmStart(f){if(!f||!f.date)return 0;const t=new Date(f.date+'T'+(/^\d\d:\d\d/.test(f.time||'')?f.time.slice(0,5):'12:00')+':00');return isNaN(t)?0:t.getTime()}
+// keep the pre-match card on screen on short (wide) screens
+function pmFit(){const el=document.querySelector('#ovtitle .pm');if(!el)return;el.style.zoom='1';
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),avail=innerHeight-r.top-innerHeight*.03;if(r.height>avail&&r.height>0)el.style.zoom=String(Math.max(.5,avail/r.height))})}
+addEventListener('resize',pmFit);
+function pmCountdown(){const el=document.querySelector('#ovtitle .pm-cd');if(!el)return;const t=+el.dataset.t||0,d=t-Date.now();
+  if(!t||d<=0){el.textContent='LIVE SHORTLY';return}
+  const h=Math.floor(d/3600e3),mi=Math.floor(d%3600e3/60e3),se=Math.floor(d%60e3/1000),p=n=>String(n).padStart(2,'0');
+  el.textContent='STARTS IN '+(h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h?h+':'+p(mi)+':'+p(se):p(mi)+':'+p(se))}
+setInterval(pmCountdown,1000);
 function ovBar(){
   const bar=$('#bar'),ttl=$('#ovtitle');if(!bar)return;
   if(!match||!S||!S.cur){bar.classList.add('hide');ttl.innerHTML='';delete ttl.dataset.key;return}
@@ -4012,16 +4058,23 @@ function ovBar(){
   const I=S.cur,m=match,started=S.feed.length>0||I.st!=null;
   if(S.done&&!pcOn()){bar.classList.add('hide');if(ttl.dataset.key){delete ttl.dataset.key}ttl.innerHTML='';return}   // finished: the full-screen summary takes over (1.32.1-ai10)
   if(!started){bar.classList.add('hide');const tw=m.toss,A=m.teams[0],B=m.teams[1];
-    const key=[m.id,A.name,B.name,A.col,B.col,!!logoFor(A.name),!!logoFor(B.name),m.title,tw.w,tw.el,m.overs].join('|');
+    const F=ovFixture(m);
+    const key=[m.id,A.name,B.name,A.col,B.col,!!logoFor(A.name),!!logoFor(B.name),m.title,tw.w,tw.el,m.overs,F?JSON.stringify([F.venue,F.opp,F.comp,F.date,F.time]):''].join('|');
     if(ttl.dataset.key!==key){ttl.dataset.key=key;
       const tc=c=>{const x=String(c||'').replace('#','');if(x.length<6)return'#fff';return(0.299*parseInt(x.slice(0,2),16)+0.587*parseInt(x.slice(2,4),16)+0.114*parseInt(x.slice(4,6),16))>165?'#111':'#fff'};
-      ttl.innerHTML=`<div class="pmw"><img class="pm-anim" alt=""><img class="pm-end" src="${PM_END}" alt=""><div class="pm" style="--ca:${esc(A.col||'#0b3b2c')};--cb:${esc(B.col||'#7a1f2b')};--ta:${tc(A.col)};--tb:${tc(B.col)}">
-      <div class="pm-top">${esc(m.title||'Match day')}</div>
-      <div class="pm-mid"><div class="pm-side pm-a"><div class="pm-lw">${obadge(A.name,A.col,'pm-logo')}</div><div class="pm-n">${esc(A.name)}</div></div>
+      // home team on the left when the fixture says who's at home (venue Home / Away from the club's point of view)
+      const lo=s=>String(s||'').toLowerCase().trim(),oi=F&&F.opp?(lo(B.name).includes(lo(F.opp))||lo(F.opp).includes(lo(B.name))?1:lo(A.name).includes(lo(F.opp))||lo(F.opp).includes(lo(A.name))?0:1):-1;
+      const homeI=F&&oi>=0&&(F.venue==='Home'||F.venue==='Away')?(F.venue==='Away'?oi:1-oi):-1,L=homeI===1?1:0,X=m.teams[L],Y=m.teams[1-L];
+      const coin=(T)=>`<div class="pm-coin"><div class="pm-rim"></div><div class="pm-lw bk">${obadge(T.name,T.col,'pm-logo')}</div><div class="pm-lw">${obadge(T.name,T.col,'pm-logo')}</div><i class="pm-gl"></i></div>`;
+      const st=pmStart(F),when=st?new Date(st).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+      const type=[F&&F.comp,m.title&&(!F||m.title!==F.comp)?m.title:''].filter(Boolean).join(' · ')||'Match day';
+      ttl.innerHTML=`<div class="pmw"><img class="pm-anim" alt=""><img class="pm-end" src="${PM_END}" alt=""><div class="pm" style="--ca:${esc(X.col||'#0b3b2c')};--cb:${esc(Y.col||'#7a1f2b')};--ta:${tc(X.col)};--tb:${tc(Y.col)}">
+      <div class="pm-top">${esc(type)}</div>
+      <div class="pm-mid"><div class="pm-side pm-a">${coin(X)}<div class="pm-n">${esc(X.name)}</div>${homeI>=0?'<div class="pm-ha">HOME</div>':''}</div>
       <div class="pm-vs">VS</div>
-      <div class="pm-side pm-b"><div class="pm-lw">${obadge(B.name,B.col,'pm-logo')}</div><div class="pm-n">${esc(B.name)}</div></div></div>
-      <div class="pm-foot">${esc(m.teams[tw.w].name)} won the toss and chose to ${esc(tw.el)} · ${m.overs} overs</div>
-      <div class="pm-live"><span></span>LIVE SHORTLY</div><i class="pm-shine"></i></div></div>`;pmPlay()}
+      <div class="pm-side pm-b">${coin(Y)}<div class="pm-n">${esc(Y.name)}</div>${homeI>=0?'<div class="pm-ha">AWAY</div>':''}</div></div>
+      <div class="pm-foot"><div class="pm-when">${when?`<span>${esc(when)}</span>`:''}<span class="pm-cd" data-t="${st}">${st&&st>Date.now()?'':'LIVE SHORTLY'}</span></div>${esc(m.teams[tw.w].name)} won the toss and chose to ${esc(tw.el)} · ${m.overs} overs</div>
+      <div class="pm-live"><span></span>LIVE SHORTLY</div><i class="pm-shine"></i></div></div>`;pmCountdown();pmPlay();setTimeout(pmFit,50);setTimeout(pmFit,3700)}
     else if(live.streamStart&&live.streamStart!==pmLive){pmLive=live.streamStart;pmPlay()}
     return}
   if(ttl.dataset.key){delete ttl.dataset.key;const pm=ttl.querySelector('.pmw');if(pm){pm.classList.add('out');setTimeout(()=>{if(!ttl.dataset.key)ttl.innerHTML=''},700)}else ttl.innerHTML=''}
@@ -4319,15 +4372,38 @@ function pop(f){
   if(f.type==='W'){w='WICKET';cls='tW';d=`${esc(nm(f.team,f.out))} ${esc(f.dis)} · ${f.or} (${f.ob})`}
   else if(f.type==='6'){w='SIX';cls='t6';d=`${esc(b)} ${f.br} (${f.bb})`}
   else if(f.type==='4'){w='FOUR';cls='t4';d=`${esc(b)} ${f.br} (${f.bb})`}
-  if(f.ms&&f.type!=='W'){const big=f.ms>=100;if(!w){w=big?'HUNDRED':'FIFTY';cls='tM';d=`${esc(b)} ${f.br} (${f.bb})`}else d+=` · ${big?'HUNDRED':'FIFTY'}!`}
   if(!w)return;
   el.innerHTML=`<div class="w ${cls}">${w}</div><div class="d">${d}</div>`;
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(popT);popT=setTimeout(()=>el.classList.remove('show'),3800);
 }
 let ibShown=new Set(),ovInnN=-1;
+/* milestone banner (1.32.1-ai12): 50 / 100 / 150… for a batter, five (and ten) wickets for a bowler, with this match's figures */
+let msQ=[],msBusy=false;
+function msLabel(n){return n>=200?'DOUBLE HUNDRED':n>=150?'150':n>=100?'HUNDRED':'FIFTY'}
+function msFromFeed(f){
+  if(!S||!match)return null;const J=S.inn[f.inn];if(!J)return null;
+  if(f.ms&&f.type!=='W'){const b=J.bt[f.bat]||{};return {k:msLabel(f.ms),team:f.team,name:nm(f.team,f.bat),
+    stats:[['','<span class="big">'+(b.r||0)+'</span>'],['BALLS',b.b||0],['4s',b.f||0],['6s',b.s||0],['SR',sr(b.r||0,b.b||0)]]}}
+  if(f.type==='W'&&f.how&&!['run out','retired hurt','obstructing the field','timed out'].includes(f.how)){const w=J.bw[f.bowl]||{};
+    if(w.w===5||w.w===10)return {k:w.w===10?'TEN WICKETS':'FIVE WICKETS',team:J.fld,name:nm(J.fld,f.bowl),
+      stats:[['','<span class="big">'+w.w+'-'+w.r+'</span>'],['OVERS',ovs(w.b)],['MAIDENS',w.m||0],['ECON',w.b?(w.r*6/w.b).toFixed(2):'–']]}}
+  return null;
+}
+function msShow(x,delay){if(!x)return;setTimeout(()=>{msQ.push(x);msPump()},delay||0)}
+function msPump(){
+  if(msBusy||!msQ.length)return;const w=$('#ovw');if(!w)return;
+  if(['#pop','#pcard','#dcard'].some(id=>{const e=$(id);return e&&e.classList.contains('show')})){setTimeout(msPump,1500);return}
+  let el=$('#msb');if(!el){el=document.createElement('div');el.id='msb';el.className='msb';w.append(el)}
+  const x=msQ.shift(),T=(match&&match.teams[x.team])||{};msBusy=true;
+  el.style.setProperty('--msc',T.col||'#0b3b2c');
+  el.innerHTML=`<div class="mk">${esc(x.k)}</div><div class="mn">${obadge(T.name||'',T.col,'ms-logo')}<b>${esc(String(x.name).toUpperCase())}</b></div><div class="mf">${x.stats.map(([l,v])=>`<span>${l?'<i>'+esc(l)+'</i>':''}${v}</span>`).join('')}</div>`;
+  el.classList.remove('show','out');void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.classList.remove('show','out');msBusy=false;setTimeout(msPump,800)},800)},8000);
+}
 function ovEvent(f){
   pop(f);
+  const ms=msFromFeed(f);if(ms)msShow(ms,f.type==='W'?12500:f.type==='4'||f.type==='6'?4000:0);
   if(!live.drinks&&!live.muteC)commentate(f,ovCfg);
   if(!live.muteX)crowdEvent(f,ovCfg);
   if(f.type==='W'&&f.how!=='retired hurt')setTimeout(()=>dcardShow(f),3800);
@@ -4520,6 +4596,7 @@ const NETS_LINES={
   'ms':['That is fifty for {b}! Well batted.']
 };
 function netsEvent(f){
+  if(f.ms)msShow({k:msLabel(f.ms),team:-1,name:f.name,stats:[['','<span class="big">'+f.br+'</span>'],['BALLS',f.bb],['SR',sr(f.br,f.bb)]]},/^[46]$/.test(f.type)?4000:0);
   const el=$('#pop');
   if(el&&/^[46W]$/.test(f.type)){
     const w=f.type==='6'?'SIX':f.type==='4'?'FOUR':'OUT',cls=f.type==='6'?'t6':f.type==='4'?'t4':'tW';
