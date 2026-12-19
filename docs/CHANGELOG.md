@@ -13,6 +13,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **League presets only for clubs in that league.** Cherwell Win-Lose and Win-Lose-Draw show only for clubs that play in the Cherwell League. Club profile → Leagues and links has a new "League match types" tick box per league the app knows (`LGS`, Cherwell for now), saved as `profile/pub.lg` (array) and `lgSet:true`. Before a club saves that, MKCC keeps Cherwell, and so does any club whose typed leagues mention Cherwell. An old fixture or tournament already set to a Cherwell preset still starts with it.
 - Same list in New match, Fixtures (single and paste) and the Tournament wizard (`rulesOpts()`); the wizard fills overs and bowler limit from a format, and the tournament's rules line names it.
 - No Firebase rules change. New test `tests/test_match_types.py`.
+- Tournaments (Ahsan's changes): the age group "Veterans" now reads **Adults** (stored key stays `vets`, so saved tournaments are unaffected). **League tier** only shows in the wizard when a Cherwell preset is picked; other tournaments no longer ask for or save a tier.
 - Balls per over 4–8 and Last Man Stands scoring stay planned for 1.32.1-ah13.
 
 **v1.32.1-ah12 – 18 Dec (Ahsan, tournaments in the Match centre)**

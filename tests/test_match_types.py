@@ -66,7 +66,13 @@ async def main():
     check('saved: lg [ccl], lgSet true',(pub.get('lg'),pub.get('lgSet')),(['ccl'],True))
     # 7. Tournament wizard: picking a format fills overs and the bowler limit
     await go('#tournaments',400);await pg.click('[data-a=tournew]');await pg.wait_for_timeout(300)
+    check('age group says Adults, not Veterans',await pg.evaluate("(()=>{const o=[...document.querySelectorAll('#tw_age option')].map(x=>x.textContent);return o.includes('Adults')&&!o.includes('Veterans')})()"),True)
     await pg.fill('#tw_name','Evening T10 Bash');await pg.fill('#tw_short','T10B');await pg.click('[data-a=twgo][data-v="2"]');await pg.wait_for_timeout(300)
+    vis=lambda: pg.evaluate("getComputedStyle(document.querySelector('#tw_tierbox')).display!=='none'")
+    check('no league tier asked for a custom tournament',await vis(),False)
+    await pg.select_option('#tw_rules','ccl-wl');await pg.wait_for_timeout(200)
+    check('league tier shows for a Cherwell preset',await vis(),True)
+    await pg.select_option('#tw_rules','');await pg.wait_for_timeout(200)
     o=await opts('#tw_rules');check('wizard offers the standard formats',all(x in o for x in STD) and o[0]=='',True)
     await pg.select_option('#tw_rules','fmt:t10');await pg.wait_for_timeout(200)
     check('T10 fills 10 overs, 2 per bowler',await pg.evaluate("[document.querySelector('#tw_overs').value,document.querySelector('#tw_maxbo').value]"),['10','2'])

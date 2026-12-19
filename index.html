@@ -2375,7 +2375,7 @@ const TOURM={};
 const TPTS={std:{w:2,t:1,nr:1,l:0}};
 const TBALL={leather:'Leather',tennis:'Tennis',tape:'Tape ball',soft:'Soft ball'};
 const TFMT={lo:'Limited overs',multi:'Multi-innings',hundred:'The Hundred',custom:'Custom'};
-const TAGE={open:'Open age',u19:'Under 19',u17:'Under 17',u15:'Under 15',u13:'Under 13',u11:'Under 11',u9:'Under 9',vets:'Veterans'};
+const TAGE={open:'Open age',u19:'Under 19',u17:'Under 17',u15:'Under 15',u13:'Under 13',u11:'Under 11',u9:'Under 9',vets:'Adults'};   // key kept as 'vets' so tournaments saved before 1.32.1-ah14 still read right
 const TGEN={men:'Men',women:'Women',mixed:'Mixed',boys:'Boys',girls:'Girls'};
 const TQ=(()=>{try{const v=new URLSearchParams(location.search).get('tour')||'';return /^[a-z0-9]{4,20}$/.test(v)?v:''}catch(e){return''}})();
 function tourSub(){if(tourOn||!db)return;tourOn=true;db.list('tournaments',a=>{TOURS=a.sort((x,y)=>(y.at||0)-(x.at||0));if((TQ||view==='tournaments'||view.startsWith('tour'))&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
@@ -2507,7 +2507,7 @@ function tourReadStep(){
   if(!TW)return;const T=TW.T,s=TW.step;
   if(s===1){if($('#tw_name')){T.own=twv('tw_own');T.name=twv('tw_name').trim();T.short=twv('tw_short').trim().toUpperCase();T.season=twv('tw_season').trim();T.start=twv('tw_start');T.end=twv('tw_end');
     if($('#tw_c1'))T.c1=twv('tw_c1');T.fmt=twv('tw_fmt');T.ball=twv('tw_ball');T.cat={age:twv('tw_age'),gen:twv('tw_gen')};if($('#tw_sponname'))T.spon=Object.assign({},T.spon,{name:twv('tw_sponname').trim(),url:twv('tw_sponurl').trim()})}}
-  if(s===2&&$('#tw_overs')){const R=T.rules,P=T.pts;R.preset=twv('tw_rules');R.tier=R.preset?twv('tw_tier'):'';R.overs=Math.max(1,Math.floor(tourNum(twv('tw_overs'),20)));R.bpo=+twv('tw_bpo')||6;
+  if(s===2&&$('#tw_overs')){const R=T.rules,P=T.pts;R.preset=twv('tw_rules');R.tier=CCL.PRESETS[R.preset]?twv('tw_tier'):'';R.overs=Math.max(1,Math.floor(tourNum(twv('tw_overs'),20)));R.bpo=+twv('tw_bpo')||6;
     R.wk=Math.min(10,Math.max(1,Math.floor(tourNum(twv('tw_wk'),10))));R.lms=twv('tw_lms');R.wdR=tourNum(twv('tw_wd'),1);R.nbR=tourNum(twv('tw_nb'),1);R.freeHit=twv('tw_fh');R.maxBo=Math.max(0,Math.floor(tourNum(twv('tw_maxbo'),0)));R.pp=Math.max(0,Math.floor(tourNum(twv('tw_pp'),0)));
     P.preset=twv('tw_pp_preset');if(P.preset==='std')Object.assign(P,TPTS.std);else if(P.preset==='custom'){P.w=tourNum(twv('tw_pw'),2);P.t=tourNum(twv('tw_pt'),1);P.nr=tourNum(twv('tw_pnr'),1);P.l=tourNum(twv('tw_pl'),0)}P.bonus=P.preset==='ccl'}
   if(s===3)(T.teams||[]).forEach((t,i)=>{const v=twv('tw_tm_'+i);if(v!=null&&v.trim())t.name=v.trim().slice(0,60)});
@@ -2535,7 +2535,7 @@ function rTourWiz(){
     <div class="grid2">${inp('tw_c1','Colour',T.c1||'#0b3b2c','type="color"')}<div></div></div>
     <div class="grid2">${inp('tw_sponname','Title sponsor (optional)',(T.spon||{}).name,'maxlength="60"')}${inp('tw_sponurl','Sponsor website',(T.spon||{}).url,'placeholder="https://…"')}</div>${img('spon','Sponsor logo',(T.spon||{}).logo)}`:''}`;
   }else if(s===2){
-    body=`<div class="grid2"><div><label for="tw_rules">Rules preset</label><select id="tw_rules">${rulesOpts(R.preset||'','Custom')}</select></div><div><label for="tw_tier">League tier</label><select id="tw_tier">${fxTierOpts(R.tier)}</select></div></div>
+    body=`<div class="grid2"><div><label for="tw_rules">Rules preset</label><select id="tw_rules">${rulesOpts(R.preset||'','Custom')}</select></div><div id="tw_tierbox" style="${CCL.PRESETS[R.preset]?'':'display:none'}"><label for="tw_tier">League tier</label><select id="tw_tier">${fxTierOpts(R.tier)}</select></div></div>
     <div class="grid2"><div class="grid2">${inp('tw_overs','Overs',R.overs,'type="number" min="1" max="100" inputmode="numeric"')}<div><label for="tw_bpo">Balls per over</label>${sel('tw_bpo',R.bpo||6,{4:'4',5:'5',6:'6',7:'7',8:'8'})}</div></div>
     <div class="grid2">${inp('tw_wk','Wickets',R.wk,'type="number" min="1" max="10" inputmode="numeric"')}${inp('tw_maxbo','Max overs per bowler (0 = none)',R.maxBo,'type="number" min="0" max="100" inputmode="numeric"')}</div></div>
     <div class="grid2"><div class="grid2">${inp('tw_wd','Runs for a wide',R.wdR,'type="number" min="0" max="5"')}${inp('tw_nb','Runs for a no-ball',R.nbR,'type="number" min="0" max="5"')}</div>${inp('tw_pp','Powerplay overs (0 = none)',R.pp,'type="number" min="0" max="50"')}</div>
@@ -4665,7 +4665,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.ntch){chSet(+t.value);location.reload();return}
   if(t.id==='rules'||t.id==='tier'){rulesApply();return}
-  if(t.id==='tw_rules'){const F=fmtOf(t.value),o=$('#tw_overs'),b=$('#tw_maxbo');if(F&&o){o.value=FMTS[F][1];if(b)b.value=fmtMaxBo(FMTS[F][1])}return}
+  if(t.id==='tw_rules'){const F=fmtOf(t.value),o=$('#tw_overs'),b=$('#tw_maxbo'),tb=$('#tw_tierbox');if(tb)tb.style.display=CCL.PRESETS[t.value]?'':'none';if(F&&o){o.value=FMTS[F][1];if(b)b.value=fmtMaxBo(FMTS[F][1])}return}
   if(t.dataset.up&&t.files&&t.files[0]){saveClip(t.dataset.up,t.files[0],studioWho,t.dataset.x==='1');t.value=''}
   if(t.dataset.fill)fillTeam(t.dataset.fill,t.value);
   if(t.dataset.cm){const m=CLUB.members[+t.dataset.i];if(m){const k=t.dataset.cm,v=t.value.trim();if(k==='name'&&!v){t.value=m.name}else{m[k]=v;clubSave()}}}
