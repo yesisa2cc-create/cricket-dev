@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai13 – 19 Dec (Aamir, 3D pre-match preview)**
+- The pre-match card on the overlay (from setting up the match until the first ball) now shows both club badges as **spinning 3D coins** with a gold rim and a gleam, the **home side on the left** with **HOME / AWAY** labels when the match was started from a fixture, the **match type** (the fixture's competition, e.g. Cherwell League Division 2, plus the match title), the **date and time**, and a **countdown** ("STARTS IN 1:23:45") that turns into "LIVE SHORTLY" at the start time. Without a fixture it shows the teams in match order and "LIVE SHORTLY".
+- The card shrinks to fit short, wide screens. New `ovFixture()` (reads the public fixture), `pmStart()`, `pmCountdown()`, `pmFit()`.
+- New test `tests/test_prematch_3d.py`.
+- No rules change.
+
 **v1.32.1-ai12 – 18 Dec (Aamir, small pop-ups and milestone banners)**
 - On the stream overlay, **FOUR / SIX / WICKET** is now a small badge just above the middle of the score strip, with the batter's score beside it, instead of a big block in the middle of the picture that covered the batter. The scoring app's own pop-up is unchanged.
 - New **milestone banner** that slides across above the score strip for 8 seconds, in the team's colour with its badge:
