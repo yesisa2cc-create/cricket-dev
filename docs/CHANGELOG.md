@@ -13,8 +13,26 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **League presets only for clubs in that league.** Cherwell Win-Lose and Win-Lose-Draw show only for clubs that play in the Cherwell League. Club profile → Leagues and links has a new "League match types" tick box per league the app knows (`LGS`, Cherwell for now), saved as `profile/pub.lg` (array) and `lgSet:true`. Before a club saves that, MKCC keeps Cherwell, and so does any club whose typed leagues mention Cherwell. An old fixture or tournament already set to a Cherwell preset still starts with it.
 - Same list in New match, Fixtures (single and paste) and the Tournament wizard (`rulesOpts()`); the wizard fills overs and bowler limit from a format, and the tournament's rules line names it.
 - No Firebase rules change. New test `tests/test_match_types.py`.
-- Tournaments (Ahsan's changes): the age group "Veterans" now reads **Adults** (stored key stays `vets`, so saved tournaments are unaffected). **League tier** only shows in the wizard when a Cherwell preset is picked; other tournaments no longer ask for or save a tier. New optional **Affiliation** on wizard step 1 (`aff`, up to 80 characters, with suggestions from known leagues and the club profile's leagues and county), shown as "Affiliated to …" under the tournament name.
+- Tournaments (Ahsan's changes): the age group "Veterans" now reads **Adults** (stored key stays `vets`, so saved tournaments are unaffected). **League tier** is removed from the wizard (Ahsan: to review later whether it's needed). A tournament on a Cherwell preset uses the Tier 5–7 values (MKCC's tiers); other tournaments save no tier. New optional **Affiliation** on wizard step 1 (`aff`, up to 80 characters, with suggestions from known leagues and the club profile's leagues and county), shown as "Affiliated to …" under the tournament name.
 - Balls per over 4–8 and Last Man Stands scoring stay planned for 1.32.1-ah13.
+
+**v1.32.1-ai15 – 19 Dec (Aamir, Waiting for Live list)**
+- `docs/RELEASE-NOTES.md`: new **Waiting for Live** list at the top with every manual step the next Live release needs: rules by hand first, Release to Live, Master sign-in, the one-time "Copy MKCC data into its club space", club code, profile IDs, optional set-up, PRISM links, checks. "Where things stand" now says Live 1.27.4.
+- `CLAUDE.md`: every PR that needs a manual Live step adds a line to that list; Release to Live step 1 says to read it.
+- Docs only: no app or rules change.
+
+**v1.32.1-ai14 – 19 Dec (Aamir, FIFA game night)**
+- New **FIFA** section in the menu, **Masters only**: Game night, Leaderboards, Stream setup.
+- **Game night** (`#fifanight`): start a session, then for each 2v2 match:
+  - name the teams (Team A blue, Team B red) and pick or type two players each; names are remembered for next time
+  - **Swap partners** and **Swap sides** for quick re-matches
+  - enter the score; if level, pick who won on penalties
+  - **Stream is live now** marks the start of the stream for chapters
+  - tonight's results (show again, delete), tonight's leaderboard, **Copy results for WhatsApp**, **Copy YouTube chapters** (match timestamps for the highlights video)
+- **Leaderboards** (`#fifaboard`): tonight and all time; **team rankings** by partnership and **individual rankings** (win 3 points, loss 0; ties go to wins, then goal difference, then goals scored).
+- **FIFA overlay** (`?ov=1&fifa=1`, its own link on Stream setup, separate from cricket): see-through, nothing between matches. A **3D match intro** (Team A and Team B slabs swing in, VS coin, "MATCH 3 · Game night") for 9 s when a match starts; a **VICTORY** card in the winner's colour with the score and confetti for 11 s when it ends; the **leaderboard** (team rankings left, individual right; tonight or all time) stays until the next match starts.
+- **Rules change:** new `fifa` node: anyone can read (the overlay isn't signed in), only the Master writes; scores, names and game shape checked. `tests/rulecheck.js`: 19 new checks (390 in all).
+- New test `tests/test_fifa.py`. `CLAUDE.md` data model and patterns updated.
 
 **v1.32.1-ah12 – 18 Dec (Ahsan, tournaments in the Match centre)**
 - New **Tournaments** page (`#tournaments`, Match centre), a hub per tournament (`#tour-<id>`, tabs Table, Fixtures, Teams, Leaders, Set-up), a public page with no sign-in (`?club=<id>&tour=<id>`) and a join page (`#tjoin-<id>.<code>`).

@@ -108,6 +108,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 - **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>`, `#profile`, `#profile-<uid>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
 - **Adding a page:** write `rMyPage()`, add `mypage:rMyPage` to the lookup object at the end of `render()`, and link to `#mypage`. If only master may see it, add it to `MASTER_VIEWS`.
 - **Menus (since 1.32.1-ai6):** the top bar is ← Back, Home, four sections and Profile. The sections and their sub-menus are the `SECS` list (`mc` Match centre, `media` Media, `stats` Analytics, `admin` Admin): add a new page there as `[view, label, permission, short description]` so it shows on the section page and in its sub-menu. Deep pages (`past-…`, `player-…` and so on) are mapped to a section in `secOf()`. Back follows the pages visited in the app (`NAVST`), else goes to the section, then Home. The overlay Preview link carries `pv=1`, which adds a Back / Home bar; the PRISM link never has it.
+- **FIFA (since 1.32.1-ai14):** Master-only section `fifa` (`#fifanight`, `#fifaboard`, `#fifastream`; menu items use permission `'master'`). Its overlay is `?ov=1&fifa=1` (`FQ`): see-through, showing only the 3D match intro (9 s), the victory result (11 s) and the leaderboards (until the next match). Team A blue, Team B red.
 - **Buttons:** use `data-a="action"` (plus `data-v` for a value), then add a `case 'action':` in the click handler in the events section. Don't attach listeners to individual elements; everything is re-rendered.
 - **Scoring:** never edit scores directly. Push an event with `push(ev)`; `compute(match)` replays `match.ev` into state `S` (innings, batters, bowlers, `S.feed`). Corrections are `fix` events. This keeps undo and history safe.
 - **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
@@ -152,6 +153,9 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `profile/priv` | club contacts: `{sec{n, e, p, pub}, offs[{t, n, e, p, pub}], at, by}` | club owner; users perm | club owner; users perm |
 | `memb/<season>/<memberId>` | membership (1.32.1-ai9): `{type, due, paid (£, 0–10000), ex (exempt), method bank/cash/card/other, date 'YYYY-MM-DD', note ≤200, at, by}`; season is the year `20xx`; status (paid / part paid / not paid / exempt) is worked out, not stored | `members` or `users` perm; the player linked to that `memberId` reads their own | `members` or `users` perm |
 | `settings/memb` | `{fees:[{id, n (name), a (£)}], at, by}`: membership types and fees | approved users | `members` or `users` perm |
+| `fifa/live` | FIFA game night (1.32.1-ai14): `{sid, gid, show:'start'/'result'/'board'/'', board:'session'/'all', at, streamStart}`: what the FIFA overlay shows | public (the overlay isn't signed in) | Master only |
+| `fifa/sessions/<sid>` | `{name, date, at, ended, games:{<gid>:{n, a:{t, p:[name, name]}, b:{…}, ga, gb, pen 'a'/'b', w 'a'/'b', st 'live'/'done', at, end}}}`; win = 3 points, no draws (penalties) | public | Master only |
+| `fifa/players/<key>` | `{name}`: names for the player pickers | public | Master only |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
 
@@ -178,7 +182,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 - **GitHub `main` on cricket-dev is the master copy.** Always start from the latest `main` (`git pull`), never from an old download.
 - **Numbering:** plain numbers (`1.33`) belong to Live releases only. All PRs are numbered `<plain base>-<initials><count>`, for example `1.32.1-ah3`, so no two builds ever share a number. The count restarts at 1 when the plain base changes. The rules file header shows the version in which the rules last changed.
 - **Each Live release gets a tag** (`v1.27.3`, `v1.33` and so on) on cricket-dev and on the Live repo. To roll back, re-upload that tag's `index.html`, plus the rules if they changed.
-- **Current:** Live 1.27.3, Dev 1.32.1. See the table at the top of `docs/RELEASE-NOTES.md`.
+- **Current:** Live 1.27.4, Dev 1.32.1 builds. See the table and **Waiting for Live** at the top of `docs/RELEASE-NOTES.md`.
 
 ## Working on a change
 
@@ -188,7 +192,8 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
 5. Commit messages start with your initials (`[ah] Add player profile page`). The PR title ends with the version (`… (1.32.1-ah10)`). The description says what changed, how it was tested, and whether rules change.
 6. Google Drive, folder **App - Pitch Comedians Pavilion**: add a dated release note and the built `index.html` for your version to **RELEASE-HISTORY** (`notes-1.32.1-ah10.md`, `index-v1.32.1-ah10.html`), and add or update only your own rows in **Pavilion Project Tracker**. Never delete, rename or replace existing Drive files.
-7. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
+7. **Live steps:** if your change needs anything done by hand on Live (rules, a data copy, a button to press, a setting, extra files), add a line to **Waiting for Live** at the top of `docs/RELEASE-NOTES.md` in the same PR.
+8. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
 If two people work at once, merge the latest `main` into your branch and re-run the tests before merging. `index.html` is one big file, so small, focused changes avoid conflicts.
 
@@ -196,7 +201,7 @@ If two people work at once, merge the latest `main` into your branch and re-run 
 
 Any Team member can release. The **Release to Live** button does one release at a time.
 
-1. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first. Say in the tracker that you are releasing (`Releasing <version> – <initials>`).
+1. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first. Read **Waiting for Live** at the top of `docs/RELEASE-NOTES.md`: it lists every manual step this release needs. Say in the tracker that you are releasing (`Releasing <version> – <initials>`).
 2. **Pick the number.** The next plain number after the latest release tag and the top of `docs/RELEASE-NOTES.md`, for example `1.33`.
 3. **Release PR on cricket-dev** titled `Release 1.33 (1.33)`: footer `Version 1.33`; rules header `Version 1.33` if the rules changed since the last release; move the Contributor builds entries under `## 1.33` in the changelog; write the plain-language entry in `docs/RELEASE-NOTES.md` (a heading containing `1.33`, then what changed, rules yes/no, which files to upload); add `"1.33"` at the top of the version options in `.github/workflows/release-to-live.yml`. Merge it once the PR check is green. **Tag release** then tags it `v1.33` by itself.
 4. **Rules first.** If the rules changed, publish the complete `database.rules.json` to the Live Firebase project by hand: delete the first `/* … */` line and put the Master email in place of `your.email@example.com`. Do this BEFORE step 5.
