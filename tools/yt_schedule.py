@@ -126,6 +126,9 @@ def plan(src, recs, status, now_ms):
                 acts.append(('create', key, it))
             continue
         lc = status.get(r['vid'])
+        if lc is not None and r.get('priv') != it['priv'] and (it.get('past') or lc not in ('created', 'ready')):
+            acts.append(('priv', key, it))  # after its start time, or live/finished: change who can watch only
+            continue
         if lc is None:  # deleted on YouTube by hand: make it again only if the details changed
             if r.get('st') != 'deleted':
                 acts.append(('mark_deleted', key, r))
@@ -318,6 +321,9 @@ class YouTube:
     def update(self, vid, it):
         self.call('PUT', 'liveBroadcasts', {'part': 'snippet,status'}, self.body(it, vid))
 
+    def set_privacy(self, vid, priv):
+        self.call('PUT', 'videos', {'part': 'status'}, {'id': vid, 'status': {'privacyStatus': priv, 'selfDeclaredMadeForKids': False}})
+
     def delete(self, vid):
         self.call('DELETE', 'liveBroadcasts', {'id': vid})
 
@@ -434,6 +440,10 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                     if not cur or cur == old:
                         fb.put(base + 'fixtures/%s/yt' % it['src'], url)
                 log('  %s %s -> %s' % (act + 'd', it['title'], url))
+            elif act == 'priv':
+                yt.set_privacy(recs[key]['vid'], x['priv'])
+                fb.put(base + 'ytsched/%s/priv' % key, x['priv'])
+                log('  %s is now %s' % (recs[key].get('title'), x['priv']))
             elif act == 'status':
                 fb.put(base + 'ytsched/' + key, x)
             elif act == 'mark_deleted':

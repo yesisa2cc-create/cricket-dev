@@ -23,6 +23,11 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
 
+**v1.32.1-ai22 – 19 Dec (Aamir, FIFA night Public/Unlisted switch)**
+- FIFA → Stream setup: each scheduled night has a **Make public / Make unlisted** button (writes `fifa/plan/<id>/priv`).
+- `tools/yt_schedule.py`: a privacy change now reaches YouTube even after the start time or while the stream is live or finished (`videos.update` status only); before the start time it goes with the normal update as before. Cricket fixtures get the same through their "Schedule on YouTube" choice. No rules change.
+- Tests: `tests/test_yt_scheduler.py`, `tests/test_yt_ui.py`.
+
 **v1.32.1-ai21 – 19 Dec (Aamir, more app colours)**
 - Media → App colours: quick picks are now a 6-across grid, 36 for the top bar (greens, blues, reds, purples, oranges, yellows, browns, greys, black, white) and 24 for the background (light tints and darks). Each section also has a labelled **Any colour** picker that opens the phone's full colour grid, as the team colour fields do. Saved on the device as before (`pcs_theme`). No rules change.
 - Test: `tests/test_app_colours.py`.

@@ -49,6 +49,7 @@ class FakeYT:
         return {v: {'snippet': {'title': self.b[v]['title'], 'description': self.b[v]['desc'], 'categoryId': '20'},
                     'liveStreamingDetails': self.b[v].get('ld', {})} for v in vids if v in self.b}
     def set_description(self, v, video, d): self.b[v]['desc'] = d
+    def set_privacy(self, v, p): self.b[v]['priv'] = p
 
 fx = {'f1': {'date': '2027-05-08', 'time': '13:00', 'team': '2nd XI', 'venue': 'Home', 'opp': 'ATCC 2nd XI', 'comp': 'Cherwell League', 'ytAuto': 'public'},
       'f2': {'date': '2027-05-15', 'time': '12:00', 'team': '2nd XI', 'venue': 'Away', 'opp': 'Olney 2nd XI', 'ytAuto': 'unlisted'},
@@ -112,6 +113,13 @@ check('not live yet at 9:30: the 9pm stream is kept', vn in yt2.b and r2['ytsche
 r2['fifa']['plan']['n1']['name'] = 'Renamed late'
 Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '21:40'), lambda s: None)
 check('...and not changed after its start time', yt2.b[vn]['title'].startswith('🎮 FIFA Night · Sat'))
+r2['fifa']['plan']['n1']['priv'] = 'public'
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '21:45'), lambda s: None)
+check('after its start time, switching to Public still changes who can watch', yt2.b[vn]['priv'] == 'public' and r2['ytsched']['ff-n1']['priv'] == 'public')
+yt2.b[vn]['lc'] = 'live'; r2['fifa']['plan']['n1']['priv'] = 'unlisted'
+Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-19', '21:50'), lambda s: None)
+check('...and while it is live', yt2.b[vn]['priv'] == 'unlisted')
+yt2.b[vn]['lc'] = 'ready'
 Y.run(fb2, yt2, 'mkcc', 'x', Y.london_ms('2026-12-20', '10:00'), lambda s: None)
 check('never went live: removed 12 hours after the start', vn not in yt2.b)
 # chapters after a finished FIFA stream
