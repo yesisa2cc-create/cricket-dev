@@ -63,7 +63,7 @@ async def main():
     import re
     card={'bat':{'r':int(re.search(r'(\d+) runs',cp).group(1))},'bowl':{'w':int(re.search(r'(\d+) wkts',cp).group(1))}}
     await pg.goto(U+'#profile');await pg.wait_for_timeout(1200)
-    tiles=await pg.evaluate("[...document.querySelectorAll('.card')][1].innerText.replace(/\\n+/g,' ')")
+    tiles=await pg.evaluate("document.querySelector('.pft').closest('.card').innerText.replace(/\\n+/g,' ')")
     print('overview',tiles[:260])
     ok=[('%d Runs'%(1200+appR)) in tiles,('%d Wickets'%(40+appW)) in tiles,'Career: Play-Cricket figures up to' in tiles,'+ 2 matches scored in the app since' in tiles]
     print('overview = starting figures + app',ok)
