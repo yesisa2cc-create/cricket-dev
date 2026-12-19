@@ -306,48 +306,6 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .board table{font-size:1.75vw;color:#fff}.board th{color:#9fb8ab;font-size:1.3vw}.board td,.board th{border-color:#2a3a33;padding:.35vw .5vw}
 .panel{position:fixed;inset:auto 0 0 0;top:0;background:var(--bg);color:var(--ink);overflow:auto;z-index:5;font-family:var(--ui)}
 @media(prefers-reduced-motion:reduce){.pop,.bar,.board{transition:none}}
-/* FIFA overlay (1.32.1-ai14) */
-.fw{position:fixed;inset:0;pointer-events:none;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff;overflow:hidden}
-.fx-st{position:absolute;left:4vw;right:4vw;top:50%;transform:translateY(-50%);perspective:140vh;text-align:center;transition:opacity .8s}
-.fx-st.out,.fx-res.out{opacity:0}
-.fx-top{display:inline-block;font-weight:800;font-size:3.4vh;letter-spacing:.2em;padding:.8vh 2.4vh;background:rgba(0,0,0,.7);border-radius:1vh;margin-bottom:2.4vh;animation:fxDrop .7s .1s both}
-.fx-row{display:flex;align-items:center;justify-content:center;gap:2.6vh;transform-style:preserve-3d}
-.fx-team{position:relative;flex:1;max-width:42vw;padding:3.2vh 3vh;border-radius:1.8vh;overflow:hidden;transform-style:preserve-3d;box-shadow:0 .8vh 0 rgba(0,0,0,.35),0 1.6vh 0 rgba(0,0,0,.22),0 3vh 6vh rgba(0,0,0,.55)}
-.fx-a{background:linear-gradient(135deg,#1e88e5,#0d47a1);animation:fxInL 1s cubic-bezier(.2,.9,.3,1.1) both}
-.fx-b{background:linear-gradient(225deg,#ef5350,#b71c1c);animation:fxInR 1s cubic-bezier(.2,.9,.3,1.1) both}
-.fx-tn{font-weight:900;font-size:7vh;line-height:1;text-transform:uppercase;text-shadow:0 .4vh 0 rgba(0,0,0,.35)}
-.fx-pl{font-weight:700;font-size:4.4vh;margin-top:1.2vh;text-transform:uppercase}.fx-pl i{font-style:normal;opacity:.7}
-.fx-shine{position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:fxShine 2.6s 1.1s ease-in-out infinite}
-.fx-vs{flex:none;width:13vh;height:13vh;border-radius:50%;display:grid;place-items:center;background:#111;color:#f2b705;font-weight:900;font-size:6vh;border:.7vh solid #fff;box-shadow:0 1vh 3vh rgba(0,0,0,.6);animation:fxVs 1.1s .5s cubic-bezier(.2,.9,.3,1.2) both}
-.fx-res{position:absolute;inset:0;display:grid;place-items:center;perspective:140vh;transition:opacity .8s}
-.fx-card{position:relative;text-align:center;padding:3vh 6vh 3.6vh;border-radius:2vh;background:linear-gradient(160deg,var(--c),#0b0b0b 140%);box-shadow:0 1vh 0 rgba(0,0,0,.35),0 4vh 9vh rgba(0,0,0,.6);animation:fxFlip 1.1s cubic-bezier(.2,.9,.3,1.1) both;min-width:56vh}
-.fx-vic{font-weight:900;font-size:16vh;line-height:.95;letter-spacing:.04em;color:#f2b705;text-shadow:0 .4vh 0 #b8860b,0 .8vh 0 #8a6a00,0 1.2vh 0 #5c4600,0 2.4vh 3vh rgba(0,0,0,.6);animation:fxPop .9s .5s cubic-bezier(.2,1.4,.4,1) both}
-.fx-wn{font-weight:900;font-size:7vh;text-transform:uppercase;margin-top:.6vh}
-.fx-wp{font-weight:700;font-size:4.2vh;text-transform:uppercase;opacity:.92}
-.fx-sc{display:inline-flex;align-items:baseline;gap:1.6vh;margin-top:1.6vh;padding:.6vh 3vh;border-radius:1.2vh;background:#fff;color:#111;font-weight:900;font-size:8vh;line-height:1.05}
-.fx-sc em{font-style:normal;font-size:3vh;color:#555;margin-left:.6vh}
-.fx-lose{margin-top:1.6vh;font-weight:700;font-size:3vh;opacity:.8;text-transform:uppercase}
-.fx-conf i{position:absolute;top:-4vh;width:1.4vh;height:2.4vh;border-radius:.3vh;animation:fxFall 3.2s linear infinite}
-.fx-board{position:absolute;inset:4vh 3vw;display:flex;flex-direction:column;animation:fxDrop .8s both}
-.fx-bt{align-self:center;display:flex;flex-direction:column;align-items:center;background:#0d1b2a;border:.4vh solid #f2b705;border-radius:1.4vh;padding:1vh 4vh;font-weight:900;font-size:5.4vh;letter-spacing:.06em;box-shadow:0 2vh 5vh rgba(0,0,0,.55)}
-.fx-bt span{font-size:2.4vh;font-weight:700;letter-spacing:.12em;color:#f2b705}
-.fx-two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:2.6vh;min-height:0}
-.fx-panel{background:rgba(13,27,42,.94);border-radius:1.6vh;overflow:hidden;box-shadow:0 2vh 5vh rgba(0,0,0,.55);display:flex;flex-direction:column}
-.fx-ph{background:linear-gradient(90deg,#f2b705,#ffd54a);color:#111;font-weight:900;font-size:3.4vh;letter-spacing:.12em;padding:1vh 2.4vh}
-.fx-panel table{width:100%;border-collapse:collapse;font-size:3.4vh}
-.fx-panel th{font-size:2.2vh;letter-spacing:.12em;color:#9fb3c8;padding:.8vh 1.6vh;text-align:center}
-.fx-panel td{padding:.9vh 1.6vh;text-align:center;border-top:.15vh solid rgba(255,255,255,.08);font-weight:700}
-.fx-panel .l{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
-.fx-panel tr.top1 td{color:#f2b705}.fx-panel tr.top1 td:first-child::before{content:'🏆 '}
-@keyframes fxInL{from{opacity:0;transform:translateX(-60vw) rotateY(70deg)}to{opacity:1;transform:none}}
-@keyframes fxInR{from{opacity:0;transform:translateX(60vw) rotateY(-70deg)}to{opacity:1;transform:none}}
-@keyframes fxVs{from{opacity:0;transform:scale(0) rotateY(540deg)}to{opacity:1;transform:none}}
-@keyframes fxFlip{from{opacity:0;transform:rotateX(85deg) translateY(-10vh)}to{opacity:1;transform:none}}
-@keyframes fxPop{from{opacity:0;transform:scale(.3) rotateX(60deg)}to{opacity:1;transform:none}}
-@keyframes fxDrop{from{opacity:0;transform:translateY(-6vh)}to{opacity:1;transform:none}}
-@keyframes fxShine{0%{left:-40%}45%,100%{left:140%}}
-@keyframes fxFall{to{transform:translateY(112vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){.fx-team,.fx-vs,.fx-card,.fx-vic,.fx-board,.fx-top,.fx-shine,.fx-conf i{animation:none}}
 </style>
 </head>
 <body>
@@ -1895,9 +1853,7 @@ const SECS=[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
     ['clubprofile','Club profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
-    ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]},
-  {id:'fifa',t:'FIFA',ic:'🎮',d:'Game night: 2v2 matches, results and leaderboards (Masters only)',items:[
-    ['fifanight','Game night','master','Start matches and enter scores'],['fifaboard','Leaderboards','master','Tonight and all time'],['fifastream','Stream setup','master','Overlay link, PRISM and YouTube']]}];
+    ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]},];
 const secOk=it=>it[2]==='master'?role==='master':it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():it[2]==='members'?canMb():!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
 // which section a view belongs to ('' = home or profile)
@@ -1939,7 +1895,7 @@ function render(){
   if(WQ){wRender();return}
   if(TQ&&view!=='overlay'){if(ready)rTourPub();return}
   document.body.className=view==='overlay'?'ov':'';
-  if(view==='overlay'){if(FQ)ffOvBuild();else ovBuild();ovPvBar();return}
+  if(view==='overlay'){ovBuild();ovPvBar();return}
   if(cfgMissing){app.innerHTML=`<div class="band"><h1>One setup step left</h1><p>Paste your Firebase web config into <b>config.js</b> (see SETUP.md), upload it, then reload this page.</p></div>`;return}
   if(!ready||!authReady){return}
   if(view==='privacy'){rPrivacy();return}
@@ -1962,7 +1918,6 @@ function render(){
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
   if(view==='tournaments'||view.startsWith('tour-')){rTours();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
-  if(view==='fifanight'){rFifaNight();return}if(view==='fifaboard'){rFifaBoard();return}if(view==='fifastream'){rFifaStream();return}
   ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines,membership:rMemb,ytstreams:rYtStreams}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
@@ -2008,7 +1963,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai25 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai26 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2105,7 +2060,7 @@ function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catc
 function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
 /* ---------- YouTube scheduling (1.32.1-ai17): tools/yt_schedule.py (GitHub, every 10 minutes) makes the streams and writes ytsched/<key> ---------- */
 let YTS={},ytOn=false;
-function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams','fifastream'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
+function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
 const tbcOpp=o=>!o||/^\s*(tbc|tba|\?+)\s*$/i.test(o);
 const ytWhen=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function ytStatusTxt(r){if(!r)return '';if(r.st==='upcoming')return ` <b>Scheduled</b>: <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`;if(r.st==='error')return ` <b style="color:#c62828">Couldn't schedule</b>: ${esc(r.err||'')}`;if(r.st==='live')return ' <b>Live now</b>';return ''}
@@ -2113,10 +2068,10 @@ function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at
 function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
 function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now','#c62828'],done:['Finished','#777'],error:["Couldn't schedule",'#c62828'],deleted:['Deleted on YouTube','#777']}[r.st]||['Waiting','#777'];
   return `<div class="item"><div><b>${esc(r.title||'')}</b><div class="sm">${r.start?esc(ytWhen(r.start))+' · ':''}${r.priv==='public'?'Public':'Unlisted'} · <span style="color:${st[1]};font-weight:700">${st[0]}</span>${r.err&&r.st==='error'?' · '+esc(r.err):''}</div></div>${r.url?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>`}
-function rYtStreams(){ytSub();ffSub();
-  const L=ytList().filter(r=>r.kind!=='fifa'||isMaster()),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
+function rYtStreams(){ytSub();
+  const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
-  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). ${isMaster()?'FIFA: FIFA → Stream setup.':''} On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
@@ -3186,7 +3141,7 @@ const saveSt=()=>{try{localStorage.setItem('stcfg',JSON.stringify(stCfg))}catch(
 const sn=n=>{n=String(n||'').trim();if(n.length<=14)return n;const w=n.split(/\s+/);return w.length>1?w.slice(0,-1).map(x=>x[0].toUpperCase()).join(' ')+' '+w.at(-1):n};
 function barCols(bar,bc,fc){bc=bc||'#0b3b2c';fc=fc||'#1b2621';const txt=c=>{const m=String(c).replace('#','');if(m.length<6)return '#fff';const r=parseInt(m.slice(0,2),16),g=parseInt(m.slice(2,4),16),b=parseInt(m.slice(4,6),16);return (0.299*r+0.587*g+0.114*b)>165?'#111':'#fff'};
   bar.style.setProperty('--tc',bc);bar.style.setProperty('--tct',txt(bc));bar.style.setProperty('--fc',fc);bar.style.setProperty('--fct',txt(fc))}
-const OVQ=['1','fifa'].includes(new URLSearchParams(location.search).get('ov'));applyTheme();
+const OVQ=new URLSearchParams(location.search).get('ov')==='1';applyTheme();
 const WQ=!OVQ&&new URLSearchParams(location.search).get('watch')==='1';
 const OVCH=OVQ&&new URLSearchParams(location.search).get('ch')==='2'?2:1;
 const DEFCH=2;   // phones start on Channel 2 (1.32.1-ai11); a phone keeps a channel someone picked on it
@@ -3201,162 +3156,13 @@ function ovLink(ch){
 // Preview of the overlay inside the app: same link plus pv=1, which adds a Back / Home bar (the PRISM link never has it)
 function ovPreview(ch){return ovLink(ch).replace('?ov=1','?ov=1&pv=1')}
 const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
-/* ---------- FIFA game night (1.32.1-ai14, Master only) ---------- */
-// fifa/live = {sid, gid, show:'start'|'result'|'board'|'', board:'session'|'all', at, streamStart}
-// fifa/sessions/<sid> = {name, date, at, ended, games:{<gid>:{n, a:{t, p:[x,y]}, b:{t, p:[x,y]}, ga, gb, pen:'a'|'b', w:'a'|'b', st:'live'|'done', at, end}}}
-// fifa/players/<key> = {name}. Win = 3 points; games always have a winner (penalties when level).
-const FQ=OVQ&&(new URLSearchParams(location.search).get('fifa')==='1'||new URLSearchParams(location.search).get('ov')==='fifa');
-const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null};
-const FCOL={a:'#1565c0',b:'#c62828'};
-function ffSub(){
-  if(FF.on||!db)return;FF.on=true;
-  const rr=()=>{if(!FQ&&/^fifa/.test(view)&&!(document.activeElement&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)))render();if(FQ)ffOvUpdate()};
-  db.doc('fifa/live').onSnapshot(x=>{FF.live=(x.exists&&x.data())||{};rr()},()=>{});
-  db.doc('fifa/sessions').onSnapshot(x=>{FF.sess=(x.exists&&x.data())||{};rr()},()=>{});
-  if(!FQ)db.doc('fifa/players').onSnapshot(x=>{FF.players=(x.exists&&x.data())||{};},()=>{});
-  if(!FQ)db.doc('fifa/plan').onSnapshot(x=>{FF.plan=(x.exists&&x.data())||{};rr()},()=>{});
-}
-const ffGames=S=>Object.entries((S&&S.games)||{}).map(([id,g])=>Object.assign({id},g)).sort((x,y)=>(x.n||0)-(y.n||0));
-const ffCur=()=>{const s=FF.live.sid&&FF.sess[FF.live.sid];return s&&!s.ended?s:null};
-const ffLiveGame=S=>ffGames(S).find(g=>g.st==='live');
-const ffNames=T=>((T&&T.p)||[]).filter(Boolean);
-const ffPair=T=>ffNames(T).join(' & ')||'—';
-const ffKey=n=>String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
-// leaderboards: teams by partnership (order of names ignored), players on their own
-function ffTable(games){
-  const T={},P={},add=(M,k,lbl,w,gf,ga)=>{const r=M[k]||(M[k]={k,lbl,p:0,w:0,l:0,gf:0,ga:0});r.p++;w?r.w++:r.l++;r.gf+=gf;r.ga+=ga};
-  games.filter(g=>g.st==='done'&&g.w).forEach(g=>{[['a','b'],['b','a']].forEach(([s,o])=>{
-    const ns=ffNames(g[s]),win=g.w===s,gf=+g['g'+s]||0,ga=+g['g'+o]||0;if(!ns.length)return;
-    add(T,ns.map(ffKey).sort().join('/'),ns.slice().sort((x,y)=>x.localeCompare(y)).join(' / '),win,gf,ga);
-    ns.forEach(n=>add(P,ffKey(n),n,win,gf,ga))})});
-  const srt=M=>Object.values(M).map(r=>Object.assign(r,{pts:r.w*3,gd:r.gf-r.ga})).sort((x,y)=>y.pts-x.pts||y.w-x.w||y.gd-x.gd||y.gf-x.gf||x.lbl.localeCompare(y.lbl));
-  return {teams:srt(T),players:srt(P)};
-}
-const ffAllGames=()=>Object.values(FF.sess).flatMap(s=>ffGames(s));
-const ffDateName=()=>'Game night · '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-async function ffSetLive(o){await db.doc('fifa/live').set(Object.assign({},FF.live,o,{at:Date.now()}))}
-async function ffSavePlayers(names){for(const n of names){const k=ffKey(n);if(k&&!FF.players[k]){FF.players[k]={name:n.trim().slice(0,30)};try{await db.doc('fifa/players/'+k).set(FF.players[k])}catch(e){}}}}
-function ffPlayerList(){return [...new Set(Object.values(FF.players).map(p=>p&&p.name).filter(Boolean).concat(ffAllGames().flatMap(g=>ffNames(g.a).concat(ffNames(g.b)))))].sort((x,y)=>x.localeCompare(y))}
-function ffLbHtml(L,small){
-  const tb=(rows,first)=>rows.length?`<table class="lt"${small?'':' style="font-size:15px"'}><thead><tr><th>#</th><th style="text-align:left">${first}</th><th class="r">P</th><th class="r">W</th><th class="r">L</th><th class="r">GD</th><th class="r">Pts</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.lbl)}</b></td><td class="r">${r.p}</td><td class="r">${r.w}</td><td class="r">${r.l}</td><td class="r">${r.gd>0?'+':''}${r.gd}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">No results yet.</p>';
-  return `<div class="grid2" style="gap:12px"><div class="card" style="margin:0"><b>Team rankings</b>${tb(L.teams,'Team')}</div><div class="card" style="margin:0"><b>Individual rankings</b>${tb(L.players,'Player')}</div></div><p class="sm mute">Win = 3 points, loss = 0. Ties on points go to wins, then goal difference, then goals scored.</p>`;
-}
-function ffChapters(S){
-  const st=+FF.live.streamStart||0;if(!S||!st)return '';const p=n=>String(n).padStart(2,'0'),t=ms=>{const s=Math.max(0,Math.round((ms-st)/1000)),h=Math.floor(s/3600);return (h?h+':'+p(Math.floor(s%3600/60)):Math.floor(s/60))+':'+p(s%60)};
-  return ['0:00 Intro',...ffGames(S).filter(g=>+g.at>=st).map(g=>`${t(g.at)} Match ${g.n}: ${ffPair(g.a)} v ${ffPair(g.b)}${g.st==='done'?` (${g.ga}–${g.gb}${g.pen?' pens':''})`:''}`)].join('\n');
-}
-function ffSummary(S){
-  const G=ffGames(S).filter(g=>g.st==='done'),L=ffTable(G);
-  return `*${S.name}*\n${G.map(g=>`Match ${g.n}: ${ffPair(g.a)} ${g.ga}–${g.gb} ${ffPair(g.b)}${g.pen?' (pens)':''}`).join('\n')}\n\n*Teams*\n${L.teams.map((r,i)=>`${i+1}. ${r.lbl}  W${r.w} L${r.l}  ${r.pts} pts`).join('\n')}\n\n*Players*\n${L.players.map((r,i)=>`${i+1}. ${r.lbl}  W${r.w} L${r.l}  ${r.pts} pts`).join('\n')}`;
-}
-function ffTeamForm(side,T){
-  const L=ffPlayerList(),dl='ffpl';
-  return `<div class="card" style="margin:0;border-top:6px solid ${FCOL[side]}"><label>Team name<input id="ff_${side}t" maxlength="24" value="${esc((T&&T.t)||(side==='a'?'Team A':'Team B'))}"></label>
-    <label>Player 1<input id="ff_${side}1" maxlength="30" list="${dl}" value="${esc(((T&&T.p)||[])[0]||'')}" placeholder="Pick or type a name"></label>
-    <label>Player 2<input id="ff_${side}2" maxlength="30" list="${dl}" value="${esc(((T&&T.p)||[])[1]||'')}" placeholder="Pick or type a name"></label></div>`;
-}
-function rFifaNight(){
-  if(!isMaster()){rNoAccess();return}ffSub();
-  const S=ffCur(),sid=FF.live.sid,g=S&&ffLiveGame(S),G=S?ffGames(S):[],last=G.filter(x=>x.st==='done').slice(-1)[0],L=S?ffTable(G):null;
-  const P=FF.pend||(last?{a:last.a,b:last.b}:null);
-  let body='';
-  if(!S){
-    const past=Object.entries(FF.sess).sort((x,y)=>(y[1].at||0)-(x[1].at||0)).slice(0,6);
-    body=`<div class="card"><h3 style="margin-top:0">Start tonight's session</h3><label>Session name<input id="ff_sname" maxlength="40" value="${esc(ffDateName())}"></label><button class="pri" data-a="ffstartsess" style="margin-top:8px">Start session</button></div>
-    ${past.length?`<div class="card"><b>Past sessions</b><div class="list">${past.map(([id,s])=>`<div class="item"><div><b>${esc(s.name)}</b><div class="sm mute">${ffGames(s).filter(x=>x.st==='done').length} matches</div></div></div>`).join('')}</div></div>`:''}`;
-  }else{
-    body=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b>${esc(S.name)}</b><div class="sm mute">${G.filter(x=>x.st==='done').length} matches played</div></div>
-      <div class="row" style="gap:6px">${FF.live.streamStart?'<span class="sm" style="color:#1e8e3e;font-weight:700">● Stream on</span>':'<button data-a="ffstream">Stream is live now</button>'}<button data-a="ffendsess">End session</button></div></div></div>`;
-    if(g){
-      body+=`<div class="card" style="border:2px solid var(--line,#ddd)"><div class="sm mute" style="font-weight:700">MATCH ${g.n} · LIVE</div>
-        <div class="row" style="flex-wrap:nowrap;align-items:center;gap:10px;margin-top:8px">
-          <div style="flex:1;min-width:0;border-left:6px solid ${FCOL.a};padding-left:8px"><b>${esc(g.a.t)}</b><div class="sm">${esc(ffPair(g.a))}</div></div>
-          <input id="ff_ga" type="number" inputmode="numeric" min="0" max="99" style="width:64px;font-size:22px;text-align:center" aria-label="${esc(g.a.t)} goals">
-          <b>–</b>
-          <input id="ff_gb" type="number" inputmode="numeric" min="0" max="99" style="width:64px;font-size:22px;text-align:center" aria-label="${esc(g.b.t)} goals">
-          <div style="flex:1;min-width:0;border-right:6px solid ${FCOL.b};padding-right:8px;text-align:right"><b>${esc(g.b.t)}</b><div class="sm">${esc(ffPair(g.b))}</div></div></div>
-        <label style="margin-top:8px">If level, who won on penalties?<select id="ff_pen"><option value="">Not level</option><option value="a">${esc(g.a.t)}</option><option value="b">${esc(g.b.t)}</option></select></label>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="pri" data-a="ffend" data-v="${esc(g.id)}">End match · show result</button><button data-a="ffshowstart" data-v="${esc(g.id)}">Show match intro again</button><button data-a="ffcancel" data-v="${esc(g.id)}">Cancel match</button></div></div>`;
-    }else{
-      body+=`<div class="card"><h3 style="margin-top:0">Match ${(G.length?Math.max(...G.map(x=>x.n||0)):0)+1}</h3><datalist id="ffpl">${ffPlayerList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-        <div class="grid2" style="gap:10px">${ffTeamForm('a',P&&P.a)}${ffTeamForm('b',P&&P.b)}</div>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="pri" data-a="ffstart">Start match · show on stream</button>${P?'<button data-a="ffswap">Swap partners</button><button data-a="ffsides">Swap sides</button>':''}</div></div>`;
-    }
-    body+=`<div class="card"><b>Stream</b><div class="row" style="gap:6px;margin-top:8px"><button data-a="ffboard" data-v="session">Show tonight's leaderboard</button><button data-a="ffboard" data-v="all">Show all-time leaderboard</button>${FF.live.show?'<button data-a="ffclear">Clear the screen</button>':''}</div>
-      <p class="sm mute" style="margin:6px 0 0">${FF.live.show==='board'?'The leaderboard stays on screen until the next match starts.':'Nothing stays on screen between matches.'}</p></div>`;
-    if(G.some(x=>x.st==='done'))body+=`<div class="card"><b>Tonight's results</b><div class="list">${G.filter(x=>x.st==='done').slice().reverse().map(x=>`<div class="item" style="align-items:center"><div><b>Match ${x.n}</b> <span class="sm">${esc(ffPair(x.a))} <b>${x.ga}–${x.gb}</b> ${esc(ffPair(x.b))}${x.pen?' (pens)':''}</span><div class="sm" style="color:${FCOL[x.w]};font-weight:700">${esc(x[x.w].t)} won</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button data-a="ffreshow" data-v="${esc(x.id)}" style="min-height:36px">Show</button><button data-a="ffdel" data-v="${esc(x.id)}" style="min-height:36px">Delete</button></div></div>`).join('')}</div></div>
-      <div class="card"><b>Tonight's leaderboard</b>${ffLbHtml(L,true)}<div class="row" style="gap:8px"><button data-a="ffcopy">Copy results for WhatsApp</button>${FF.live.streamStart?'<button data-a="ffchap">Copy YouTube chapters</button>':''}</div></div>`;
-  }
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">🎮 Game night</h1><p style="color:var(--topm,#cfe3d8);margin:0">FIFA 2v2 · only Masters see this</p>`)+`<div class="band" style="max-width:760px">${body}</div>`;
-}
-function rFifaBoard(){
-  if(!isMaster()){rNoAccess();return}ffSub();
-  const k=FF.lb||'session',S=FF.live.sid&&FF.sess[FF.live.sid],L=ffTable(k==='all'?ffAllGames():ffGames(S));
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">🏆 Leaderboards</h1><p style="color:var(--topm,#cfe3d8);margin:0">${k==='all'?'All sessions':esc(S?S.name:'Latest session')}</p>`)+`<div class="band" style="max-width:860px">
-    <div class="row" style="gap:6px;margin-bottom:10px"><button data-a="fflb" data-v="session" class="${k==='session'?'pri':''}">Tonight</button><button data-a="fflb" data-v="all" class="${k==='all'?'pri':''}">All time</button><button data-a="ffboard" data-v="${k}">Show this on stream</button></div>${ffLbHtml(L)}</div>`;
-}
-function rFifaStream(){
-  if(!isMaster()){rNoAccess();return}ffSub();ytSub();
-  const now=Date.now(),plans=Object.entries(FF.plan||{}).map(([id,p])=>Object.assign({id},p)).filter(p=>(p.start||0)>now-6*3600000).sort((a,b)=>a.start-b.start);
-  const dflt=new Date(now+3600000);const pad=n=>String(n).padStart(2,'0');
-  const dd=`${dflt.getFullYear()}-${pad(dflt.getMonth()+1)}-${pad(dflt.getDate())}`;
-  const link=location.origin+location.pathname+'?ov=fifa'+(CLUB_ID!==DEF_CLUB?'&club='+encodeURIComponent(CLUB_ID):'')+'#overlay';
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 FIFA stream setup</h1><p style="color:var(--topm,#cfe3d8);margin:0">Separate from the cricket overlay</p>`)+`<div class="band" style="max-width:760px">
-    <div class="card"><b>Overlay link for PRISM</b><p class="sm mute">Add it in PRISM as a Web (URL) widget, full screen. It's see-through: nothing shows between matches, only the match intro, the result and the leaderboards.</p>
-      <input id="ff_link" readonly value="${esc(link)}"><div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffcopylink">Copy link</button><a class="btn" href="${esc(link.replace('?ov=fifa','?ov=fifa&pv=1'))}">Preview</a></div></div>
-    <div class="card"><b>Schedule a game night on YouTube</b><p class="sm mute" style="margin:4px 0 8px">Made on the Pitch Comedians channel within 10 minutes, with a FIFA title and thumbnail, in the <b>FIFA Nights</b> playlist, so it stays apart from the cricket streams.</p>
-      <label>Name<input id="ffp_name" maxlength="60" value="FIFA Night"></label>
-      <div class="grid2"><label>Date<input id="ffp_date" type="date" value="${dd}"></label><label>Start<input id="ffp_time" type="time" value="20:00"></label></div>
-      <label>Who can watch<select id="ffp_priv"><option value="unlisted">Unlisted (only people with the link)</option><option value="public">Public</option></select></label>
-      <button class="pri" data-a="ffplanadd" style="margin-top:8px">Schedule on YouTube</button>
-      ${plans.length?`<div class="list" style="margin-top:10px">${plans.map(p=>{const r=YTS['ff-'+p.id];const st=!r?'<span class="mute">Waiting for GitHub (up to 10 minutes)</span>':r.st==='upcoming'?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Scheduled ✓ open on YouTube</a>`:r.st==='error'?`<span style="color:#c62828">Couldn't schedule: ${esc(r.err||'')}</span>`:r.st==='live'?'<b style="color:#c62828">Live now</b>':esc(r.st||'');
-        return `<div class="item"><div><b>${esc(p.name)}</b><div class="sm">${esc(ytWhen(p.start))} · ${p.priv==='public'?'Public':'Unlisted'}</div><div class="sm">${st}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button data-a="ffplanpriv" data-v="${esc(p.id)}" style="white-space:nowrap">${p.priv==='public'?'Make unlisted':'Make public'}</button><button data-a="ffplandel" data-v="${esc(p.id)}">✕</button></div></div>`}).join('')}</div>`:''}
-      <p class="sm mute" style="margin:8px 0 0">${ytLastRun()} <a href="#ytstreams">All scheduled streams</a></p></div>
-    <div class="card"><b>Keep it apart from cricket in PRISM and YouTube</b><ol class="sm" style="padding-left:18px;margin:6px 0 0">
-      <li>In PRISM, make a separate scene (or layout) called <b>FIFA</b> with this web widget and your capture of the PS5 or TV. The cricket scene keeps its own overlay link.</li>
-      <li>In PRISM, YouTube is signed in to the Pitch Comedians channel (Ready → YouTube → Account Login).</li>
-      <li>Schedule the night above. In PRISM, pick that scheduled stream (🎮 FIFA Night…) with the FIFA scene, then Go Live.</li>
-      <li>Chapters are added by themselves: within 10 minutes of ending the stream in PRISM, the YouTube description gets one chapter per match (Intro, Match 1, Match 2…), timed from when the stream really went live. YouTube needs at least 3. <b>Copy YouTube chapters</b> on the Game night page is still there if you want the list yourself.</li></ol>
-</div></div>`;
-}
-/* FIFA overlay (?ov=fifa, or ?ov=1&fifa=1): see-through; shows only the match intro, the result, and the leaderboards */
-let FFOV={key:'',t:null,bk:''};
-function ffOvBuild(){document.body.className='ov';if(!$('#fw')){app.innerHTML='<div id="fw" class="fw"></div>'}ffOvUpdate()}
-function ffOvUpdate(){
-  const w=$('#fw');if(!w)return;const L=FF.live||{},S=L.sid&&FF.sess[L.sid],g=S&&L.gid&&(S.games||{})[L.gid],age=Date.now()-(+L.at||0);
-  const key=[L.show,L.gid,L.at,L.board].join('|');
-  if(L.show==='board'){const B=ffOvBoard(L,S);if(B!==FFOV.bk||key!==FFOV.key){FFOV.bk=B;w.innerHTML=B}FFOV.key=key;return}
-  FFOV.bk='';if(key===FFOV.key)return;FFOV.key=key;clearTimeout(FFOV.t);
-  if(!L.show||!g||age>90e3){w.innerHTML='';return}
-  if(L.show==='start'){w.innerHTML=ffOvStart(g,S);FFOV.t=setTimeout(()=>{const x=w.firstElementChild;if(x)x.classList.add('out');setTimeout(()=>{if(FFOV.key===key)w.innerHTML=''},900)},9000)}
-  else if(L.show==='result'&&g.st==='done'){w.innerHTML=ffOvResult(g,S);FFOV.t=setTimeout(()=>{const x=w.firstElementChild;if(x)x.classList.add('out');setTimeout(()=>{if(FFOV.key===key)w.innerHTML=''},900)},11000)}
-  else w.innerHTML='';
-}
-function ffOvStart(g,S){
-  const T=(s)=>`<div class="fx-team fx-${s}"><div class="fx-tn">${esc(g[s].t)}</div><div class="fx-pl">${ffNames(g[s]).map(esc).join(' <i>&amp;</i> ')}</div><i class="fx-shine"></i></div>`;
-  return `<div class="fx-st"><div class="fx-top">MATCH ${g.n} · ${esc(S.name)}</div><div class="fx-row">${T('a')}<div class="fx-vs">VS</div>${T('b')}</div></div>`;
-}
-function ffOvResult(g,S){
-  const w=g.w,l=w==='a'?'b':'a',conf=Array.from({length:36},(_,i)=>`<i style="left:${(i*137)%100}%;animation-delay:${(i%12)*.12}s;background:${i%3?FCOL[w]:'#f2b705'}"></i>`).join('');
-  return `<div class="fx-res" style="--c:${FCOL[w]}"><div class="fx-conf">${conf}</div><div class="fx-card"><div class="fx-top">MATCH ${g.n} · FULL TIME</div>
-    <div class="fx-vic">VICTORY</div><div class="fx-wn">${esc(g[w].t)}</div><div class="fx-wp">${ffNames(g[w]).map(esc).join(' &amp; ')}</div>
-    <div class="fx-sc"><span style="color:${FCOL.a}">${g.ga}</span> – <span style="color:${FCOL.b}">${g.gb}</span>${g.pen?'<em>pens</em>':''}</div>
-    <div class="fx-lose">v ${esc(g[l].t)} · ${ffNames(g[l]).map(esc).join(' &amp; ')}</div></div></div>`;
-}
-function ffOvBoard(L,S){
-  const all=L.board==='all',G=all?ffAllGames():ffGames(S),T=ffTable(G);
-  const tb=(rows,h)=>`<div class="fx-panel"><div class="fx-ph">${h}</div><table><thead><tr><th>#</th><th class="l">${h.startsWith('TEAM')?'TEAM':'PLAYER'}</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${rows.slice(0,8).map((r,i)=>`<tr class="${i===0?'top1':''}"><td>${i+1}</td><td class="l">${esc(r.lbl)}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join('')||'<tr><td colspan="5" class="l">No results yet</td></tr>'}</tbody></table></div>`;
-  return `<div class="fx-board"><div class="fx-bt">${all?'ALL-TIME LEADERBOARD':"TONIGHT'S LEADERBOARD"}<span>${esc(all?Object.keys(FF.sess).length+' sessions · '+G.filter(x=>x.st==='done').length+' matches':(S?S.name:''))}</span></div>
-    <div class="fx-two">${tb(T.teams,'TEAM RANKINGS')}${tb(T.players,'INDIVIDUAL RANKINGS')}</div></div>`;
-}
-
 function ovPvBar(){
   if(!OVPV||document.getElementById('ovpv'))return;
   const app=location.origin+location.pathname+(CLUB_ID!==DEF_CLUB?'?club='+encodeURIComponent(CLUB_ID):'');
   const d=document.createElement('div');d.id='ovpv';
   d.style.cssText='position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:99999;display:flex;flex-direction:column;gap:6px;font:600 15px system-ui,sans-serif;text-align:center';   // mid-right: clear of the score bar, tags and sponsor corners
   const b='background:#fff;color:#0b3b2c;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';
-  d.innerHTML=`<a href="${app}#${FQ?'fifastream':'stream'}" style="${b}">← Back</a><a href="${app}#home" style="${b}">Home</a><span style="${b};background:#ffd54a">Preview</span>`;
+  d.innerHTML=`<a href="${app}#stream" style="${b}">← Back</a><a href="${app}#home" style="${b}">Home</a><span style="${b};background:#ffd54a">Preview</span>`;
   document.body.appendChild(d);
 }
 /* ---------- Player career cards (MKCC only; match stats only, nets never count) ---------- */
@@ -4880,7 +4686,7 @@ function chBusy(c){const L=LIVEALL[c];if(!L)return '';if(L.mode==='nets')return 
 function chBanner(extra){const c=myCh,col=c===1?'#1e8e3e':'#2a78d6';return `<div class="card" style="border:3px solid ${col};margin-bottom:12px"><div style="font-size:19px;font-weight:900;color:${col}">📡 THIS PHONE STREAMS TO: ${ENVTAG()} · ${esc(chName(c)).toUpperCase()}</div><div class="sm" style="margin-top:4px">The PRISM web widget must have the <b>${ENVTAG()==='DEV'?'Dev':'Live'} ${esc(chName(c))}</b> link (${c===2?'it ends in <b>ch=2</b>':'<b>no</b> ch=2 in it'}). When the widget loads it shows a tag "${ENVTAG()} · CH${c}" for 12 seconds; check it matches.</div>${extra||''}</div>`}
 function chStatusInner(){return `<b>Right now the ${ENVTAG()==='DEV'?'Dev':'Live'} overlay links are showing</b><div style="margin-top:6px">${esc(chName(1))}: <b>${chShows(1)}</b><br>${esc(chName(2))}: <b>${chShows(2)}</b></div>`}
 function chStatusCard(){return `<div class="card chstat" style="margin-bottom:12px">${chStatusInner()}</div>`}
-function ovTag(){if(!OVQ||FQ)return;try{const t=`${ENVTAG()} · CH${OVCH} · `+(live&&live.mode==='nets'?'NETS':match&&match.teams?(match.teams.map(x=>x.short||x.name).join(' v ')):'waiting');
+function ovTag(){if(!OVQ)return;try{const t=`${ENVTAG()} · CH${OVCH} · `+(live&&live.mode==='nets'?'NETS':match&&match.teams?(match.teams.map(x=>x.short||x.name).join(' v ')):'waiting');
   if(OVTAG===false)return;if(!OVTAG){OVTAG=document.createElement('div');OVTAG.style.cssText='position:fixed;top:10px;left:10px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:800 22px/1.2 sans-serif;padding:8px 14px;border-radius:10px;border:2px solid '+(ENVTAG()==='DEV'?'#e53935':'#43a047');document.body.appendChild(OVTAG);const iv=setInterval(ovTag,700);setTimeout(()=>{clearInterval(iv);try{OVTAG.remove()}catch(e){}OVTAG=false},12000)}OVTAG.textContent=t}catch(e){}}
 function rNets(){
   if(!user){rLogin();return}
@@ -5393,43 +5199,6 @@ document.addEventListener('click',async e=>{
     case 'finedel':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Delete?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}try{await db.doc('fines/'+v).set(null);toast('Fine deleted')}catch(x){toast('Could not delete')}break}
     case 'finepayall':{const L=finesFiltered().filter(f=>!f.paid&&(v?f.mid===v:f.name===el.dataset.k));for(const f of L){const o=Object.assign({},f);delete o.id;o.paid=true;o.paidAt=Date.now();try{await db.doc('fines/'+f.id).set(o)}catch(x){toast('Could not update');break}}toast(L.length+' fine'+(L.length===1?'':'s')+' marked paid');break}
     case 'fineopen':{const id=($('#fn_m')||{}).value;if(id)location.hash='#fines-'+id;break}
-    case 'ffstartsess':{if(!isMaster())break;const id=mid(),n=(($('#ff_sname')||{}).value||'').trim().slice(0,40)||ffDateName();
-      try{await db.doc('fifa/sessions/'+id).set({name:n,date:todayISO(),at:Date.now()});await db.doc('fifa/live').set({sid:id,show:'',at:Date.now()});FF.pend=null;toast('Session started');render()}catch(x){toast('Could not start: '+(x.code||x.message||x),6000)}break}
-    case 'ffendsess':{if(!isMaster()||!FF.live.sid)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to end the session';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/ended').set(Date.now());await ffSetLive({show:'board',board:'session',streamStart:null});toast("Session ended. Tonight's leaderboard is on screen");render()}catch(x){toast('Could not end the session')}break}
-    case 'ffstream':{if(!isMaster())break;try{await ffSetLive({streamStart:Date.now()});toast('Noted. Chapters will start from now');render()}catch(x){}break}
-    case 'ffswap':{const r=k=>(($('#ff_'+k)||{}).value||'').trim();FF.pend={a:{t:r('at'),p:[r('a1'),r('b1')]},b:{t:r('bt'),p:[r('b2'),r('a2')]}};render();break}
-    case 'ffsides':{const r=k=>(($('#ff_'+k)||{}).value||'').trim();FF.pend={a:{t:r('at'),p:[r('b1'),r('b2')]},b:{t:r('bt'),p:[r('a1'),r('a2')]}};render();break}
-    case 'ffstart':{if(!isMaster())break;const S=ffCur();if(!S)break;const r=k=>(($('#ff_'+k)||{}).value||'').trim().slice(0,30);
-      const a={t:r('at').slice(0,24)||'Team A',p:[r('a1'),r('a2')].filter(Boolean)},b={t:r('bt').slice(0,24)||'Team B',p:[r('b1'),r('b2')].filter(Boolean)};
-      if(!a.p.length||!b.p.length){toast('Add at least one player to each team');break}
-      const all=a.p.concat(b.p).map(ffKey);if(new Set(all).size!==all.length){toast('The same player is in twice');break}
-      const G=ffGames(S),n=(G.length?Math.max(...G.map(x=>x.n||0)):0)+1,gid=mid();
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+gid).set({n,a,b,st:'live',at:Date.now()});await ffSetLive({gid,show:'start'});ffSavePlayers(a.p.concat(b.p));FF.pend=null;toast('Match '+n+' is on the stream');render()}catch(x){toast('Could not start: '+(x.code||x.message||x),6000)}break}
-    case 'ffshowstart':{if(!isMaster())break;try{await ffSetLive({gid:v,show:'start'});toast('Showing the match intro')}catch(x){}break}
-    case 'ffend':{if(!isMaster())break;const S=ffCur(),g=S&&(S.games||{})[v];if(!g)break;const ga=parseInt(($('#ff_ga')||{}).value,10),gb=parseInt(($('#ff_gb')||{}).value,10),pen=($('#ff_pen')||{}).value||'';
-      if(!(ga>=0&&gb>=0&&ga<100&&gb<100)){toast('Enter both scores');break}
-      if(ga===gb&&!pen){toast("It's level: pick who won on penalties");break}
-      const w=ga>gb?'a':gb>ga?'b':pen,o=Object.assign({},g,{ga,gb,w,st:'done',end:Date.now()});if(ga===gb)o.pen=pen;else delete o.pen;
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(o);await ffSetLive({gid:v,show:'result'});toast(o[w].t+' win');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
-    case 'ffcancel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to cancel';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(null);await ffSetLive({show:'',gid:null});render()}catch(x){}break}
-    case 'ffdel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(null);toast('Match deleted');render()}catch(x){}break}
-    case 'ffreshow':{if(!isMaster())break;try{await ffSetLive({gid:v,show:'result'});toast('Showing the result')}catch(x){}break}
-    case 'ffboard':{if(!isMaster())break;try{await ffSetLive({show:'board',board:v==='all'?'all':'session'});toast('Leaderboard on screen until the next match')}catch(x){toast('Could not show it')}break}
-    case 'ffclear':{if(!isMaster())break;try{await ffSetLive({show:''});toast('Screen cleared');render()}catch(x){}break}
-    case 'fflb':FF.lb=v;render();break;
-    case 'ffcopy':{const S=ffCur()||FF.sess[FF.live.sid];if(!S)break;const t=ffSummary(S);try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:t})}catch(y){}}}break}
-    case 'ffchap':{const t=ffChapters(ffCur());try{await navigator.clipboard.writeText(t);toast('Chapters copied. Paste them into the YouTube description')}catch(x){toast('Could not copy')}break}
-    case 'ffplanadd':{if(!isMaster())break;const n=($('#ffp_name').value||'FIFA Night').trim().slice(0,60),dt=$('#ffp_date').value,tm=$('#ffp_time').value||'20:00',pv=$('#ffp_priv').value;
-      if(!dt){toast('Choose a date');break}const st=new Date(dt+'T'+tm).getTime();if(!(st>Date.now()+5*60000)){toast('Pick a time at least 5 minutes from now');break}
-      try{await db.doc('fifa/plan/'+mid()).set({name:n||'FIFA Night',start:st,priv:pv==='public'?'public':'unlisted',at:Date.now()});toast('Saved. It appears on YouTube within 10 minutes');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
-    case 'ffplanpriv':{if(!isMaster())break;const P=(FF.plan||{})[v];if(!P)break;const np=P.priv==='public'?'unlisted':'public';
-      try{await db.doc('fifa/plan/'+v+'/priv').set(np);toast(np==='public'?'Public: anyone can find it. YouTube updates within 10 minutes':'Unlisted: only people with the link. YouTube updates within 10 minutes',5000)}catch(x){toast('Could not change: '+(x.code||x.message||x),6000)}break}
-    case 'ffplandel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Remove?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}
-      try{await db.doc('fifa/plan/'+v).set(null);toast('Removed. The YouTube stream is deleted within 10 minutes, unless it has started')}catch(x){toast('Could not remove')}break}
-    case 'ffcopylink':{const t=($('#ff_link')||{}).value||'';try{await navigator.clipboard.writeText(t);toast('Link copied')}catch(x){toast('Could not copy')}break}
     case 'mbfilt':MB.filt=v;render();break;
     case 'mbedit':MB.edit=MB.edit===v?null:v;render();break;
     case 'mbsave':{if(!canMb())break;const o=mbRead();try{await mbWrite(v,o);MB.edit=null;toast('Saved');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
@@ -5499,7 +5268,6 @@ function mkDb(rt){
   clubInfoSub();
   if(WQ){wBoot();return}
   if(TQ){ready=true;authReady=true;tourSub();render();return}
-  if(FQ){ready=true;authReady=true;ffSub();render();return}
   if(!OVQ)liveAllSub();
   const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
   if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;
