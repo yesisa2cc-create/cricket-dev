@@ -38,7 +38,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 input,select,textarea{font:16px var(--ui);width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 textarea{min-height:150px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-.thsw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thsw button{width:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--line)}.thsw button.on{outline:3px solid var(--gold);outline-offset:2px}input[type=color]{padding:2px;height:52px;cursor:pointer}
+.thsw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px;max-width:360px}.thsw button{width:100%;aspect-ratio:1;min-height:40px;padding:0;border-radius:10px;border:2px solid var(--line)}.thsw button.on{outline:3px solid var(--gold);outline-offset:2px}input[type=color]{padding:2px;height:52px;cursor:pointer}
 .wcard .wl{display:flex;align-items:center;gap:10px;padding:5px 0}.wcard .wn{flex:1;font-weight:700}.wcard .ws{font-size:18px}
 .wlink{color:inherit;text-decoration:none;display:block}.wlive{color:#e53935;font-weight:800;font-size:13px;letter-spacing:.05em;animation:pmBlink 1.4s infinite}
 .wres{display:block;color:inherit;text-decoration:none;margin-top:8px}.wvid{position:relative;padding-top:56.25%;margin-top:10px;border-radius:10px;overflow:hidden;background:#000}.wvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -4119,16 +4119,26 @@ function applyTheme(tt){
     R.setProperty('--line',L?thMix(t.bg,'#000000',.14):thMix(t.bg,'#ffffff',.2))}
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
-const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#1d3c78','Navy'],['#7a1f2b','Maroon'],['#2b2b2b','Charcoal'],['#f2b705','Gold'],['#dfeee5','Mint'],['#ffffff','White']];
-const TH_BG=[['#f3f6f3','Light grey'],['#ffffff','White'],['#e6f2ea','Mint'],['#fdf6e3','Cream'],['#e8eef7','Pale blue'],['#0b1310','Dark'],['#1b2a3a','Dark blue']];
+const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#2e7d32','Grass green'],['#00695c','Teal'],['#00838f','Turquoise'],['#4caf50','Lime green'],
+  ['#0b4169','Deep blue'],['#1d3c78','Navy'],['#0d1b3e','Midnight'],['#1565c0','Royal blue'],['#1e88e5','Sky blue'],['#4fc3f7','Light blue'],
+  ['#7a1f2b','Maroon'],['#7a1020','Claret'],['#b71c1c','Dark red'],['#d32f2f','Red'],['#e91e63','Pink'],['#ad1457','Raspberry'],
+  ['#4a148c','Purple'],['#6a1b9a','Violet'],['#5e35b1','Indigo'],['#e65100','Burnt orange'],['#fb8c00','Orange'],['#f2b705','Gold'],
+  ['#fdd835','Yellow'],['#8d6e63','Brown'],['#5d4037','Chocolate'],['#2b2b2b','Charcoal'],['#000000','Black'],['#546e7a','Slate'],
+  ['#9e9e9e','Grey'],['#cfd8dc','Silver'],['#dfeee5','Mint'],['#fdf6e3','Cream'],['#f5f5f5','Off-white'],['#ffffff','White']];
+const TH_BG=[['#f3f6f3','Light grey'],['#ffffff','White'],['#fafafa','Off-white'],['#e6f2ea','Mint'],['#e8f5e9','Pale green'],['#f1f8e9','Pale lime'],
+  ['#e8eef7','Pale blue'],['#e3f2fd','Ice blue'],['#e0f7fa','Pale aqua'],['#ede7f6','Lavender'],['#fce4ec','Pale pink'],['#fff3e0','Peach'],
+  ['#fdf6e3','Cream'],['#fffde7','Pale yellow'],['#efebe9','Sand'],['#eceff1','Cloud'],['#e0e0e0','Mid grey'],['#d7ccc8','Stone'],
+  ['#0b1310','Dark'],['#1b2a3a','Dark blue'],['#0d1b2a','Night blue'],['#1a2e22','Dark green'],['#2a1a1f','Dark maroon'],['#212121','Near black']];
 function rColours(){
   const t=thGet();
   const sw=(k,list)=>`<div class="thsw">${list.map(([c,n])=>`<button data-a="thset" data-k="${k}" data-v="${c}" class="${t[k]===c?'on':''}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div>`;
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pick the two main colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
   <div class="card"><h3 style="margin-top:0">Top bar</h3><p class="sm mute" style="margin:0">The band at the top with the menu and the live score.</p>
-    <input type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}" aria-label="Top bar colour">${sw('top',TH_TOP)}</div>
+    <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('top',TH_TOP)}
+    <label for="th_top" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid, the same as team colours)</span></label><input id="th_top" type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}"></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Main background</h3><p class="sm mute" style="margin:0">Everything below the top bar. Cards and buttons follow it.</p>
-    <input type="color" data-th="bg" value="${thHex(t.bg)?t.bg:'#f3f6f3'}" aria-label="Main background colour">${sw('bg',TH_BG)}
+    <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('bg',TH_BG)}
+    <label for="th_bg" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid)</span></label><input id="th_bg" type="color" data-th="bg" value="${thHex(t.bg)?t.bg:'#f3f6f3'}">
     <p class="sm mute" style="margin:10px 0 0">${thHex(t.bg)?'':'Now: following the phone\'s light/dark setting.'}</p></div>
   <div class="row" style="margin-top:14px"><button data-a="threset" data-k="top">Reset top bar</button><button data-a="threset" data-k="bg">Background: follow phone</button></div>
   <div class="card" style="margin-top:14px"><label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:0"><input type="checkbox" data-a="thstream" ${t.stream?'checked':''} style="width:22px;min-height:22px"> Use these colours on the stream scorecards and match summary</label>
