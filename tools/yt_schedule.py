@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 LONDON = ZoneInfo('Europe/London')
 YT = 'https://www.googleapis.com/youtube/v3/'
+KEEP = 12 * 3600000  # a scheduled stream stays this long after its start time, waiting for Go Live
 PLAYLISTS = {'cricket': 'MKCC Cricket', 'fifa': 'FIFA Nights'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -74,7 +75,7 @@ def sources(club, fixtures, plans, site, now_ms):
             start = london_ms(f['date'], f.get('time') or '13:00')
         except Exception:
             continue
-        if start < now_ms + 2 * 60000:
+        if start < now_ms - KEEP:
             continue
         team = (short + ' ' + (f.get('team') or '')).strip()
         opp = f['opp'].strip()
@@ -94,7 +95,7 @@ def sources(club, fixtures, plans, site, now_ms):
         if not isinstance(p, dict) or not isinstance(p.get('start'), (int, float)):
             continue
         start = int(p['start'])
-        if start < now_ms + 2 * 60000:
+        if start < now_ms - KEEP:
             continue
         name = (p.get('name') or 'FIFA Night').strip()[:60]
         title = ('🎮 ' + (name if 'fifa' in name.lower() else 'FIFA Night · ' + name) + ' · ' + nice_date(start))[:100]
@@ -108,6 +109,7 @@ def sources(club, fixtures, plans, site, now_ms):
                             'priv': p.get('priv') if p.get('priv') in ('public', 'unlisted') else 'unlisted',
                             'lines': ['FIFA NIGHT'], 'sub': name + ' · ' + nice_date(start)}
     for it in out.values():
+        it['past'] = it['start'] < now_ms + 2 * 60000  # too late to make or change; keep what's there
         it['h'] = h(it['title'], it['desc'], it['start'], it['priv'])
         it['th'] = h(it['title'], 'thumb2')
     return out
@@ -120,17 +122,18 @@ def plan(src, recs, status, now_ms):
     for key, it in src.items():
         r = recs.get(key)
         if not r or not r.get('vid'):
-            acts.append(('create', key, it))
+            if not it.get('past'):
+                acts.append(('create', key, it))
             continue
         lc = status.get(r['vid'])
         if lc is None:  # deleted on YouTube by hand: make it again only if the details changed
             if r.get('st') != 'deleted':
                 acts.append(('mark_deleted', key, r))
-            elif r.get('h') != it['h']:
+            elif r.get('h') != it['h'] and not it.get('past'):
                 acts.append(('create', key, it))
             continue
         if lc in ('created', 'ready'):
-            if r.get('h') != it['h']:
+            if r.get('h') != it['h'] and not it.get('past'):
                 acts.append(('update', key, it))
             elif r.get('st') != 'upcoming':
                 acts.append(('status', key, dict(r, st='upcoming')))
@@ -149,6 +152,40 @@ def plan(src, recs, status, now_ms):
         elif r.get('start', 0) < now_ms - 30 * 86400000:
             acts.append(('forget', key, r))  # old finished streams drop off the app's list after 30 days
     return acts
+
+
+def chapters(sessions, t0, t1):
+    """YouTube chapters for a FIFA stream that ran from t0 to t1 (ms): one per match started in that time."""
+    G = []
+    for s in (sessions or {}).values():
+        for g in ((s or {}).get('games') or {}).values():
+            if isinstance(g, dict) and isinstance(g.get('at'), (int, float)) and t0 - 60000 <= g['at'] <= t1:
+                G.append(g)
+    G.sort(key=lambda g: g['at'])
+    pair = lambda T: ' & '.join(x for x in ((T or {}).get('p') or []) if x) or (T or {}).get('t') or '?'
+    def ts(ms):
+        s = max(0, int(round((ms - t0) / 1000)))
+        hh, mm, ss = s // 3600, s % 3600 // 60, s % 60
+        return ('%d:%02d:%02d' % (hh, mm, ss)) if hh else ('%d:%02d' % (mm, ss))
+    lines, last = [], None
+    for g in G:
+        lbl = 'Match %s: %s v %s' % (g.get('n', '?'), pair(g.get('a')), pair(g.get('b')))
+        if g.get('st') == 'done' and isinstance(g.get('ga'), (int, float)):
+            lbl += ' (%d–%d%s)' % (g['ga'], g.get('gb', 0), ' pens' if g.get('pen') else '')
+        at = max(g['at'], t0)
+        if last is not None and at - last < 10000:
+            continue  # YouTube needs 10 seconds between chapters
+        lines.append([at, lbl])
+        last = at
+    if not lines:
+        return ''
+    if lines[0][0] - t0 >= 10000:
+        lines.insert(0, [t0, 'Intro'])
+    else:
+        lines[0][0] = t0
+    if len(lines) < 3:
+        return ''  # YouTube shows chapters only when there are 3 or more
+    return '\n'.join(ts(a) + ' ' + l for a, l in lines)
 
 
 # ---------------------------------------------------------------- thumbnails
@@ -288,6 +325,21 @@ class YouTube:
         http('POST', 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?' + urllib.parse.urlencode(
             {'videoId': vid, 'uploadType': 'media'}), raw=jpg, headers=dict(self.h, **{'Content-Type': 'image/jpeg'}))
 
+    def videos(self, vids):
+        out = {}
+        vids = list(vids)
+        for i in range(0, len(vids), 50):
+            r = self.call('GET', 'videos', {'part': 'snippet,liveStreamingDetails', 'id': ','.join(vids[i:i + 50])})
+            for it in r.get('items', []):
+                out[it['id']] = it
+        return out
+
+    def set_description(self, vid, video, desc):
+        sn = video['snippet']
+        self.call('PUT', 'videos', {'part': 'snippet'}, {'id': vid, 'snippet': {
+            'title': sn['title'], 'categoryId': sn.get('categoryId') or '20', 'description': desc,
+            'tags': sn.get('tags') or []}})
+
     def playlist(self, title):
         if self._pl is None:
             self._pl = {}
@@ -358,7 +410,8 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                     try:
                         yt.add_to_playlist(PLAYLISTS[it['kind']], vid)
                     except Exception as e:
-                        log('  playlist: %s' % e)
+                        if 'already exists' not in str(e):
+                            log('  playlist: %s' % e)
                 else:
                     vid = r['vid']
                     yt.update(vid, it)
@@ -404,6 +457,32 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                                                          kind=x['kind'], src=x['src'], st='error', err=str(e)[:200], at=now_ms))
                 except Exception:
                     pass
+    # chapters: once a FIFA stream has finished, add one chapter per match to its description (once)
+    recs = fb.get(base + 'ytsched') or {}
+    todo = {k: r for k, r in recs.items() if isinstance(r, dict) and r.get('kind') == 'fifa' and r.get('vid')
+            and r.get('st') == 'done' and not r.get('chd')}
+    if todo:
+        try:
+            V = yt.videos([r['vid'] for r in todo.values()])
+            sessions = fb.get(base + 'fifa/sessions') or {}
+            for k, r in todo.items():
+                v = V.get(r['vid'])
+                ld = (v or {}).get('liveStreamingDetails') or {}
+                if not v or not ld.get('actualStartTime'):
+                    fb.put(base + 'ytsched/%s/chd' % k, 'none')
+                    continue
+                pt = lambda x: int(dt.datetime.strptime(x[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+                t0 = pt(ld['actualStartTime'])
+                t1 = pt(ld['actualEndTime']) if ld.get('actualEndTime') else now_ms
+                ch = chapters(sessions, t0, t1)
+                if ch:
+                    d0 = re.sub(r'\n*Chapters\n[\s\S]*$', '', v['snippet'].get('description') or '')
+                    yt.set_description(r['vid'], v, (d0.rstrip() + '\n\nChapters\n' + ch)[:4900])
+                    log('  chapters added to %s (%d)' % (r.get('title'), ch.count('\n') + 1))
+                fb.put(base + 'ytsched/%s/chd' % k, 'yes' if ch else 'none')
+        except Exception as e:
+            errors += 1
+            log('  ERROR chapters: %s' % e)
     fb.put(base + 'ytsched/_run', {'at': now_ms, 'n': len(src), 'errors': errors})
     return errors
 
