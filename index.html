@@ -999,7 +999,7 @@ function rInsCompare(){
 }
 
 function rNoAccess(){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Not part of your role</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p>Your role (<b>${esc(roleName(role))}</b>) doesn't include this page. Ask the Master or an Admin if you need it.</p><a class="btn pri" href="#home">Home</a></div></div>`}
-const VIEW_PERM={users:'users',roles:'users',cleardata:'clear',sponsors:'media',logos:'media',sounds:'media',dls:'settings',club:'squad',new:'score',nets:'score',stream:'stream'};
+const VIEW_PERM={users:'users',roles:'users',cleardata:'clear',sponsors:'media',logos:'media',sounds:'media',dls:'settings',club:'squad',new:'score',nets:'score',stream:'stream',ytstreams:'stream'};
 function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
@@ -1838,7 +1838,7 @@ const SECS=[
     ['matches','All matches','','Past and live matches'],['fixtures','Fixtures','','The season ahead'],['tournaments','Tournaments','','Leagues and cups with their own rules'],['avail','Availability','','Who can play'],['fines','Fines','fines','Club fines'],
     ['nets','Nets','score','Nets sessions'],['dls','DLS calculator','settings','Rain-reduced targets']]},
   {id:'media',t:'Media',ic:'🎥',d:'Highlights, the live stream, sponsors and sounds',items:[
-    ['hl','Highlights','','Clips and moments'],['stream','Stream and overlay','stream','YouTube, PRISM links, channels'],['sponsors','Sponsors','media','Logos and offers on the stream'],
+    ['hl','Highlights','','Clips and moments'],['stream','Stream and overlay','stream','YouTube, PRISM links, channels'],['ytstreams','Scheduled streams','stream','YouTube streams made from fixtures'],['sponsors','Sponsors','media','Logos and offers on the stream'],
     ['logos','Club logos','media','Badges for teams'],['sounds','Sounds and commentary','media','Voices and crowd'],['colours','App colours','','Look of the app']]},
   {id:'stats',t:'Analytics',ic:'📊',d:'Player insights, comparisons and league analysis',items:[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
@@ -1912,7 +1912,7 @@ function render(){
   if(view==='tournaments'||view.startsWith('tour-')){rTours();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
   if(view==='fifanight'){rFifaNight();return}if(view==='fifaboard'){rFifaBoard();return}if(view==='fifastream'){rFifaStream();return}
-  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines,membership:rMemb}[view]||rHome)();
+  ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines,membership:rMemb,ytstreams:rYtStreams}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
 const isPast=()=>view.startsWith('past-');
@@ -1957,7 +1957,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah14 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai17 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2052,6 +2052,22 @@ function fxRulesOpts(v){return rulesOpts(v)}
 function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}v=CCL.T[v]?v:CCL.T[lt]?lt:'t5-7';return Object.entries(CCL.T).map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${esc(t.lbl)}</option>`).join('')}
 /* Reads the format from a pasted fixture line when it names one ("Win/Lose/Draw", "WLD", "Win-Lose"). */
 function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
+/* ---------- YouTube scheduling (1.32.1-ai17): tools/yt_schedule.py (GitHub, every 10 minutes) makes the streams and writes ytsched/<key> ---------- */
+let YTS={},ytOn=false;
+function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams','fifastream'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
+const tbcOpp=o=>!o||/^\s*(tbc|tba|\?+)\s*$/i.test(o);
+const ytWhen=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+function ytStatusTxt(r){if(!r)return '';if(r.st==='upcoming')return ` <b>Scheduled</b>: <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`;if(r.st==='error')return ` <b style="color:#c62828">Couldn't schedule</b>: ${esc(r.err||'')}`;if(r.st==='live')return ' <b>Live now</b>';return ''}
+function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at)}${r.errors?` · <b style="color:#c62828">${r.errors} problem${r.errors>1?'s':''}</b>`:''}. Checks every 10 minutes.`:'Not checked yet. GitHub checks every 10 minutes.'}
+function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
+function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now','#c62828'],done:['Finished','#777'],error:["Couldn't schedule",'#c62828'],deleted:['Deleted on YouTube','#777']}[r.st]||['Waiting','#777'];
+  return `<div class="item"><div><b>${esc(r.title||'')}</b><div class="sm">${r.start?esc(ytWhen(r.start))+' · ':''}${r.priv==='public'?'Public':'Unlisted'} · <span style="color:${st[1]};font-weight:700">${st[0]}</span>${r.err&&r.st==='error'?' · '+esc(r.err):''}</div></div>${r.url?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>`}
+function rYtStreams(){ytSub();ffSub();
+  const L=ytList().filter(r=>r.kind!=='fifa'||isMaster()),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
+  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). ${isMaster()?'FIFA: FIFA → Stream setup.':''} On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  <div class="card list"><h2>Coming up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
+  ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
   f=f||{};
   return `<div class="card sheet" id="fxform"><h3>${f.id?'Edit fixture':'Add a fixture'}</h3>
@@ -2060,17 +2076,19 @@ function fxForm(f){
   <div class="grid2"><div><label for="fx_opp">Opponent</label><input id="fx_opp" value="${esc(f.opp||'')}" placeholder="e.g. ATCC 2nd XI"></div><div class="grid2"><div><label for="fx_overs">Overs</label><input id="fx_overs" type="number" min="1" max="100" value="${esc(f.overs||45)}"></div><div><label for="fx_comp">Competition</label><input id="fx_comp" value="${esc(f.comp||'')}" placeholder="e.g. Cherwell League"></div></div></div>
   <div class="grid2"><div><label for="fx_rules">Match rules</label><select id="fx_rules">${fxRulesOpts(f.rules)}</select></div><div><label for="fx_tier">League tier</label><select id="fx_tier">${fxTierOpts(f.tier)}</select></div></div>
   <label for="fx_pc">Play-Cricket match link</label><input id="fx_pc" value="${esc(f.pc||'')}" placeholder="https://miltonkeynes.play-cricket.com/website/results/…">
-  <label for="fx_yt">YouTube stream link (optional)</label><input id="fx_yt" value="${esc(f.yt||'')}" placeholder="https://youtube.com/live/…">
+  <div class="grid2"><div><label for="fx_ytauto">Schedule on YouTube</label><select id="fx_ytauto"><option value="">Don't schedule</option><option value="unlisted" ${f.ytAuto==='unlisted'?'selected':''}>Yes · Unlisted</option><option value="public" ${f.ytAuto==='public'?'selected':''}>Yes · Public</option></select></div>
+  <div><label for="fx_yt">YouTube stream link</label><input id="fx_yt" value="${esc(f.yt||'')}" placeholder="Filled in when scheduled"></div></div>
+  <p class="sm mute" style="margin:4px 0 0">Scheduled streams are made on the club's YouTube channel within 10 minutes, with the title, thumbnail and time. Needs a real opponent (not TBC). In PRISM, pick the scheduled stream and Go Live.${ytStatusTxt(f.id&&YTS['fx-'+f.id])}</p>
   <div class="row" style="margin-top:12px"><button class="pri" data-a="fxsave" data-v="${esc(f.id||'')}">Save fixture</button><button data-a="fxcancel">Cancel</button></div></div>`;
 }
 function fxRow(f,today){
   const done=f.matchId&&matches.find(x=>x.id===f.matchId);
   return `<div class="item" style="${f.date===today?'background:light-dark(#eef7f1,#16261d);margin:0 -16px;padding:10px 16px':''}"><div><b>${esc(fmtDate(f.date))}</b> <span class="mute sm">${esc(f.time||'')}</span>${f.date===today?' <span class="sm" style="color:var(--g2);font-weight:700">TODAY</span>':''}<br>
   ${badge(CLUB.name,CLUB.col,22)} ${esc(CLUB.short)} ${esc(f.team)} <span class="mute">${f.venue==='Away'?'@':'v'}</span> ${badge(f.opp||'?','#555',22)} ${esc(f.opp||'TBC')} <span class="sm mute">${f.comp?'· '+esc(f.comp):''} · ${esc(f.overs||'')} ov</span>
-  <div class="sm">${f.pc&&/^https:\/\//.test(f.pc)?`<a href="${esc(f.pc)}" target="_blank" rel="noopener">Play-Cricket</a>`:'<span class="mute">No Play-Cricket link</span>'}${f.yt&&/^https:\/\//.test(f.yt)?` · <a href="${esc(f.yt)}" target="_blank" rel="noopener">YouTube</a>`:''}</div></div>
+  <div class="sm">${f.pc&&/^https:\/\//.test(f.pc)?`<a href="${esc(f.pc)}" target="_blank" rel="noopener">Play-Cricket</a>`:'<span class="mute">No Play-Cricket link</span>'}${f.yt&&/^https:\/\//.test(f.yt)?` · <a href="${esc(f.yt)}" target="_blank" rel="noopener">YouTube</a>`:''}${f.ytAuto?` · <span style="color:${(YTS['fx-'+f.id]||{}).st==='error'?'#c62828':'var(--g2)'}">📺 ${(YTS['fx-'+f.id]||{}).st==='upcoming'?'Scheduled':(YTS['fx-'+f.id]||{}).st==='error'?'Not scheduled: see Scheduled streams':tbcOpp(f.opp)?'Waiting for the opponent':'Scheduling…'}</span>`:''}</div></div>
   <div class="row">${f.matchId?`<a class="btn" href="#past-${esc(f.matchId)}">${done&&compute(done).result?'Result':'Open'}</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start match</button>`}${(()=>{const k=lgFindTeam(f.opp);return k?`<a class="btn" href="#analysis-${encodeURIComponent(k)}">Analysis</a>`:''})()}${can('fixtures')?`<button data-a="fxedit" data-v="${esc(f.id)}">Edit</button><button data-a="fxdel" data-v="${esc(f.id)}">✕</button>`:''}</div></div>`;
 }
-function rFixtures(){
+function rFixtures(){ytSub();
   const today=todayISO(),up=FIX.filter(f=>f.date>=today),past=FIX.filter(f=>f.date<today).reverse();
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Fixtures</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load the season once. On the day, tap Start match and everything is filled in.</p>`)+`<div class="band">
   ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><a class="btn" href="#club">Club squad</a></div>`}
@@ -3137,7 +3155,7 @@ const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
 // fifa/sessions/<sid> = {name, date, at, ended, games:{<gid>:{n, a:{t, p:[x,y]}, b:{t, p:[x,y]}, ga, gb, pen:'a'|'b', w:'a'|'b', st:'live'|'done', at, end}}}
 // fifa/players/<key> = {name}. Win = 3 points; games always have a winner (penalties when level).
 const FQ=OVQ&&new URLSearchParams(location.search).get('fifa')==='1';
-const FF={live:{},sess:{},players:{},on:false,pend:null};
+const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null};
 const FCOL={a:'#1565c0',b:'#c62828'};
 function ffSub(){
   if(FF.on||!db)return;FF.on=true;
@@ -3145,6 +3163,7 @@ function ffSub(){
   db.doc('fifa/live').onSnapshot(x=>{FF.live=(x.exists&&x.data())||{};rr()},()=>{});
   db.doc('fifa/sessions').onSnapshot(x=>{FF.sess=(x.exists&&x.data())||{};rr()},()=>{});
   if(!FQ)db.doc('fifa/players').onSnapshot(x=>{FF.players=(x.exists&&x.data())||{};},()=>{});
+  if(!FQ)db.doc('fifa/plan').onSnapshot(x=>{FF.plan=(x.exists&&x.data())||{};rr()},()=>{});
 }
 const ffGames=S=>Object.entries((S&&S.games)||{}).map(([id,g])=>Object.assign({id},g)).sort((x,y)=>(x.n||0)-(y.n||0));
 const ffCur=()=>{const s=FF.live.sid&&FF.sess[FF.live.sid];return s&&!s.ended?s:null};
@@ -3226,17 +3245,28 @@ function rFifaBoard(){
     <div class="row" style="gap:6px;margin-bottom:10px"><button data-a="fflb" data-v="session" class="${k==='session'?'pri':''}">Tonight</button><button data-a="fflb" data-v="all" class="${k==='all'?'pri':''}">All time</button><button data-a="ffboard" data-v="${k}">Show this on stream</button></div>${ffLbHtml(L)}</div>`;
 }
 function rFifaStream(){
-  if(!isMaster()){rNoAccess();return}ffSub();
+  if(!isMaster()){rNoAccess();return}ffSub();ytSub();
+  const now=Date.now(),plans=Object.entries(FF.plan||{}).map(([id,p])=>Object.assign({id},p)).filter(p=>(p.start||0)>now-6*3600000).sort((a,b)=>a.start-b.start);
+  const dflt=new Date(now+3600000);const pad=n=>String(n).padStart(2,'0');
+  const dd=`${dflt.getFullYear()}-${pad(dflt.getMonth()+1)}-${pad(dflt.getDate())}`;
   const link=location.origin+location.pathname+'?ov=1&fifa=1'+(CLUB_ID!==DEF_CLUB?'&club='+encodeURIComponent(CLUB_ID):'')+'#overlay';
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 FIFA stream setup</h1><p style="color:var(--topm,#cfe3d8);margin:0">Separate from the cricket overlay</p>`)+`<div class="band" style="max-width:760px">
     <div class="card"><b>Overlay link for PRISM</b><p class="sm mute">Add it in PRISM as a Web (URL) widget, full screen. It's see-through: nothing shows between matches, only the match intro, the result and the leaderboards.</p>
       <input id="ff_link" readonly value="${esc(link)}"><div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffcopylink">Copy link</button><a class="btn" href="${esc(link.replace('?ov=1','?ov=1&pv=1'))}">Preview</a></div></div>
+    <div class="card"><b>Schedule a game night on YouTube</b><p class="sm mute" style="margin:4px 0 8px">Made on the Pitch Comedians channel within 10 minutes, with a FIFA title and thumbnail, in the <b>FIFA Nights</b> playlist, so it stays apart from the cricket streams.</p>
+      <label>Name<input id="ffp_name" maxlength="60" value="FIFA Night"></label>
+      <div class="grid2"><label>Date<input id="ffp_date" type="date" value="${dd}"></label><label>Start<input id="ffp_time" type="time" value="20:00"></label></div>
+      <label>Who can watch<select id="ffp_priv"><option value="unlisted">Unlisted (only people with the link)</option><option value="public">Public</option></select></label>
+      <button class="pri" data-a="ffplanadd" style="margin-top:8px">Schedule on YouTube</button>
+      ${plans.length?`<div class="list" style="margin-top:10px">${plans.map(p=>{const r=YTS['ff-'+p.id];const st=!r?'<span class="mute">Waiting for GitHub (up to 10 minutes)</span>':r.st==='upcoming'?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Scheduled ✓ open on YouTube</a>`:r.st==='error'?`<span style="color:#c62828">Couldn't schedule: ${esc(r.err||'')}</span>`:r.st==='live'?'<b style="color:#c62828">Live now</b>':esc(r.st||'');
+        return `<div class="item"><div><b>${esc(p.name)}</b><div class="sm">${esc(ytWhen(p.start))} · ${p.priv==='public'?'Public':'Unlisted'}</div><div class="sm">${st}</div></div><button data-a="ffplandel" data-v="${esc(p.id)}">✕</button></div>`}).join('')}</div>`:''}
+      <p class="sm mute" style="margin:8px 0 0">${ytLastRun()} <a href="#ytstreams">All scheduled streams</a></p></div>
     <div class="card"><b>Keep it apart from cricket in PRISM and YouTube</b><ol class="sm" style="padding-left:18px;margin:6px 0 0">
       <li>In PRISM, make a separate scene (or layout) called <b>FIFA</b> with this web widget and your capture of the PS5 or TV. The cricket scene keeps its own overlay link.</li>
-      <li>For YouTube, connect the channel you want FIFA on in PRISM (Ready → YouTube → Account Login). A separate channel or a playlist keeps the cricket channel tidy.</li>
-      <li>Schedule each game night in PRISM (YouTube options → schedule) as Unlisted or Public, then pick it and Go Live.</li>
+      <li>In PRISM, YouTube is signed in to the Pitch Comedians channel (Ready → YouTube → Account Login).</li>
+      <li>Schedule the night above. In PRISM, pick that scheduled stream (🎮 FIFA Night…) with the FIFA scene, then Go Live.</li>
       <li>On the Game night page, tap <b>Stream is live now</b> when you go live. At the end, <b>Copy YouTube chapters</b> gives a ready list of match timestamps for the video description, which makes the highlights easy to find.</li></ol>
-      <p class="sm mute" style="margin-top:8px">Needs a computer (later): a separate YouTube channel or stream key, if you want one, is set up in YouTube Studio.</p></div></div>`;
+</div></div>`;
 }
 /* FIFA overlay (?ov=1&fifa=1): see-through; shows only the match intro, the result, and the leaderboards */
 let FFOV={key:'',t:null,bk:''};
@@ -5022,7 +5052,7 @@ document.addEventListener('click',async e=>{
     case 'fxnew':fxEdit='';render();break;
     case 'fxedit':fxEdit=v;render();window.scrollTo(0,0);break;
     case 'fxcancel':fxEdit=null;render();break;
-    case 'fxsave':{const d={date:$('#fx_date').value,time:$('#fx_time').value,team:$('#fx_team').value,venue:$('#fx_venue').value,opp:$('#fx_opp').value.trim(),overs:+$('#fx_overs').value||45,comp:$('#fx_comp').value.trim(),rules:$('#fx_rules').value,tier:$('#fx_rules').value?$('#fx_tier').value:'',pc:$('#fx_pc').value.trim(),yt:$('#fx_yt').value.trim()};
+    case 'fxsave':{const d={date:$('#fx_date').value,time:$('#fx_time').value,team:$('#fx_team').value,venue:$('#fx_venue').value,opp:$('#fx_opp').value.trim(),overs:+$('#fx_overs').value||45,comp:$('#fx_comp').value.trim(),rules:$('#fx_rules').value,tier:$('#fx_rules').value?$('#fx_tier').value:'',pc:$('#fx_pc').value.trim(),yt:$('#fx_yt').value.trim(),ytAuto:$('#fx_ytauto').value};if(!d.ytAuto)delete d.ytAuto;
       if(!d.date){toast('Choose a date');break}if(d.pc&&!/^https:\/\/[^ ]*play-cricket\.com\//i.test(d.pc)){toast('The Play-Cricket link should be a play-cricket.com address');break}if(d.yt&&!/^https:\/\//.test(d.yt)){toast('The YouTube link should start with https://');break}
       const old=v?FIX.find(f=>f.id===v):null;if(old&&old.matchId)d.matchId=old.matchId;
       try{await db.doc('fixtures/'+(v||mid())).set(d);fxEdit=null;toast('Fixture saved');render()}catch(x){toast('Could not save')}break}
@@ -5265,6 +5295,11 @@ document.addEventListener('click',async e=>{
     case 'fflb':FF.lb=v;render();break;
     case 'ffcopy':{const S=ffCur()||FF.sess[FF.live.sid];if(!S)break;const t=ffSummary(S);try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:t})}catch(y){}}}break}
     case 'ffchap':{const t=ffChapters(ffCur());try{await navigator.clipboard.writeText(t);toast('Chapters copied. Paste them into the YouTube description')}catch(x){toast('Could not copy')}break}
+    case 'ffplanadd':{if(!isMaster())break;const n=($('#ffp_name').value||'FIFA Night').trim().slice(0,60),dt=$('#ffp_date').value,tm=$('#ffp_time').value||'20:00',pv=$('#ffp_priv').value;
+      if(!dt){toast('Choose a date');break}const st=new Date(dt+'T'+tm).getTime();if(!(st>Date.now()+5*60000)){toast('Pick a time at least 5 minutes from now');break}
+      try{await db.doc('fifa/plan/'+mid()).set({name:n||'FIFA Night',start:st,priv:pv==='public'?'public':'unlisted',at:Date.now()});toast('Saved. It appears on YouTube within 10 minutes');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
+    case 'ffplandel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Remove?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}
+      try{await db.doc('fifa/plan/'+v).set(null);toast('Removed. The YouTube stream is deleted within 10 minutes, unless it has started')}catch(x){toast('Could not remove')}break}
     case 'ffcopylink':{const t=($('#ff_link')||{}).value||'';try{await navigator.clipboard.writeText(t);toast('Link copied')}catch(x){toast('Could not copy')}break}
     case 'mbfilt':MB.filt=v;render();break;
     case 'mbedit':MB.edit=MB.edit===v?null:v;render();break;
