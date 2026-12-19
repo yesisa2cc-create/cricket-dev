@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah14 – 19 Dec (Ahsan, league-based match types)**
+- Match rules now list **standard formats for every club**: T10, T20, T25, T35, 40 overs and 50 overs (plus Friendly / custom). Picking one fills the overs and the bowler limit (one fifth of the overs, free hit on); the scorer can still change them for that game. The match stores `fmt` (`t10`…`o50`), a new field; nothing existing changes.
+- **League presets only for clubs in that league.** Cherwell Win-Lose and Win-Lose-Draw show only for clubs that play in the Cherwell League. Club profile → Leagues and links has a new "League match types" tick box per league the app knows (`LGS`, Cherwell for now), saved as `profile/pub.lg` (array) and `lgSet:true`. Before a club saves that, MKCC keeps Cherwell, and so does any club whose typed leagues mention Cherwell. An old fixture or tournament already set to a Cherwell preset still starts with it.
+- Same list in New match, Fixtures (single and paste) and the Tournament wizard (`rulesOpts()`); the wizard fills overs and bowler limit from a format, and the tournament's rules line names it.
+- No Firebase rules change. New test `tests/test_match_types.py`.
+- Tournaments (Ahsan's changes): the age group "Veterans" now reads **Adults** (stored key stays `vets`, so saved tournaments are unaffected). **League tier** is removed from the wizard (Ahsan: to review later whether it's needed). A tournament on a Cherwell preset uses the Tier 5–7 values (MKCC's tiers); other tournaments save no tier. New optional **Affiliation** on wizard step 1 (`aff`, up to 80 characters, with suggestions from known leagues and the club profile's leagues and county), shown as "Affiliated to …" under the tournament name.
+- Balls per over 4–8 and Last Man Stands scoring stay planned for 1.32.1-ah13.
+
 **v1.32.1-ai15 – 19 Dec (Aamir, Waiting for Live list)**
 - `docs/RELEASE-NOTES.md`: new **Waiting for Live** list at the top with every manual step the next Live release needs: rules by hand first, Release to Live, Master sign-in, the one-time "Copy MKCC data into its club space", club code, profile IDs, optional set-up, PRISM links, checks. "Where things stand" now says Live 1.27.4.
 - `CLAUDE.md`: every PR that needs a manual Live step adds a line to that list; Release to Live step 1 says to read it.
