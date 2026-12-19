@@ -12,22 +12,22 @@ if(ov)c='blue';document.write('<link rel="apple-touch-icon" sizes="180x180" href
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: matchday scorebox: brisk, legible in sunlight, no fuss
    IDEA: the pavilion scoreboard and the TV score strip
    PICTURE: the live scoring pad itself; on stream, the broadcast strip
    COLOUR and TYPE: pitch green, white, cherry-ball red, bail gold; Barlow Condensed numerals, Barlow body
    LAYOUT: one column on phones, live score left and pad right on tablets */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f3,#0b1310);--card:light-dark(#fff,#14201b);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5a6a62,#94a79d);--line:light-dark(#d9e2dc,#26362e);--g:#0b3b2c;--g2:#1f7a4d;--red:#d7262e;--gold:#f2b705}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f3,#0b1310);--card:light-dark(#fff,#14201b);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5a6a62,#94a79d);--line:light-dark(#d9e2dc,#26362e);--g:#0b3b2c;--g2:#1f7a4d;--red:#d7262e;--gold:#f2b705;--ui:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--num:'Barlow Condensed',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0 0 8px;text-wrap:balance}
-h1{font-size:clamp(32px,6vw,46px)}h2{font-size:26px}h3{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--ui);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 8px;text-wrap:balance}
+h1{font-size:clamp(28px,5.4vw,40px)}h2{font-size:23px}h3{font-size:18px}
 a{color:inherit}
 .band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
-.btn,button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn,button{font:600 15px var(--ui);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn.pri,button.pri{background:var(--g2);border-color:var(--g2);color:#fff}
 button.dang{background:var(--red);border-color:var(--red);color:#fff}
 button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -35,7 +35,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mute{color:var(--mute)}.sm{font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-input,select,textarea{font:16px Barlow,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input,select,textarea{font:16px var(--ui);width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 textarea{min-height:150px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .thsw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px;max-width:360px}.thsw button{width:100%;aspect-ratio:1;min-height:40px;padding:0;border-radius:10px;border:2px solid var(--line)}.thsw button.on{outline:3px solid var(--gold);outline-offset:2px}input[type=color]{padding:2px;height:52px;cursor:pointer}
@@ -57,13 +57,15 @@ body.wq .lnk{pointer-events:none}
 .pfh .ph{position:relative;flex:none;width:96px;height:96px}
 .pfh .ph img,.pfh .ph .ini{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.92);box-shadow:0 6px 16px rgba(0,0,0,.28);display:grid;place-items:center;background:rgba(255,255,255,.14);font:800 36px 'Barlow Condensed',sans-serif}
 .pfh .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;min-height:32px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;margin:0}
-.pfh .nm{font:800 28px/1.02 'Barlow Condensed',sans-serif;letter-spacing:.01em;text-transform:uppercase;word-break:break-word}
+.pfh .nm{font:800 25px/1.1 var(--ui);letter-spacing:-.02em;word-break:break-word}
 .pfh .aka{font-size:13px;opacity:.85;margin-top:2px}
 .pfh .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .pfh .chip{font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);white-space:nowrap}
 .pfh .chip.add{background:none;border-style:dashed;opacity:.85}
 .pfh .club{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 16px 14px;font-size:14px}
 .pfh .club a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.pfh .crw{width:40px;height:40px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.25);overflow:hidden}.pfh .crw img,.pfh .crw>*{max-width:32px;max-height:32px}
+.hexw{display:flex;gap:8px;align-items:center}.hexw input[type=color]{flex:none;width:56px;padding:4px}.hexw .hexin{flex:1;min-width:84px;max-width:120px;font:600 15px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}.hexin.bad{border-color:var(--red)}
 .pfh .club .cid{font:600 12px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
 .pfh .stats{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(0,0,0,.16);border-top:1px solid rgba(255,255,255,.14)}
 .pfh .stats div{padding:10px 4px;text-align:center}.pfh .stats div+div{border-left:1px solid rgba(255,255,255,.14)}
@@ -104,7 +106,7 @@ body.wq .lnk{pointer-events:none}
 .hubt b{font-size:17px}.hubt .ic{font-size:24px;line-height:1}.hubt span.sm{color:var(--mute)}
 .big{font:800 clamp(52px,14vw,84px)/.95 'Barlow Condensed',sans-serif;white-space:nowrap}
 .big small{font-size:.38em;font-weight:600;color:var(--topm,#bcd8c9);margin-left:8px}
-.chase{font:600 18px Barlow;color:var(--chase,var(--gold))}
+.chase{font:600 17px var(--ui);color:var(--chase,var(--gold))}
 .fhnote{background:var(--gold);color:#111;font-weight:700;padding:8px 12px;border-radius:10px;margin:0 0 10px}
 .fh{display:inline-block;background:var(--gold);color:#111;font:800 16px 'Barlow Condensed';padding:2px 10px;border-radius:6px;letter-spacing:.02em}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;grid-template-areas:'info' 'body' 'ctrl'}
@@ -299,7 +301,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .ovidle.show{opacity:1}.ovidle img{height:min(46vh,34vw);width:auto;filter:drop-shadow(0 1.2vh 3vh rgba(0,0,0,.55))}
 .board h2{font-size:3vw;margin:0 0 1vw}
 .board table{font-size:1.75vw;color:#fff}.board th{color:#9fb8ab;font-size:1.3vw}.board td,.board th{border-color:#2a3a33;padding:.35vw .5vw}
-.panel{position:fixed;inset:auto 0 0 0;top:0;background:var(--bg);color:var(--ink);overflow:auto;z-index:5;font-family:Barlow,sans-serif}
+.panel{position:fixed;inset:auto 0 0 0;top:0;background:var(--bg);color:var(--ink);overflow:auto;z-index:5;font-family:var(--ui)}
 @media(prefers-reduced-motion:reduce){.pop,.bar,.board{transition:none}}
 /* FIFA overlay (1.32.1-ai14) */
 .fw{position:fixed;inset:0;pointer-events:none;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff;overflow:hidden}
@@ -1370,7 +1372,7 @@ function pfHero(T,p,u,nm,sq,ini,tab){
     <div class="in"><div class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini)}</span>`}${T.self&&tab!=='ed'?`<label class="cam" title="${ph?'Change photo':'Add photo'}" aria-label="${ph?'Change photo':'Add photo'}">📷<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>`:''}</div>
       <div style="min-width:0"><div class="nm">${esc(nm)}</div>${aka?`<div class="aka">Squad name: ${esc(aka)}</div>`:''}
         <div class="chips">${chips.length?chips.map(c=>`<span class="chip">${esc(c)}</span>`).join(''):`<button class="chip add" data-a="pftab" data-v="ed" style="color:#fff;min-height:0">+ Add playing role and styles</button>`}</div></div></div>
-    <div class="club"><a href="#clubprofile">${crestTag(CPUB&&CPUB.crest,clubName(),26)} ${esc(clubName())}</a>${cid?(PF.cid?`<span class="cid">· Club ID ${esc(cid)}</span> <button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Hide ID</button>`:`<button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Show club ID</button>`):''}</div>
+    <div class="club"><a href="#clubprofile"><span class="crw">${crestTag(CPUB&&CPUB.crest,clubName(),32)}</span> ${esc(clubName())}</a>${cid?(PF.cid?`<span class="cid">· Club ID ${esc(cid)}</span> <button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Hide ID</button>`:`<button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Show club ID</button>`):''}</div>
     ${A?`<div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>`:''}
     <div class="foot">${pidPart}<span class="row" style="gap:8px;align-items:center">${p.pid&&!p.hid?`<button class="gh" data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile ID">Share</button>`:''}${p.pid&&T.self?`<label class="pfsw"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} aria-label="Show my profile ID"> Show</label>`:''}</span></div>
   </div>`;
@@ -2003,7 +2005,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai21 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ah16 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4962,6 +4964,24 @@ function netsOvUpdate(){
   if(R.feed.length>netsSeen)netsEvent(R.feed[R.feed.length-1]);
   netsSeen=R.feed.length;
 }
+
+/* ---------- hex colour entry ---------- */
+/* Every colour picker gets a box for typing a hex code (#0B4169). It is added
+   by a watcher, so pickers in any page, panel or dialog get one without
+   changes there. Typing a valid code sets the picker and fires its usual
+   input and change events, so the existing handlers save it. */
+const hexNorm=v=>{v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():''};
+function hexify(root){(root||document).querySelectorAll('input[type=color]:not([data-hex])').forEach(c=>{
+  c.dataset.hex='1';const w=document.createElement('span');w.className='hexw';c.parentNode.insertBefore(w,c);w.appendChild(c);
+  const h=document.createElement('input');h.type='text';h.className='hexin';h.maxLength=7;h.value=(c.value||'').toUpperCase();h.spellcheck=false;h.autocomplete='off';h.setAttribute('autocapitalize','characters');
+  h.setAttribute('aria-label',(c.getAttribute('aria-label')||(c.id&&document.querySelector('label[for="'+c.id+'"]')?.textContent)||'Colour')+' hex code');h.placeholder='#RRGGBB';w.appendChild(h)})}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList)return;
+  if(t.classList.contains('hexin')){const c=t.parentNode&&t.parentNode.querySelector('input[type=color]'),v=hexNorm(t.value);t.classList.toggle('bad',!!t.value.trim()&&!v);
+    if(c&&v&&v!==c.value.toLowerCase()&&(t.value.replace('#','').length===6)){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}return}
+  if(t.type==='color'){const h=t.parentNode&&t.parentNode.querySelector('.hexin');if(h&&document.activeElement!==h){h.value=t.value.toUpperCase();h.classList.remove('bad')}}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('hexin')){const v=hexNorm(t.value),c=t.parentNode.querySelector('input[type=color]');
+  if(v&&c){t.value=v.toUpperCase();t.classList.remove('bad');if(v!==c.value.toLowerCase()){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}}else if(c){t.value=c.value.toUpperCase();t.classList.remove('bad')}}},true);
+new MutationObserver(()=>{if(document.querySelector('input[type=color]:not([data-hex])'))hexify()}).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{

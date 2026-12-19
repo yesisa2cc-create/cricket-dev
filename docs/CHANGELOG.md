@@ -8,6 +8,13 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah16 – 19 Dec (Ahsan, crest circle, Inter font, hex colour codes)**
+- Player card: the club crest sits on a white circle (40 px) so it stands out on any club colour.
+- Font: text, buttons, inputs and headings now use **Inter** (Google Fonts, free, open licence; also available for iOS and Android apps). Scores, big numbers and the stream overlay keep **Barlow Condensed**, which is narrow and fits phones and broadcast graphics. Two CSS variables, `--ui` and `--num`, hold the two fonts so a native app can swap them in one place. Barlow (regular) is no longer loaded.
+- Hex codes: every colour picker in the app (club primary and secondary colours, app colours, team overlay colours, tournament colour, sponsor banners and any added later) gets a box for typing a hex code such as `#0B4169` or `#FFF`. Added once by a watcher (`hexify`), so pages need no changes; typing a valid code sets the picker and fires its usual events, so the existing save code runs. Bad codes are outlined red.
+- No rules or data change.
+- Tests: new `tests/test_hex_font.py` (hex boxes on club colours and app colours, saving through them, picker updates the box, Inter in use, crest circle).
+
 **v1.32.1-ah15 – 19 Dec (Ahsan, profile card redesign)**
 - Player profile: new card at the top in the club's colour. Photo with a camera button to change it, name, playing role and batting and bowling styles as chips, squad name if it differs, the affiliated club with its crest (tap for the club page), and Matches / Runs / Wickets from the same figures as the Overview.
 - Club ID is hidden by default; **Show club ID** reveals it, **Hide ID** hides it again (not saved).
