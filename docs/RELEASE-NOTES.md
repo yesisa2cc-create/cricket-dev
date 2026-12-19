@@ -2,14 +2,46 @@
 
 Plain-language notes for every release: what changed for users, and what has to be done to install it. For the technical detail of each change, see `CHANGELOG.md`.
 
-## Where things stand (16 Dec 2026)
+## Where things stand (19 Dec 2026)
 
 | | Version | Address |
 |---|---|---|
-| **Live** (Production) | **1.27.3** | yesisa2cc-create.github.io/cricket (supporters: `/cricket/live`) |
-| **Dev** (testing) | **1.32.1** | yesisa2cc-create.github.io/cricket-dev (supporters: `/cricket-dev/live`) |
+| **Live** (Production) | **1.27.4** | yesisa2cc-create.github.io/cricket (supporters: `/cricket/live`) |
+| **Dev** (testing) | **1.32.1-ai14** and later builds | yesisa2cc-create.github.io/cricket-dev (supporters: `/cricket-dev/live`) |
 
-v1.28 to v1.32.1 are on Dev, waiting for Aamir's approval before going Live.
+Everything from v1.28 to the latest build on Dev is waiting for the next Live release.
+
+## Waiting for Live: manual steps for the next release
+
+Keep this list up to date. **Every PR that needs something done by hand on Live adds a line here** (rules, data copies, buttons to press, settings, files). When a release is done, tick its lines and move them under that release's notes.
+
+Do them in this order:
+
+1. **Publish the Live Firebase rules by hand, BEFORE pressing Release to Live.**
+   - Use the complete `database.rules.json` from `main` (rules version 1.32.1-ai14 or newer). Delete the first `/* … */` line, and replace **every** `your.email@example.com` with the Master email.
+   - This one publish covers every rules change since Live 1.27.x:
+     - v1.29 availability and fines; v1.30 roles; v1.31 roles and permissions; v1.32 scorer lock and club code
+     - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
+     - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai14 FIFA (`fifa`)
+     - plus anything later on this list
+2. **Press Release to Live** for the new plain version. No extra files are needed: the 16 icon files are already on Live.
+3. **Straight away, sign in to the Live app as the Master:**
+   - this first sign-in creates the starting roles (v1.31)
+   - **Users → "Copy MKCC data into its club space" (one time, ah7). Do this at once.** Until it's done, Live matches, squad, fixtures and cards stay at the old top-level paths and won't show in the new app. The old copy stays in Firebase until deleted by hand later.
+4. **Users page:**
+   - set the **club code** (v1.32)
+   - press **"Give profile IDs to N users"** (ah9)
+5. **Optional set-up, when convenient:**
+   - Admin → **Membership** fees (ai9)
+   - **Club profile** to 100% (ah10)
+   - give a treasurer role the **Membership** permission (ai9)
+   - give a safeguarding officer the **Juniors** permission (ah11)
+6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11). Add the **FIFA** overlay link to a separate FIFA scene (ai14).
+7. **Check Live from a phone:** scorer, supporters' page (`/cricket/live`), an overlay preview, and that old matches show under All matches.
+
+**Needs a computer (not tied to a release):**
+- YouTube API setup for scheduling every fixture automatically
+- a separate YouTube channel or stream key for FIFA, if wanted
 
 **How to read the "Install" lines**
 - **Rules: yes** – publish the complete `database.rules.json` for that version in Firebase **before** uploading `index.html`. If the rules go second, pages get stuck loading, and from v1.31 the Master can be locked out.

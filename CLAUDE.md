@@ -182,7 +182,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 - **GitHub `main` on cricket-dev is the master copy.** Always start from the latest `main` (`git pull`), never from an old download.
 - **Numbering:** plain numbers (`1.33`) belong to Live releases only. All PRs are numbered `<plain base>-<initials><count>`, for example `1.32.1-ah3`, so no two builds ever share a number. The count restarts at 1 when the plain base changes. The rules file header shows the version in which the rules last changed.
 - **Each Live release gets a tag** (`v1.27.3`, `v1.33` and so on) on cricket-dev and on the Live repo. To roll back, re-upload that tag's `index.html`, plus the rules if they changed.
-- **Current:** Live 1.27.3, Dev 1.32.1. See the table at the top of `docs/RELEASE-NOTES.md`.
+- **Current:** Live 1.27.4, Dev 1.32.1 builds. See the table and **Waiting for Live** at the top of `docs/RELEASE-NOTES.md`.
 
 ## Working on a change
 
@@ -192,7 +192,8 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
 5. Commit messages start with your initials (`[ah] Add player profile page`). The PR title ends with the version (`… (1.32.1-ah10)`). The description says what changed, how it was tested, and whether rules change.
 6. Google Drive, folder **App - Pitch Comedians Pavilion**: add a dated release note and the built `index.html` for your version to **RELEASE-HISTORY** (`notes-1.32.1-ah10.md`, `index-v1.32.1-ah10.html`), and add or update only your own rows in **Pavilion Project Tracker**. Never delete, rename or replace existing Drive files.
-7. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
+7. **Live steps:** if your change needs anything done by hand on Live (rules, a data copy, a button to press, a setting, extra files), add a line to **Waiting for Live** at the top of `docs/RELEASE-NOTES.md` in the same PR.
+8. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
 If two people work at once, merge the latest `main` into your branch and re-run the tests before merging. `index.html` is one big file, so small, focused changes avoid conflicts.
 
@@ -200,7 +201,7 @@ If two people work at once, merge the latest `main` into your branch and re-run 
 
 Any Team member can release. The **Release to Live** button does one release at a time.
 
-1. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first. Say in the tracker that you are releasing (`Releasing <version> – <initials>`).
+1. **Check Dev.** `main` has been tested on the Dev site from a phone, and there are no open PRs that should go in first. Read **Waiting for Live** at the top of `docs/RELEASE-NOTES.md`: it lists every manual step this release needs. Say in the tracker that you are releasing (`Releasing <version> – <initials>`).
 2. **Pick the number.** The next plain number after the latest release tag and the top of `docs/RELEASE-NOTES.md`, for example `1.33`.
 3. **Release PR on cricket-dev** titled `Release 1.33 (1.33)`: footer `Version 1.33`; rules header `Version 1.33` if the rules changed since the last release; move the Contributor builds entries under `## 1.33` in the changelog; write the plain-language entry in `docs/RELEASE-NOTES.md` (a heading containing `1.33`, then what changed, rules yes/no, which files to upload); add `"1.33"` at the top of the version options in `.github/workflows/release-to-live.yml`. Merge it once the PR check is green. **Tag release** then tags it `v1.33` by itself.
 4. **Rules first.** If the rules changed, publish the complete `database.rules.json` to the Live Firebase project by hand: delete the first `/* … */` line and put the Master email in place of `your.email@example.com`. Do this BEFORE step 5.
