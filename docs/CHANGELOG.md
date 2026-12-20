@@ -8,6 +8,10 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai28 – 20 Dec (Aamir, overlay after nets: logo, not the last match)**
+- Fix: when a nets session ended, the overlay went back to the channel's last match, and if that match had finished in the last 2 hours it showed its full-screen summary again. Ending nets now saves `live/<channel>.netsEnd`; the overlay shows the Pitch Comedians logo for any match whose last ball was before that. Going live with a match clears it. No rules change.
+- Test: `tests/test_overlay_idle.py` (two new cases).
+
 **v1.32.1-ai27 – 20 Dec (Aamir, a preview site for each developer)**
 - New: each developer's newest pushed branch (`feature/<initials>-…`, `fix/<initials>-…`, `docs/<initials>-…`) is published at `/cricket-dev/p/<initials>/` (ai, ah, hk, ma), with a list at `/cricket-dev/p/`. Previews use `main`'s `config.js` (Dev database), have no `live/` short link, and show a purple PREVIEW strip (not on `?ov=1` overlays). The Dev site at `/cricket-dev/` is still `main`.
 - New files: `tools/build_site.py`, `.github/workflows/pages.yml` (deploy from `main`), `.github/workflows/preview-trigger.yml` (re-runs the deploy when a developer branch is pushed or deleted). Needs Settings → Pages → Source set to **GitHub Actions** (done by hand once).
