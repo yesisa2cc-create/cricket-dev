@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah17 – 19–20 Dec (Ahsan, profile menu, Help page with FAQs and spider map)**
+- **Profile menu**: the Profile tab has gone from the top bar. A round picture (the profile photo, or initials until one is added) sits at the right of the top bar and opens a menu: My profile, Account settings, My juniors, Help, Privacy notice and Sign out, each with a line icon (Sign out has a power icon). Tap elsewhere or press Escape to close it. Built as `<details>` so it needs no per-element listeners; `avMenu()`, `ICO`.
+- New **Account settings** page (`#account`): name, email, role and club; Email me a password link (Firebase `sendPasswordResetEmail`); App colours; Sign out.
+- New **Help** page (`#help`): from the profile menu, as a Home tile, in the footer and on the sign-in screen. Works signed in or not. Three sections: **FAQs**, **App map** and **What's new**.
+- Two tabs: **For players** (everyone) and **For admins** (Master or anyone with an admin permission). Each has its own FAQs (12 for players, 14 for admins) as tap-to-open questions.
+- **App map** (spider diagram), with a key explaining how to read it: the app in the middle with its branches round it; tap a branch for a spider of its pages, tap a page to open it. The list under the map says what each page does and, on the admin map, which permission it needs. Pages you can't open are dashed. The map builds itself from the menus (`SECS`) plus `HELP_MORE` (You, Watch and share, Behind the scenes), so new menu pages show up without editing Help.
+- **What's new** (`HELP_NEW`) on the Help page. To keep Help current with every update, `tests/check_pr.py` now refuses a PR that changes `index.html` without a `HELP_NEW` line for its version (releases with plain numbers are exempt). CLAUDE.md explains it.
+- No rules or data change.
+- Tests: new `tests/test_help.py` (profile menu items and icons, initials vs photo, closing, Account settings; Help sections; both tabs; every menu page on the map; players' map hides permission pages; tapping opens pages; What's new matches the footer). `tests/test_menus.py` and `tests/test_profile.py` updated for the profile menu.
+- New files: `tests/test_help.py`.
+
 **v1.32.1-ai28 – 20 Dec (Aamir, overlay after nets: logo, not the last match)**
 - Fix: when a nets session ended, the overlay went back to the channel's last match, and if that match had finished in the last 2 hours it showed its full-screen summary again. Ending nets now saves `live/<channel>.netsEnd`; the overlay shows the Pitch Comedians logo for any match whose last ball was before that. Going live with a match clears it. No rules change.
 - Test: `tests/test_overlay_idle.py` (two new cases).

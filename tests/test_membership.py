@@ -31,7 +31,7 @@ async def main():
     await pg.goto(U+'#membership');await pg.wait_for_timeout(600)
     print('start',await pg.evaluate(tiles))
     # fees: Full playing 120 -> 100
-    await pg.click('details summary');await pg.fill('[data-mbfa="0"]','100');await pg.click('[data-a=mbfeesave]');await pg.wait_for_timeout(400)
+    await pg.click('details:not(.avw) summary');await pg.fill('[data-mbfa="0"]','100');await pg.click('[data-a=mbfeesave]');await pg.wait_for_timeout(400)
     d=await dbv();print('fees saved',(d.get('settings',{}).get('memb',{}).get('fees') or [{}])[0])
     # Ali: Full playing, paid 50 by bank -> Part paid
     await pg.click('[data-a=mbedit][data-v=m0]');await pg.wait_for_timeout(200)

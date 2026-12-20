@@ -22,7 +22,7 @@ async def main():
       await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(d)))
       if r!='master':await pg.evaluate("localStorage.setItem('mockrole','x')")
       await pg.reload();await pg.wait_for_timeout(900)
-    nav="[...document.querySelectorAll('nav a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
+    nav="[...document.querySelectorAll('nav > a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
     sub="[...document.querySelectorAll('.subnav a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
     tiles="[...document.querySelectorAll('.hubt b')].map(x=>x.textContent).join(',')"
     hasBack="!!document.querySelector('[data-a=navback]')"
@@ -53,12 +53,13 @@ async def main():
     # deep pages get the right section and Back
     pages={'#players':'Analytics','#compare':'Analytics','#analysis':'Analytics','#users':'Admin','#roles':'Admin','#club':'Admin','#cleardata':'Admin',
       '#matches':'Match centre','#card':'Match centre','#report':'Match centre','#dls':'Match centre','#nets':'Match centre','#new':'Match centre','#fines':'Match centre',
-      '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media','#colours':'Media','#profile':'Profile'}
+      '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media','#colours':'Media'}
     bad=[]
     for k,v in pages.items():
       await go(k);n=await pg.evaluate(nav);bk=await pg.evaluate(hasBack)
       if (v+'*') not in n or not bk:bad.append((k,n,bk))
     print('every page: right section + Back',not bad,bad[:3])
+    await go('#profile');print('profile page: picture menu marked, Back',await pg.evaluate("!!document.querySelector('summary.avb.cur')"),await pg.evaluate(hasBack))
     # overlay preview: Back bar only on the Preview link
     await go('#stream')
     links=await pg.evaluate("[...document.querySelectorAll('a.btn')].filter(a=>a.textContent==='Preview').map(a=>a.getAttribute('href'))")

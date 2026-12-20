@@ -25,7 +25,7 @@ async def main():
     # 1. player opens their profile
     await boot(base)
     txt=await pg.evaluate("document.body.innerText")
-    print('nav has Profile',await pg.evaluate("[...document.querySelectorAll('nav a')].some(a=>a.textContent==='Profile')"))
+    print('nav has the picture menu with My profile',await pg.evaluate("!!document.querySelector('nav details.avw a[href=\"#profile\"]')"))
     d=await dbv();P=d.get('profiles',{}).get('u1',{});pid=P.get('pid','')
     print('existing player gets an id on sign-in',pid,bool(re.fullmatch(r'pc-ali\d{3}',pid)),'| from squad name',P.get('first'),P.get('last'),'| reserved',d.get('pids',{}).get(pid,{}))
     print('opens on overview',await pg.evaluate("document.querySelector('[data-a=pftab].on').dataset.v"),'| header',await pg.inner_text('#pf_pid'))
