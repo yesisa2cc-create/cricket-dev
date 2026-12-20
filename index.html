@@ -1963,7 +1963,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai26 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai28 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4563,6 +4563,7 @@ const OV_OLD=2*3600e3,OV_OLDPRE=18*3600e3;
 function ovLastT(){let t=0;((match&&match.ev)||[]).forEach(e=>{if(e&&+e.t>t)t=+e.t});return t||+(match&&match.created)||0}
 function ovIdleWhy(){
   if(!live||!live.matchId||!match||!S||!S.cur)return 'none';
+  if(live.netsEnd&&ovLastT()<live.netsEnd)return 'old';// 1.32.1-ai28: after a nets session, an older match isn't shown again
   const started=S.feed.length>0||S.cur.st!=null;
   if(S.done&&Date.now()-ovLastT()>OV_OLD)return 'old';
   if(!started&&Date.now()-(+match.created||0)>OV_OLDPRE)return 'old';
@@ -4947,7 +4948,7 @@ document.addEventListener('click',async e=>{
     case 'endmtxt':{const t=($('#endtxt').value||'').trim();if(!t){toast('Type the result first');break}push({k:'end',res:t.slice(0,120),t:now});break}
     case 'golive':{const v2=live.streamStart?null:now;if(match){if(v2)match.streamStart=v2;else delete match.streamStart;save()}setLive({streamStart:v2});break}
     case 'showcard':setLive({show:live.show==='card'?'':'card'});break;
-    case 'golivematch':scoreExit=false;scTab='live';subMatch(v);setLive({matchId:v,streamStart:null,show:'',mode:null,netsId:null});location.hash='score';break;
+    case 'golivematch':scoreExit=false;scTab='live';subMatch(v);setLive({matchId:v,streamStart:null,show:'',mode:null,netsId:null,netsEnd:null});location.hash='score';break;
     case 'pasttab':pastTab=v;render();break;
     case 'report':if(isPast()){pastTab='rep';render()}else location.hash='report';break;
     case 'repcopy':{const t=$('#rep_txt');try{await navigator.clipboard.writeText(t.value);toast('Report copied')}catch(x){t.select();document.execCommand('copy');toast('Report copied')}break}
@@ -4971,7 +4972,7 @@ document.addEventListener('click',async e=>{
     case 'ntbatname':{const n=($('#nt_name').value||'').trim();if(!n){toast('Type a name');break}netsPick=false;netsPush({k:'bat',name:n});const mm=memberByName(n);if(mm)cardQueue(mm.id,'bat');break}
     case 'ntpickx':netsPick=false;render();break;
     case 'ntend':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to end';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='End nets session'}},3000);break}
-      NETS.ended=Date.now();const done=JSON.parse(JSON.stringify(NETS));NETSUM[done.id]=done;await netsSave();await setLive({mode:null,netsId:null});NETLIST=null;location.hash='netsum-'+done.id;break}
+      NETS.ended=Date.now();const done=JSON.parse(JSON.stringify(NETS));NETSUM[done.id]=done;await netsSave();await setLive({mode:null,netsId:null,netsEnd:Date.now()});NETLIST=null;location.hash='netsum-'+done.id;break}
     case 'clsave':{CLUB.name=$('#cl_name').value.trim()||CLUB.name;CLUB.short=($('#cl_short').value.trim()||CLUB.short).toUpperCase();CLUB.col=$('#cl_col').value;const ts=$('#cl_teams').value.split(',').map(s=>s.trim()).filter(Boolean);if(ts.length)CLUB.teams=ts;await clubSave();toast('Saved');render();break}
     case 'cmadd':{const n=$('#cm_name').value.trim();if(!n){toast('Type a name');break}if(CLUB.members.some(m=>m.name.toLowerCase()===n.toLowerCase())){toast('Already in the squad');break}CLUB.members.push({id:mid(),name:n,role:$('#cm_role').value,team:$('#cm_team').value});await clubSave();render();const f=$('#cm_name');if(f)f.focus();break}
     case 'cmdel':{const m=CLUB.members[+v];if(!m)break;CLUB.members.splice(+v,1);for(const j in (CLUB.lead||{})){const L=CLUB.lead[j]||{};if(L.c===m.id)L.c=null;if(L.vc===m.id)L.vc=null}await clubSave();render();toast('Removed '+m.name);break}

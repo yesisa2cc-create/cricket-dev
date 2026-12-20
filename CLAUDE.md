@@ -134,7 +134,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 
 | Path | What | Read | Write |
 |---|---|---|---|
-| `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl` | public | approved users |
+| `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl`, `netsEnd` (1.32.1-ai28: when the last nets session ended; an older match isn't shown again) | public | approved users |
 | `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created` | public | approved users |
 | `nets/<id>` | nets sessions | public | approved users |
 | `cards/<memberId>` | career card: photo, style, starting figures | public | approved users |
