@@ -12,6 +12,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New: each developer's newest pushed branch (`feature/<initials>-…`, `fix/<initials>-…`, `docs/<initials>-…`) is published at `/cricket-dev/p/<initials>/` (ai, ah, hk, ma), with a list at `/cricket-dev/p/`. Previews use `main`'s `config.js` (Dev database), have no `live/` short link, and show a purple PREVIEW strip (not on `?ov=1` overlays). The Dev site at `/cricket-dev/` is still `main`.
 - New files: `tools/build_site.py`, `.github/workflows/pages.yml` (deploy from `main`), `.github/workflows/preview-trigger.yml` (re-runs the deploy when a developer branch is pushed or deleted). Needs Settings → Pages → Source set to **GitHub Actions** (done by hand once).
 - `CLAUDE.md`: branch names carry your initials; test on your preview before merging. No app or rules change.
+- Test fix: `tests/test_availability_fines.py` used this week's Saturday, which is already past on a Sunday; it now uses the next Saturday.
 
 **v1.32.1-ah16 – 19 Dec (Ahsan, crest circle, Inter font, hex colour codes)**
 - Player card: the club crest sits on a white circle (40 px) so it stands out on any club colour.
