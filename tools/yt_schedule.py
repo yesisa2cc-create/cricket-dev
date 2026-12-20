@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""YouTube scheduler for Pitch Comedians Pavilion (1.32.1-ai17).
+"""YouTube scheduler for Pitch Comedians Pavilion (1.32.1-ai17, ready on the key 1.32.1-ai29).
 
 Run by .github/workflows/yt-schedule.yml every 10 minutes (and by "Run workflow").
 It reads the app's data in Firebase and keeps the club's YouTube channel in step:
 
   * cricket: every fixture whose "YouTube stream" is set to Unlisted or Public, with a
     real opponent (not empty or TBC) and a start in the future
-  * FIFA: every game night in fifa/plan
 
 For each one it creates a scheduled live stream (title, description, thumbnail, start
-time, privacy), adds it to the "MKCC Cricket" or "FIFA Nights" playlist, and writes a
+time, privacy), adds it to the "MKCC Cricket" playlist, and writes a
 record to clubs/<club>/ytsched/<key> so the app can show the link. A cricket fixture
 also gets the link in its own "yt" field if that is empty. Changing a fixture or night
 updates the stream; removing it (or switching it to "Don't schedule") deletes the
-stream, but only while it has not started. Streams are never bound to a stream key:
-PRISM picks the scheduled stream when you Go Live.
+stream, but only while it has not started.
+
+Ready on the key (1.32.1-ai29): one stream is always waiting on the "MKCC 2s" stream key
+that PRISM sends to (Stream key / RTMP destination), set to start by itself when video
+arrives and NOT to stop when the video drops (auto stop off). On a match day it is that
+fixture's stream (from 4 hours before the start); otherwise a "MKCC Live" standby stream
+(unlisted) that anyone can go live into: nets, friendlies, anything. When one finishes,
+the next run puts a new one in place. A live stream with no video for 90 minutes is ended.
 
 Secrets (repository Settings -> Secrets and variables -> Actions):
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN  YouTube sign-in (PITCH channel)
@@ -27,7 +32,14 @@ from zoneinfo import ZoneInfo
 LONDON = ZoneInfo('Europe/London')
 YT = 'https://www.googleapis.com/youtube/v3/'
 KEEP = 12 * 3600000  # a scheduled stream stays this long after its start time, waiting for Go Live
-PLAYLISTS = {'cricket': 'MKCC Cricket', 'fifa': 'FIFA Nights'}
+STREAM_ID = os.environ.get('YT_STREAM_ID') or 'OITzwpTbpsGaZKXMBbJZgg1783878403826193'  # "MKCC 2s" (an id, not the secret key)
+KEY_NAME = 'MKCC 2s'
+BEFORE = 4 * 3600000   # a fixture's stream takes over the key this long before its start
+IDLE_END = 90 * 60000  # a live stream with no video this long is ended
+LIVEISH = ('live', 'liveStarting', 'testing', 'testStarting')
+CD = {'enableAutoStart': True, 'enableAutoStop': False, 'enableDvr': True, 'recordFromStart': True,
+      'monitorStream': {'enableMonitorStream': False}}
+PLAYLISTS = {'cricket': 'MKCC Cricket'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -61,7 +73,7 @@ def h(*parts):
     return hashlib.sha1('|'.join(str(p) for p in parts).encode()).hexdigest()[:12]
 
 
-def sources(club, fixtures, plans, site, now_ms):
+def sources(club, fixtures, site, now_ms):
     """What should be on YouTube: {key: item}."""
     short = (club or {}).get('short') or 'MKCC'
     out = {}
@@ -91,23 +103,6 @@ def sources(club, fixtures, plans, site, now_ms):
             'Streamed with Pitch Comedians Pavilion.'] if x is not None)
         out['fx-' + fid] = {'kind': 'cricket', 'src': fid, 'title': title, 'desc': desc, 'start': start, 'priv': priv,
                             'lines': [team, 'v', opp], 'sub': (f.get('comp') or 'Cricket') + ' · ' + nice_date(start)}
-    for pid, p in (plans or {}).items():
-        if not isinstance(p, dict) or not isinstance(p.get('start'), (int, float)):
-            continue
-        start = int(p['start'])
-        if start < now_ms - KEEP:
-            continue
-        name = (p.get('name') or 'FIFA Night').strip()[:60]
-        title = ('🎮 ' + (name if 'fifa' in name.lower() else 'FIFA Night · ' + name) + ' · ' + nice_date(start))[:100]
-        desc = '\n'.join([
-            'FIFA 2v2 game night: ' + name,
-            'Team A in blue v Team B in red. Match intros, results and leaderboards on screen.',
-            'Starts ' + nice_time(start) + ' UK time.',
-            '',
-            'Pitch Comedians'])
-        out['ff-' + pid] = {'kind': 'fifa', 'src': pid, 'title': title, 'desc': desc, 'start': start,
-                            'priv': p.get('priv') if p.get('priv') in ('public', 'unlisted') else 'unlisted',
-                            'lines': ['FIFA NIGHT'], 'sub': name + ' · ' + nice_date(start)}
     for it in out.values():
         it['past'] = it['start'] < now_ms + 2 * 60000  # too late to make or change; keep what's there
         it['h'] = h(it['title'], it['desc'], it['start'], it['priv'])
@@ -157,40 +152,6 @@ def plan(src, recs, status, now_ms):
     return acts
 
 
-def chapters(sessions, t0, t1):
-    """YouTube chapters for a FIFA stream that ran from t0 to t1 (ms): one per match started in that time."""
-    G = []
-    for s in (sessions or {}).values():
-        for g in ((s or {}).get('games') or {}).values():
-            if isinstance(g, dict) and isinstance(g.get('at'), (int, float)) and t0 - 60000 <= g['at'] <= t1:
-                G.append(g)
-    G.sort(key=lambda g: g['at'])
-    pair = lambda T: ' & '.join(x for x in ((T or {}).get('p') or []) if x) or (T or {}).get('t') or '?'
-    def ts(ms):
-        s = max(0, int(round((ms - t0) / 1000)))
-        hh, mm, ss = s // 3600, s % 3600 // 60, s % 60
-        return ('%d:%02d:%02d' % (hh, mm, ss)) if hh else ('%d:%02d' % (mm, ss))
-    lines, last = [], None
-    for g in G:
-        lbl = 'Match %s: %s v %s' % (g.get('n', '?'), pair(g.get('a')), pair(g.get('b')))
-        if g.get('st') == 'done' and isinstance(g.get('ga'), (int, float)):
-            lbl += ' (%d–%d%s)' % (g['ga'], g.get('gb', 0), ' pens' if g.get('pen') else '')
-        at = max(g['at'], t0)
-        if last is not None and at - last < 10000:
-            continue  # YouTube needs 10 seconds between chapters
-        lines.append([at, lbl])
-        last = at
-    if not lines:
-        return ''
-    if lines[0][0] - t0 >= 10000:
-        lines.insert(0, [t0, 'Intro'])
-    else:
-        lines[0][0] = t0
-    if len(lines) < 3:
-        return ''  # YouTube shows chapters only when there are 3 or more
-    return '\n'.join(ts(a) + ' ' + l for a, l in lines)
-
-
 # ---------------------------------------------------------------- thumbnails
 def thumbnail(it):
     try:
@@ -203,20 +164,15 @@ def thumbnail(it):
     F = (lambda s: ImageFont.truetype(fpath, s)) if fpath else (lambda s: ImageFont.load_default())
     im = Image.new('RGB', (W, H), '#0b1f3a')
     d = ImageDraw.Draw(im)
-    if it['kind'] == 'fifa':
-        d.polygon([(0, 0), (W * 0.58, 0), (W * 0.42, H), (0, H)], fill='#1565c0')
-        d.polygon([(W * 0.58, 0), (W, 0), (W, H), (W * 0.42, H)], fill='#c62828')
-        d.rectangle([0, H - 150, W, H], fill='#0b1f3a')
-    else:
-        for y in range(H):
-            t = y / H
-            d.line([(0, y), (W, y)], fill=(int(11 + 12 * t), int(31 + 22 * t), int(58 + 34 * t)))
-        d.rectangle([0, H - 12, W, H], fill='#e2b04a')
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(11 + 12 * t), int(31 + 22 * t), int(58 + 34 * t)))
+    d.rectangle([0, H - 12, W, H], fill='#e2b04a')
     try:
         logo = Image.open(os.path.join(HERE, '..', 'logo.png')).convert('RGBA')
-        sz = 210 if it['kind'] == 'fifa' else 360
+        sz = 360
         logo = logo.resize((sz, sz))
-        pos = (40, 30) if it['kind'] == 'fifa' else (70, (H - sz) // 2 - 20)
+        pos = (70, (H - sz) // 2 - 20)
         im.paste(logo, pos, logo)
     except Exception:
         pass
@@ -229,17 +185,7 @@ def thumbnail(it):
             size -= 4
         return F(size)
 
-    if it['kind'] == 'fifa':
-        f = fit('FIFA NIGHT', W - 160, 150)
-        tw = d.textlength('FIFA NIGHT', font=f)
-        d.text(((W - tw) / 2 + 4, 254), 'FIFA NIGHT', font=f, fill='#000000')
-        d.text(((W - tw) / 2, 250), 'FIFA NIGHT', font=f, fill='#ffffff')
-        f2 = fit('2v2 · TEAM A v TEAM B', W - 200, 54)
-        t2 = '2v2 · TEAM A v TEAM B'
-        d.text(((W - d.textlength(t2, font=f2)) / 2, 440), t2, font=f2, fill='#ffffff')
-        f3 = fit(it['sub'], W - 120, 50)
-        d.text(((W - d.textlength(it['sub'], font=f3)) / 2, H - 112), it['sub'], font=f3, fill='#e2b04a')
-    else:
+    if True:
         x0, maxw = 470, W - 470 - 60
         d.rounded_rectangle([x0, 70, x0 + 150, 128], radius=10, fill='#d32f2f')
         d.text((x0 + 26, 78), 'LIVE', font=F(40), fill='#ffffff')
@@ -313,10 +259,44 @@ class YouTube:
 
     def create(self, it):
         r = self.call('POST', 'liveBroadcasts', {'part': 'snippet,status,contentDetails'},
-                      dict(self.body(it), contentDetails={'enableAutoStart': False, 'enableAutoStop': True,
-                                                          'enableDvr': True, 'recordFromStart': True,
-                                                          'monitorStream': {'enableMonitorStream': False}}))
+                      dict(self.body(it), contentDetails=dict(CD)))
         return r['id']
+
+    # ---- the stream key PRISM sends to
+    def on_key(self, sid):
+        """Streams bound to the key that have not finished: [{vid, lc, auto, stop, title}]."""
+        out, tok = [], None
+        for _ in range(4):
+            q = {'part': 'id,snippet,status,contentDetails', 'mine': 'true', 'maxResults': 50, 'broadcastType': 'all'}
+            if tok:
+                q['pageToken'] = tok
+            r = self.call('GET', 'liveBroadcasts', q)
+            for b in r.get('items', []):
+                cd, lc = b.get('contentDetails', {}), b['status']['lifeCycleStatus']
+                if cd.get('boundStreamId') == sid and lc not in ('complete', 'revoked'):
+                    out.append({'vid': b['id'], 'lc': lc, 'auto': bool(cd.get('enableAutoStart')),
+                                'stop': bool(cd.get('enableAutoStop')), 'title': b['snippet'].get('title', '')})
+            tok = r.get('nextPageToken')
+            if not tok:
+                break
+        return out
+
+    def key_active(self, sid):
+        r = self.call('GET', 'liveStreams', {'part': 'status', 'id': sid}).get('items') or []
+        return bool(r) and r[0]['status'].get('streamStatus') == 'active'
+
+    def bind(self, vid, sid):
+        self.call('POST', 'liveBroadcasts/bind', {'id': vid, 'part': 'id', 'streamId': sid})
+
+    def unbind(self, vid):
+        self.call('POST', 'liveBroadcasts/bind', {'id': vid, 'part': 'id'})
+
+    def fix_start(self, vid):
+        """Starts by itself, never stops on a drop-out."""
+        self.call('PUT', 'liveBroadcasts', {'part': 'contentDetails'}, {'id': vid, 'contentDetails': dict(CD)})
+
+    def end(self, vid):
+        self.call('POST', 'liveBroadcasts/transition', {'id': vid, 'broadcastStatus': 'complete', 'part': 'status'})
 
     def update(self, vid, it):
         self.call('PUT', 'liveBroadcasts', {'part': 'snippet,status'}, self.body(it, vid))
@@ -391,15 +371,141 @@ class Firebase:
         return http('DELETE', '%s/%s.json' % (self.url, path), headers=self.h)
 
 
+# ---------------------------------------------------------------- ready on the key
+def standby_item(site, now_ms):
+    return {'kind': 'standby', 'src': '', 'priv': 'unlisted', 'start': now_ms + 5 * 60000,
+            'title': '🏏 MKCC Live · ' + nice_date(now_ms),
+            'desc': 'Live from Milton Keynes CC, streamed with Pitch Comedians Pavilion.\n\nLive scores: ' + site.rstrip('/') + '/live',
+            'lines': ['MKCC', 'LIVE', ''], 'sub': 'Milton Keynes CC'}
+
+
+def ready_plan(recs, on_key, active, now_ms):
+    """What to do so exactly one stream waits on the key, set to start by itself.
+    recs: the ytsched records (with '_standby', '_idle'); on_key: YouTube.on_key();
+    active: video arriving on the key now. Returns (actions, ready) where actions are
+    (what, vid) and ready describes the stream that will go live."""
+    acts = []
+    sb = (recs.get('_standby') or {}).get('vid')
+    live = [b for b in on_key if b['lc'] in LIVEISH]
+    if live:
+        b = live[0]
+        idle = recs.get('_idle') or {}
+        if active:
+            if idle:
+                acts.append(('idle_clear', b['vid']))
+        elif idle.get('vid') != b['vid']:
+            acts.append(('idle_start', b['vid']))
+        elif now_ms - idle.get('since', now_ms) >= IDLE_END:
+            acts.append(('end', b['vid']))
+        return acts, {'vid': b['vid'], 'title': b['title'], 'kind': 'live', 'st': 'live'}
+    if recs.get('_idle'):
+        acts.append(('idle_clear', None))
+    waiting = [b for b in on_key if b['lc'] in ('created', 'ready')]
+    ours = {r['vid']: (k, r) for k, r in recs.items() if not k.startswith('_') and isinstance(r, dict) and r.get('vid')}
+    due = sorted((r for k, r in ours.values() if r.get('st') == 'upcoming' and r.get('kind') == 'cricket'
+                  and r.get('start', 0) - BEFORE <= now_ms <= r.get('start', 0) + KEEP), key=lambda r: r['start'])
+    if due:
+        t = due[0]
+        kind, title = 'fixture', t.get('title', '')
+    else:
+        other = [b for b in waiting if b['vid'] != sb and b['vid'] not in ours and b['auto']]
+        if other:  # someone set one up by hand on the key: use it
+            t, kind, title = {'vid': other[0]['vid']}, 'other', other[0]['title']
+        elif sb and any(b['vid'] == sb for b in waiting):
+            t, kind, title = {'vid': sb}, 'standby', (recs.get('_standby') or {}).get('title', '')
+        else:
+            t, kind, title = None, 'standby', ''
+            if sb:  # finished, or taken off the key by hand: tidy it (only deleted if it never went live)
+                acts.append(('standby_delete', sb))
+            acts.append(('standby_new', None))
+    tv = t and t['vid']
+    for b in waiting:
+        if b['vid'] == tv:
+            if not b['auto'] or b['stop']:
+                acts.append(('fix', tv))
+        elif b['vid'] == sb:
+            acts.append(('standby_delete', sb))
+        else:
+            acts.append(('unbind', b['vid']))
+    if tv and not any(b['vid'] == tv for b in waiting):
+        acts.append(('bind', tv))
+        acts.append(('fix', tv))
+    if kind != 'standby' and sb and not any(a == ('standby_delete', sb) for a in acts):
+        acts.append(('standby_delete', sb))
+    return acts, {'vid': tv, 'title': title, 'kind': kind, 'st': 'ready'}
+
+
+def keep_ready(fb, yt, base, site, now_ms, log=print):
+    recs = fb.get(base + 'ytsched') or {}
+    on_key = yt.on_key(STREAM_ID)
+    active = yt.key_active(STREAM_ID)
+    acts, ready = ready_plan(recs, on_key, active, now_ms)
+    acts.sort(key=lambda a: {'unbind': 0, 'standby_delete': 1}.get(a[0], 2))  # free the key first
+    sb = recs.get('_standby') or {}
+    for what, vid in acts:
+        if what == 'idle_start':
+            fb.put(base + 'ytsched/_idle', {'vid': vid, 'since': now_ms})
+        elif what == 'idle_clear':
+            fb.delete(base + 'ytsched/_idle')
+        elif what == 'end':
+            yt.end(vid)
+            fb.delete(base + 'ytsched/_idle')
+            log('  ended %s: no video for 90 minutes' % vid)
+            ready = {'vid': None, 'kind': 'standby', 'st': 'soon', 'title': ''}
+        elif what == 'unbind':
+            yt.unbind(vid)
+            log('  %s taken off the %s key' % (vid, KEY_NAME))
+        elif what == 'bind':
+            yt.bind(vid, STREAM_ID)
+            log('  %s put on the %s key' % (vid, KEY_NAME))
+        elif what == 'fix':
+            yt.fix_start(vid)
+        elif what == 'standby_delete':
+            try:
+                if yt.status([vid]).get(vid) in ('created', 'ready'):
+                    yt.delete(vid)
+            except Exception as e:
+                log('  standby delete: %s' % e)
+            fb.delete(base + 'ytsched/_standby')
+            sb = {}
+        elif what == 'standby_new':
+            it = standby_item(site, now_ms)
+            vid = yt.create(it)
+            yt.bind(vid, STREAM_ID)
+            jpg = thumbnail(it)
+            if jpg:
+                try:
+                    yt.thumb(vid, jpg)
+                except Exception as e:
+                    log('  thumbnail: %s' % e)
+            sb = {'vid': vid, 'title': it['title'], 'day': nice_date(now_ms), 'at': now_ms}
+            fb.put(base + 'ytsched/_standby', sb)
+            ready = {'vid': vid, 'title': it['title'], 'kind': 'standby', 'st': 'ready'}
+            log('  standby stream ready on %s: https://youtube.com/live/%s' % (KEY_NAME, vid))
+    if ready.get('kind') == 'standby' and ready.get('st') == 'ready' and sb.get('vid') == ready['vid'] \
+            and sb.get('day') != nice_date(now_ms):  # keep today's date in the standby title
+        it = standby_item(site, now_ms)
+        try:
+            yt.update(sb['vid'], it)
+            sb = dict(sb, title=it['title'], day=nice_date(now_ms))
+            fb.put(base + 'ytsched/_standby', sb)
+            ready['title'] = it['title']
+        except Exception as e:
+            log('  standby title: %s' % e)
+    ready.update({'url': 'https://youtube.com/live/' + ready['vid'] if ready.get('vid') else '', 'key': KEY_NAME, 'at': now_ms})
+    fb.put(base + 'ytsched/_ready', ready)
+    log('  ready on %s: %s %s' % (KEY_NAME, ready.get('kind'), ready.get('url') or '(next run)'))
+    return ready
+
+
 # ---------------------------------------------------------------- run
 def run(fb, yt, club_id, site, now_ms=None, log=print):
     now_ms = now_ms or int(time.time() * 1000)
     base = 'clubs/%s/' % club_id
     club = (fb.get(base + 'club/main') or {})
     fixtures = fb.get(base + 'fixtures') or {}
-    plans = fb.get(base + 'fifa/plan') or {}
     recs = fb.get(base + 'ytsched') or {}
-    src = sources(club, fixtures, plans, site, now_ms)
+    src = sources(club, fixtures, site, now_ms)
     vids = [r['vid'] for k, r in recs.items() if isinstance(r, dict) and r.get('vid')]
     status = yt.status(vids) if vids else {}
     acts = plan(src, recs, status, now_ms)
@@ -467,32 +573,12 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                                                          kind=x['kind'], src=x['src'], st='error', err=str(e)[:200], at=now_ms))
                 except Exception:
                     pass
-    # chapters: once a FIFA stream has finished, add one chapter per match to its description (once)
-    recs = fb.get(base + 'ytsched') or {}
-    todo = {k: r for k, r in recs.items() if isinstance(r, dict) and r.get('kind') == 'fifa' and r.get('vid')
-            and r.get('st') == 'done' and not r.get('chd')}
-    if todo:
-        try:
-            V = yt.videos([r['vid'] for r in todo.values()])
-            sessions = fb.get(base + 'fifa/sessions') or {}
-            for k, r in todo.items():
-                v = V.get(r['vid'])
-                ld = (v or {}).get('liveStreamingDetails') or {}
-                if not v or not ld.get('actualStartTime'):
-                    fb.put(base + 'ytsched/%s/chd' % k, 'none')
-                    continue
-                pt = lambda x: int(dt.datetime.strptime(x[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
-                t0 = pt(ld['actualStartTime'])
-                t1 = pt(ld['actualEndTime']) if ld.get('actualEndTime') else now_ms
-                ch = chapters(sessions, t0, t1)
-                if ch:
-                    d0 = re.sub(r'\n*Chapters\n[\s\S]*$', '', v['snippet'].get('description') or '')
-                    yt.set_description(r['vid'], v, (d0.rstrip() + '\n\nChapters\n' + ch)[:4900])
-                    log('  chapters added to %s (%d)' % (r.get('title'), ch.count('\n') + 1))
-                fb.put(base + 'ytsched/%s/chd' % k, 'yes' if ch else 'none')
-        except Exception as e:
-            errors += 1
-            log('  ERROR chapters: %s' % e)
+    try:
+        keep_ready(fb, yt, base, site, now_ms, log)
+    except Exception as e:
+        errors += 1
+        log('  ERROR keeping a stream ready on %s: %s' % (KEY_NAME, e))
+        fb.put(base + 'ytsched/_ready', {'st': 'error', 'err': str(e)[:200], 'key': KEY_NAME, 'at': now_ms})
     fb.put(base + 'ytsched/_run', {'at': now_ms, 'n': len(src), 'errors': errors})
     return errors
 
