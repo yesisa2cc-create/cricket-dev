@@ -3,3 +3,5 @@ tests/_build*/
 tests/_build/
 
 __pycache__/
+
+_site/
