@@ -49,6 +49,12 @@ class FakeYT:
                     'liveStreamingDetails': self.b[v].get('ld', {})} for v in vids if v in self.b}
     def set_description(self, v, video, d): self.b[v]['desc'] = d
     def set_privacy(self, v, p): self.b[v]['priv'] = p
+    def on_key(self, sid): return [{'vid': v, 'lc': b['lc'], 'auto': True, 'stop': False, 'title': b['title']} for v, b in self.b.items() if b.get('bound') and b['lc'] not in ('complete', 'revoked')]
+    def key_active(self, sid): return False
+    def bind(self, v, sid): self.b[v]['bound'] = True; self.b[v]['lc'] = 'ready'
+    def unbind(self, v): self.b[v]['bound'] = False
+    def fix_start(self, v): pass
+    def end(self, v): self.b[v]['lc'] = 'complete'
 
 fx = {'f1': {'date': '2027-05-08', 'time': '13:00', 'team': '2nd XI', 'venue': 'Home', 'opp': 'ATCC 2nd XI', 'comp': 'Cherwell League', 'ytAuto': 'public'},
       'f2': {'date': '2027-05-15', 'time': '12:00', 'team': '2nd XI', 'venue': 'Away', 'opp': 'Olney 2nd XI', 'ytAuto': 'unlisted'},
@@ -63,6 +69,7 @@ err = Y.run(fb, yt, 'mkcc', 'https://example.test/cricket-dev', NOW, lambda s: N
 rec = db['clubs']['mkcc']['ytsched']
 check('no errors', err == 0)
 check('streams for the fixtures set to Unlisted/Public (FIFA nights ignored)', sorted(k for k in rec if not k.startswith('_')) == ['fx-f1', 'fx-f2', 'fx-f6'])
+check('plus one standby stream waiting on the key', rec['_ready']['kind'] == 'standby' and rec['_standby']['vid'] in yt.b)
 check('TBC opponent, not-scheduled and past fixtures skipped', not any(k in rec for k in ('fx-f3', 'fx-f4', 'fx-f5')))
 b1 = yt.b[rec['fx-f1']['vid']]
 check('home title and UK time to UTC (13:00 BST = 12:00Z)', b1['title'] == '🏏 MKCC 2nd XI v ATCC 2nd XI · Sat 8 May 2027' and Y.iso(b1['start']) == '2027-05-08T12:00:00Z')
@@ -70,11 +77,11 @@ b2 = yt.b[rec['fx-f2']['vid']]
 check('away title puts the home side first, unlisted kept', b2['title'].startswith('🏏 Olney 2nd XI v MKCC 2nd XI') and b2['priv'] == 'unlisted')
 check('description has the live scores link', 'https://example.test/cricket-dev/live' in b1['desc'])
 check('all into MKCC Cricket', sorted(t for t, v in yt.pl) == ['MKCC Cricket'] * 3)
-check('a thumbnail for each', len(yt.th) == (3 if HAVE_PIL else 0))
+check('a thumbnail for each (and the standby)', len([v for v, n in yt.th if v != rec['_standby']['vid']]) == (3 if HAVE_PIL else 0))
 check('link written to fixtures with no link', fx['f1']['yt'] == rec['fx-f1']['url'])
 check('a link someone typed in is kept', fx['f6']['yt'] == 'https://youtube.com/live/mine')
 check('last run recorded', rec['_run']['n'] == 3 and rec['_run']['errors'] == 0)
-n0 = yt.n; logs2 = []
+n0 = yt.n; logs2 = []  # (yt.n counts the standby too)
 Y.run(fb, yt, 'mkcc', 'x', NOW, logs2.append)
 check('second run makes no new streams', yt.n == n0)
 fx['f1']['time'] = '12:00'

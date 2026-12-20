@@ -1,6 +1,8 @@
 # Keeps the Pitch Comedians YouTube channel in step with the app (1.32.1-ai17).
 # Every 10 minutes it creates, updates or removes scheduled live streams for cricket
-# fixtures set to "YouTube stream: Unlisted/Public" and for FIFA game nights.
+# fixtures set to "YouTube stream: Unlisted/Public", and (1.32.1-ai29) keeps one stream
+# waiting on the "MKCC 2s" key that PRISM sends to, which starts by itself and is never
+# ended by a drop-out.
 # See tools/yt_schedule.py. Press "Run workflow" (Actions tab, or the GitHub phone app)
 # to run it straight away.
 #
