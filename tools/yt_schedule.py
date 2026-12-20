@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YouTube scheduler for Pitch Comedians Pavilion (1.32.1-ai17).
+"""YouTube scheduler for Pitch Comedians Pavilion (1.32.1-ai17, ready on the key 1.32.1-ai29).
 
 Run by .github/workflows/yt-schedule.yml every 10 minutes (and by "Run workflow").
 It reads the app's data in Firebase and keeps the club's YouTube channel in step:
@@ -12,8 +12,14 @@ time, privacy), adds it to the "MKCC Cricket" playlist, and writes a
 record to clubs/<club>/ytsched/<key> so the app can show the link. A cricket fixture
 also gets the link in its own "yt" field if that is empty. Changing a fixture or night
 updates the stream; removing it (or switching it to "Don't schedule") deletes the
-stream, but only while it has not started. Streams are never bound to a stream key:
-PRISM picks the scheduled stream when you Go Live.
+stream, but only while it has not started.
+
+Ready on the key (1.32.1-ai29): one stream is always waiting on the "MKCC 2s" stream key
+that PRISM sends to (Stream key / RTMP destination), set to start by itself when video
+arrives and NOT to stop when the video drops (auto stop off). On a match day it is that
+fixture's stream (from 4 hours before the start); otherwise a "MKCC Live" standby stream
+(unlisted) that anyone can go live into: nets, friendlies, anything. When one finishes,
+the next run puts a new one in place. A live stream with no video for 90 minutes is ended.
 
 Secrets (repository Settings -> Secrets and variables -> Actions):
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN  YouTube sign-in (PITCH channel)
@@ -26,6 +32,13 @@ from zoneinfo import ZoneInfo
 LONDON = ZoneInfo('Europe/London')
 YT = 'https://www.googleapis.com/youtube/v3/'
 KEEP = 12 * 3600000  # a scheduled stream stays this long after its start time, waiting for Go Live
+STREAM_ID = os.environ.get('YT_STREAM_ID') or 'OITzwpTbpsGaZKXMBbJZgg1783878403826193'  # "MKCC 2s" (an id, not the secret key)
+KEY_NAME = 'MKCC 2s'
+BEFORE = 4 * 3600000   # a fixture's stream takes over the key this long before its start
+IDLE_END = 90 * 60000  # a live stream with no video this long is ended
+LIVEISH = ('live', 'liveStarting', 'testing', 'testStarting')
+CD = {'enableAutoStart': True, 'enableAutoStop': False, 'enableDvr': True, 'recordFromStart': True,
+      'monitorStream': {'enableMonitorStream': False}}
 PLAYLISTS = {'cricket': 'MKCC Cricket'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -246,10 +259,44 @@ class YouTube:
 
     def create(self, it):
         r = self.call('POST', 'liveBroadcasts', {'part': 'snippet,status,contentDetails'},
-                      dict(self.body(it), contentDetails={'enableAutoStart': False, 'enableAutoStop': True,
-                                                          'enableDvr': True, 'recordFromStart': True,
-                                                          'monitorStream': {'enableMonitorStream': False}}))
+                      dict(self.body(it), contentDetails=dict(CD)))
         return r['id']
+
+    # ---- the stream key PRISM sends to
+    def on_key(self, sid):
+        """Streams bound to the key that have not finished: [{vid, lc, auto, stop, title}]."""
+        out, tok = [], None
+        for _ in range(4):
+            q = {'part': 'id,snippet,status,contentDetails', 'mine': 'true', 'maxResults': 50, 'broadcastType': 'all'}
+            if tok:
+                q['pageToken'] = tok
+            r = self.call('GET', 'liveBroadcasts', q)
+            for b in r.get('items', []):
+                cd, lc = b.get('contentDetails', {}), b['status']['lifeCycleStatus']
+                if cd.get('boundStreamId') == sid and lc not in ('complete', 'revoked'):
+                    out.append({'vid': b['id'], 'lc': lc, 'auto': bool(cd.get('enableAutoStart')),
+                                'stop': bool(cd.get('enableAutoStop')), 'title': b['snippet'].get('title', '')})
+            tok = r.get('nextPageToken')
+            if not tok:
+                break
+        return out
+
+    def key_active(self, sid):
+        r = self.call('GET', 'liveStreams', {'part': 'status', 'id': sid}).get('items') or []
+        return bool(r) and r[0]['status'].get('streamStatus') == 'active'
+
+    def bind(self, vid, sid):
+        self.call('POST', 'liveBroadcasts/bind', {'id': vid, 'part': 'id', 'streamId': sid})
+
+    def unbind(self, vid):
+        self.call('POST', 'liveBroadcasts/bind', {'id': vid, 'part': 'id'})
+
+    def fix_start(self, vid):
+        """Starts by itself, never stops on a drop-out."""
+        self.call('PUT', 'liveBroadcasts', {'part': 'contentDetails'}, {'id': vid, 'contentDetails': dict(CD)})
+
+    def end(self, vid):
+        self.call('POST', 'liveBroadcasts/transition', {'id': vid, 'broadcastStatus': 'complete', 'part': 'status'})
 
     def update(self, vid, it):
         self.call('PUT', 'liveBroadcasts', {'part': 'snippet,status'}, self.body(it, vid))
@@ -322,6 +369,133 @@ class Firebase:
 
     def delete(self, path):
         return http('DELETE', '%s/%s.json' % (self.url, path), headers=self.h)
+
+
+# ---------------------------------------------------------------- ready on the key
+def standby_item(site, now_ms):
+    return {'kind': 'standby', 'src': '', 'priv': 'unlisted', 'start': now_ms + 5 * 60000,
+            'title': '🏏 MKCC Live · ' + nice_date(now_ms),
+            'desc': 'Live from Milton Keynes CC, streamed with Pitch Comedians Pavilion.\n\nLive scores: ' + site.rstrip('/') + '/live',
+            'lines': ['MKCC', 'LIVE', ''], 'sub': 'Milton Keynes CC'}
+
+
+def ready_plan(recs, on_key, active, now_ms):
+    """What to do so exactly one stream waits on the key, set to start by itself.
+    recs: the ytsched records (with '_standby', '_idle'); on_key: YouTube.on_key();
+    active: video arriving on the key now. Returns (actions, ready) where actions are
+    (what, vid) and ready describes the stream that will go live."""
+    acts = []
+    sb = (recs.get('_standby') or {}).get('vid')
+    live = [b for b in on_key if b['lc'] in LIVEISH]
+    if live:
+        b = live[0]
+        idle = recs.get('_idle') or {}
+        if active:
+            if idle:
+                acts.append(('idle_clear', b['vid']))
+        elif idle.get('vid') != b['vid']:
+            acts.append(('idle_start', b['vid']))
+        elif now_ms - idle.get('since', now_ms) >= IDLE_END:
+            acts.append(('end', b['vid']))
+        return acts, {'vid': b['vid'], 'title': b['title'], 'kind': 'live', 'st': 'live'}
+    if recs.get('_idle'):
+        acts.append(('idle_clear', None))
+    waiting = [b for b in on_key if b['lc'] in ('created', 'ready')]
+    ours = {r['vid']: (k, r) for k, r in recs.items() if not k.startswith('_') and isinstance(r, dict) and r.get('vid')}
+    due = sorted((r for k, r in ours.values() if r.get('st') == 'upcoming' and r.get('kind') == 'cricket'
+                  and r.get('start', 0) - BEFORE <= now_ms <= r.get('start', 0) + KEEP), key=lambda r: r['start'])
+    if due:
+        t = due[0]
+        kind, title = 'fixture', t.get('title', '')
+    else:
+        other = [b for b in waiting if b['vid'] != sb and b['vid'] not in ours and b['auto']]
+        if other:  # someone set one up by hand on the key: use it
+            t, kind, title = {'vid': other[0]['vid']}, 'other', other[0]['title']
+        elif sb and any(b['vid'] == sb for b in waiting):
+            t, kind, title = {'vid': sb}, 'standby', (recs.get('_standby') or {}).get('title', '')
+        else:
+            t, kind, title = None, 'standby', ''
+            if sb:  # finished, or taken off the key by hand: tidy it (only deleted if it never went live)
+                acts.append(('standby_delete', sb))
+            acts.append(('standby_new', None))
+    tv = t and t['vid']
+    for b in waiting:
+        if b['vid'] == tv:
+            if not b['auto'] or b['stop']:
+                acts.append(('fix', tv))
+        elif b['vid'] == sb:
+            acts.append(('standby_delete', sb))
+        else:
+            acts.append(('unbind', b['vid']))
+    if tv and not any(b['vid'] == tv for b in waiting):
+        acts.append(('bind', tv))
+        acts.append(('fix', tv))
+    if kind != 'standby' and sb and not any(a == ('standby_delete', sb) for a in acts):
+        acts.append(('standby_delete', sb))
+    return acts, {'vid': tv, 'title': title, 'kind': kind, 'st': 'ready'}
+
+
+def keep_ready(fb, yt, base, site, now_ms, log=print):
+    recs = fb.get(base + 'ytsched') or {}
+    on_key = yt.on_key(STREAM_ID)
+    active = yt.key_active(STREAM_ID)
+    acts, ready = ready_plan(recs, on_key, active, now_ms)
+    acts.sort(key=lambda a: {'unbind': 0, 'standby_delete': 1}.get(a[0], 2))  # free the key first
+    sb = recs.get('_standby') or {}
+    for what, vid in acts:
+        if what == 'idle_start':
+            fb.put(base + 'ytsched/_idle', {'vid': vid, 'since': now_ms})
+        elif what == 'idle_clear':
+            fb.delete(base + 'ytsched/_idle')
+        elif what == 'end':
+            yt.end(vid)
+            fb.delete(base + 'ytsched/_idle')
+            log('  ended %s: no video for 90 minutes' % vid)
+            ready = {'vid': None, 'kind': 'standby', 'st': 'soon', 'title': ''}
+        elif what == 'unbind':
+            yt.unbind(vid)
+            log('  %s taken off the %s key' % (vid, KEY_NAME))
+        elif what == 'bind':
+            yt.bind(vid, STREAM_ID)
+            log('  %s put on the %s key' % (vid, KEY_NAME))
+        elif what == 'fix':
+            yt.fix_start(vid)
+        elif what == 'standby_delete':
+            try:
+                if yt.status([vid]).get(vid) in ('created', 'ready'):
+                    yt.delete(vid)
+            except Exception as e:
+                log('  standby delete: %s' % e)
+            fb.delete(base + 'ytsched/_standby')
+            sb = {}
+        elif what == 'standby_new':
+            it = standby_item(site, now_ms)
+            vid = yt.create(it)
+            yt.bind(vid, STREAM_ID)
+            jpg = thumbnail(it)
+            if jpg:
+                try:
+                    yt.thumb(vid, jpg)
+                except Exception as e:
+                    log('  thumbnail: %s' % e)
+            sb = {'vid': vid, 'title': it['title'], 'day': nice_date(now_ms), 'at': now_ms}
+            fb.put(base + 'ytsched/_standby', sb)
+            ready = {'vid': vid, 'title': it['title'], 'kind': 'standby', 'st': 'ready'}
+            log('  standby stream ready on %s: https://youtube.com/live/%s' % (KEY_NAME, vid))
+    if ready.get('kind') == 'standby' and ready.get('st') == 'ready' and sb.get('vid') == ready['vid'] \
+            and sb.get('day') != nice_date(now_ms):  # keep today's date in the standby title
+        it = standby_item(site, now_ms)
+        try:
+            yt.update(sb['vid'], it)
+            sb = dict(sb, title=it['title'], day=nice_date(now_ms))
+            fb.put(base + 'ytsched/_standby', sb)
+            ready['title'] = it['title']
+        except Exception as e:
+            log('  standby title: %s' % e)
+    ready.update({'url': 'https://youtube.com/live/' + ready['vid'] if ready.get('vid') else '', 'key': KEY_NAME, 'at': now_ms})
+    fb.put(base + 'ytsched/_ready', ready)
+    log('  ready on %s: %s %s' % (KEY_NAME, ready.get('kind'), ready.get('url') or '(next run)'))
+    return ready
 
 
 # ---------------------------------------------------------------- run
@@ -399,6 +573,12 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                                                          kind=x['kind'], src=x['src'], st='error', err=str(e)[:200], at=now_ms))
                 except Exception:
                     pass
+    try:
+        keep_ready(fb, yt, base, site, now_ms, log)
+    except Exception as e:
+        errors += 1
+        log('  ERROR keeping a stream ready on %s: %s' % (KEY_NAME, e))
+        fb.put(base + 'ytsched/_ready', {'st': 'error', 'err': str(e)[:200], 'key': KEY_NAME, 'at': now_ms})
     fb.put(base + 'ytsched/_run', {'at': now_ms, 'n': len(src), 'errors': errors})
     return errors
 

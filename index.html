@@ -1579,6 +1579,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ai29',t:'Going live is now much safer. A YouTube stream is always waiting on the MKCC 2s stream key: in PRISM pick the <b>stream key (RTMP)</b> destination and press Go Live, and it starts by itself. If the phone drops out or you stop for tea, the stream stays live and carries on when you come back (before, a drop-out ended it). Media → Scheduled streams and the Stream page show what is ready, with the link to share. New FAQs: going live from PRISM, and what to do if YouTube says streaming is restricted.'},
   {v:'1.32.1-ah17',t:'Your picture (or initials) now sits at the right of the top bar. Tap it for My profile, Account settings, My juniors, Help, Privacy and Sign out. New Help page with FAQs for players and admins, an App map (a spider diagram of the whole app: tap a branch to see its pages) and What\'s new. New Account settings page: password link, app colours and sign out.'}
 ];
 // extra branches; items are [view, label, permission, what it does]. A view starting with @ is not a page (shown, not linked).
@@ -1616,7 +1617,10 @@ const HELP_FAQ={
     ['How do I start and score a match?','Match centre → <b>Start a new match</b>: teams (pick from the club squad), overs, match type and rules. Then score ball by ball. <b>↶ Undo last</b> takes back the last ball; corrections stay in the match history.'],
     ['Two phones want to score the same match.','Only one phone scores a match at a time. The other phone sees who is scoring and can <b>Take over scoring</b> (tap twice). A phone that has gone quiet for 45 minutes loses the lock.'],
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
-    ['How do I schedule a stream on YouTube?','Fixtures → Edit → set <b>Schedule on YouTube</b> (Public or Unlisted). The scheduler makes the stream within about 10 minutes; check Media → Scheduled streams.'],
+    ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination for <b>MKCC 2s</b> (the one with the <b>R</b> badge), not a YouTube sign-in. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled streams for the link to share.'],
+    ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
+    ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
+    ['How do I schedule a stream on YouTube?','Fixtures → Edit → set <b>Schedule on YouTube</b> (Public or Unlisted). The scheduler makes the stream within about 10 minutes, with its title and thumbnail, and puts it on the MKCC 2s key 4 hours before the start. Nets and anything else go into the standby <b>MKCC Live</b> stream (unlisted). Check Media → Scheduled streams.'],
     ['How do I add sponsors and club logos?','Media → <b>Sponsors</b> and <b>Club logos</b>. Sponsors and clubs send their own logos; never copy logos or photos from the web.'],
     ['How do I set up a tournament?','Match centre → <b>Tournaments</b>. The wizard takes you through details and branding, the format (groups, Super 6, knockouts) and teams. Share the public tournament link; clubs ask to join and you approve them.'],
     ['How do I track membership fees?','Admin → <b>Membership</b>. Set the fee types, then record what each player has paid. The app works out paid, part paid, not paid or exempt.'],
@@ -2129,7 +2133,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#help"><span class="ic">❓</span><b>Help</b><span class="sm">Questions, answers and a map of the app</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah17 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai29 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2226,10 +2230,21 @@ function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catc
 function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
 /* ---------- YouTube scheduling (1.32.1-ai17): tools/yt_schedule.py (GitHub, every 10 minutes) makes the streams and writes ytsched/<key> ---------- */
 let YTS={},ytOn=false;
-function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
+function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(view==='stream'){const el=$('#ytready');if(el)el.outerHTML=ytReady();return}if(['fixtures','ytstreams'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
 const tbcOpp=o=>!o||/^\s*(tbc|tba|\?+)\s*$/i.test(o);
 const ytWhen=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function ytStatusTxt(r){if(!r)return '';if(r.st==='upcoming')return ` <b>Scheduled</b>: <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`;if(r.st==='error')return ` <b style="color:#c62828">Couldn't schedule</b>: ${esc(r.err||'')}`;if(r.st==='live')return ' <b>Live now</b>';return ''}
+function ytReady(){const r=YTS._ready,run=YTS._run,k=esc((r&&r.key)||'MKCC 2s');
+  const old=run&&run.at&&Date.now()-run.at>40*60000?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:#fff6e5;color:#5a3a00">⚠️ Not checked for ${Math.round((Date.now()-run.at)/60000)} minutes (GitHub can be slow). To check now: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</div>`:'';
+  const how=`<p class="sm mute" style="margin:6px 0 0">In PRISM use the <b>stream key (RTMP)</b> destination <b>${k}</b>, not a YouTube sign-in, then Go Live. It starts by itself; a drop-out or a tea break doesn't end it.</p>`;
+  const link=r&&r.url?` <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:'';
+  let top;
+  if(!r||!r.at)top='<b>Not checked yet.</b> GitHub checks every 10 minutes.';
+  else if(r.st==='error')top=`<b style="color:#c62828">YouTube problem:</b> ${esc(r.err||'')}. Tell the Team.`;
+  else if(r.st==='live')top=`<b style="color:#c62828">🔴 Live now</b> on YouTube:${link}`;
+  else if(r.vid)top=`<b style="color:var(--g2)">✅ Ready to go live</b> on ${k}: ${esc(r.title||'')}${r.kind==='standby'?' <span class="sm mute">(standby, unlisted)</span>':''}<br>${link}`;
+  else top=`<b>Getting the next stream ready</b> on ${k}. Within about 10 minutes.`;
+  return `<div id="ytready" class="card" style="border-left:5px solid ${r&&r.st==='error'?'#c62828':r&&r.st==='live'?'#c62828':'var(--g2)'}"><h3 style="margin:0 0 4px">📺 YouTube</h3><p style="margin:0">${top}</p>${how}${old}</div>`}
 function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at)}${r.errors?` · <b style="color:#c62828">${r.errors} problem${r.errors>1?'s':''}</b>`:''}. Checks every 10 minutes.`:'Not checked yet. GitHub checks every 10 minutes.'}
 function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
 function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now','#c62828'],done:['Finished','#777'],error:["Couldn't schedule",'#c62828'],deleted:['Deleted on YouTube','#777']}[r.st]||['Waiting','#777'];
@@ -2237,7 +2252,7 @@ function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now',
 function rYtStreams(){ytSub();
   const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
-  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  ${ytReady()}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Its stream goes on the MKCC 2s key 4 hours before the start; at other times the standby stream waits there. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
@@ -2250,7 +2265,7 @@ function fxForm(f){
   <label for="fx_pc">Play-Cricket match link</label><input id="fx_pc" value="${esc(f.pc||'')}" placeholder="https://miltonkeynes.play-cricket.com/website/results/…">
   <div class="grid2"><div><label for="fx_ytauto">Schedule on YouTube</label><select id="fx_ytauto"><option value="">Don't schedule</option><option value="unlisted" ${f.ytAuto==='unlisted'?'selected':''}>Yes · Unlisted</option><option value="public" ${f.ytAuto==='public'?'selected':''}>Yes · Public</option></select></div>
   <div><label for="fx_yt">YouTube stream link</label><input id="fx_yt" value="${esc(f.yt||'')}" placeholder="Filled in when scheduled"></div></div>
-  <p class="sm mute" style="margin:4px 0 0">Scheduled streams are made on the club's YouTube channel within 10 minutes, with the title, thumbnail and time. Needs a real opponent (not TBC). In PRISM, pick the scheduled stream and Go Live.${ytStatusTxt(f.id&&YTS['fx-'+f.id])}</p>
+  <p class="sm mute" style="margin:4px 0 0">Scheduled streams are made on the club's YouTube channel within 10 minutes, with the title, thumbnail and time. Needs a real opponent (not TBC). On the day, PRISM's stream key (MKCC 2s) goes live into it by itself.${ytStatusTxt(f.id&&YTS['fx-'+f.id])}</p>
   <div class="row" style="margin-top:12px"><button class="pri" data-a="fxsave" data-v="${esc(f.id||'')}">Save fixture</button><button data-a="fxcancel">Cancel</button></div></div>`;
 }
 function fxRow(f,today){
@@ -4264,9 +4279,9 @@ function ovBuild(){
   addEventListener('resize',()=>{const bd=$('#board');if(bd&&bd.classList.contains('show'))ovFit(bd)});
   ovUpdate();
 }
-function rStream(){
+function rStream(){ytSub();
   const ck=(id,on,t)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="${id}" data-st="1" type="checkbox" ${on?'checked':''} style="width:22px;min-height:22px;flex:none"><span>${t}</span></label>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band">${chBanner()}${chStatusCard()}${match&&S&&!S.done?jrStreamWarn():''}<div class="grid2">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Stream setup</h1><p style="margin:0"><a href="#sponsors" style="color:var(--topm,#cfe3d8)">Sponsors: logos and offer banners →</a> · <a href="#logos" style="color:var(--topm,#cfe3d8)">Club logos →</a></p>`)+`<div class="band">${chBanner()}${ytReady()}${chStatusCard()}${match&&S&&!S.done?jrStreamWarn():''}<div class="grid2">
   <div class="card"><h2>Commentary</h2>
   <label for="st_mode">Commentators</label><select id="st_mode" data-st="1"><option value="R">Both, at random (two-person box)</option><option value="A">Australian commentator only</option><option value="B">Indian commentator only</option></select>
   ${ck('st_fu',stCfg.fu,'Second commentator adds a quick reaction after big moments')}
@@ -4309,10 +4324,10 @@ function rStream(){
   <div class="card" style="margin-top:14px"><h2>Play-Cricket relay</h2><p class="sm">Needed for “Follow Play-Cricket”. Paste the address of your Cloudflare Worker (it ends in <code>.workers.dev</code>).</p>
   <div class="row"><input id="pc_worker" value="${esc(PC.cfg.worker||'')}" placeholder="https://pc-relay.yourname.workers.dev" style="flex:1"><button data-a="pcworker">Save</button></div></div>
   <div class="card" style="margin-top:14px"><h2>Phone-only setup (PRISM Live Studio, free)</h2>
-  <p class="sm"><b>1.</b> On the streaming phone install <b>PRISM Live Studio</b> and connect your YouTube channel. The free version streams to one channel; for Facebook as well, use a second phone with PRISM pointed at Facebook, with the same overlay link.</p>
+  <p class="sm"><b>1.</b> On the streaming phone install <b>PRISM Live Studio</b>. Add the destination <b>Custom RTMP</b>: server <code>rtmp://a.rtmp.youtube.com/live2</code>, stream key = the <b>MKCC 2s</b> key (YouTube Studio → Create → Go live → Stream; copy it yourself, never send it in a chat). Use this, not the YouTube sign-in. For Facebook as well, use a second phone with PRISM pointed at Facebook, with the same overlay link.</p>
   <p class="sm"><b>2.</b> Swipe to <b>My Studio → Widget → Web</b>, paste the overlay link, and stretch the widget to fill the screen.</p>
   <p class="sm"><b>3.</b> Score on your other phone or iPad. The overlay updates within a second or two.</p>
-  <p class="sm"><b>4.</b> Go live, then tap <b>Stream is live now</b> on the Score screen.</p>
+  <p class="sm"><b>4.</b> Go live, then tap <b>Stream is live now</b> on the Score screen. YouTube goes live by itself within about 30 seconds (see the YouTube box at the top of this page).</p>
   <p class="sm mute">Laptop instead: OBS → Sources → Browser → paste the link, width 1920, height 1080, tick “Control audio via OBS”.</p></div></div>`;
   $('#st_mode').value=stCfg.mode;$('#st_bg').value=stCfg.bg;$('#st_sz').value=String(stCfg.sz);
 }
