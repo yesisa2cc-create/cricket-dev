@@ -1,0 +1,24 @@
+# When someone pushes (or deletes) a developer branch, rebuild the Dev site so their preview at
+# /cricket-dev/p/<initials>/ updates (1.32.1-ai27). The deploy itself always runs from main.
+name: Update previews
+
+on:
+  push:
+    branches: ['feature/**', 'fix/**', 'docs/**']
+  delete:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: preview-trigger
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild the site from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main

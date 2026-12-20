@@ -185,7 +185,8 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 
 ## Working on a change
 
-1. Start from the latest `main` of cricket-dev. Make a branch: `feature/<short-name>` or `fix/<short-name>`. Never push to `main` directly, even as a Master.
+1. Start from the latest `main` of cricket-dev. Make a branch named with **your initials**: `feature/<initials>-<short-name>` or `fix/<initials>-<short-name>` (for example `feature/ah-help-page`, `fix/hk-nets-timer`). Never push to `main` directly, even as a Master.
+   **Your own preview:** a few minutes after each push, your newest branch is on your own test site, **https://yesisa2cc-create.github.io/cricket-dev/p/<initials>/** (`/p/ai/`, `/p/ah/`, `/p/hk/`, `/p/ma/`; list of all: `/cricket-dev/p/`). It uses the Dev database, shows a purple **PREVIEW** strip at the bottom and never touches anyone else's preview or the Dev site. Test there from your phone before you merge. The Dev site itself (`/cricket-dev/`) only changes when something is merged into `main`.
 2. Keep each PR to one feature or fix.
 3. Give it the next unused number for your initials (rule 7). Set it in the `index.html` footer and, if the rules change, the `database.rules.json` header. Add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`, with your name.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
@@ -197,7 +198,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
    - **Changing a row:** read that row again just before writing, and change it only if its text carries **your** initials (`(ai)`, `1.32.1-ai…`, "(Aamir)"). If it doesn't, find your row again by its version number. Write only that one row, never a block of rows.
    - Every row you add names your initials and version in **App Features** (`… (ai): …`) and **Notes** (`1.32.1-ai17 (Aamir), PR #29 …`), so the next person can tell whose it is.
 7. **Live steps:** if your change needs anything done by hand on Live (rules, a data copy, a button to press, a setting, extra files), add a line to **Waiting for Live** at the top of `docs/RELEASE-NOTES.md` in the same PR.
-8. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
+8. Merge only when the tests pass, it has been checked on your preview, and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
 If two people work at once, merge the latest `main` into your branch and re-run the tests before merging. `index.html` is one big file, so small, focused changes avoid conflicts.
 
@@ -223,6 +224,8 @@ Any Team member can release. The **Release to Live** button does one release at 
 | **Publish Dev rules** | `database.rules.json` changes on `main` | checks and publishes the rules to mkcc-dev |
 | **Tag release** | `main`'s footer becomes a plain number | tags `v<version>` for the drop-down |
 | **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
+| **Deploy Dev site and previews** | push to `main`, or Run workflow | `tools/build_site.py`: the Dev site from `main`, plus each developer's newest branch at `/cricket-dev/p/<initials>/` (Dev database, purple PREVIEW strip). Needs Settings → Pages → Source: **GitHub Actions** |
+| **Update previews** | push or delete of a `feature/` `fix/` `docs/` branch | re-runs the deploy so that person's preview updates |
 | **Release to Live** | pressed by hand | copies the chosen version to Live (needs the `LIVE_REPO_TOKEN` secret) |
 
 Every PR title ends with its version in brackets, including docs-only PRs, which still get a changelog entry.
