@@ -1,34 +1,23 @@
-import os, sys, time
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yt_schedule import YouTube
+from yt_schedule import YouTube, london_ms, iso
 yt = YouTube()
-B = '1rSaE6dUBHE'
-# which key is PRISM sending on now?
-act = None
-for i in range(8):
-    r = yt.call('GET', 'liveStreams', {'part': 'snippet,status', 'mine': 'true', 'maxResults': 10})
-    for s in r.get('items', []):
-        print('key', s['snippet']['title'], s['status']['streamStatus'], (s['status'].get('healthStatus') or {}).get('status'))
-        if s['status']['streamStatus'] == 'active':
-            act = s['id']
-    if act:
-        break
-    time.sleep(5)
-r = yt.call('GET', 'liveBroadcasts', {'part': 'snippet,status,contentDetails', 'broadcastStatus': 'active', 'broadcastType': 'all'})
-for b in r.get('items', []):
-    print('ALREADY LIVE', b['id'], b['snippet']['title'], b['status']['lifeCycleStatus'])
-if not act:
-    print('PRISM is not sending on any key'); sys.exit(0)
-cur = yt.call('GET', 'liveBroadcasts', {'part': 'contentDetails,status', 'id': B})['items'][0]
-if cur['contentDetails'].get('boundStreamId') != act:
-    yt.call('POST', 'liveBroadcasts/bind', {'id': B, 'part': 'id', 'streamId': act}); print('re-bound to the active key')
+ST = 'OITzwpTbpsGaZKXMBbJZgg1783878403826193'  # the "MKCC 2s" key PRISM sends on
+start = london_ms('2026-12-20', '20:00')
+body = {'snippet': {'title': '🏏 MKCC Nets · Sun 20 Dec 2026',
+                    'description': 'MKCC indoor nets, live with the Pitch Comedians Pavilion overlay.\n\nPitch Comedians',
+                    'scheduledStartTime': iso(start)},
+        'status': {'privacyStatus': 'unlisted', 'selfDeclaredMadeForKids': False},
+        'contentDetails': {'enableAutoStart': True, 'enableAutoStop': True, 'enableDvr': True, 'recordFromStart': True,
+                           'monitorStream': {'enableMonitorStream': False}}}
+r = yt.call('POST', 'liveBroadcasts', {'part': 'snippet,status,contentDetails'}, body)
+vid = r['id']
+print('created', vid, '| autostart', r['contentDetails'].get('enableAutoStart'))
+b = yt.call('POST', 'liveBroadcasts/bind', {'id': vid, 'part': 'id,status,contentDetails', 'streamId': ST})
+print('bound to MKCC 2s:', b.get('contentDetails', {}).get('boundStreamId') == ST, '| status', b.get('status', {}).get('lifeCycleStatus'))
 try:
-    print('transition', yt.call('POST', 'liveBroadcasts/transition', {'broadcastStatus': 'live', 'id': B, 'part': 'status'})['status']['lifeCycleStatus'])
+    yt.add_to_playlist('MKCC Cricket', vid)
+    print('playlist ok')
 except Exception as e:
-    print('transition error', e)
-for i in range(10):
-    time.sleep(5)
-    s = yt.call('GET', 'liveBroadcasts', {'part': 'status', 'id': B})['items'][0]['status']['lifeCycleStatus']
-    print('life', s)
-    if s == 'live':
-        break
+    print('playlist', e)
+print('URL https://youtube.com/live/' + vid)
