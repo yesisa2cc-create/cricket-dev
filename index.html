@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pitch Comedians Pavilion</title>
+<script>/* 1.32.1-ai25: some apps (PRISM's web widget) pass & as &amp; in links: put it back before anything reads the link */
+try{if(/&amp;/i.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/&amp;/gi,'&')+location.hash)}catch(e){}
+</script>
 <script>(function(){var q=location.search,p=location.pathname,dev=/cricket-dev/i.test(p)||/[?&]env=dev/.test(q),aud=/[?&]watch=1/.test(q),ov=/[?&]ov=1/.test(q);
 var c=dev?(aud?'yellow':'red'):(aud?'green':'blue'),n=(dev?'PC DEV':'PC')+(aud?' Live Score':' Pavilion'),t={blue:'#1b2338',green:'#0b3b2c',red:'#8e1616',yellow:'#b8860b'}[c];
 if(ov)c='blue';document.write('<link rel="apple-touch-icon" sizes="180x180" href="icon-180-'+c+'.png"><link rel="icon" type="image/png" sizes="32x32" href="icon-32-'+c+'.png"><meta name="theme-color" content="'+t+'"><meta name="apple-mobile-web-app-title" content="'+n+'"><meta name="application-name" content="'+n+'">');})();</script>
@@ -98,7 +101,17 @@ body.wq .lnk{pointer-events:none}
 .top nav a.cur{background:var(--topt,#fff);color:var(--top,var(--g))}
 .top nav .nb{font-size:14px;min-height:0;padding:5px 10px;border-radius:8px;border:1px solid var(--topm,#cfe3d8);background:transparent;color:var(--topt,#fff);font-weight:700;cursor:pointer}
 .spd{width:100%;max-width:460px;height:auto;display:block;margin:6px auto}.spd .legs line{stroke:var(--line);stroke-width:1.5}.spd text{font:600 12.5px var(--ui);fill:var(--ink)}.spd .hub circle{fill:var(--g2)}.spd .hub text{fill:#fff;font-size:14px}.spd .hn rect{fill:var(--card);stroke:var(--g2);stroke-width:1.5}.spd .br rect{fill:light-dark(#fff4c2,#3a3110);stroke:var(--gold)}.spd .info rect{stroke:var(--mute);stroke-dasharray:2 3}.spd .off rect{stroke:var(--mute);stroke-dasharray:5 3}.spd .off text{fill:var(--mute)}.spd [data-a]{cursor:pointer}
+.hseg{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:light-dark(#e4ebe6,#1c2b24)}.hseg button{flex:1;min-height:40px;border:0;background:none;padding:0 8px}.hseg button.on{background:var(--card);color:var(--ink);border:0;outline:0;box-shadow:0 1px 3px rgba(0,0,0,.15)}.lnk{min-height:0;padding:0;border:0;background:none;color:var(--g2);text-decoration:underline;font:inherit}.hkeys{display:grid;gap:8px}.hkey{display:flex;gap:10px;align-items:center}.hkey svg{width:44px;height:24px;margin:0;flex:none}
 .hli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.hfaq{border-top:1px solid var(--line);padding:10px 0}.hfaq summary{font-weight:700;cursor:pointer;min-height:28px}.hfaq p{margin:6px 0 0}
+.avw{margin-left:auto;position:relative}.avw summary{list-style:none;cursor:pointer}.avw summary::-webkit-details-marker{display:none}
+.avb{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-4px 0;border-radius:50%}.avb.cur .avp,.avw[open] .avb .avp{box-shadow:0 0 0 2px var(--gold)}.avb:focus-visible{outline:2px solid var(--gold)}
+.avp{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;object-fit:cover;flex:none;background:var(--gold);color:#1a1300;font-weight:800;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.avdd{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(290px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:6px;text-align:left}
+.avh{display:flex;gap:10px;align-items:center;padding:8px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.avem{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top nav .avdd a,.avdd .avout{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 10px;border-radius:10px;background:none;color:var(--ink);font-size:15px;text-decoration:none;border:0;justify-content:flex-start;text-align:left}
+.top nav .avdd a span,.avdd .avout span{display:flex;flex-direction:column;font-weight:400}.top nav .avdd a:hover,.avdd .avout:hover,.top nav .avdd a.on{background:light-dark(#eef4f0,#1c2b24)}
+.avdd .avout{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px;color:var(--red)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .top .subnav{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 10px;padding-bottom:2px;scrollbar-width:none}
 .top .subnav a{flex:none;font-size:13px;color:var(--topm,#cfe3d8);text-decoration:none;padding:5px 10px;border-radius:14px;border:1px solid var(--topn,rgba(255,255,255,.25))}
 .top .subnav a.cur{background:var(--topn,rgba(255,255,255,.22));color:var(--topt,#fff);font-weight:700}
@@ -305,48 +318,6 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .board table{font-size:1.75vw;color:#fff}.board th{color:#9fb8ab;font-size:1.3vw}.board td,.board th{border-color:#2a3a33;padding:.35vw .5vw}
 .panel{position:fixed;inset:auto 0 0 0;top:0;background:var(--bg);color:var(--ink);overflow:auto;z-index:5;font-family:var(--ui)}
 @media(prefers-reduced-motion:reduce){.pop,.bar,.board{transition:none}}
-/* FIFA overlay (1.32.1-ai14) */
-.fw{position:fixed;inset:0;pointer-events:none;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff;overflow:hidden}
-.fx-st{position:absolute;left:4vw;right:4vw;top:50%;transform:translateY(-50%);perspective:140vh;text-align:center;transition:opacity .8s}
-.fx-st.out,.fx-res.out{opacity:0}
-.fx-top{display:inline-block;font-weight:800;font-size:3.4vh;letter-spacing:.2em;padding:.8vh 2.4vh;background:rgba(0,0,0,.7);border-radius:1vh;margin-bottom:2.4vh;animation:fxDrop .7s .1s both}
-.fx-row{display:flex;align-items:center;justify-content:center;gap:2.6vh;transform-style:preserve-3d}
-.fx-team{position:relative;flex:1;max-width:42vw;padding:3.2vh 3vh;border-radius:1.8vh;overflow:hidden;transform-style:preserve-3d;box-shadow:0 .8vh 0 rgba(0,0,0,.35),0 1.6vh 0 rgba(0,0,0,.22),0 3vh 6vh rgba(0,0,0,.55)}
-.fx-a{background:linear-gradient(135deg,#1e88e5,#0d47a1);animation:fxInL 1s cubic-bezier(.2,.9,.3,1.1) both}
-.fx-b{background:linear-gradient(225deg,#ef5350,#b71c1c);animation:fxInR 1s cubic-bezier(.2,.9,.3,1.1) both}
-.fx-tn{font-weight:900;font-size:7vh;line-height:1;text-transform:uppercase;text-shadow:0 .4vh 0 rgba(0,0,0,.35)}
-.fx-pl{font-weight:700;font-size:4.4vh;margin-top:1.2vh;text-transform:uppercase}.fx-pl i{font-style:normal;opacity:.7}
-.fx-shine{position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:fxShine 2.6s 1.1s ease-in-out infinite}
-.fx-vs{flex:none;width:13vh;height:13vh;border-radius:50%;display:grid;place-items:center;background:#111;color:#f2b705;font-weight:900;font-size:6vh;border:.7vh solid #fff;box-shadow:0 1vh 3vh rgba(0,0,0,.6);animation:fxVs 1.1s .5s cubic-bezier(.2,.9,.3,1.2) both}
-.fx-res{position:absolute;inset:0;display:grid;place-items:center;perspective:140vh;transition:opacity .8s}
-.fx-card{position:relative;text-align:center;padding:3vh 6vh 3.6vh;border-radius:2vh;background:linear-gradient(160deg,var(--c),#0b0b0b 140%);box-shadow:0 1vh 0 rgba(0,0,0,.35),0 4vh 9vh rgba(0,0,0,.6);animation:fxFlip 1.1s cubic-bezier(.2,.9,.3,1.1) both;min-width:56vh}
-.fx-vic{font-weight:900;font-size:16vh;line-height:.95;letter-spacing:.04em;color:#f2b705;text-shadow:0 .4vh 0 #b8860b,0 .8vh 0 #8a6a00,0 1.2vh 0 #5c4600,0 2.4vh 3vh rgba(0,0,0,.6);animation:fxPop .9s .5s cubic-bezier(.2,1.4,.4,1) both}
-.fx-wn{font-weight:900;font-size:7vh;text-transform:uppercase;margin-top:.6vh}
-.fx-wp{font-weight:700;font-size:4.2vh;text-transform:uppercase;opacity:.92}
-.fx-sc{display:inline-flex;align-items:baseline;gap:1.6vh;margin-top:1.6vh;padding:.6vh 3vh;border-radius:1.2vh;background:#fff;color:#111;font-weight:900;font-size:8vh;line-height:1.05}
-.fx-sc em{font-style:normal;font-size:3vh;color:#555;margin-left:.6vh}
-.fx-lose{margin-top:1.6vh;font-weight:700;font-size:3vh;opacity:.8;text-transform:uppercase}
-.fx-conf i{position:absolute;top:-4vh;width:1.4vh;height:2.4vh;border-radius:.3vh;animation:fxFall 3.2s linear infinite}
-.fx-board{position:absolute;inset:4vh 3vw;display:flex;flex-direction:column;animation:fxDrop .8s both}
-.fx-bt{align-self:center;display:flex;flex-direction:column;align-items:center;background:#0d1b2a;border:.4vh solid #f2b705;border-radius:1.4vh;padding:1vh 4vh;font-weight:900;font-size:5.4vh;letter-spacing:.06em;box-shadow:0 2vh 5vh rgba(0,0,0,.55)}
-.fx-bt span{font-size:2.4vh;font-weight:700;letter-spacing:.12em;color:#f2b705}
-.fx-two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:2.6vh;min-height:0}
-.fx-panel{background:rgba(13,27,42,.94);border-radius:1.6vh;overflow:hidden;box-shadow:0 2vh 5vh rgba(0,0,0,.55);display:flex;flex-direction:column}
-.fx-ph{background:linear-gradient(90deg,#f2b705,#ffd54a);color:#111;font-weight:900;font-size:3.4vh;letter-spacing:.12em;padding:1vh 2.4vh}
-.fx-panel table{width:100%;border-collapse:collapse;font-size:3.4vh}
-.fx-panel th{font-size:2.2vh;letter-spacing:.12em;color:#9fb3c8;padding:.8vh 1.6vh;text-align:center}
-.fx-panel td{padding:.9vh 1.6vh;text-align:center;border-top:.15vh solid rgba(255,255,255,.08);font-weight:700}
-.fx-panel .l{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
-.fx-panel tr.top1 td{color:#f2b705}.fx-panel tr.top1 td:first-child::before{content:'🏆 '}
-@keyframes fxInL{from{opacity:0;transform:translateX(-60vw) rotateY(70deg)}to{opacity:1;transform:none}}
-@keyframes fxInR{from{opacity:0;transform:translateX(60vw) rotateY(-70deg)}to{opacity:1;transform:none}}
-@keyframes fxVs{from{opacity:0;transform:scale(0) rotateY(540deg)}to{opacity:1;transform:none}}
-@keyframes fxFlip{from{opacity:0;transform:rotateX(85deg) translateY(-10vh)}to{opacity:1;transform:none}}
-@keyframes fxPop{from{opacity:0;transform:scale(.3) rotateX(60deg)}to{opacity:1;transform:none}}
-@keyframes fxDrop{from{opacity:0;transform:translateY(-6vh)}to{opacity:1;transform:none}}
-@keyframes fxShine{0%{left:-40%}45%,100%{left:140%}}
-@keyframes fxFall{to{transform:translateY(112vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){.fx-team,.fx-vs,.fx-card,.fx-vic,.fx-board,.fx-top,.fx-shine,.fx-conf i{animation:none}}
 </style>
 </head>
 <body>
@@ -1300,7 +1271,7 @@ const GENDERS=[['m','Male'],['f','Female'],['o','Other'],['x','Prefer not to say
 const lab=(L,v)=>(L.find(x=>x[0]===v)||[,''])[1];
 const bowlLab=v=>v==='none'?"Doesn't bowl":lab(BOWLS.flatMap(g=>g[1]),v);
 let MYPROF=null,MYREC=null,PROFS={};const PF={uid:null,d:{},busy:false};
-function profSub(){if(profSub.on||!db||!user)return;profSub.on=true;db.doc('profiles/'+user.uid).onSnapshot(s=>{MYPROF=s.exists?s.data():null;profSub.loaded=true;profEnsureMe();if(view==='profile'&&!afBusy()&&!PF.busy)render()},()=>{})}
+function profSub(){if(profSub.on||!db||!user)return;profSub.on=true;db.doc('profiles/'+user.uid).onSnapshot(s=>{MYPROF=s.exists?s.data():null;profSub.loaded=true;profEnsureMe();if(view==='profile'&&!afBusy()&&!PF.busy)render();else{const w=document.querySelector('details.avw');if(w&&!w.open)w.outerHTML=avMenu()}},()=>{})}
 function profsSub(){if(profsSub.on||!db)return;profsSub.on=true;db.list('profiles',a=>{PROFS=Object.fromEntries(a.map(x=>[x.id,x]));if((view==='users'||view.startsWith('profile-'))&&!afBusy()&&!PF.busy)render()},()=>{})}
 const pidStem=f=>(String(f||'').normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase()+'xxx').slice(0,3);
 // A new profile id: pc- + first 3 letters of the first name + 3 random digits. The rules refuse an id already taken, so try again.
@@ -1608,16 +1579,16 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah17',t:'New Help page (top bar → Help): questions and answers for players and admins, and a spider map of the whole app. Tap a branch to see its pages.'}
+  {v:'1.32.1-ah17',t:'Your picture (or initials) now sits at the right of the top bar. Tap it for My profile, Account settings, My juniors, Help, Privacy and Sign out. New Help page with FAQs for players and admins, an App map (a spider diagram of the whole app: tap a branch to see its pages) and What\'s new. New Account settings page: password link, app colours and sign out.'}
 ];
 // extra branches; items are [view, label, permission, what it does]. A view starting with @ is not a page (shown, not linked).
 const HELP_MORE={
-  you:{id:'you',t:'You',ic:'👤',d:'Your sign-in, profile and juniors',items:[
-    ['profile','My profile','','Details, playing role, styles and your figures'],['myjuniors','My juniors','','Parents and guardians add under-18 players'],
+  you:{id:'you',t:'You',ic:'👤',d:'Your picture menu, top right: profile, settings, juniors, Help',items:[
+    ['profile','My profile','','Details, playing role, styles and your figures'],['account','Account settings','','Password link, app colours, sign out'],['myjuniors','My juniors','','Parents and guardians add under-18 players'],
     ['help','Help','','Questions, answers and this map'],['privacy','Privacy notice','','What we keep and why']]},
   watch:{id:'watch',t:'Watch and share',ic:'📺',d:'Links that work without signing in',items:[
     ['@watch',"Supporters' page",'','Live score for anyone: the /live link'],['@tour','Tournament page','','Public table and fixtures'],
-    ['@ov','Stream overlay','stream','Score graphics on the YouTube stream'],['@fifa','FIFA overlay','master','FIFA night graphics'],['@club','Other clubs','','Each club has its own space']]},
+    ['@ov','Stream overlay','stream','Score graphics on the YouTube stream'],['@club','Other clubs','','Each club has its own space']]},
   behind:{id:'behind',t:'Behind the scenes',ic:'⚙️',d:'What keeps the app running',items:[
     ['@fb','Firebase','','Stores each club\'s data; rules keep clubs apart'],['@relay','Play-Cricket relay','','Reads public match pages'],
     ['@gh','GitHub checks','','Tests every change; Release to Live'],['@yt','YouTube scheduler','stream','Makes scheduled streams every 10 min']]}
@@ -1626,9 +1597,10 @@ const HELP_FAQ={
   pl:[
     ['How do I join my club?','Create an account with your email, a password and your name. Then type the <b>club code</b> your club admin or club WhatsApp gives you, and you are in straight away as a player. No code? Pick your club and ask to join: an admin approves you and picks your role.'],
     ["I'm waiting for approval. What now?",'Your club admin approves new logins in Admin → Users. Give them a nudge on the club WhatsApp. If you have the club code, type it on the waiting screen to get in straight away.'],
-    ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one.'],
+    ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one. Signed in already? Your picture → Account settings → <b>Email me a password link</b>.'],
     ['How do I say if I can play?','Match centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time.'],
-    ['Where are my stats?','Tap <b>Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → Player insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
+    ['Where are my profile and settings?','Tap your picture (or initials) at the top right. The menu has <b>My profile</b> (details, photo, styles and figures), <b>Account settings</b> (password link, app colours), My juniors, Help and <b>Sign out</b>. Add a photo in My profile and it shows there instead of your initials.'],
+    ['Where are my stats?','Tap your picture at the top right → <b>My profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → Player insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
     ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. It is on your profile, and you can hide it.'],
     ['How can family and friends watch?',"Send them the supporters' page link (it ends in <b>/live</b>). It shows the live score and needs no sign-in. When the match is on YouTube, its Watch button opens the stream."],
     ['My child is under 18. Can they sign up?','Under-18s never get their own login. A parent or guardian signs up and adds them on <b>My juniors</b>. You choose three consents (photos, live stream, full name in public), all off until you tick them, and you can change them any time. Without the name consent, public pages show first name and last initial.'],
@@ -1654,7 +1626,7 @@ const HELP_FAQ={
     ['Who keeps this Help page up to date?',"The Team (the four Masters). Every update to the app adds a line to <b>What's new</b> here and changes any answers that changed. The map follows the menus by itself."]
   ]
 };
-let helpTab='',helpSel='';
+let helpTab='',helpSel='',helpSec='faq';
 window.HELPMAP={secs:()=>SECS.map(S=>[S.id,S.items.map(i=>i[1])]),newest:()=>HELP_NEW[0].v};   // for tests/test_help.py
 const helpAdmin=()=>role==='master'||['users','settings','squad','members','juniors','clear','stream','media'].some(p=>{try{return can(p)}catch(e){return false}});
 // branches for a map: players see the pages anyone can open; admins see everything, with what each needs
@@ -1665,7 +1637,7 @@ function helpBranches(ad){
   return B;
 }
 const helpPerm=p=>!p?'':p==='master'?'Masters only':p==='fines'?'See fines':((PERMS.find(x=>x[0]===p)||[0,p])[1]);
-const helpCanOpen=it=>it[0][0]!=='@'&&user&&approved()&&(it[0]==='profile'||it[0]==='help'||it[0]==='privacy'||it[0]==='myjuniors'||secOk(it));
+const helpCanOpen=it=>it[0][0]!=='@'&&user&&approved()&&(it[0]==='profile'||it[0]==='account'||it[0]==='help'||it[0]==='privacy'||it[0]==='myjuniors'||secOk(it));
 function helpWrap(s,n){const w=String(s).split(' '),L=[''];w.forEach(x=>{const c=L[L.length-1];if(c&&(c+' '+x).length>n)L.push(x);else L[L.length-1]=c?c+' '+x:x});return L.slice(0,3)}
 // the spider: a centre with its legs; nodes are [key, label, kind] where kind is br (branch), pg (page), info or off (no access)
 function helpSpider(centre,nodes,label){
@@ -1688,22 +1660,34 @@ function helpSpider(centre,nodes,label){
 }
 function rHelp(){
   const ad=helpAdmin();if(!helpTab||(helpTab==='ad'&&!ad))helpTab=ad?'ad':'pl';
+  if(!['faq','map','new'].includes(helpSec))helpSec='faq';
   const isAd=helpTab==='ad',B=helpBranches(isAd),sel=B.find(b=>b.id===helpSel);if(!sel)helpSel='';
-  const tabs=ad?`<div class="row" style="gap:8px;margin:0 0 12px"><button data-a="helptab" data-v="pl" class="${!isAd?'on':''}">For players</button><button data-a="helptab" data-v="ad" class="${isAd?'on':''}">For admins</button></div>`:'';
-  const map=sel?helpSpider(sel.t,sel.items.map(it=>[it[0],it[1],it[0][0]==='@'?'info':helpCanOpen(it)?'pg':'off']),sel.t+': its pages')
-               :helpSpider('Pavilion',B.map(b=>[b.id,b.t,'br']),'The app and its main branches');
-  const list=sel?sel.items.map(it=>`<div class="hli"><div><b>${esc(it[1])}</b><div class="sm mute">${esc(it[3]||'')}${isAd&&helpPerm(it[2])?` · <i>Needs: ${esc(helpPerm(it[2]))}</i>`:''}</div></div>${helpCanOpen(it)?`<a class="btn" href="#${esc(it[0])}" style="min-height:38px">Open</a>`:''}</div>`).join('')
-               :B.map(b=>`<div class="hli" data-a="helpnode" data-v="${esc(b.id)}" style="cursor:pointer"><div><b>${b.ic} ${esc(b.t)}</b><div class="sm mute">${esc(b.d)} · ${b.items.length} page${b.items.length===1?'':'s'}</div></div><span class="mute">›</span></div>`).join('');
-  const faq=HELP_FAQ[helpTab].map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('');
-  const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">Questions and answers, and a map of the app</p>`)
+  const seg=(act,cur,L)=>`<div class="hseg" role="tablist">${L.map(([v,t])=>`<button role="tab" aria-selected="${cur===v}" data-a="${act}" data-v="${v}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`;
+  const tabs=ad?seg('helptab',helpTab,[['pl','For players'],['ad','For admins']]):'';
+  const secs=seg('helpsec',helpSec,[['faq','FAQs'],['map','App map'],['new',"What's new"]]);
+  let body='';
+  if(helpSec==='faq'){
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from admins':'Questions from players'}</h2>${HELP_FAQ[helpTab].map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
+      <p class="sm mute" style="margin:10px 0 0">Want to see where everything is? Open the <button class="lnk" data-a="helpsec" data-v="map">App map</button>.</p></div>`;
+  }else if(helpSec==='map'){
+    const map=sel?helpSpider(sel.t,sel.items.map(it=>[it[0],it[1],it[0][0]==='@'?'info':helpCanOpen(it)?'pg':'off']),sel.t+': its pages')
+                 :helpSpider('Pavilion',B.map(b=>[b.id,b.t,'br']),'The app and its main branches');
+    const list=sel?sel.items.map(it=>`<div class="hli"><div><b>${esc(it[1])}</b><div class="sm mute">${esc(it[3]||'')}${isAd&&helpPerm(it[2])?` · <i>Needs: ${esc(helpPerm(it[2]))}</i>`:''}</div></div>${helpCanOpen(it)?`<a class="btn" href="#${esc(it[0])}" style="min-height:38px">Open</a>`:''}</div>`).join('')
+                 :B.map(b=>`<div class="hli" data-a="helpnode" data-v="${esc(b.id)}" style="cursor:pointer"><div><b>${b.ic} ${esc(b.t)}</b><div class="sm mute">${esc(b.d)} · ${b.items.length} page${b.items.length===1?'':'s'}</div></div><span class="mute">›</span></div>`).join('');
+    const key=(cls,t)=>`<div class="hkey"><svg viewBox="0 0 44 24" aria-hidden="true" class="spd"><g class="hn ${cls}">${cls==='hub'?'<circle cx="22" cy="12" r="11"/>':'<rect x="2" y="3" width="40" height="18" rx="6"/>'}</g></svg><span>${t}</span></div>`;
+    body=`<div class="card"><h2 style="margin:0 0 4px;font-size:20px">${sel?`${sel.ic} ${esc(sel.t)}`:'App map'}</h2>
+      <p class="sm mute" style="margin:0 0 6px">${sel?'Tap a page to open it. Tap the middle to go back to the whole app.':isAd?'A spider diagram of everything in the app. Tap a branch to see its pages and who can use them.':'A spider diagram of what players can use. Tap a branch to see its pages.'}</p>
+      ${map}<div class="hlist">${list}</div>${sel?'<button data-a="helpnode" data-v="" style="margin-top:10px">← Whole app</button>':''}</div>
+    <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">How to read the map</h2>
+      <p style="margin:0 0 8px">The app sits in the middle. Each leg leads to a branch, and each branch leads to its pages. The branches are the same as the top bar: <b>Home</b>, the sections, and your picture on the right, which opens your profile, account settings and Help.</p>
+      <div class="hkeys">${key('hub','The middle: the app, or the branch you opened')}${key('br','A branch: tap it to see its pages')}${key('pg','A page you can open: tap it to go there')}${key('off','A page that needs a permission you haven\'t got')}${key('info','A link outside the app, such as the supporters\' page')}</div></div>`;
+  }else{
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's new</h2>${HELP_NEW.slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${esc(x.t)}</p>`).join('')}</div>`;
+  }
+  const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">FAQs, a map of the app and what's new</p>`)
     :`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
-  app.innerHTML=top+`<div class="band" style="max-width:720px" id="help">${tabs}
-  <div class="card"><h2 style="margin:0 0 2px;font-size:20px">${sel?`${sel.ic} ${esc(sel.t)}`:'Map of the app'}</h2>
-    <p class="sm mute" style="margin:0 0 6px">${sel?'Tap a page to open it. Tap the middle to go back to the whole app.':isAd?'Everything in the app. Tap a branch to see its pages and who can use them.':'What players can use. Tap a branch to see its pages.'}</p>
-    ${map}<div class="hlist">${list}</div>${sel?'<button data-a="helpnode" data-v="" style="margin-top:10px">← Whole app</button>':''}</div>
-  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from admins':'Questions from players'}</h2>${faq}</div>
-  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">What's new</h2>${HELP_NEW.slice(0,8).map(x=>`<p style="margin:6px 0"><span class="sm mute">${esc(x.v)}</span><br>${esc(x.t)}</p>`).join('')}
-    <p class="sm mute" style="margin:8px 0 0">Still stuck? Ask a club admin, or ${user&&approved()?'':'<a href="#home">sign in</a> and '}see the <a href="#privacy">Privacy notice</a> for how we use your details.</p></div></div>`;
+  app.innerHTML=top+`<div class="band" style="max-width:720px" id="help">${tabs}${secs}${body}
+  <p class="sm mute" style="margin:12px 4px 0">Still stuck? Ask a club admin${user&&approved()?'':', or <a href="#home">sign in</a>'}. See the <a href="#privacy">Privacy notice</a> for how we use your details.</p></div>`;
 }
 /* ---------- privacy notice (1.32.1-ah11): open to everyone, signed in or not ---------- */
 function rPrivacy(){
@@ -1996,9 +1980,7 @@ const SECS=[
     ['players','Player insights','','Everyone\'s figures'],['compare','Compare players','','Side by side'],['analysis','League and opposition','','Cherwell League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
     ['clubprofile','Club profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and permissions','users','Who can do what'],['club','Club squad and career cards','squad','Players, teams, starting figures'],
-    ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]},
-  {id:'fifa',t:'FIFA',ic:'🎮',d:'Game night: 2v2 matches, results and leaderboards (Masters only)',items:[
-    ['fifanight','Game night','master','Start matches and enter scores'],['fifaboard','Leaderboards','master','Tonight and all time'],['fifastream','Stream setup','master','Overlay link, PRISM and YouTube']]}];
+    ['juniors','Juniors and safeguarding','juniors','Under-18s, guardians and consents'],['cleardata','Clear test data','clear','Remove test matches']]},];
 const secOk=it=>it[2]==='master'?role==='master':it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():it[2]==='members'?canMb():!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
 // which section a view belongs to ('' = home or profile)
@@ -2021,12 +2003,49 @@ function navBack(){
   if(prev&&prev!==view){NAVBK=true;location.hash='#'+prev;return}
   const sec=secOf(view);location.hash='#'+(sec&&sec!==view?sec:'home');
 }
+// Profile menu (1.32.1-ah17): round picture (or initials) at the right of the top bar; opens My profile, Account settings, My juniors, Help, Privacy, Sign out
+const ICO={user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  kids:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  power:'<path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M19 4l2 2"/>',
+  palette:'<circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="16" cy="10" r="1.5"/><path d="M12 22a3 3 0 0 1 0-6h2a3 3 0 0 0 3-3"/>'};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+function avInfo(){
+  const p=MYPROF||{},r=MYREC||{},em=(user&&user.email)||'';
+  const nm=[p.first,p.last].filter(Boolean).join(' ')||r.name||(typeof memName==='function'&&memName(MYMID))||em.split('@')[0]||'Me';
+  return {nm,em,photo:p.photo||'',ini:nm.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?'};
+}
+const avPic=(a,px)=>a.photo?`<img class="avp" src="${esc(a.photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="avp avi" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.4)}px">${esc(a.ini)}</span>`;
+const AV_VIEWS=['profile','account','myjuniors','help','privacy'];
+function avMenu(){
+  if(!user)return '';
+  const a=avInfo(),L=[['profile','user','My profile','Details, photo, styles and figures'],['account','set','Account settings','Password, look of the app, sign out'],
+    ['myjuniors','kids','My juniors','Under-18s you look after'],['help','help','Help','Questions and a map of the app'],['privacy','shield','Privacy notice','What we keep and why']];
+  return `<details class="avw"><summary class="avb${AV_VIEWS.includes(view)?' cur':''}" aria-label="Your profile and settings">${avPic(a,34)}</summary><div class="avdd">
+    <div class="avh">${avPic(a,44)}<div style="min-width:0"><b>${esc(a.nm)}</b><div class="sm mute avem">${esc(a.em)}</div><div class="sm mute">${esc(roleName(role))}</div></div></div>
+    ${L.map(([h,k,t,d])=>`<a href="#${h}" class="${view===h?'on':''}">${ico(k)}<span><b>${t}</b><span class="sm mute">${d}</span></span></a>`).join('')}
+    <button data-a="signout" class="avout">${ico('power')}<span><b>Sign out</b></span></button></div></details>`;
+}
+document.addEventListener('click',e=>{document.querySelectorAll('details.avw[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.avw[open]').forEach(d=>d.removeAttribute('open'))});
+function rAccount(){
+  const a=avInfo();
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Account settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your sign-in on Pitch Comedians Pavilion</p>`)+`<div class="band" style="max-width:560px" id="account">
+  <div class="card"><div class="avh" style="border:0;padding:0">${avPic(a,56)}<div style="min-width:0"><b style="font-size:18px">${esc(a.nm)}</b><div class="sm mute avem">${esc(a.em)}</div><div class="sm mute">${esc(roleName(role))} · ${esc(clubName())}</div></div></div>
+    <a class="btn" href="#profile" style="margin-top:12px">${ico('user')} Edit my details and photo</a></div>
+  <div class="card" style="margin-top:12px"><b>Password</b><p class="sm mute" style="margin:4px 0 8px">We email you a link to set a new password.</p><button data-a="acpw">${ico('key')} Email me a password link</button><p id="acmsg" class="sm mute" style="margin:8px 0 0"></p></div>
+  <div class="card" style="margin-top:12px"><b>Look of the app</b><p class="sm mute" style="margin:4px 0 8px">Colours are saved on this phone only.</p><a class="btn" href="#colours">${ico('palette')} App colours</a></div>
+  <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div></div>`;
+}
 function nav(){
   if(scoringMode())return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE · ${ENVTAG()} CH ${myCh}</span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
   const cur=secOf(view),Ss=SECS.filter(S=>secItems(S).length);
-  const tabs=[['home','Home'],...Ss.map(S=>[S.id,S.t]),['profile','Profile'],['help','Help']];
-  const isCur=h=>h==='home'?view==='home':h==='profile'?view==='profile':h==='help'?view==='help':h===cur;
-  let out='<nav>'+(view!=='home'?'<button class="nb" data-a="navback" aria-label="Back">← Back</button>':'')+tabs.map(([h,t])=>`<a href="#${h}" class="${isCur(h)?'cur':''}">${t}</a>`).join('')+'</nav>';
+  const tabs=[['home','Home'],...Ss.map(S=>[S.id,S.t])];
+  const isCur=h=>h==='home'?view==='home':h===cur;
+  let out='<nav>'+(view!=='home'?'<button class="nb" data-a="navback" aria-label="Back">← Back</button>':'')+tabs.map(([h,t])=>`<a href="#${h}" class="${isCur(h)?'cur':''}">${t}</a>`).join('')+avMenu()+'</nav>';
   const S=SECS.find(x=>x.id===cur);
   if(S&&view!==S.id&&secItems(S).length){const sub=subOf(view);out+='<div class="subnav">'+secItems(S).map(([h,t])=>`<a href="#${h}" class="${sub===h?'cur':''}">${esc(t)}</a>`).join('')+'</div>'}
   return out;
@@ -2040,7 +2059,7 @@ function render(){
   if(WQ){wRender();return}
   if(TQ&&view!=='overlay'){if(ready)rTourPub();return}
   document.body.className=view==='overlay'?'ov':'';
-  if(view==='overlay'){if(FQ)ffOvBuild();else ovBuild();ovPvBar();return}
+  if(view==='overlay'){ovBuild();ovPvBar();return}
   if(cfgMissing){app.innerHTML=`<div class="band"><h1>One setup step left</h1><p>Paste your Firebase web config into <b>config.js</b> (see SETUP.md), upload it, then reload this page.</p></div>`;return}
   if(!ready||!authReady){return}
   if(view==='privacy'){rPrivacy();return}
@@ -2058,13 +2077,13 @@ function render(){
   if(view==='profile'||view.startsWith('profile-')){rProfile();return}
   if(view==='juniors'){rJuniors();return}
   if(view==='myjuniors'){rMyJuniors();return}
+  if(view==='account'){rAccount();return}
   if(isPast()){rPast();return}
   if(view==='players'||view==='compare'||view.startsWith('player-')){rIns();return}
   if(view.startsWith('netsum-')){rNetSum(view.slice(7));return}
   if(view==='analysis'||view.startsWith('analysis-')){rAnalysis();return}
   if(view==='tournaments'||view.startsWith('tour-')){rTours();return}
   if(SECS.some(x=>x.id===view)){rHub(view);return}
-  if(view==='fifanight'){rFifaNight();return}if(view==='fifaboard'){rFifaBoard();return}if(view==='fifastream'){rFifaStream();return}
   ({home:rHome,new:rNew,score:rScore,card:rCard,hl:rHl,dls:rDls,stream:rStream,matches:rMatches,sounds:rSounds,fixtures:rFixtures,club:rClub,nets:rNets,sponsors:rSponsors,logos:rLogos,colours:rColours,report:rReport,users:rUsers,roles:rRoles,cleardata:rClear,clubprofile:rClubProfile,clubsetup:rClubSetup,avail:rAvail,availweek:rAvailWeek,fines:rFines,membership:rMemb,ytstreams:rYtStreams}[view]||rHome)();
 }
 let pastBar='',pastTab='card';
@@ -2207,7 +2226,7 @@ function fxTierOpts(v){let lt='';try{lt=localStorage.getItem('cclTier')||''}catc
 function fxRulesGuess(line){return /win\W{0,3}lose\W{0,3}draw|\bW\/?L\/?D\b/i.test(line)?'ccl-wld':/win\W{0,3}lose\b|\bW\/L\b/i.test(line)?'ccl-wl':''}
 /* ---------- YouTube scheduling (1.32.1-ai17): tools/yt_schedule.py (GitHub, every 10 minutes) makes the streams and writes ytsched/<key> ---------- */
 let YTS={},ytOn=false;
-function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams','fifastream'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
+function ytSub(){if(ytOn||!db)return;ytOn=true;db.doc('ytsched').onSnapshot(x=>{YTS=(x.exists&&x.data())||{};if(['fixtures','ytstreams'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()},()=>{})}
 const tbcOpp=o=>!o||/^\s*(tbc|tba|\?+)\s*$/i.test(o);
 const ytWhen=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function ytStatusTxt(r){if(!r)return '';if(r.st==='upcoming')return ` <b>Scheduled</b>: <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`;if(r.st==='error')return ` <b style="color:#c62828">Couldn't schedule</b>: ${esc(r.err||'')}`;if(r.st==='live')return ' <b>Live now</b>';return ''}
@@ -2215,10 +2234,10 @@ function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at
 function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
 function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now','#c62828'],done:['Finished','#777'],error:["Couldn't schedule",'#c62828'],deleted:['Deleted on YouTube','#777']}[r.st]||['Waiting','#777'];
   return `<div class="item"><div><b>${esc(r.title||'')}</b><div class="sm">${r.start?esc(ytWhen(r.start))+' · ':''}${r.priv==='public'?'Public':'Unlisted'} · <span style="color:${st[1]};font-weight:700">${st[0]}</span>${r.err&&r.st==='error'?' · '+esc(r.err):''}</div></div>${r.url?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>`}
-function rYtStreams(){ytSub();ffSub();
-  const L=ytList().filter(r=>r.kind!=='fifa'||isMaster()),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
+function rYtStreams(){ytSub();
+  const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
-  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). ${isMaster()?'FIFA: FIFA → Stream setup.':''} On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  <div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). On the day, open PRISM, pick the scheduled stream and Go Live. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
@@ -3303,162 +3322,13 @@ function ovLink(ch){
 // Preview of the overlay inside the app: same link plus pv=1, which adds a Back / Home bar (the PRISM link never has it)
 function ovPreview(ch){return ovLink(ch).replace('?ov=1','?ov=1&pv=1')}
 const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
-/* ---------- FIFA game night (1.32.1-ai14, Master only) ---------- */
-// fifa/live = {sid, gid, show:'start'|'result'|'board'|'', board:'session'|'all', at, streamStart}
-// fifa/sessions/<sid> = {name, date, at, ended, games:{<gid>:{n, a:{t, p:[x,y]}, b:{t, p:[x,y]}, ga, gb, pen:'a'|'b', w:'a'|'b', st:'live'|'done', at, end}}}
-// fifa/players/<key> = {name}. Win = 3 points; games always have a winner (penalties when level).
-const FQ=OVQ&&new URLSearchParams(location.search).get('fifa')==='1';
-const FF={live:{},sess:{},players:{},plan:{},on:false,pend:null};
-const FCOL={a:'#1565c0',b:'#c62828'};
-function ffSub(){
-  if(FF.on||!db)return;FF.on=true;
-  const rr=()=>{if(!FQ&&/^fifa/.test(view)&&!(document.activeElement&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)))render();if(FQ)ffOvUpdate()};
-  db.doc('fifa/live').onSnapshot(x=>{FF.live=(x.exists&&x.data())||{};rr()},()=>{});
-  db.doc('fifa/sessions').onSnapshot(x=>{FF.sess=(x.exists&&x.data())||{};rr()},()=>{});
-  if(!FQ)db.doc('fifa/players').onSnapshot(x=>{FF.players=(x.exists&&x.data())||{};},()=>{});
-  if(!FQ)db.doc('fifa/plan').onSnapshot(x=>{FF.plan=(x.exists&&x.data())||{};rr()},()=>{});
-}
-const ffGames=S=>Object.entries((S&&S.games)||{}).map(([id,g])=>Object.assign({id},g)).sort((x,y)=>(x.n||0)-(y.n||0));
-const ffCur=()=>{const s=FF.live.sid&&FF.sess[FF.live.sid];return s&&!s.ended?s:null};
-const ffLiveGame=S=>ffGames(S).find(g=>g.st==='live');
-const ffNames=T=>((T&&T.p)||[]).filter(Boolean);
-const ffPair=T=>ffNames(T).join(' & ')||'—';
-const ffKey=n=>String(n||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
-// leaderboards: teams by partnership (order of names ignored), players on their own
-function ffTable(games){
-  const T={},P={},add=(M,k,lbl,w,gf,ga)=>{const r=M[k]||(M[k]={k,lbl,p:0,w:0,l:0,gf:0,ga:0});r.p++;w?r.w++:r.l++;r.gf+=gf;r.ga+=ga};
-  games.filter(g=>g.st==='done'&&g.w).forEach(g=>{[['a','b'],['b','a']].forEach(([s,o])=>{
-    const ns=ffNames(g[s]),win=g.w===s,gf=+g['g'+s]||0,ga=+g['g'+o]||0;if(!ns.length)return;
-    add(T,ns.map(ffKey).sort().join('/'),ns.slice().sort((x,y)=>x.localeCompare(y)).join(' / '),win,gf,ga);
-    ns.forEach(n=>add(P,ffKey(n),n,win,gf,ga))})});
-  const srt=M=>Object.values(M).map(r=>Object.assign(r,{pts:r.w*3,gd:r.gf-r.ga})).sort((x,y)=>y.pts-x.pts||y.w-x.w||y.gd-x.gd||y.gf-x.gf||x.lbl.localeCompare(y.lbl));
-  return {teams:srt(T),players:srt(P)};
-}
-const ffAllGames=()=>Object.values(FF.sess).flatMap(s=>ffGames(s));
-const ffDateName=()=>'Game night · '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-async function ffSetLive(o){await db.doc('fifa/live').set(Object.assign({},FF.live,o,{at:Date.now()}))}
-async function ffSavePlayers(names){for(const n of names){const k=ffKey(n);if(k&&!FF.players[k]){FF.players[k]={name:n.trim().slice(0,30)};try{await db.doc('fifa/players/'+k).set(FF.players[k])}catch(e){}}}}
-function ffPlayerList(){return [...new Set(Object.values(FF.players).map(p=>p&&p.name).filter(Boolean).concat(ffAllGames().flatMap(g=>ffNames(g.a).concat(ffNames(g.b)))))].sort((x,y)=>x.localeCompare(y))}
-function ffLbHtml(L,small){
-  const tb=(rows,first)=>rows.length?`<table class="lt"${small?'':' style="font-size:15px"'}><thead><tr><th>#</th><th style="text-align:left">${first}</th><th class="r">P</th><th class="r">W</th><th class="r">L</th><th class="r">GD</th><th class="r">Pts</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.lbl)}</b></td><td class="r">${r.p}</td><td class="r">${r.w}</td><td class="r">${r.l}</td><td class="r">${r.gd>0?'+':''}${r.gd}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">No results yet.</p>';
-  return `<div class="grid2" style="gap:12px"><div class="card" style="margin:0"><b>Team rankings</b>${tb(L.teams,'Team')}</div><div class="card" style="margin:0"><b>Individual rankings</b>${tb(L.players,'Player')}</div></div><p class="sm mute">Win = 3 points, loss = 0. Ties on points go to wins, then goal difference, then goals scored.</p>`;
-}
-function ffChapters(S){
-  const st=+FF.live.streamStart||0;if(!S||!st)return '';const p=n=>String(n).padStart(2,'0'),t=ms=>{const s=Math.max(0,Math.round((ms-st)/1000)),h=Math.floor(s/3600);return (h?h+':'+p(Math.floor(s%3600/60)):Math.floor(s/60))+':'+p(s%60)};
-  return ['0:00 Intro',...ffGames(S).filter(g=>+g.at>=st).map(g=>`${t(g.at)} Match ${g.n}: ${ffPair(g.a)} v ${ffPair(g.b)}${g.st==='done'?` (${g.ga}–${g.gb}${g.pen?' pens':''})`:''}`)].join('\n');
-}
-function ffSummary(S){
-  const G=ffGames(S).filter(g=>g.st==='done'),L=ffTable(G);
-  return `*${S.name}*\n${G.map(g=>`Match ${g.n}: ${ffPair(g.a)} ${g.ga}–${g.gb} ${ffPair(g.b)}${g.pen?' (pens)':''}`).join('\n')}\n\n*Teams*\n${L.teams.map((r,i)=>`${i+1}. ${r.lbl}  W${r.w} L${r.l}  ${r.pts} pts`).join('\n')}\n\n*Players*\n${L.players.map((r,i)=>`${i+1}. ${r.lbl}  W${r.w} L${r.l}  ${r.pts} pts`).join('\n')}`;
-}
-function ffTeamForm(side,T){
-  const L=ffPlayerList(),dl='ffpl';
-  return `<div class="card" style="margin:0;border-top:6px solid ${FCOL[side]}"><label>Team name<input id="ff_${side}t" maxlength="24" value="${esc((T&&T.t)||(side==='a'?'Team A':'Team B'))}"></label>
-    <label>Player 1<input id="ff_${side}1" maxlength="30" list="${dl}" value="${esc(((T&&T.p)||[])[0]||'')}" placeholder="Pick or type a name"></label>
-    <label>Player 2<input id="ff_${side}2" maxlength="30" list="${dl}" value="${esc(((T&&T.p)||[])[1]||'')}" placeholder="Pick or type a name"></label></div>`;
-}
-function rFifaNight(){
-  if(!isMaster()){rNoAccess();return}ffSub();
-  const S=ffCur(),sid=FF.live.sid,g=S&&ffLiveGame(S),G=S?ffGames(S):[],last=G.filter(x=>x.st==='done').slice(-1)[0],L=S?ffTable(G):null;
-  const P=FF.pend||(last?{a:last.a,b:last.b}:null);
-  let body='';
-  if(!S){
-    const past=Object.entries(FF.sess).sort((x,y)=>(y[1].at||0)-(x[1].at||0)).slice(0,6);
-    body=`<div class="card"><h3 style="margin-top:0">Start tonight's session</h3><label>Session name<input id="ff_sname" maxlength="40" value="${esc(ffDateName())}"></label><button class="pri" data-a="ffstartsess" style="margin-top:8px">Start session</button></div>
-    ${past.length?`<div class="card"><b>Past sessions</b><div class="list">${past.map(([id,s])=>`<div class="item"><div><b>${esc(s.name)}</b><div class="sm mute">${ffGames(s).filter(x=>x.st==='done').length} matches</div></div></div>`).join('')}</div></div>`:''}`;
-  }else{
-    body=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b>${esc(S.name)}</b><div class="sm mute">${G.filter(x=>x.st==='done').length} matches played</div></div>
-      <div class="row" style="gap:6px">${FF.live.streamStart?'<span class="sm" style="color:#1e8e3e;font-weight:700">● Stream on</span>':'<button data-a="ffstream">Stream is live now</button>'}<button data-a="ffendsess">End session</button></div></div></div>`;
-    if(g){
-      body+=`<div class="card" style="border:2px solid var(--line,#ddd)"><div class="sm mute" style="font-weight:700">MATCH ${g.n} · LIVE</div>
-        <div class="row" style="flex-wrap:nowrap;align-items:center;gap:10px;margin-top:8px">
-          <div style="flex:1;min-width:0;border-left:6px solid ${FCOL.a};padding-left:8px"><b>${esc(g.a.t)}</b><div class="sm">${esc(ffPair(g.a))}</div></div>
-          <input id="ff_ga" type="number" inputmode="numeric" min="0" max="99" style="width:64px;font-size:22px;text-align:center" aria-label="${esc(g.a.t)} goals">
-          <b>–</b>
-          <input id="ff_gb" type="number" inputmode="numeric" min="0" max="99" style="width:64px;font-size:22px;text-align:center" aria-label="${esc(g.b.t)} goals">
-          <div style="flex:1;min-width:0;border-right:6px solid ${FCOL.b};padding-right:8px;text-align:right"><b>${esc(g.b.t)}</b><div class="sm">${esc(ffPair(g.b))}</div></div></div>
-        <label style="margin-top:8px">If level, who won on penalties?<select id="ff_pen"><option value="">Not level</option><option value="a">${esc(g.a.t)}</option><option value="b">${esc(g.b.t)}</option></select></label>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="pri" data-a="ffend" data-v="${esc(g.id)}">End match · show result</button><button data-a="ffshowstart" data-v="${esc(g.id)}">Show match intro again</button><button data-a="ffcancel" data-v="${esc(g.id)}">Cancel match</button></div></div>`;
-    }else{
-      body+=`<div class="card"><h3 style="margin-top:0">Match ${(G.length?Math.max(...G.map(x=>x.n||0)):0)+1}</h3><datalist id="ffpl">${ffPlayerList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-        <div class="grid2" style="gap:10px">${ffTeamForm('a',P&&P.a)}${ffTeamForm('b',P&&P.b)}</div>
-        <div class="row" style="gap:8px;margin-top:10px"><button class="pri" data-a="ffstart">Start match · show on stream</button>${P?'<button data-a="ffswap">Swap partners</button><button data-a="ffsides">Swap sides</button>':''}</div></div>`;
-    }
-    body+=`<div class="card"><b>Stream</b><div class="row" style="gap:6px;margin-top:8px"><button data-a="ffboard" data-v="session">Show tonight's leaderboard</button><button data-a="ffboard" data-v="all">Show all-time leaderboard</button>${FF.live.show?'<button data-a="ffclear">Clear the screen</button>':''}</div>
-      <p class="sm mute" style="margin:6px 0 0">${FF.live.show==='board'?'The leaderboard stays on screen until the next match starts.':'Nothing stays on screen between matches.'}</p></div>`;
-    if(G.some(x=>x.st==='done'))body+=`<div class="card"><b>Tonight's results</b><div class="list">${G.filter(x=>x.st==='done').slice().reverse().map(x=>`<div class="item" style="align-items:center"><div><b>Match ${x.n}</b> <span class="sm">${esc(ffPair(x.a))} <b>${x.ga}–${x.gb}</b> ${esc(ffPair(x.b))}${x.pen?' (pens)':''}</span><div class="sm" style="color:${FCOL[x.w]};font-weight:700">${esc(x[x.w].t)} won</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button data-a="ffreshow" data-v="${esc(x.id)}" style="min-height:36px">Show</button><button data-a="ffdel" data-v="${esc(x.id)}" style="min-height:36px">Delete</button></div></div>`).join('')}</div></div>
-      <div class="card"><b>Tonight's leaderboard</b>${ffLbHtml(L,true)}<div class="row" style="gap:8px"><button data-a="ffcopy">Copy results for WhatsApp</button>${FF.live.streamStart?'<button data-a="ffchap">Copy YouTube chapters</button>':''}</div></div>`;
-  }
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">🎮 Game night</h1><p style="color:var(--topm,#cfe3d8);margin:0">FIFA 2v2 · only Masters see this</p>`)+`<div class="band" style="max-width:760px">${body}</div>`;
-}
-function rFifaBoard(){
-  if(!isMaster()){rNoAccess();return}ffSub();
-  const k=FF.lb||'session',S=FF.live.sid&&FF.sess[FF.live.sid],L=ffTable(k==='all'?ffAllGames():ffGames(S));
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">🏆 Leaderboards</h1><p style="color:var(--topm,#cfe3d8);margin:0">${k==='all'?'All sessions':esc(S?S.name:'Latest session')}</p>`)+`<div class="band" style="max-width:860px">
-    <div class="row" style="gap:6px;margin-bottom:10px"><button data-a="fflb" data-v="session" class="${k==='session'?'pri':''}">Tonight</button><button data-a="fflb" data-v="all" class="${k==='all'?'pri':''}">All time</button><button data-a="ffboard" data-v="${k}">Show this on stream</button></div>${ffLbHtml(L)}</div>`;
-}
-function rFifaStream(){
-  if(!isMaster()){rNoAccess();return}ffSub();ytSub();
-  const now=Date.now(),plans=Object.entries(FF.plan||{}).map(([id,p])=>Object.assign({id},p)).filter(p=>(p.start||0)>now-6*3600000).sort((a,b)=>a.start-b.start);
-  const dflt=new Date(now+3600000);const pad=n=>String(n).padStart(2,'0');
-  const dd=`${dflt.getFullYear()}-${pad(dflt.getMonth()+1)}-${pad(dflt.getDate())}`;
-  const link=location.origin+location.pathname+'?ov=1&fifa=1'+(CLUB_ID!==DEF_CLUB?'&club='+encodeURIComponent(CLUB_ID):'')+'#overlay';
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 FIFA stream setup</h1><p style="color:var(--topm,#cfe3d8);margin:0">Separate from the cricket overlay</p>`)+`<div class="band" style="max-width:760px">
-    <div class="card"><b>Overlay link for PRISM</b><p class="sm mute">Add it in PRISM as a Web (URL) widget, full screen. It's see-through: nothing shows between matches, only the match intro, the result and the leaderboards.</p>
-      <input id="ff_link" readonly value="${esc(link)}"><div class="row" style="gap:8px;margin-top:8px"><button class="pri" data-a="ffcopylink">Copy link</button><a class="btn" href="${esc(link.replace('?ov=1','?ov=1&pv=1'))}">Preview</a></div></div>
-    <div class="card"><b>Schedule a game night on YouTube</b><p class="sm mute" style="margin:4px 0 8px">Made on the Pitch Comedians channel within 10 minutes, with a FIFA title and thumbnail, in the <b>FIFA Nights</b> playlist, so it stays apart from the cricket streams.</p>
-      <label>Name<input id="ffp_name" maxlength="60" value="FIFA Night"></label>
-      <div class="grid2"><label>Date<input id="ffp_date" type="date" value="${dd}"></label><label>Start<input id="ffp_time" type="time" value="20:00"></label></div>
-      <label>Who can watch<select id="ffp_priv"><option value="unlisted">Unlisted (only people with the link)</option><option value="public">Public</option></select></label>
-      <button class="pri" data-a="ffplanadd" style="margin-top:8px">Schedule on YouTube</button>
-      ${plans.length?`<div class="list" style="margin-top:10px">${plans.map(p=>{const r=YTS['ff-'+p.id];const st=!r?'<span class="mute">Waiting for GitHub (up to 10 minutes)</span>':r.st==='upcoming'?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Scheduled ✓ open on YouTube</a>`:r.st==='error'?`<span style="color:#c62828">Couldn't schedule: ${esc(r.err||'')}</span>`:r.st==='live'?'<b style="color:#c62828">Live now</b>':esc(r.st||'');
-        return `<div class="item"><div><b>${esc(p.name)}</b><div class="sm">${esc(ytWhen(p.start))} · ${p.priv==='public'?'Public':'Unlisted'}</div><div class="sm">${st}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button data-a="ffplanpriv" data-v="${esc(p.id)}" style="white-space:nowrap">${p.priv==='public'?'Make unlisted':'Make public'}</button><button data-a="ffplandel" data-v="${esc(p.id)}">✕</button></div></div>`}).join('')}</div>`:''}
-      <p class="sm mute" style="margin:8px 0 0">${ytLastRun()} <a href="#ytstreams">All scheduled streams</a></p></div>
-    <div class="card"><b>Keep it apart from cricket in PRISM and YouTube</b><ol class="sm" style="padding-left:18px;margin:6px 0 0">
-      <li>In PRISM, make a separate scene (or layout) called <b>FIFA</b> with this web widget and your capture of the PS5 or TV. The cricket scene keeps its own overlay link.</li>
-      <li>In PRISM, YouTube is signed in to the Pitch Comedians channel (Ready → YouTube → Account Login).</li>
-      <li>Schedule the night above. In PRISM, pick that scheduled stream (🎮 FIFA Night…) with the FIFA scene, then Go Live.</li>
-      <li>Chapters are added by themselves: within 10 minutes of ending the stream in PRISM, the YouTube description gets one chapter per match (Intro, Match 1, Match 2…), timed from when the stream really went live. YouTube needs at least 3. <b>Copy YouTube chapters</b> on the Game night page is still there if you want the list yourself.</li></ol>
-</div></div>`;
-}
-/* FIFA overlay (?ov=1&fifa=1): see-through; shows only the match intro, the result, and the leaderboards */
-let FFOV={key:'',t:null,bk:''};
-function ffOvBuild(){document.body.className='ov';if(!$('#fw')){app.innerHTML='<div id="fw" class="fw"></div>'}ffOvUpdate()}
-function ffOvUpdate(){
-  const w=$('#fw');if(!w)return;const L=FF.live||{},S=L.sid&&FF.sess[L.sid],g=S&&L.gid&&(S.games||{})[L.gid],age=Date.now()-(+L.at||0);
-  const key=[L.show,L.gid,L.at,L.board].join('|');
-  if(L.show==='board'){const B=ffOvBoard(L,S);if(B!==FFOV.bk||key!==FFOV.key){FFOV.bk=B;w.innerHTML=B}FFOV.key=key;return}
-  FFOV.bk='';if(key===FFOV.key)return;FFOV.key=key;clearTimeout(FFOV.t);
-  if(!L.show||!g||age>90e3){w.innerHTML='';return}
-  if(L.show==='start'){w.innerHTML=ffOvStart(g,S);FFOV.t=setTimeout(()=>{const x=w.firstElementChild;if(x)x.classList.add('out');setTimeout(()=>{if(FFOV.key===key)w.innerHTML=''},900)},9000)}
-  else if(L.show==='result'&&g.st==='done'){w.innerHTML=ffOvResult(g,S);FFOV.t=setTimeout(()=>{const x=w.firstElementChild;if(x)x.classList.add('out');setTimeout(()=>{if(FFOV.key===key)w.innerHTML=''},900)},11000)}
-  else w.innerHTML='';
-}
-function ffOvStart(g,S){
-  const T=(s)=>`<div class="fx-team fx-${s}"><div class="fx-tn">${esc(g[s].t)}</div><div class="fx-pl">${ffNames(g[s]).map(esc).join(' <i>&amp;</i> ')}</div><i class="fx-shine"></i></div>`;
-  return `<div class="fx-st"><div class="fx-top">MATCH ${g.n} · ${esc(S.name)}</div><div class="fx-row">${T('a')}<div class="fx-vs">VS</div>${T('b')}</div></div>`;
-}
-function ffOvResult(g,S){
-  const w=g.w,l=w==='a'?'b':'a',conf=Array.from({length:36},(_,i)=>`<i style="left:${(i*137)%100}%;animation-delay:${(i%12)*.12}s;background:${i%3?FCOL[w]:'#f2b705'}"></i>`).join('');
-  return `<div class="fx-res" style="--c:${FCOL[w]}"><div class="fx-conf">${conf}</div><div class="fx-card"><div class="fx-top">MATCH ${g.n} · FULL TIME</div>
-    <div class="fx-vic">VICTORY</div><div class="fx-wn">${esc(g[w].t)}</div><div class="fx-wp">${ffNames(g[w]).map(esc).join(' &amp; ')}</div>
-    <div class="fx-sc"><span style="color:${FCOL.a}">${g.ga}</span> – <span style="color:${FCOL.b}">${g.gb}</span>${g.pen?'<em>pens</em>':''}</div>
-    <div class="fx-lose">v ${esc(g[l].t)} · ${ffNames(g[l]).map(esc).join(' &amp; ')}</div></div></div>`;
-}
-function ffOvBoard(L,S){
-  const all=L.board==='all',G=all?ffAllGames():ffGames(S),T=ffTable(G);
-  const tb=(rows,h)=>`<div class="fx-panel"><div class="fx-ph">${h}</div><table><thead><tr><th>#</th><th class="l">${h.startsWith('TEAM')?'TEAM':'PLAYER'}</th><th>W</th><th>L</th><th>PTS</th></tr></thead><tbody>${rows.slice(0,8).map((r,i)=>`<tr class="${i===0?'top1':''}"><td>${i+1}</td><td class="l">${esc(r.lbl)}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join('')||'<tr><td colspan="5" class="l">No results yet</td></tr>'}</tbody></table></div>`;
-  return `<div class="fx-board"><div class="fx-bt">${all?'ALL-TIME LEADERBOARD':"TONIGHT'S LEADERBOARD"}<span>${esc(all?Object.keys(FF.sess).length+' sessions · '+G.filter(x=>x.st==='done').length+' matches':(S?S.name:''))}</span></div>
-    <div class="fx-two">${tb(T.teams,'TEAM RANKINGS')}${tb(T.players,'INDIVIDUAL RANKINGS')}</div></div>`;
-}
-
 function ovPvBar(){
   if(!OVPV||document.getElementById('ovpv'))return;
   const app=location.origin+location.pathname+(CLUB_ID!==DEF_CLUB?'?club='+encodeURIComponent(CLUB_ID):'');
   const d=document.createElement('div');d.id='ovpv';
   d.style.cssText='position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:99999;display:flex;flex-direction:column;gap:6px;font:600 15px system-ui,sans-serif;text-align:center';   // mid-right: clear of the score bar, tags and sponsor corners
   const b='background:#fff;color:#0b3b2c;border:0;border-radius:10px;padding:10px 14px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';
-  d.innerHTML=`<a href="${app}#${FQ?'fifastream':'stream'}" style="${b}">← Back</a><a href="${app}#home" style="${b}">Home</a><span style="${b};background:#ffd54a">Preview</span>`;
+  d.innerHTML=`<a href="${app}#stream" style="${b}">← Back</a><a href="${app}#home" style="${b}">Home</a><span style="${b};background:#ffd54a">Preview</span>`;
   document.body.appendChild(d);
 }
 /* ---------- Player career cards (MKCC only; match stats only, nets never count) ---------- */
@@ -4859,6 +4729,7 @@ const OV_OLD=2*3600e3,OV_OLDPRE=18*3600e3;
 function ovLastT(){let t=0;((match&&match.ev)||[]).forEach(e=>{if(e&&+e.t>t)t=+e.t});return t||+(match&&match.created)||0}
 function ovIdleWhy(){
   if(!live||!live.matchId||!match||!S||!S.cur)return 'none';
+  if(live.netsEnd&&ovLastT()<live.netsEnd)return 'old';// 1.32.1-ai28: after a nets session, an older match isn't shown again
   const started=S.feed.length>0||S.cur.st!=null;
   if(S.done&&Date.now()-ovLastT()>OV_OLD)return 'old';
   if(!started&&Date.now()-(+match.created||0)>OV_OLDPRE)return 'old';
@@ -4982,7 +4853,7 @@ function chBusy(c){const L=LIVEALL[c];if(!L)return '';if(L.mode==='nets')return 
 function chBanner(extra){const c=myCh,col=c===1?'#1e8e3e':'#2a78d6';return `<div class="card" style="border:3px solid ${col};margin-bottom:12px"><div style="font-size:19px;font-weight:900;color:${col}">📡 THIS PHONE STREAMS TO: ${ENVTAG()} · ${esc(chName(c)).toUpperCase()}</div><div class="sm" style="margin-top:4px">The PRISM web widget must have the <b>${ENVTAG()==='DEV'?'Dev':'Live'} ${esc(chName(c))}</b> link (${c===2?'it ends in <b>ch=2</b>':'<b>no</b> ch=2 in it'}). When the widget loads it shows a tag "${ENVTAG()} · CH${c}" for 12 seconds; check it matches.</div>${extra||''}</div>`}
 function chStatusInner(){return `<b>Right now the ${ENVTAG()==='DEV'?'Dev':'Live'} overlay links are showing</b><div style="margin-top:6px">${esc(chName(1))}: <b>${chShows(1)}</b><br>${esc(chName(2))}: <b>${chShows(2)}</b></div>`}
 function chStatusCard(){return `<div class="card chstat" style="margin-bottom:12px">${chStatusInner()}</div>`}
-function ovTag(){if(!OVQ||FQ)return;try{const t=`${ENVTAG()} · CH${OVCH} · `+(live&&live.mode==='nets'?'NETS':match&&match.teams?(match.teams.map(x=>x.short||x.name).join(' v ')):'waiting');
+function ovTag(){if(!OVQ)return;try{const t=`${ENVTAG()} · CH${OVCH} · `+(live&&live.mode==='nets'?'NETS':match&&match.teams?(match.teams.map(x=>x.short||x.name).join(' v ')):'waiting');
   if(OVTAG===false)return;if(!OVTAG){OVTAG=document.createElement('div');OVTAG.style.cssText='position:fixed;top:10px;left:10px;z-index:99999;background:rgba(0,0,0,.8);color:#fff;font:800 22px/1.2 sans-serif;padding:8px 14px;border-radius:10px;border:2px solid '+(ENVTAG()==='DEV'?'#e53935':'#43a047');document.body.appendChild(OVTAG);const iv=setInterval(ovTag,700);setTimeout(()=>{clearInterval(iv);try{OVTAG.remove()}catch(e){}OVTAG=false},12000)}OVTAG.textContent=t}catch(e){}}
 function rNets(){
   if(!user){rLogin();return}
@@ -5177,7 +5048,9 @@ document.addEventListener('click',async e=>{
   if(WQ){wClick(el,a,v);return}
   const now=Date.now();
   switch(a){
+    case 'acpw':{const m=$('#acmsg');if(m)m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(user.email);if(m)m.textContent='Sent to '+user.email+'. Check your inbox and spam folder.'}catch(x){if(m)m.textContent='Could not send it just now. Try again in a minute.'}break}
     case 'helptab':helpTab=v;helpSel='';render();break;
+    case 'helpsec':helpSec=v;helpSel='';render();break;
     case 'helpnode':if(el.classList.contains('pg')){location.hash='#'+v}else{helpSel=v||'';render();const h=document.getElementById('help');if(h)h.scrollIntoView({block:'start'})}break;
     case 'run':push({k:'ball',r:+v,t:now});break;
     case 'x':sheet={t:v};render();break;
@@ -5245,7 +5118,7 @@ document.addEventListener('click',async e=>{
     case 'endmtxt':{const t=($('#endtxt').value||'').trim();if(!t){toast('Type the result first');break}push({k:'end',res:t.slice(0,120),t:now});break}
     case 'golive':{const v2=live.streamStart?null:now;if(match){if(v2)match.streamStart=v2;else delete match.streamStart;save()}setLive({streamStart:v2});break}
     case 'showcard':setLive({show:live.show==='card'?'':'card'});break;
-    case 'golivematch':scoreExit=false;scTab='live';subMatch(v);setLive({matchId:v,streamStart:null,show:'',mode:null,netsId:null});location.hash='score';break;
+    case 'golivematch':scoreExit=false;scTab='live';subMatch(v);setLive({matchId:v,streamStart:null,show:'',mode:null,netsId:null,netsEnd:null});location.hash='score';break;
     case 'pasttab':pastTab=v;render();break;
     case 'report':if(isPast()){pastTab='rep';render()}else location.hash='report';break;
     case 'repcopy':{const t=$('#rep_txt');try{await navigator.clipboard.writeText(t.value);toast('Report copied')}catch(x){t.select();document.execCommand('copy');toast('Report copied')}break}
@@ -5269,7 +5142,7 @@ document.addEventListener('click',async e=>{
     case 'ntbatname':{const n=($('#nt_name').value||'').trim();if(!n){toast('Type a name');break}netsPick=false;netsPush({k:'bat',name:n});const mm=memberByName(n);if(mm)cardQueue(mm.id,'bat');break}
     case 'ntpickx':netsPick=false;render();break;
     case 'ntend':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to end';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='End nets session'}},3000);break}
-      NETS.ended=Date.now();const done=JSON.parse(JSON.stringify(NETS));NETSUM[done.id]=done;await netsSave();await setLive({mode:null,netsId:null});NETLIST=null;location.hash='netsum-'+done.id;break}
+      NETS.ended=Date.now();const done=JSON.parse(JSON.stringify(NETS));NETSUM[done.id]=done;await netsSave();await setLive({mode:null,netsId:null,netsEnd:Date.now()});NETLIST=null;location.hash='netsum-'+done.id;break}
     case 'clsave':{CLUB.name=$('#cl_name').value.trim()||CLUB.name;CLUB.short=($('#cl_short').value.trim()||CLUB.short).toUpperCase();CLUB.col=$('#cl_col').value;const ts=$('#cl_teams').value.split(',').map(s=>s.trim()).filter(Boolean);if(ts.length)CLUB.teams=ts;await clubSave();toast('Saved');render();break}
     case 'cmadd':{const n=$('#cm_name').value.trim();if(!n){toast('Type a name');break}if(CLUB.members.some(m=>m.name.toLowerCase()===n.toLowerCase())){toast('Already in the squad');break}CLUB.members.push({id:mid(),name:n,role:$('#cm_role').value,team:$('#cm_team').value});await clubSave();render();const f=$('#cm_name');if(f)f.focus();break}
     case 'cmdel':{const m=CLUB.members[+v];if(!m)break;CLUB.members.splice(+v,1);for(const j in (CLUB.lead||{})){const L=CLUB.lead[j]||{};if(L.c===m.id)L.c=null;if(L.vc===m.id)L.vc=null}await clubSave();render();toast('Removed '+m.name);break}
@@ -5497,43 +5370,6 @@ document.addEventListener('click',async e=>{
     case 'finedel':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Delete?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}try{await db.doc('fines/'+v).set(null);toast('Fine deleted')}catch(x){toast('Could not delete')}break}
     case 'finepayall':{const L=finesFiltered().filter(f=>!f.paid&&(v?f.mid===v:f.name===el.dataset.k));for(const f of L){const o=Object.assign({},f);delete o.id;o.paid=true;o.paidAt=Date.now();try{await db.doc('fines/'+f.id).set(o)}catch(x){toast('Could not update');break}}toast(L.length+' fine'+(L.length===1?'':'s')+' marked paid');break}
     case 'fineopen':{const id=($('#fn_m')||{}).value;if(id)location.hash='#fines-'+id;break}
-    case 'ffstartsess':{if(!isMaster())break;const id=mid(),n=(($('#ff_sname')||{}).value||'').trim().slice(0,40)||ffDateName();
-      try{await db.doc('fifa/sessions/'+id).set({name:n,date:todayISO(),at:Date.now()});await db.doc('fifa/live').set({sid:id,show:'',at:Date.now()});FF.pend=null;toast('Session started');render()}catch(x){toast('Could not start: '+(x.code||x.message||x),6000)}break}
-    case 'ffendsess':{if(!isMaster()||!FF.live.sid)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to end the session';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/ended').set(Date.now());await ffSetLive({show:'board',board:'session',streamStart:null});toast("Session ended. Tonight's leaderboard is on screen");render()}catch(x){toast('Could not end the session')}break}
-    case 'ffstream':{if(!isMaster())break;try{await ffSetLive({streamStart:Date.now()});toast('Noted. Chapters will start from now');render()}catch(x){}break}
-    case 'ffswap':{const r=k=>(($('#ff_'+k)||{}).value||'').trim();FF.pend={a:{t:r('at'),p:[r('a1'),r('b1')]},b:{t:r('bt'),p:[r('b2'),r('a2')]}};render();break}
-    case 'ffsides':{const r=k=>(($('#ff_'+k)||{}).value||'').trim();FF.pend={a:{t:r('at'),p:[r('b1'),r('b2')]},b:{t:r('bt'),p:[r('a1'),r('a2')]}};render();break}
-    case 'ffstart':{if(!isMaster())break;const S=ffCur();if(!S)break;const r=k=>(($('#ff_'+k)||{}).value||'').trim().slice(0,30);
-      const a={t:r('at').slice(0,24)||'Team A',p:[r('a1'),r('a2')].filter(Boolean)},b={t:r('bt').slice(0,24)||'Team B',p:[r('b1'),r('b2')].filter(Boolean)};
-      if(!a.p.length||!b.p.length){toast('Add at least one player to each team');break}
-      const all=a.p.concat(b.p).map(ffKey);if(new Set(all).size!==all.length){toast('The same player is in twice');break}
-      const G=ffGames(S),n=(G.length?Math.max(...G.map(x=>x.n||0)):0)+1,gid=mid();
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+gid).set({n,a,b,st:'live',at:Date.now()});await ffSetLive({gid,show:'start'});ffSavePlayers(a.p.concat(b.p));FF.pend=null;toast('Match '+n+' is on the stream');render()}catch(x){toast('Could not start: '+(x.code||x.message||x),6000)}break}
-    case 'ffshowstart':{if(!isMaster())break;try{await ffSetLive({gid:v,show:'start'});toast('Showing the match intro')}catch(x){}break}
-    case 'ffend':{if(!isMaster())break;const S=ffCur(),g=S&&(S.games||{})[v];if(!g)break;const ga=parseInt(($('#ff_ga')||{}).value,10),gb=parseInt(($('#ff_gb')||{}).value,10),pen=($('#ff_pen')||{}).value||'';
-      if(!(ga>=0&&gb>=0&&ga<100&&gb<100)){toast('Enter both scores');break}
-      if(ga===gb&&!pen){toast("It's level: pick who won on penalties");break}
-      const w=ga>gb?'a':gb>ga?'b':pen,o=Object.assign({},g,{ga,gb,w,st:'done',end:Date.now()});if(ga===gb)o.pen=pen;else delete o.pen;
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(o);await ffSetLive({gid:v,show:'result'});toast(o[w].t+' win');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
-    case 'ffcancel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to cancel';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(null);await ffSetLive({show:'',gid:null});render()}catch(x){}break}
-    case 'ffdel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again';break}
-      try{await db.doc('fifa/sessions/'+FF.live.sid+'/games/'+v).set(null);toast('Match deleted');render()}catch(x){}break}
-    case 'ffreshow':{if(!isMaster())break;try{await ffSetLive({gid:v,show:'result'});toast('Showing the result')}catch(x){}break}
-    case 'ffboard':{if(!isMaster())break;try{await ffSetLive({show:'board',board:v==='all'?'all':'session'});toast('Leaderboard on screen until the next match')}catch(x){toast('Could not show it')}break}
-    case 'ffclear':{if(!isMaster())break;try{await ffSetLive({show:''});toast('Screen cleared');render()}catch(x){}break}
-    case 'fflb':FF.lb=v;render();break;
-    case 'ffcopy':{const S=ffCur()||FF.sess[FF.live.sid];if(!S)break;const t=ffSummary(S);try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:t})}catch(y){}}}break}
-    case 'ffchap':{const t=ffChapters(ffCur());try{await navigator.clipboard.writeText(t);toast('Chapters copied. Paste them into the YouTube description')}catch(x){toast('Could not copy')}break}
-    case 'ffplanadd':{if(!isMaster())break;const n=($('#ffp_name').value||'FIFA Night').trim().slice(0,60),dt=$('#ffp_date').value,tm=$('#ffp_time').value||'20:00',pv=$('#ffp_priv').value;
-      if(!dt){toast('Choose a date');break}const st=new Date(dt+'T'+tm).getTime();if(!(st>Date.now()+5*60000)){toast('Pick a time at least 5 minutes from now');break}
-      try{await db.doc('fifa/plan/'+mid()).set({name:n||'FIFA Night',start:st,priv:pv==='public'?'public':'unlisted',at:Date.now()});toast('Saved. It appears on YouTube within 10 minutes');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
-    case 'ffplanpriv':{if(!isMaster())break;const P=(FF.plan||{})[v];if(!P)break;const np=P.priv==='public'?'unlisted':'public';
-      try{await db.doc('fifa/plan/'+v+'/priv').set(np);toast(np==='public'?'Public: anyone can find it. YouTube updates within 10 minutes':'Unlisted: only people with the link. YouTube updates within 10 minutes',5000)}catch(x){toast('Could not change: '+(x.code||x.message||x),6000)}break}
-    case 'ffplandel':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Remove?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}
-      try{await db.doc('fifa/plan/'+v).set(null);toast('Removed. The YouTube stream is deleted within 10 minutes, unless it has started')}catch(x){toast('Could not remove')}break}
-    case 'ffcopylink':{const t=($('#ff_link')||{}).value||'';try{await navigator.clipboard.writeText(t);toast('Link copied')}catch(x){toast('Could not copy')}break}
     case 'mbfilt':MB.filt=v;render();break;
     case 'mbedit':MB.edit=MB.edit===v?null:v;render();break;
     case 'mbsave':{if(!canMb())break;const o=mbRead();try{await mbWrite(v,o);MB.edit=null;toast('Saved');render()}catch(x){toast('Could not save: '+(x.code||x.message||x),6000)}break}
@@ -5603,7 +5439,6 @@ function mkDb(rt){
   clubInfoSub();
   if(WQ){wBoot();return}
   if(TQ){ready=true;authReady=true;tourSub();render();return}
-  if(FQ){ready=true;authReady=true;ffSub();render();return}
   if(!OVQ)liveAllSub();
   const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
   if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;

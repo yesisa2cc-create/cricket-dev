@@ -184,20 +184,8 @@ if(require.main===module){
     ['A','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},false],['M','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},true],['K','w','clubs/mkcc/roles/rnew3',{name:'Tr',p:P({members:true})},false],
   ];
   for(const x of XM)X.push(x);
-  // FIFA game night (1.32.1-ai14): anyone can read (the overlay isn't signed in); only the Master writes
-  db.clubs.mkcc.fifa={live:{sid:'s1',show:'',at:1},sessions:{s1:{name:'Game night',at:1,games:{g1:{n:1,a:{t:'Team A',p:['Aamir','Ahsan']},b:{t:'Team B',p:['Ali','Hassan']},st:'live',at:1}}}}};
-  const FG=o=>Object.assign({n:2,a:{t:'Team A',p:['Aamir']},b:{t:'Team B',p:['Ali']},st:'done',ga:3,gb:1,w:'a',at:2},o);
+  // YouTube scheduling (1.32.1-ai17): ytsched written only by the scheduler; fixtures carry ytAuto
   const XF=[
-    ['anon','r','clubs/mkcc/fifa/live',null,true],['anon','r','clubs/mkcc/fifa/sessions/s1',null,true],['P','r','clubs/mkcc/fifa',null,true],
-    ['M','w','clubs/mkcc/fifa/live',{sid:'s1',show:'start',gid:'g1',at:5},true],['M','w','clubs/mkcc/fifa/sessions/s1/games/g2',FG(),true],['M','w','clubs/mkcc/fifa/players/aamir',{name:'Aamir'},true],
-    ['M','w','clubs/mkcc/fifa/sessions/s2',{name:'Game night 2',at:3},true],['M','w','clubs/mkcc/fifa/sessions/s1/games/g1',null,true],
-    ['A','w','clubs/mkcc/fifa/live',{show:'',at:5},false],['K','w','clubs/mkcc/fifa/sessions/s1/games/g2',FG(),false],['P','w','clubs/mkcc/fifa/players/x',{name:'X'},false],['anon','w','clubs/mkcc/fifa/live',{show:'',at:5},false],['BA','w','clubs/mkcc/fifa/live',{show:'',at:5},false],
-    ['M','w','clubs/mkcc/fifa/sessions/s1/games/g2',FG({ga:-1}),false],['M','w','clubs/mkcc/fifa/sessions/s1/games/g2',FG({gb:100}),false],['M','w','clubs/mkcc/fifa/sessions/s1/games/g2',FG({n:'2'}),false],
-    ['M','w','clubs/mkcc/fifa/players/x',{name:'x'.repeat(31)},false],['M','w','clubs/mkcc/fifa/sessions/s3',{name:'x'.repeat(41),at:1},false],['M','w','clubs/mkcc/fifa/live',{show:''},false],
-    // YouTube scheduling (1.32.1-ai17): FIFA nights to schedule (Master only); ytsched written only by the scheduler
-    ['M','w','clubs/mkcc/fifa/plan/p1',{name:'FIFA Night',start:1900000000000,priv:'unlisted',at:1},true],['M','w','clubs/mkcc/fifa/plan/p1',null,true],
-    ['M','w','clubs/mkcc/fifa/plan/p1',{name:'FIFA Night',start:1900000000000,priv:'private',at:1},false],['M','w','clubs/mkcc/fifa/plan/p1',{name:'FIFA Night',start:'soon',priv:'public',at:1},false],
-    ['M','w','clubs/mkcc/fifa/plan/p1',{name:'x'.repeat(61),start:1,priv:'public',at:1},false],['A','w','clubs/mkcc/fifa/plan/p1',{name:'FIFA Night',start:1,priv:'public',at:1},false],
     ['A','w','clubs/mkcc/ytsched/fx-f1',{vid:'v1'},false],['anon','r','clubs/mkcc/ytsched',null,false],['P','r','clubs/mkcc/ytsched',null,true],
     ['A','w','clubs/mkcc/fixtures/f1',{date:'2027-05-08',team:'2nd XI',opp:'ATCC',ytAuto:'public'},true],
   ];

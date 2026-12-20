@@ -1,0 +1,42 @@
+# Deploys the Dev site (1.32.1-ai27): main at /cricket-dev/, and each developer's newest pushed branch
+# (feature|fix|docs/<initials>-…) at /cricket-dev/p/<initials>/. See tools/build_site.py.
+# Needs Settings -> Pages -> Source: "GitHub Actions".
+name: Deploy Dev site and previews
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch every branch
+        run: git fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Build site
+        run: python3 tools/build_site.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

@@ -8,14 +8,26 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
-**v1.32.1-ah17 – 19 Dec (Ahsan, Help page with FAQs and spider map)**
-- New **Help** page (`#help`): in the top bar after Profile, as a Home tile, in the footer and on the sign-in screen. Works signed in or not.
+**v1.32.1-ah17 – 19–20 Dec (Ahsan, profile menu, Help page with FAQs and spider map)**
+- **Profile menu**: the Profile tab has gone from the top bar. A round picture (the profile photo, or initials until one is added) sits at the right of the top bar and opens a menu: My profile, Account settings, My juniors, Help, Privacy notice and Sign out, each with a line icon (Sign out has a power icon). Tap elsewhere or press Escape to close it. Built as `<details>` so it needs no per-element listeners; `avMenu()`, `ICO`.
+- New **Account settings** page (`#account`): name, email, role and club; Email me a password link (Firebase `sendPasswordResetEmail`); App colours; Sign out.
+- New **Help** page (`#help`): from the profile menu, as a Home tile, in the footer and on the sign-in screen. Works signed in or not. Three sections: **FAQs**, **App map** and **What's new**.
 - Two tabs: **For players** (everyone) and **For admins** (Master or anyone with an admin permission). Each has its own FAQs (12 for players, 14 for admins) as tap-to-open questions.
-- **Spider map**: the app in the middle with its branches round it; tap a branch for a spider of its pages, tap a page to open it. The list under the map says what each page does and, on the admin map, which permission it needs. Pages you can't open are dashed. The map builds itself from the menus (`SECS`) plus `HELP_MORE` (You, Watch and share, Behind the scenes), so new menu pages show up without editing Help.
+- **App map** (spider diagram), with a key explaining how to read it: the app in the middle with its branches round it; tap a branch for a spider of its pages, tap a page to open it. The list under the map says what each page does and, on the admin map, which permission it needs. Pages you can't open are dashed. The map builds itself from the menus (`SECS`) plus `HELP_MORE` (You, Watch and share, Behind the scenes), so new menu pages show up without editing Help.
 - **What's new** (`HELP_NEW`) on the Help page. To keep Help current with every update, `tests/check_pr.py` now refuses a PR that changes `index.html` without a `HELP_NEW` line for its version (releases with plain numbers are exempt). CLAUDE.md explains it.
 - No rules or data change.
-- Tests: new `tests/test_help.py` (both tabs, every menu page on the map, players' map hides permission pages, tapping opens pages, What's new matches the footer).
+- Tests: new `tests/test_help.py` (profile menu items and icons, initials vs photo, closing, Account settings; Help sections; both tabs; every menu page on the map; players' map hides permission pages; tapping opens pages; What's new matches the footer). `tests/test_menus.py` and `tests/test_profile.py` updated for the profile menu.
 - New files: `tests/test_help.py`.
+
+**v1.32.1-ai28 – 20 Dec (Aamir, overlay after nets: logo, not the last match)**
+- Fix: when a nets session ended, the overlay went back to the channel's last match, and if that match had finished in the last 2 hours it showed its full-screen summary again. Ending nets now saves `live/<channel>.netsEnd`; the overlay shows the Pitch Comedians logo for any match whose last ball was before that. Going live with a match clears it. No rules change.
+- Test: `tests/test_overlay_idle.py` (two new cases).
+
+**v1.32.1-ai27 – 20 Dec (Aamir, a preview site for each developer)**
+- New: each developer's newest pushed branch (`feature/<initials>-…`, `fix/<initials>-…`, `docs/<initials>-…`) is published at `/cricket-dev/p/<initials>/` (ai, ah, hk, ma), with a list at `/cricket-dev/p/`. Previews use `main`'s `config.js` (Dev database), have no `live/` short link, and show a purple PREVIEW strip (not on `?ov=1` overlays). The Dev site at `/cricket-dev/` is still `main`.
+- New files: `tools/build_site.py`, `.github/workflows/pages.yml` (deploy from `main`), `.github/workflows/preview-trigger.yml` (re-runs the deploy when a developer branch is pushed or deleted). Needs Settings → Pages → Source set to **GitHub Actions** (done by hand once).
+- `CLAUDE.md`: branch names carry your initials; test on your preview before merging. No app or rules change.
+- Test fix: `tests/test_availability_fines.py` used this week's Saturday, which is already past on a Sunday; it now uses the next Saturday.
 
 **v1.32.1-ah16 – 19 Dec (Ahsan, crest circle, Inter font, hex colour codes)**
 - Player card: the club crest sits on a white circle (40 px) so it stands out on any club colour.
@@ -31,6 +43,17 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Tabs are a single segmented bar (Overview, Statistics, Matches, Edit). Overview sections get small headings, softer tiles (Batting, Bowling, Fielding), outlined empty form circles, and pill switches for Batting/Bowling; Statistics uses the same switch.
 - Nothing removed: every figure, table and setting is still there. No rules or data change.
 - Tests: `tests/test_profile_stats.py` checks the card (club shown, club ID hidden until tapped, chips, figures match Player insights); `test_profile.py` and `test_profile_career.py` updated for the new layout.
+
+**v1.32.1-ai26 – 19 Dec (Aamir, FIFA game night removed)**
+- At Aamir's request, everything FIFA is taken out of the app: the FIFA menu section and its pages (Game night, Leaderboards, Stream setup), the FIFA overlay (`?ov=fifa`, `?ov=1&fifa=1` now just open the cricket overlay), its CSS and buttons, FIFA night scheduling and FIFA chapters in `tools/yt_schedule.py`, and the FIFA thumbnail. The Scheduled streams page shows cricket only.
+- Rules: the `fifa` node is removed (complete file; Dev publishes on merge). The data already under `clubs/mkcc/fifa` is left in the database, untouched; only the Master can reach it now.
+- Kept from ai25: `&amp;` in overlay links is put back to `&` (PRISM), which keeps cricket Channel 2 links working.
+- Tests: `tests/test_fifa.py` removed; `tests/test_yt_scheduler.py`, `tests/test_yt_ui.py`, `tests/test_overlay_links_amp.py`, `tests/rulecheck.js` (375 checks) updated. `CLAUDE.md` updated.
+
+**v1.32.1-ai25 – 19 Dec (Aamir, overlay links in PRISM: &amp; fix, short FIFA link)**
+- Fix: PRISM's web widget can pass `&` in a link as `&amp;`, so the app only saw `ov=1`: the FIFA overlay showed the cricket overlay (idle logo, "DEV · CH1") and cricket Channel 2 links fell back to Channel 1. The first script now puts `&amp;` back to `&` before anything reads the link.
+- The FIFA overlay link is now `?ov=fifa#overlay` (no `&`). The old `?ov=1&fifa=1` still works. No rules change.
+- Test: `tests/test_overlay_links_amp.py`; `tests/test_fifa.py` updated.
 
 **v1.32.1-ai22 – 19 Dec (Aamir, FIFA night Public/Unlisted switch)**
 - FIFA → Stream setup: each scheduled night has a **Make public / Make unlisted** button (writes `fifa/plan/<id>/priv`).

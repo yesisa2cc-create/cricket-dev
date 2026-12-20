@@ -12,6 +12,8 @@ Pitch Comedians Pavilion is the free cricket app for Milton Keynes CC. It runs i
 - Cherwell League analysis and player insights
 - a supporters' live score page
 
+It is cricket only: the FIFA game night section was removed in 1.32.1-ai26 at Aamir's request. Don't add it back unless the Team asks.
+
 The app is run by four friends, all Master users (see **Team**). Any of them can release to Live, one at a time, by following **Release to Live** below.
 
 ## Team
@@ -107,9 +109,8 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 
 - **Routing:** the hash is the view: `#home`, `#new`, `#score`, `#card`, `#hl`, `#stream`, `#matches`, `#club`, `#nets`, `#players`, `#player-<id>`, `#compare`, `#users`, `#cleardata`, `#past-<matchId>`, `#profile`, `#profile-<uid>` and so on. `route()` sets `view` and calls `render()`. `render()` picks an `rXxx()` function, which writes HTML into `app.innerHTML`.
 - **Adding a page:** write `rMyPage()`, add `mypage:rMyPage` to the lookup object at the end of `render()`, and link to `#mypage`. If only master may see it, add it to `MASTER_VIEWS`.
-- **Menus (since 1.32.1-ai6):** the top bar is ← Back, Home, four sections and Profile. The sections and their sub-menus are the `SECS` list (`mc` Match centre, `media` Media, `stats` Analytics, `admin` Admin): add a new page there as `[view, label, permission, short description]` so it shows on the section page and in its sub-menu. Deep pages (`past-…`, `player-…` and so on) are mapped to a section in `secOf()`. Back follows the pages visited in the app (`NAVST`), else goes to the section, then Home. The overlay Preview link carries `pv=1`, which adds a Back / Home bar; the PRISM link never has it.
-- **Help page (since 1.32.1-ah17):** `#help` (top bar → Help, Home tile, footer, sign-in screen; open signed in or not). Tabs **For players** and **For admins** (admins = Master or anyone with an admin permission), each with FAQs (`HELP_FAQ.pl` / `HELP_FAQ.ad`), a tap-through spider map and **What's new** (`HELP_NEW`). The maps build themselves from `SECS` plus `HELP_MORE` (You, Watch and share, Behind the scenes), so a new menu page appears on its own; the players' map shows only items with no permission. **Every PR that changes `index.html` adds a line at the top of `HELP_NEW` with its version** (the PR check refuses otherwise) and adds or changes FAQs when what people see or do changes. A new branch that isn't a menu goes in `HELP_MORE`.
-- **FIFA (since 1.32.1-ai14):** Master-only section `fifa` (`#fifanight`, `#fifaboard`, `#fifastream`; menu items use permission `'master'`). Its overlay is `?ov=1&fifa=1` (`FQ`): see-through, showing only the 3D match intro (9 s), the victory result (11 s) and the leaderboards (until the next match). Team A blue, Team B red.
+- **Menus (since 1.32.1-ai6):** the top bar is ← Back, Home and the four sections, with the **profile menu** at the right (since 1.32.1-ah17: `avMenu()`, a round picture from `MYPROF.photo` or initials; it opens My profile, Account settings `#account`, My juniors, Help, Privacy notice and Sign out, each with a line icon from `ICO`). The sections and their sub-menus are the `SECS` list (`mc` Match centre, `media` Media, `stats` Analytics, `admin` Admin): add a new page there as `[view, label, permission, short description]` so it shows on the section page and in its sub-menu. Deep pages (`past-…`, `player-…` and so on) are mapped to a section in `secOf()`. Back follows the pages visited in the app (`NAVST`), else goes to the section, then Home. The overlay Preview link carries `pv=1`, which adds a Back / Home bar; the PRISM link never has it.
+- **Help page (since 1.32.1-ah17):** `#help` (profile menu → Help, Home tile, footer, sign-in screen; open signed in or not). Tabs **For players** and **For admins** (admins = Master or anyone with an admin permission), each with three sections: **FAQs** (`HELP_FAQ.pl` / `HELP_FAQ.ad`), **App map** (a tap-through spider diagram with a key to reading it) and **What's new** (`HELP_NEW`). The maps build themselves from `SECS` plus `HELP_MORE` (You, Watch and share, Behind the scenes), so a new menu page appears on its own; the players' map shows only items with no permission. **Every PR that changes `index.html` adds a line at the top of `HELP_NEW` with its version** (the PR check refuses otherwise) and adds or changes FAQs when what people see or do changes. A new branch that isn't a menu goes in `HELP_MORE`.
 - **Buttons:** use `data-a="action"` (plus `data-v` for a value), then add a `case 'action':` in the click handler in the events section. Don't attach listeners to individual elements; everything is re-rendered.
 - **Scoring:** never edit scores directly. Push an event with `push(ev)`; `compute(match)` replays `match.ev` into state `S` (innings, batters, bowlers, `S.feed`). Corrections are `fix` events. This keeps undo and history safe.
 - **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
@@ -134,7 +135,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 
 | Path | What | Read | Write |
 |---|---|---|---|
-| `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl` | public | approved users |
+| `live/current`, `live/ch2` | what Channel 1 / 2 overlay shows: `matchId`, `streamStart`, `show`, `mode:'nets'`, `netsId`, `card5`, `drinks`, `theme{top,bg}`, `muteC`, `muteX`, `pcMode`, `pcUrl`, `netsEnd` (1.32.1-ai28: when the last nets session ended; an older match isn't shown again) | public | approved users |
 | `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created` | public | approved users |
 | `nets/<id>` | nets sessions | public | approved users |
 | `cards/<memberId>` | career card: photo, style, starting figures | public | approved users |
@@ -154,10 +155,6 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `profile/priv` | club contacts: `{sec{n, e, p, pub}, offs[{t, n, e, p, pub}], at, by}` | club owner; users perm | club owner; users perm |
 | `memb/<season>/<memberId>` | membership (1.32.1-ai9): `{type, due, paid (£, 0–10000), ex (exempt), method bank/cash/card/other, date 'YYYY-MM-DD', note ≤200, at, by}`; season is the year `20xx`; status (paid / part paid / not paid / exempt) is worked out, not stored | `members` or `users` perm; the player linked to that `memberId` reads their own | `members` or `users` perm |
 | `settings/memb` | `{fees:[{id, n (name), a (£)}], at, by}`: membership types and fees | approved users | `members` or `users` perm |
-| `fifa/live` | FIFA game night (1.32.1-ai14): `{sid, gid, show:'start'/'result'/'board'/'', board:'session'/'all', at, streamStart}`: what the FIFA overlay shows | public (the overlay isn't signed in) | Master only |
-| `fifa/sessions/<sid>` | `{name, date, at, ended, games:{<gid>:{n, a:{t, p:[name, name]}, b:{…}, ga, gb, pen 'a'/'b', w 'a'/'b', st 'live'/'done', at, end}}}`; win = 3 points, no draws (penalties) | public | Master only |
-| `fifa/players/<key>` | `{name}`: names for the player pickers | public | Master only |
-| `fifa/plan/<id>` | FIFA nights to schedule on YouTube (1.32.1-ai17): `{name ≤60, start (ms), priv 'public'/'unlisted', at}` | public | Master only |
 | `ytsched/<key>` | streams made by the YouTube scheduler (1.32.1-ai17): key `fx-<fixtureId>` or `ff-<planId>`: `{vid, url, title, start, priv, kind, src, st, err, h, th, at}`, plus `_run {at, n, errors}`. Fixtures set to schedule carry `ytAuto: 'public'/'unlisted'` | approved users | only the scheduler (service account) |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player) | own record / master / admins | self-create once (can't set role or link self); master; admins (not Admin records, not the Master) |
@@ -189,7 +186,8 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 
 ## Working on a change
 
-1. Start from the latest `main` of cricket-dev. Make a branch: `feature/<short-name>` or `fix/<short-name>`. Never push to `main` directly, even as a Master.
+1. Start from the latest `main` of cricket-dev. Make a branch named with **your initials**: `feature/<initials>-<short-name>` or `fix/<initials>-<short-name>` (for example `feature/ah-help-page`, `fix/hk-nets-timer`). Never push to `main` directly, even as a Master.
+   **Your own preview:** a few minutes after each push, your newest branch is on your own test site, **https://yesisa2cc-create.github.io/cricket-dev/p/<initials>/** (`/p/ai/`, `/p/ah/`, `/p/hk/`, `/p/ma/`; list of all: `/cricket-dev/p/`). It uses the Dev database, shows a purple **PREVIEW** strip at the bottom and never touches anyone else's preview or the Dev site. Test there from your phone before you merge. The Dev site itself (`/cricket-dev/`) only changes when something is merged into `main`.
 2. Keep each PR to one feature or fix.
 3. Give it the next unused number for your initials (rule 7). Set it in the `index.html` footer and, if the rules change, the `database.rules.json` header. Add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`, with your name. If `index.html` changes, add a plain-words line for that number at the top of `HELP_NEW` (the Help page's What's new) and update the Help FAQs your change affects.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.
@@ -201,7 +199,7 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
    - **Changing a row:** read that row again just before writing, and change it only if its text carries **your** initials (`(ai)`, `1.32.1-ai…`, "(Aamir)"). If it doesn't, find your row again by its version number. Write only that one row, never a block of rows.
    - Every row you add names your initials and version in **App Features** (`… (ai): …`) and **Notes** (`1.32.1-ai17 (Aamir), PR #29 …`), so the next person can tell whose it is.
 7. **Live steps:** if your change needs anything done by hand on Live (rules, a data copy, a button to press, a setting, extra files), add a line to **Waiting for Live** at the top of `docs/RELEASE-NOTES.md` in the same PR.
-8. Merge only when the tests pass and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
+8. Merge only when the tests pass, it has been checked on your preview, and the person you are working for says so. Merging a rules change publishes the Dev rules automatically; check for the green tick under **Actions**. Then check the change on the Dev site from a phone.
 
 If two people work at once, merge the latest `main` into your branch and re-run the tests before merging. `index.html` is one big file, so small, focused changes avoid conflicts.
 
@@ -226,7 +224,9 @@ Any Team member can release. The **Release to Live** button does one release at 
 | **PR check** | every PR into `main` | `config.js` and `live/index.html` untouched; title ends with an unused version; footer, rules header and changelog carry it; `HELP_NEW` has a line for it when `index.html` changes; `tests/rulecheck.js`; every test via `tests/ci_check.py`. Don't merge on a red cross. |
 | **Publish Dev rules** | `database.rules.json` changes on `main` | checks and publishes the rules to mkcc-dev |
 | **Tag release** | `main`'s footer becomes a plain number | tags `v<version>` for the drop-down |
-| **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** and FIFA nights (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
+| **Schedule YouTube streams** | every 10 minutes, or Run workflow | `tools/yt_schedule.py`: keeps the Pitch Comedians channel's scheduled streams in step with fixtures set to **Schedule on YouTube** (Dev database). Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (made signed in as yesisa2.cc, choosing the brand account **PitchComedians Backup**, which is the PITCH channel) and `FIREBASE_SERVICE_ACCOUNT_DEV` |
+| **Deploy Dev site and previews** | push to `main`, or Run workflow | `tools/build_site.py`: the Dev site from `main`, plus each developer's newest branch at `/cricket-dev/p/<initials>/` (Dev database, purple PREVIEW strip). Needs Settings → Pages → Source: **GitHub Actions** |
+| **Update previews** | push or delete of a `feature/` `fix/` `docs/` branch | re-runs the deploy so that person's preview updates |
 | **Release to Live** | pressed by hand | copies the chosen version to Live (needs the `LIVE_REPO_TOKEN` secret) |
 
 Every PR title ends with its version in brackets, including docs-only PRs, which still get a changelog entry.

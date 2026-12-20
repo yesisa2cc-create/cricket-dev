@@ -1,5 +1,5 @@
 """Overlay idle and full-screen summary (1.32.1-ai10): the Pitch Comedians logo shows when there's nothing live
-(no match, an old finished match, an old unstarted match, nets with no batter); a finished match shows the summary
+(no match, an old finished match, an old unstarted match, nets with no batter); a finished match shows the summary (not after a nets session that ended later)
 full screen with no score bar, fitting the screen; a live match shows only the bottom bar."""
 import asyncio,random,json,os,pathlib
 from playwright.async_api import async_playwright
@@ -80,6 +80,9 @@ async def main():
     # 6 nets: logo until a batter is in
     d=cp();d['nets']={'n1':{'id':'n1','created':now,'ev':[]}};d['live']={'current':{'mode':'nets','netsId':'n1','show':''}};s=await ov(d,'nets0');print('nets, no batter -> logo',s['idle'] and not s['bar'])
     d['nets']['n1']['ev']=[{'k':'bat','name':'Aamir Iqbal','t':now},{'k':'ball','r':4,'t':now}];s=await ov(d,'nets1');print('nets, batter in -> no logo',not s['idle'] and s['bar'])
+    # 6b after a nets session ends (1.32.1-ai28), the match finished earlier isn't shown again: logo
+    d=cp();d['live']['current']['netsEnd']=now+60000;s=await ov(d,'afternets');print('after nets ended -> logo, not the old summary',s['idle'] and not s['board'])
+    d=cp();d['live']['current']['netsEnd']=now-10*3600e3;s=await ov(d,'netsbefore');print('nets ended before the match -> summary as usual',('full' in s['board']) and not s['idle'])
     # 7 innings-break / scorecard boards also fit a short landscape screen
     d=cp();ev=d['matches'][mid]['ev'];d['matches'][mid]['ev']=ev[:9];d['live']['current']['show']='card';s=await ov(d,'card');print('scorecard board fits',bool(s['board']) and s['fits'])
     print('page errors',errs)

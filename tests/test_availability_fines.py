@@ -4,7 +4,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 U=(HERE/'_build'/'index.html').as_uri()
 CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
 os.chdir(HERE/'_build')
-d=datetime.date.today();mon=d-datetime.timedelta(days=d.weekday());sat=(mon+datetime.timedelta(days=5)).isoformat();nxt=(mon+datetime.timedelta(days=12)).isoformat()
+d=datetime.date.today();sat_d=d+datetime.timedelta(days=(5-d.weekday())%7);sat=sat_d.isoformat();nxt=(sat_d+datetime.timedelta(days=7)).isoformat()  # next Saturday (today if Saturday), so it also works on Sundays
 mem=[{'id':'m%d'%i,'name':n,'role':'Batter','team':t} for i,(n,t) in enumerate([('Ali Khan','0'),('Ben Ford','0'),('Cal Dunn','both'),('Dev Rao','1'),('Eli Gray','1')])]
 db={'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}},
  'fixtures':{'f1':{'date':sat,'time':'12:30','team':'MKCC 1st XI','venue':'Home','opp':'Chinnor 1'},'f2':{'date':sat,'time':'13:00','team':'MKCC 2nd XI','venue':'Away','opp':'Westcott 2'},'f3':{'date':nxt,'team':'MKCC 1st XI','venue':'Away','opp':'Banbury 1'}},
