@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah21 – 21 Dec (Ahsan, Home dashboard)**
-- The greeting card and dashboard cards use ah18's shared tile look (`--hdrbg`, `--tile`, `--tline`, `--tsh`), so Home matches every other page header and tile, and follows the Tile colour (ah19); with a Tile colour the greeting card takes it in full, writing black or white to suit.
+- The greeting card and dashboard cards use ah18's shared tile look (`--hdrbg`, `--tile`, `--tline`, `--tsh`), so Home matches every other page header and tile; the cards keep the normal card colour so their buttons stay readable; the greeting follows the Tile colour (ah19); with a Tile colour the greeting card takes it in full, writing black or white to suit.
 - Tablet (768–1099 px): the dashboard grid packs cards (`grid-auto-flow: row dense`) so no half-empty rows; the floating side menu from ah18 is carried up.
 - Stacked on ah20 (`feature/ah-dashboard`). No data, routing, auth or rules change.
 - `rHome()` is now a dashboard, because the menu already lists the sections. The cards are:
