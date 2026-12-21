@@ -216,6 +216,33 @@ fb, yt = FakeFB(db_with()), Half(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
 e, logs = go(fb, yt, T('2027-01-02', '12:00'))
 check('MKCC 1s trouble: reported for Channel 1 only; MKCC 2s still has its standby', e == 1 and R()['_ready1']['st'] == 'error' and R()['_ready']['st'] == 'ready' and len(yt.waiting('k2')) == 1)
 
+# ---------------------------------------------------------------- public / unlisted switch for the standby (1.32.1-ai31)
+fb, yt = FakeFB(db_with()), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+go(fb, yt, T('2027-01-09', '09:00'))
+s2, s1 = R()['_standby']['vid'], R()['_standby1']['vid']
+check('no setting: both standbys unlisted, app told', yt.b[s2]['priv'] == 'unlisted' and R()['_ready']['priv'] == 'unlisted' and R()['_ready']['sb'] is True)
+fb.d['clubs']['mkcc'].setdefault('settings', {})['ytsb'] = {'p2': 'public', 'at': 1, 'by': 'a@x'}
+go(fb, yt, T('2027-01-09', '10:00'))
+check('Make public on Channel 2: its standby is made public at the next check', yt.b[s2]['priv'] == 'public' and R()['_ready']['priv'] == 'public' and R()['_standby']['priv'] == 'public')
+check('...Channel 1 standby untouched', yt.b[s1]['priv'] == 'unlisted' and R()['_ready1']['priv'] == 'unlisted')
+check('...same stream, nothing new made', R()['_standby']['vid'] == s2)
+yt.send(True, 'k2'); go(fb, yt, T('2027-01-09', '19:00'))
+fb.d['clubs']['mkcc']['settings']['ytsb'] = {'p2': 'unlisted', 'at': 2, 'by': 'a@x'}
+go(fb, yt, T('2027-01-09', '19:10'))
+check('switch while the standby is live: it changes while live', yt.live('k2') == [s2] and yt.b[s2]['priv'] == 'unlisted' and R()['_ready']['priv'] == 'unlisted')
+fb.d['clubs']['mkcc']['settings']['ytsb'] = {'p2': 'public', 'at': 3, 'by': 'a@x'}
+go(fb, yt, T('2027-01-09', '19:20'))
+yt.send(False, 'k2'); go(fb, yt, T('2027-01-09', '20:00')); go(fb, yt, T('2027-01-09', '21:31'))
+n2 = R()['_standby']['vid']
+check('the setting stays: the next standby is made public too', n2 != s2 and yt.b[n2]['priv'] == 'public' and R()['_ready']['priv'] == 'public')
+fb.d['clubs']['mkcc']['settings']['ytsb'] = {'p2': 'nonsense', 'at': 4, 'by': 'a@x'}
+check('a bad setting counts as unlisted', Y.standby_priv(fb, 'clubs/mkcc/', 2) == 'unlisted')
+fx = {'a': {'date': '2027-05-15', 'time': '13:00', 'team': '2nd XI', 'opp': 'Olney', 'ytAuto': 'unlisted'}}
+fb, yt = FakeFB(db_with(fx)), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+fb.d['clubs']['mkcc']['settings'] = {'ytsb': {'p2': 'public', 'at': 1, 'by': 'a@x'}}
+go(fb, yt, T('2027-05-15', '10:00'))
+check("a fixture's stream keeps the fixture's own choice (Unlisted), not the standby setting", yt.b[R()['fx-a']['vid']]['priv'] == 'unlisted' and not R()['_ready'].get('sb'))
+
 # ---------------------------------------------------------------- the pure planner, edge cases
 acts, rd = Y.ready_plan({}, [], False, 0)
 check('planner: empty channel -> make a standby', acts == [('standby_new', None)])

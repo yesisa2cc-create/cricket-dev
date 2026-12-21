@@ -8,6 +8,13 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai31 – 21 Dec (Aamir, public or unlisted switch for the standby streams)**
+- Why: the standby streams (nets and anything not scheduled) were always unlisted, so real nets didn't show on the channel.
+- New `settings/ytsb` `{p1, p2 ('public'|'unlisted'), at, by}`: one setting per channel; written by anyone with the **stream** permission, read by approved users. **Rules change** (complete `database.rules.json`, header 1.32.1-ai31; `tests/rulecheck.js` 386 checks).
+- Scheduler: `standby_priv()` reads it; new standbys are made with it; an existing standby, ready or live, is switched to it (`set_privacy`, works while live); `_standby`/`_standby1` and `_ready`/`_ready1` carry `priv`, and `_ready*.sb` marks a standby. Fixtures keep their own Public/Unlisted.
+- App: the YouTube box shows "Standby stream is Unlisted/Public", with **Make public / Make unlisted** for the stream permission (`ytsbpriv`); until the scheduler has done it, it says "Switching to … at the next check (about an hour)" and how to do it straight away in Studio. Help: What's new line and a new FAQ.
+- Tests: `tests/test_yt_ready.py` (privacy switch, while live, setting kept for the next standby, fixtures untouched), `tests/test_yt_ready_ui.py` (button, saved setting, states).
+
 **v1.32.1-ai30 – 21 Dec (Aamir, two phones can stream at once: one YouTube key per channel)**
 - Why: with one key (MKCC 2s), two phones streaming at once would fight over it, and on a two-match day only the earlier match's stream was on a key.
 - Scheduler: `KEYS`: Channel 2 (2nd XI, nets) → **MKCC 2s** (records `_ready`, `_standby`, `_idle`, unchanged); Channel 1 (1st XI) → **MKCC 1s** (new records `_ready1`, `_standby1`, `_idle1`). MKCC 1s is made by the scheduler if missing (`make_key`, reusable; made on 21 Dec). Each key keeps its own waiting stream; fixtures go on their team's key (`fx_ch`: 2nd XI → 2, else 1; new `ch` field on records, old records worked out from the title). Channel 1 standby is titled "🏏 MKCC 1st XI Live · <day>". A problem on one key doesn't stop the other. When a stream is ended by the 90-minute rule, the next one is put on the key in the same run (`PAUSE`), not at the next run.

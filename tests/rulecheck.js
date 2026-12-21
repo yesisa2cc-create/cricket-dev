@@ -54,6 +54,10 @@ if(require.main===module){
     ['P','w','matches/y',{a:1},true],['T','w','matches/y',{a:1},false],['L','w','matches/y',{a:1},true],['R','w','matches/y',{a:1},false],['N','w','matches/y',{a:1},false],
     ['P','w','fines/f2',{amt:2},false],['T','w','fines/f2',{amt:2},true],['C','w','fines/f2',{amt:2},true],['P','r','fines',null,true],['T','r','fines',null,true],['N','r','fines',null,false],
     ['P','w','avail/fx1/m1',{v:'yes'},true],['P','w','avail/fx1/m2',{v:'yes'},false],['C','w','avail/fx1/m2',{v:'no'},true],['P','w','avail/fx1/m1',{v:'maybe'},false],['A','w','avail',null,true],['P','w','avail',null,false],
+    // standby stream privacy (1.32.1-ai31): stream permission sets public/unlisted per channel; approved users read
+    ['C','w','settings/ytsb',{p2:'public',at:1,by:'c@x'},true],['A','w','settings/ytsb',{p1:'unlisted',p2:'public',at:1,by:'a@x'},true],['T','w','settings/ytsb',{p2:'public',at:1,by:'t@x'},false],['N','w','settings/ytsb',{p2:'public',at:1,by:'n@x'},false],
+    ['C','w','settings/ytsb',{p2:'secret',at:1,by:'c@x'},false],['C','w','settings/ytsb',{p1:'private',at:1,by:'c@x'},false],['C','w','settings/ytsb',{p2:'public'},false],['C','w','settings/ytsb',{p2:'public',at:'now',by:'c@x'},false],
+    ['P','r','settings/ytsb',null,true],['N','r','settings/ytsb',null,false],['anon','r','settings/ytsb',null,false],
     ['C','w','club/main',{a:1},true],['P','w','club/main',{a:1},false],['P','r','club',null,true],['N','r','club',null,false],
     ['P','w','cards/m1/m',{s:1},true],['P','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','data:image/jpeg;base64,AA',true],
     // one photo (1.32.1-ai7): a player sets or removes only their own linked card photo

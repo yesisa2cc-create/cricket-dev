@@ -397,8 +397,14 @@ class Firebase:
 
 
 # ---------------------------------------------------------------- ready on the key
-def standby_item(site, now_ms, ch=2):
-    return {'kind': 'standby', 'src': '', 'priv': 'unlisted', 'start': now_ms + 5 * 60000,
+def standby_priv(fb, base, ch):
+    """Public or unlisted for a channel's standby stream (1.32.1-ai31): settings/ytsb {p1, p2}, set in the app."""
+    v = ((fb.get(base + 'settings/ytsb') or {}).get('p%d' % ch))
+    return v if v in ('public', 'unlisted') else 'unlisted'
+
+
+def standby_item(site, now_ms, ch=2, priv='unlisted'):
+    return {'kind': 'standby', 'src': '', 'priv': priv, 'start': now_ms + 5 * 60000,
             'title': ('🏏 MKCC Live · ' if ch == 2 else '🏏 MKCC 1st XI Live · ') + nice_date(now_ms),
             'desc': 'Live from Milton Keynes CC, streamed with Pitch Comedians Pavilion.\n\nLive scores: ' + site.rstrip('/') + '/live',
             'lines': ['MKCC', 'LIVE', ''], 'sub': 'Milton Keynes CC'}
@@ -467,6 +473,7 @@ def keep_ready_key(fb, yt, base, site, now_ms, sid, name, ch, sfx, log=print):
     acts, ready = ready_plan(recs, on_key, active, now_ms, ch, sfx)
     acts.sort(key=lambda a: {'unbind': 0, 'standby_delete': 1}.get(a[0], 2))  # free the key first
     sb = recs.get('_standby' + sfx) or {}
+    want = standby_priv(fb, base, ch)
     for what, vid in acts:
         if what == 'idle_start':
             fb.put(base + 'ytsched/_idle' + sfx, {'vid': vid, 'since': now_ms})
@@ -494,7 +501,7 @@ def keep_ready_key(fb, yt, base, site, now_ms, sid, name, ch, sfx, log=print):
             fb.delete(base + 'ytsched/_standby' + sfx)
             sb = {}
         elif what == 'standby_new':
-            it = standby_item(site, now_ms, ch)
+            it = standby_item(site, now_ms, ch, want)
             vid = yt.create(it)
             yt.bind(vid, sid)
             jpg = thumbnail(it)
@@ -503,13 +510,13 @@ def keep_ready_key(fb, yt, base, site, now_ms, sid, name, ch, sfx, log=print):
                     yt.thumb(vid, jpg)
                 except Exception as e:
                     log('  thumbnail: %s' % e)
-            sb = {'vid': vid, 'title': it['title'], 'day': nice_date(now_ms), 'at': now_ms}
+            sb = {'vid': vid, 'title': it['title'], 'day': nice_date(now_ms), 'priv': want, 'at': now_ms}
             fb.put(base + 'ytsched/_standby' + sfx, sb)
             ready = {'vid': vid, 'title': it['title'], 'kind': 'standby', 'st': 'ready'}
             log('  standby stream ready on %s: https://youtube.com/live/%s' % (name, vid))
     if ready.get('kind') == 'standby' and ready.get('st') == 'ready' and sb.get('vid') == ready['vid'] \
             and sb.get('day') != nice_date(now_ms):  # keep today's date in the standby title
-        it = standby_item(site, now_ms, ch)
+        it = standby_item(site, now_ms, ch, want)
         try:
             yt.update(sb['vid'], it)
             sb = dict(sb, title=it['title'], day=nice_date(now_ms))
@@ -517,6 +524,18 @@ def keep_ready_key(fb, yt, base, site, now_ms, sid, name, ch, sfx, log=print):
             ready['title'] = it['title']
         except Exception as e:
             log('  standby title: %s' % e)
+    # public / unlisted switch from the app: also works while the standby is live
+    if sb.get('vid') and ready.get('vid') == sb['vid'] and sb.get('priv', 'unlisted') != want:
+        try:
+            yt.set_privacy(sb['vid'], want)
+            sb = dict(sb, priv=want)
+            fb.put(base + 'ytsched/_standby' + sfx, sb)
+            log('  standby on %s made %s' % (name, want))
+        except Exception as e:
+            log('  standby privacy: %s' % e)
+    if sb.get('vid') and ready.get('vid') == sb['vid']:
+        ready['priv'] = sb.get('priv', 'unlisted')
+        ready['sb'] = True
     ready.update({'url': 'https://youtube.com/live/' + ready['vid'] if ready.get('vid') else '', 'key': name, 'ch': ch, 'at': now_ms})
     fb.put(base + 'ytsched/_ready' + sfx, ready)
     log('  ready on %s: %s %s' % (name, ready.get('kind'), ready.get('url') or '(next run)'))
