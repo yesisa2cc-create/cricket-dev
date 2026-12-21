@@ -18,7 +18,7 @@ def db(ready, run_ago=120000, ready1=None):
         y['_ready1'] = dict(ready1, at=now - run_ago, key='MKCC 1s', ch=1)
     return {'club': club, 'ytsched': y}
 READY1 = {'vid': 'sb9', 'url': 'https://youtube.com/live/sb9', 'title': '🏏 MKCC 1st XI Live · Sun 27 Dec 2026', 'kind': 'standby', 'st': 'ready'}
-READY = {'vid': 'sb1', 'url': 'https://youtube.com/live/sb1', 'title': '🏏 MKCC Live · Sun 27 Dec 2026', 'kind': 'standby', 'st': 'ready'}
+READY = {'vid': 'sb1', 'url': 'https://youtube.com/live/sb1', 'title': '🏏 MKCC Live · Sun 27 Dec 2026', 'kind': 'standby', 'st': 'ready', 'sb': True, 'priv': 'unlisted'}
 fails = []
 def chk(n, ok):
     print(n, bool(ok))
@@ -59,6 +59,21 @@ async def main():
         whole = await pg.evaluate("document.querySelector('#app').innerText")
         chk('1st XI phone (Channel 1): Stream page shows MKCC 1s and its link', 'MKCC 1s' in t and 'youtube.com/live/sb9' in t and 'MKCC 1s key' in whole and 'youtube.com/live/sb1' not in whole)
         await pg.screenshot(path='yt_ready_stream_ch1.png')
+        # public / unlisted switch for the standby (1.32.1-ai31)
+        t = await load(db(READY), 'stream')
+        chk('standby box says Unlisted, with a Make public button', 'Standby stream is Unlisted' in t and await pg.evaluate("!!document.querySelector('#ytready [data-a=ytsbpriv][data-v=\\'2:public\\']')"))
+        await pg.click('#ytready [data-a=ytsbpriv]'); await pg.wait_for_timeout(700)
+        saved = await pg.evaluate("JSON.parse(localStorage.getItem('mockdb'))")
+        ys = ((saved.get('clubs') or {}).get('mkcc') or saved).get('settings', {}).get('ytsb', {})
+        t = await pg.evaluate("(document.querySelector('#ytready')||{}).innerText||''")
+        chk('tap Make public: saved for Channel 2 only, with who and when', ys.get('p2') == 'public' and 'p1' not in ys and isinstance(ys.get('at'), int) and isinstance(ys.get('by'), str))
+        chk('...box says switching at the next check, and how to do it now in Studio', 'Switching to Public' in t and 'Content → Live' in t and 'Make unlisted' in t)
+        await pg.screenshot(path='yt_ready_priv.png')
+        d = db(dict(READY, priv='public')); d['settings'] = {'ytsb': {'p2': 'public', 'at': 1, 'by': 'x'}}
+        t = await load(d, 'stream')
+        chk('once the scheduler has done it: Public, no "switching" line', 'Standby stream is Public' in t and 'Switching' not in t and 'Make unlisted' in t)
+        t = await load(db(dict(READY, kind='fixture', sb=False, title='🏏 MKCC 2nd XI v Olney')), 'stream')
+        chk("a fixture's stream: no standby switch (the fixture has its own Public/Unlisted)", 'Standby stream' not in t)
         t = await load(db({'st': 'error', 'err': '403 liveBroadcasts: quota'}), 'ytstreams')
         chk('a YouTube problem is shown in red with the reason', 'YouTube problem' in t and 'quota' in t)
         t = await load(db(READY, run_ago=70 * 60000), 'ytstreams')
@@ -74,7 +89,7 @@ async def main():
         h = (HERE.parent / 'index.html').read_text()
         chk('admin FAQs: going live from PRISM, restricted / no channel information, drop-outs',
             'How do I go live from PRISM?' in h and 'No channel information' in h and 'The stream dropped out' in h)
-        chk("What's new leads with 1.32.1-ai30", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai30')
+        chk("What's new leads with 1.32.1-ai31", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai31')
         chk('FAQ names both keys', 'MKCC 1s</b> on the 1st XI phone' in h)
         ft = await pg.evaluate("document.body.innerText")
         print('FAILED:', ', '.join(fails) or 'none')

@@ -144,6 +144,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `club/main` | MKCC name, short, teams, `members[]` (`id`, `name`, `role`, `team`) | signed-in + approved | master |
 | `sounds`, `fixtures`, `sponsors`, `logos`, `settings/dls` | content | public | master |
 | `settings/pc` | relay address | signed-in + approved | master |
+| `settings/ytsb` | `{p1, p2: 'public'|'unlisted', at, by}`: standby YouTube stream privacy per channel (1.32.1-ai31), applied by the scheduler at its next check | approved users | `stream` perm |
 | `avail/<fixtureId>/<memberId>` | `{v:'yes'|'no'|'yesh'|'backup', at, by}` | club users | scorers; players only their own linked `mid` |
 | `roles/<id>` | `{name, o (order), p:{perm:true}}` | approved users | Master; users-perm holders (not `admin`, not roles with `users`, only perms they have) |
 | `locks/<matchId>` | `{uid, name, email, at}`: the one phone allowed to score; stale after 45 min | club users | anyone with `score` (Take over) |
