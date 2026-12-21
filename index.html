@@ -1579,6 +1579,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ai32',t:'Fixtures can now be loaded two ways. <b>Import from league</b> reads the 1st XI and 2nd XI league fixtures from the Cherwell League site. <b>Upload CSV</b> takes a spreadsheet: tap <b>CSV template</b>, fill it in Excel, save as CSV and upload it (good for friendlies and cups). Both show a check-before-saving list first: new fixtures are added, ones already there are updated (never doubled), nothing is deleted, and each fixture keeps its YouTube setting, links and any started match.'},
   {v:'1.32.1-ai31',t:'Public or unlisted for nets and other unscheduled streams: the YouTube box (Stream page and Scheduled streams) now shows whether the standby stream is <b>Unlisted</b> or <b>Public</b>, with a button to switch it. Each channel has its own setting and it stays until you change it back. It takes effect at the next check (about an hour); to change it straight away use YouTube Studio → Content → Live.'},
   {v:'1.32.1-ai30',t:'Two phones can stream at once. Each channel now has its own YouTube stream key: <b>Channel 1 (1st XI) → MKCC 1s</b>, <b>Channel 2 (2nd XI and nets) → MKCC 2s</b>. A stream waits on each key, so either phone always goes live. Scheduled streams shows both; the Stream page shows the one for this phone\'s channel.'},
   {v:'1.32.1-ai29',t:'Going live is now much safer. A YouTube stream is always waiting on the MKCC 2s stream key: in PRISM pick the <b>stream key (RTMP)</b> destination and press Go Live, and it starts by itself. If the phone drops out or you stop for tea, the stream stays live and carries on when you come back (before, a drop-out ended it). Media → Scheduled streams and the Stream page show what is ready, with the link to share. New FAQs: going live from PRISM, and what to do if YouTube says streaming is restricted.'},
@@ -1623,6 +1624,8 @@ const HELP_FAQ={
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
     ['How do I make a nets stream public?','Before going live, open the Stream page (or Media → Scheduled streams). In the YouTube box tap <b>Make public</b> for that channel. It changes at the next check (about an hour) and stays Public for later standby streams until you tap <b>Make unlisted</b>. To change it straight away: YouTube Studio → Content → Live → the stream → Visibility. Scheduled fixtures use their own Public/Unlisted setting.'],
     ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
+    ['How do I load the season\'s fixtures?','Fixtures → <b>Import from league</b> reads the 1st XI and 2nd XI league fixtures from the Cherwell League site (once the league has published them, usually in spring). For friendlies or cups, tap <b>CSV template</b>, fill it in Excel (one fixture a row), use File → Save As → <b>CSV UTF-8</b>, then <b>Upload CSV</b>. You always see a list to check before anything is saved.'],
+    ['Will importing fixtures again make duplicates?','No. A fixture is matched by team and date (or by opponent if the league moved the date), and updated instead. Nothing is deleted, and each fixture keeps its YouTube setting, Play-Cricket link and any match already started. Run Import from league again whenever the league changes something.'],
     ['How do I schedule a stream on YouTube?','Fixtures → Edit → set <b>Schedule on YouTube</b> (Public or Unlisted). The scheduler makes the stream at its next check (about once an hour), with its title and thumbnail, and puts it on its key 4 hours before the start: 1st XI on <b>MKCC 1s</b>, 2nd XI on <b>MKCC 2s</b>. Nets and anything else go into the standby <b>MKCC Live</b> stream on that key (unlisted). Check Media → Scheduled streams.'],
     ['How do I add sponsors and club logos?','Media → <b>Sponsors</b> and <b>Club logos</b>. Sponsors and clubs send their own logos; never copy logos or photos from the web.'],
     ['How do I set up a tournament?','Match centre → <b>Tournaments</b>. The wizard takes you through details and branding, the format (groups, Super 6, knockouts) and teams. Share the public tournament link; clubs ask to join and you approve them.'],
@@ -2136,7 +2139,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#help"><span class="ic">❓</span><b>Help</b><span class="sm">Questions, answers and a map of the app</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai31 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai32 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2285,7 +2288,8 @@ function fxRow(f,today){
 function rFixtures(){ytSub();
   const today=todayISO(),up=FIX.filter(f=>f.date>=today),past=FIX.filter(f=>f.date<today).reverse();
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Fixtures</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load the season once. On the day, tap Start match and everything is filled in.</p>`)+`<div class="band">
-  ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><a class="btn" href="#club">Club squad</a></div>`}
+  ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><button data-a="fximport">Import from league</button><label class="btn" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,text/csv" data-fxcsv="1" style="display:none"></label><button data-a="fxtemplate">CSV template</button><a class="btn" href="#club">Club squad</a></div>`}
+  ${can('fixtures')?fxImpCard():''}
   ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check before saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}${f.rules?' · <b>'+(f.rules==='ccl-wld'?'Win-Lose-Draw':'Win-Lose')+'</b>':''}</div></div>`).join('')}</div>
   <div class="grid2" style="margin-top:10px"><div><label for="fx_brules">Match rules for the rest</label><select id="fx_brules">${fxRulesOpts('')}</select></div><div><label for="fx_btier">League tier</label><select id="fx_btier">${fxTierOpts('')}</select></div></div>
   <p class="sm mute" style="margin:4px 0 0">Fixtures marked Win-Lose or Win-Lose-Draw above keep that format. You can change any fixture later with Edit.</p><div class="row" style="margin-top:10px"><button class="pri" data-a="fxpastesave">Save all</button><button data-a="fxpastecancel">Cancel</button></div></div>`:''}
@@ -2319,6 +2323,129 @@ function fxParse(text){
   }
   return out;
 }
+/* ---------- fixture import (1.32.1-ai32): from the Cherwell League site and from a CSV file ----------
+   Both go through one preview (FXI) and one merge: a fixture is matched by team + date (or, if the league
+   moved it, by team + opponent + home/away in the same season). Matching fixtures are updated, never
+   duplicated; what people added on top (YouTube setting, links, rules chosen by hand, a started match) is kept. */
+let FXI=null;
+const FX_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const fxIso=(y,m,d)=>{y=+y;m=+m;d=+d;if(!(y>2000&&m>=1&&m<=12&&d>=1&&d<=31))return '';const dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCMonth()===m-1?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:''};
+function fxDates(t,year){// every date in a piece of text: 10/05, 10/05/27, 10-05-2027, 2027-05-10, 10 May, Sat 10th May 2027, May 10
+  const out=[];t=String(t||'');let m;const Y=y=>!y?year:String(y).length===2?2000+(+y):+y;
+  const re=/(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?(?![\d:])|\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?,?(?:\s+(\d{4})(?![\d:]))?|\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?\s+(\d{1,2})(?![\d:])(?:st|nd|rd|th)?,?(?:\s+(\d{4})(?![\d:]))?/gi;
+  while((m=re.exec(t))){let d='';
+    if(m[1])d=fxIso(m[1],m[2],m[3]);
+    else if(m[4])d=fxIso(Y(m[6]),m[5],m[4]);
+    else if(m[7]&&FX_MON[m[8].slice(0,3).toLowerCase()])d=fxIso(Y(m[9]),FX_MON[m[8].slice(0,3).toLowerCase()],m[7]);
+    else if(m[10]&&FX_MON[m[10].slice(0,3).toLowerCase()])d=fxIso(Y(m[12]),FX_MON[m[10].slice(0,3).toLowerCase()],m[11]);
+    if(d&&!out.includes(d))out.push(d)}
+  return out}
+function fxTime(t){// 13:00, 1:30pm, 1pm, 13:00:00 (a dot is not a time: 10.05 may be a date)
+  t=String(t||'').toLowerCase();let h,mi,ap,m=t.match(/\b(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?/);
+  if(m){h=+m[1];mi=+m[2];ap=m[3]||''}else{m=t.match(/\b(\d{1,2})\s*(am|pm)\b/);if(!m)return '';h=+m[1];mi=0;ap=m[2]}
+  if(ap&&(h<1||h>12))return '';if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h>23||mi>59)return '';return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')}
+const fxOrd=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+const fxOppName=s=>{s=String(s||'').replace(/\s+/g,' ').trim();const m=s.match(/^(.*\S)\s+(\d{1,2})$/);return m?m[1]+' '+fxOrd(+m[2])+' XI':s};
+const fxKey=s=>String(s||'').toLowerCase().replace(/\b(cc|cricket club|\d+(st|nd|rd|th)?|xi|1s|2s|3s)\b/g,'').replace(/[^a-z]/g,'');
+function fxTeamFrom(v){const s=String(v||'').trim();if(!s)return '';const t=(CLUB.teams||[]);const ex=t.find(x=>x.toLowerCase()===s.toLowerCase());if(ex)return ex;
+  const n=/^(1|1st|first|1s)\b/i.test(s)?1:/^(2|2nd|second|2s)\b/i.test(s)?2:/^(3|3rd|third|3s)\b/i.test(s)?3:/^(4|4th|fourth|4s)\b/i.test(s)?4:0;
+  if(!n)return '';return t.find(x=>new RegExp('^'+n+'(st|nd|rd|th)\\b','i').test(x))||''}
+const fxTier=div=>{const n=+(String(div||'').match(/\d+/)||[])[0];return !n?'':n<=4?'t1-4':n<=7?'t5-7':'t8-9'};
+/* league site */
+function lgFixDivsFrom(html){// MKCC's divisions from its league club page: [{id, name, n}]
+  const doc=new DOMParser().parseFromString(html,'text/html'),found=[];
+  doc.querySelectorAll('a[href*="leaguetable.php?DivisionID="]').forEach(a=>{const id=+(a.getAttribute('href').match(/DivisionID=(\d+)/)||[])[1];if(!id||found.some(f=>f.id===id))return;
+    const ctx=(a.closest('li,tr,p,div')||a.parentElement||a).textContent.replace(/\s+/g,' ');const nm=(a.textContent.match(/Division\s*([0-9]+[A-Z]?)/i)||ctx.match(/Division\s*([0-9]+[A-Z]?)/i)||[])[1];
+    const tn=(ctx.match(/(\d+)\s*(?:st|nd|rd|th)\s*XI/i)||[])[1];if(nm&&tn)found.push({id,name:String(nm).toUpperCase(),n:+tn})});
+  return found.sort((a,b)=>a.n-b.n)}
+function lgFixParse(html,div){// one division's fixtures grid -> our fixtures in it
+  const doc=new DOMParser().parseFromString(html,'text/html'),txt=doc.body?doc.body.textContent:'';
+  const year=+((txt.match(/(20\d\d)\s+Fixtures for Division/i)||[])[1])||new Date().getFullYear();
+  const tb=[...doc.querySelectorAll('table')].find(t=>/home/i.test((t.querySelector('th')||{}).textContent||''));if(!tb)return {year,rows:[],why:'no fixtures grid on the page'};
+  const cols=[...tb.querySelectorAll('thead th')].slice(1).map(th=>th.textContent.replace(/\s+/g,' ').trim());
+  const ourRe=new RegExp('^'+(LGCFG.our||'Milton Keynes').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s+'+div.n+'$','i');
+  const team=fxTeamFrom(fxOrd(div.n))||fxOrd(div.n)+' XI',rows=[],comp='Cherwell League · Div '+div.name,tier=fxTier(div.name);
+  const cellText=td=>{const w=doc.createTreeWalker(td,NodeFilter.SHOW_TEXT),a=[];let n;while((n=w.nextNode()))a.push(n.nodeValue);return a.join(' ').replace(/\s+/g,' ').trim()};
+  const cellFx=(td,venue,opp)=>{const raw=cellText(td)+' '+[...td.querySelectorAll('[title],[data-bs-title],[data-tip]')].map(e=>e.getAttribute('title')||e.getAttribute('data-bs-title')||e.getAttribute('data-tip')).join(' ');const ds=fxDates(raw,year);if(!ds.length)return;
+    const mark=(td.className+' '+(td.getAttribute('style')||'')+' '+td.innerHTML).toLowerCase();const rules=/wld|draw/.test(mark)?'ccl-wld':'ccl-wl';
+    ds.forEach(d=>rows.push({date:d,time:fxTime(raw)||'13:00',team,venue,opp:fxOppName(opp),overs:45,comp,rules,tier,lg:div.id}))};
+  [...tb.querySelectorAll('tbody tr')].forEach(tr=>{const tds=[...tr.querySelectorAll('td')];if(!tds.length)return;const home=tds[0].textContent.replace(/\s+/g,' ').trim();
+    tds.slice(1).forEach((td,i)=>{const away=cols[i]||'';if(!away||home===away)return;
+      if(ourRe.test(home)&&!ourRe.test(away))cellFx(td,'Home',away);else if(ourRe.test(away)&&!ourRe.test(home))cellFx(td,'Away',home)})});
+  return {year,rows,ours:cols.some(c=>ourRe.test(c))}}
+async function lgFixImport(){
+  lgSub();const notes=[];let divs=[];
+  try{divs=lgFixDivsFrom(await lgGet('clubdetails.php?ClubID='+(LGCFG.clubId||154)))}catch(e){notes.push('Club page: '+e.message)}
+  if(!divs.length)divs=(LGCFG.divs||[]).map(d=>({id:d.id,name:d.name,n:+(String(d.team).match(/\d+/)||[1])[0]}));
+  if(!divs.length)throw new Error(notes[0]||'Could not find our divisions on the league site');
+  let rows=[];for(const d of divs){try{const r=lgFixParse(await lgGet('fixtures.php?DivisionID='+d.id),d);rows=rows.concat(r.rows);
+      if(!r.rows.length)notes.push(fxOrd(d.n)+' XI (Division '+d.name+'): '+(r.why||('no '+r.year+' fixtures published yet')))}catch(e){notes.push('Division '+d.name+': '+e.message)}}
+  return {rows:rows.map(f=>({f})),notes}}
+/* CSV */
+const FX_CSV_HEAD=['Date','Start time','Team','Opponent','Home/Away','Competition','Overs','Format','YouTube','Play-Cricket link'];
+function fxCsvTemplate(){const ex=['# Example (lines starting with # are ignored): 08/05/2027','13:00','2nd XI','Olney 2nd XI','Home','Cherwell League','45','Win-Lose','Public',''];
+  const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  return [FX_CSV_HEAD,ex,['# Date: DD/MM/YYYY. Start time: 24-hour HH:MM. Team: '+(CLUB.teams||[]).join(' / ')+'. Home/Away: Home or Away. Format: Win-Lose or Win-Lose-Draw (or leave blank). YouTube: Public or Unlisted (or leave blank for no stream).']].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'}
+function fxCsvRows(text){// RFC-4180-ish: quotes, "" inside quotes, commas or semicolons, CRLF
+  text=String(text||'').replace(/^\ufeff/,'');const first=(text.split(/\r?\n/).find(l=>l.trim()&&!/^\s*"?#/.test(l))||'');
+  const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const out=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);out.push(row);row=[];cell=''}else cell+=c}
+  if(cell||row.length){row.push(cell);out.push(row)}return out.map(r=>r.map(v=>v.trim()))}
+function fxCsvParse(text){
+  const all=fxCsvRows(text).filter(r=>r.some(v=>v)&&!/^#/.test(r[0]||''));if(!all.length)return {rows:[],notes:['The file is empty']};
+  const H=all[0].map(h=>h.toLowerCase());const col=(...ks)=>H.findIndex(h=>ks.some(k=>h.includes(k)));
+  const C={date:col('date'),time:col('time','start'),team:col('team','xi'),opp:col('opponent','opposition','against','opp'),venue:col('home','venue','h/a'),comp:col('competition','comp','league','cup'),overs:col('overs'),fmt:col('format','rules','type'),yt:col('youtube','stream'),pc:col('play-cricket','play cricket','playcricket','link')};
+  if(C.date<0||C.opp<0)return {rows:[],notes:['Row 1 must be the headings from the template (it needs at least Date and Opponent)']};
+  const yr=new Date().getFullYear();
+  const rows=all.slice(1).map((r,i)=>{const g=k=>C[k]>=0?(r[C[k]]||'').trim():'';const err=[];const line=i+2;
+    const ds=/^\d{5}$/.test(g('date'))?[]:fxDates(g('date'),yr);const date=ds[0]||'';if(!date)err.push(g('date')?'date "'+g('date')+'" not understood (use DD/MM/YYYY)':'no date');
+    const time=g('time')?fxTime(g('time')):'13:00';if(g('time')&&!time)err.push('start time "'+g('time')+'" not understood (use HH:MM)');
+    const team=g('team')?fxTeamFrom(g('team')):(CLUB.teams||[])[0];if(!team)err.push('team "'+g('team')+'" is not one of '+(CLUB.teams||[]).join(', '));
+    const opp=g('opp');if(!opp)err.push('no opponent');
+    const vv=g('venue').toLowerCase(),venue=!vv||/^h/.test(vv)?'Home':/^a/.test(vv)?'Away':'';if(!venue)err.push('Home/Away "'+g('venue')+'" should be Home or Away');
+    const fv=g('fmt').toLowerCase(),rules=!fv?'':/draw|wld|w\/l\/d/.test(fv)?'ccl-wld':/win|lose|wl|w\/l/.test(fv)?'ccl-wl':null;if(rules===null)err.push('format "'+g('fmt')+'" should be Win-Lose or Win-Lose-Draw');
+    const yv=g('yt').toLowerCase(),ytAuto=!yv||/^(no|none|-)$/.test(yv)?'':/^pub/.test(yv)?'public':/^unl/.test(yv)?'unlisted':null;if(ytAuto===null)err.push('YouTube "'+g('yt')+'" should be Public, Unlisted or blank');
+    const pc=g('pc');if(pc&&!/^https:\/\/[^ ]*play-cricket\.com\//i.test(pc))err.push('Play-Cricket link should be a play-cricket.com address');
+    const ov=+g('overs')||45;if(ov<1||ov>100)err.push('overs should be 1 to 100');
+    const f={date,time,team,venue,opp,overs:ov,comp:g('comp'),rules:rules||'',tier:rules?'t5-7':''};if(ytAuto)f.ytAuto=ytAuto;if(pc)f.pc=pc;
+    return err.length?{f,err:'Row '+line+': '+err.join('; ')}:{f}});
+  if(all.some(r=>/^\d{5}$/.test((r[C.date]||'').trim())))return {rows,notes:['Some dates came through as numbers: in Excel, format the Date column as a date (DD/MM/YYYY) and save as CSV again']};
+  return {rows,notes:[]}}
+/* plan against what's already there */
+const FX_FIELDS=['date','time','venue','opp','comp','overs','rules','tier','ytAuto','pc'];
+function fxPlan(src,items,notes){
+  const seen=new Set(),plan=[];
+  items.forEach(it=>{const f=it.f;if(it.err){plan.push({f,act:'skip',why:it.err});return}
+    const k=f.team+'|'+f.date;if(seen.has(k)){plan.push({f,act:'skip',why:'Same team and date twice in the list'});return}seen.add(k);
+    let x=FIX.find(o=>o.team===f.team&&o.date===f.date),moved=false;
+    if(!x){x=FIX.find(o=>o.team===f.team&&!o.matchId&&o.date.slice(0,4)===f.date.slice(0,4)&&o.venue===f.venue&&fxKey(o.opp)&&fxKey(o.opp)===fxKey(f.opp)&&!items.some(i=>i.f&&i.f.team===o.team&&i.f.date===o.date));moved=!!x}
+    if(!x){plan.push({f,act:'new'});return}
+    const ch=[];FX_FIELDS.forEach(fl=>{if(f[fl]===undefined||f[fl]==='')return;if(src==='league'&&fl==='rules'&&x.rules&&x.rules!==f.rules&&!x.lg)return;if(String(x[fl]||'')!==String(f[fl]))ch.push(fl)});
+    if(!ch.length){plan.push({f,act:'same',id:x.id});return}
+    const m=Object.assign({},x);delete m.id;ch.forEach(fl=>m[fl]=f[fl]);if(f.lg)m.lg=f.lg;
+    plan.push({f:m,act:'update',id:x.id,moved,was:x,ch})});
+  const ord={update:0,new:0,same:1,skip:2};plan.sort((a,b)=>(ord[a.act]-ord[b.act])||String(a.f.date||'').localeCompare(String(b.f.date||''))||String(a.f.team).localeCompare(String(b.f.team)));
+  return {src,plan,notes:notes||[]}}
+const FX_LBL={date:'date',time:'start',venue:'home/away',opp:'opponent',comp:'competition',overs:'overs',rules:'format',tier:'tier',ytAuto:'YouTube',pc:'Play-Cricket link'};
+const fxShow=(fl,v)=>fl==='date'?fmtDate(v):fl==='rules'?(v==='ccl-wld'?'Win-Lose-Draw':v==='ccl-wl'?'Win-Lose':'none'):fl==='ytAuto'?(v==='public'?'Public':v==='unlisted'?'Unlisted':'none'):fl==='tier'?((CCL.T[v]||{}).lbl||'–'):String(v||'–');
+function fxImpCard(){if(!FXI)return '';const P=FXI.plan,n=a=>P.filter(p=>p.act===a).length;
+  const line=p=>{const f=p.f,base=`<b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.rules?' · '+fxShow('rules',f.rules):''}${f.ytAuto?' · YouTube '+fxShow('ytAuto',f.ytAuto):''}`;
+    if(p.act==='new')return `<div class="item"><div><span class="pill" style="background:#e3f3e8;color:#1b5e20">New</span> ${base}</div></div>`;
+    if(p.act==='update')return `<div class="item"><div><span class="pill" style="background:#e8f0fe;color:#0b4169">${p.moved?'Moved':'Update'}</span> ${base}<br><span class="sm mute">${p.ch.map(fl=>esc(FX_LBL[fl])+': '+esc(fxShow(fl,p.was[fl]))+' → '+esc(fxShow(fl,p.f[fl]))).join(' · ')}</span></div></div>`;
+    if(p.act==='skip')return `<div class="item"><div><span class="pill" style="background:#fdecea;color:#b71c1c">Skipped</span> ${esc(p.why)}</div></div>`;
+    return ''};
+  const go=n('new')+n('update');
+  return `<div class="card sheet" id="fxi" style="margin-top:12px"><h3>${FXI.src==='league'?'From the Cherwell League site':'From your CSV file'}: check before saving</h3>
+  <p class="sm" style="margin:0 0 8px"><b>${n('new')}</b> new · <b>${n('update')}</b> to update · <b>${n('same')}</b> already up to date${n('skip')?` · <b style="color:#b71c1c">${n('skip')}</b> skipped`:''}. Nothing is deleted. Fixtures keep their YouTube setting, links and any started match.</p>
+  ${FXI.notes.length?`<div class="sm" style="padding:8px;border-radius:8px;background:#fff6e5;color:#5a3a00;margin-bottom:8px">${FXI.notes.map(esc).join('<br>')}</div>`:''}
+  <div class="list">${P.map(line).join('')}</div>
+  <div class="row" style="margin-top:10px">${go?`<button class="pri" data-a="fxisave">Save ${go} fixture${go>1?'s':''}</button>`:''}<button data-a="fxicancel">${go?'Cancel':'Close'}</button></div></div>`}
+async function fxImpSave(){if(!FXI)return 0;let n=0,bad=0;
+  for(const p of FXI.plan){if(p.act!=='new'&&p.act!=='update')continue;const d=Object.assign({},p.f);delete d.id;if(!d.ytAuto)delete d.ytAuto;if(!d.pc)delete d.pc;
+    try{await db.doc('fixtures/'+(p.act==='new'?mid():p.id)).set(d);n++}catch(x){bad++}}
+  FXI=null;return {n,bad}}
 function fxStart(f){
   fxPrefill=f;tourPrefill=null;location.hash='new';
 }
@@ -4983,6 +5110,11 @@ new MutationObserver(()=>{if(document.querySelector('input[type=color]:not([data
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.fxcsv&&e.target.files&&e.target.files[0]){const f=e.target.files[0];e.target.value='';
+    if(/\.xlsx?$/i.test(f.name)){toast('That is an Excel file. In Excel use File → Save As → CSV UTF-8, then upload the .csv file.',8000);return}
+    if(f.size>2e6){toast('That file is too big for a fixtures list.');return}
+    f.text().then(t=>{if(/^PK/.test(t)){toast('That is an Excel file, not a CSV. In Excel use File → Save As → CSV UTF-8.',8000);return}
+      const r=fxCsvParse(t);FXI=fxPlan('csv',r.rows,r.notes);if(!r.rows.length)toast(r.notes[0]||'No fixtures found in the file',8000);render();setTimeout(()=>{const c=$('#fxi');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50)},()=>toast('Could not read that file'));return}
   if(e.target.dataset&&(e.target.dataset.cpcrest||e.target.dataset.regcrest)&&e.target.files&&e.target.files[0]){const reg=!!e.target.dataset.regcrest,f=e.target.files[0];
     if(f.size>8e6){toast('That image is too big. Use one under 8 MB.');return}
     crestImg(f).then(u=>{if(reg){const keep=['rname','rshort','rgname','rgpost','remail','rphone'].map(id=>[id,(($('#'+id)||{}).value)||'']);REGCREST=u;render();keep.forEach(([id,v])=>{const x=$('#'+id);if(x)x.value=v})}
@@ -5185,6 +5317,12 @@ document.addEventListener('click',async e=>{
       const old=v?FIX.find(f=>f.id===v):null;if(old&&old.matchId)d.matchId=old.matchId;
       try{await db.doc('fixtures/'+(v||mid())).set(d);fxEdit=null;toast('Fixture saved');render()}catch(x){toast('Could not save')}break}
     case 'fxdel':{const f=FIX.find(x=>x.id===v);if(!f)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Delete?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='✕'}},3000);break}try{await db.doc('fixtures/'+v).set(null);toast('Fixture deleted')}catch(x){toast('Could not delete')}break}
+    case 'fximport':{if(!can('fixtures'))break;const t0=el.textContent;el.disabled=true;el.textContent='Reading the league site…';
+      try{const r=await lgFixImport();FXI=fxPlan('league',r.rows,r.notes);if(!r.rows.length)toast('No fixtures found on the league site yet',6000)}catch(e){toast('Could not read the league site: '+(e&&e.message||e),8000)}
+      el.disabled=false;el.textContent=t0;render();setTimeout(()=>{const c=$('#fxi');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50);break}
+    case 'fxtemplate':{const b=new Blob(['\ufeff'+fxCsvTemplate()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club').toLowerCase()+'-fixtures-template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Template downloaded. Fill it in, save as CSV, then Upload CSV.',6000);break}
+    case 'fxisave':{if(!can('fixtures')||!FXI)break;el.disabled=true;const r=await fxImpSave();toast(r.n+' fixture'+(r.n===1?'':'s')+' saved'+(r.bad?', '+r.bad+' could not be saved':''),6000);render();break}
+    case 'fxicancel':FXI=null;render();break;
     case 'fxpastebox':{const b=$('#fxpaste');if(b)b.style.display='';break}
     case 'fxparse':{const r=fxParse($('#fx_text').value);if(!r.length){toast('No fixtures found. Each line needs a date and “Team v Team”.');break}fxPreview=r;render();break}
     case 'fxpastecancel':fxPreview=null;render();break;

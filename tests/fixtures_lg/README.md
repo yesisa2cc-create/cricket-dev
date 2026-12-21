@@ -1,0 +1,1 @@
+Test copies for tests/test_fixture_import.py. div59_empty.html is the real 2027 page for Division 7C as it was on 21 Dec 2026 (not yet published); div55.html and div59.html are the same pages with some cells filled in by hand in the formats the league may use. club.html is invented (no real contact details).

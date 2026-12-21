@@ -89,7 +89,7 @@ async def main():
         h = (HERE.parent / 'index.html').read_text()
         chk('admin FAQs: going live from PRISM, restricted / no channel information, drop-outs',
             'How do I go live from PRISM?' in h and 'No channel information' in h and 'The stream dropped out' in h)
-        chk("What's new leads with 1.32.1-ai31", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai31')
+        chk("What's new has the 1.32.1-ai31 line", "{v:'1.32.1-ai31'" in h)
         chk('FAQ names both keys', 'MKCC 1s</b> on the 1st XI phone' in h)
         ft = await pg.evaluate("document.body.innerText")
         print('FAILED:', ', '.join(fails) or 'none')

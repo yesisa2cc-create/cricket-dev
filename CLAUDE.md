@@ -142,7 +142,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `league` | cached Cherwell League data | public | approved users |
 | `teams/<id>` | saved squads | signed-in + approved | approved users |
 | `club/main` | MKCC name, short, teams, `members[]` (`id`, `name`, `role`, `team`) | signed-in + approved | master |
-| `sounds`, `fixtures`, `sponsors`, `logos`, `settings/dls` | content | public | master |
+| `sounds`, `fixtures`, `sponsors`, `logos`, `settings/dls` | content (fixtures: `{date, time, team, venue, opp, overs, comp, rules, tier, pc, yt, ytAuto, matchId, lg}`; `lg` = league division id when imported from the league site, 1.32.1-ai32) | public | master |
 | `settings/pc` | relay address | signed-in + approved | master |
 | `settings/ytsb` | `{p1, p2: 'public'|'unlisted', at, by}`: standby YouTube stream privacy per channel (1.32.1-ai31), applied by the scheduler at its next check | approved users | `stream` perm |
 | `avail/<fixtureId>/<memberId>` | `{v:'yes'|'no'|'yesh'|'backup', at, by}` | club users | scorers; players only their own linked `mid` |
