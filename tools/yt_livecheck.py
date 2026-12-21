@@ -1,4 +1,5 @@
 import urllib.request, re
-for u in ('https://yesisa2cc-create.github.io/cricket-dev/p/ah/', 'https://yesisa2cc-create.github.io/cricket-dev/config.js', 'https://yesisa2cc-create.github.io/cricket-dev/p/ai/config.js', 'https://yesisa2cc-create.github.io/cricket-dev/live/'):
-    h = urllib.request.urlopen(u).read().decode()
-    print('CHECK', u, '| mkcc-dev' if 'mkcc-dev' in h else '', '| APP_ENV dev' if re.search(r"APP_ENV\s*=\s*['\"]dev", h) else '', '|', re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', h))[:140] if u.endswith('/') else '')
+for u in ('https://yesisa2cc-create.github.io/cricket-dev/', 'https://yesisa2cc-create.github.io/cricket-dev/p/ai/', 'https://yesisa2cc-create.github.io/cricket-dev/p/'):
+    h = urllib.request.urlopen(u + '?x=ta1').read().decode('utf-8', 'replace')
+    m = re.search(r'window\.PREVIEW_CLUB="[^"]*"', h)
+    print('PAGE', u, (re.search(r'Version [0-9a-z.\-]+', h) or [''])[0], '| set:', m.group(0) if m else 'none', '| strip:', (re.search(r'PREVIEW · [^<]*', h) or [''])[0][:120], '|', 'own test area' in h)
