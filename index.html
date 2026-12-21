@@ -387,7 +387,7 @@ const LGS={ccl:{n:'Cherwell League',re:/cherwell/i,presets:['ccl-wl','ccl-wld']}
 function clubLgs(){const P=(typeof CPUB!=='undefined'&&CPUB)||{};
   if(P.lgSet)return cpArr(P.lg).filter(k=>LGS[k]);
   const out=new Set(),txt=cpArr(P.leagues).join(' ');for(const [k,L] of Object.entries(LGS))if(L.re.test(txt))out.add(k);
-  if(CLUB_ID==='mkcc')out.add('ccl');   // MKCC plays in the Cherwell League
+  if(mkccLike())out.add('ccl');   // MKCC plays in the Cherwell League (and so do its test areas)
   return [...out]}
 function rulesOpts(v,blank){v=v||'';const allow=new Set(clubLgs().flatMap(k=>LGS[k].presets));if(CCL.PRESETS[v])allow.add(v);
   const o=(k,l)=>`<option value="${k}" ${v===k?'selected':''}>${esc(l)}</option>`;
@@ -582,7 +582,8 @@ const userRole=u=>u.r||(u.ok===false?'removed':u.ok===true||u.pl===true?'player'
 const roleHasUsers=r=>!!(UROLES[r]&&UROLES[r].p&&UROLES[r].p.users);
 let roleBusy=false;
 function rolesSub(){if(rolesOn||!db)return;rolesOn=true;db.doc('roles').onSnapshot(s=>{const d0=s.exists&&s.data(),d=d0?Object.fromEntries(Object.entries(d0).filter(([k,v])=>v&&typeof v==='object')):null;if(d&&Object.keys(d).length){UROLES=d;rolesLoaded=true}else if(isMaster())rolesSeed();if(['roles','users'].includes(view)&&!afBusy())render();else if(approved()&&!afBusy())render()},()=>{})}
-async function rolesSeed(){try{await db.doc('roles').set(DEF_ROLES);UROLES=JSON.parse(JSON.stringify(DEF_ROLES));rolesLoaded=true}catch(e){}}
+async function rolesSeed(){if(TEST_AREA&&TA.busy)return;// a test area gets its roles from the Dev copy
+  try{await db.doc('roles').set(DEF_ROLES);UROLES=JSON.parse(JSON.stringify(DEF_ROLES));rolesLoaded=true}catch(e){}}
 async function userSetRole(id,v){
   const u=USERS.find(x=>x.id===id);if(!u)return;
   if(!canManageAdmins()&&(roleHasUsers(v)||roleHasUsers(userRole(u)))){toast('Only the club owner or the Master can give or change roles that manage users');return}
@@ -595,16 +596,22 @@ let JOINFAIL=false,SUNAME='';const JOIN={code:''};
 const DEF_CLUB='mkcc',LEGACY_KEYS=['live','matches','locks','nets','league','cards','sounds','sponsors','logos','fixtures','settings','club','teams','avail','fines','roles','users'];
 const clubIdOk=s=>/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/.test(String(s||''));
 const CLUBQ=(()=>{const c=(new URLSearchParams(location.search).get('club')||'').toLowerCase();return clubIdOk(c)?c:''})();
-let CLUB_ID=CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
+// Test areas (1.32.1-ai35): only a preview site (/p/<initials>/) sets window.PREVIEW_CLUB ('test-ai' etc.). The main
+// Dev site and Live never do, so for them nothing below changes. A test area is its own club space, a copy of MKCC's.
+const TEST_AREA=(()=>{try{const c=String(window.PREVIEW_CLUB||'');return /^test-[a-z]{2}$/.test(c)&&clubIdOk(c)?c:''}catch(e){return ''}})();
+const TEST_WHO=(()=>{try{return String(window.PREVIEW_WHO||'').slice(0,40)}catch(e){return ''}})();
+const mkccLike=()=>CLUB_ID==='mkcc'||!!TEST_AREA;// a test area is a copy of MKCC: same league, same presets
+function clubsReal(L){return (L||[]).filter(c=>!c.test)}// test areas never appear in club lists
+let CLUB_ID=TEST_AREA||CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
 let CLUBINFO=null,CLUBS=null,MYCLUB=null,CLUBERR='';
 const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids)(\/|$)|^settings\/master$/;
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
-const clubParam=()=>CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):'';
+function clubParam(){return CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):''}
 const isOwner=()=>!!(user&&CLUBINFO&&CLUBINFO.by===user.uid);
 const canManageAdmins=()=>isMaster()||isOwner();
 function clubSwitch(c){try{localStorage.setItem('pcs_club',c)}catch(e){}if(location.search)location.replace(location.pathname+location.hash);else location.reload()}
-function clubInfoSub(){if(clubInfoSub.on||!db)return;clubInfoSub.on=true;db.doc('clubIndex/'+CLUB_ID).onSnapshot(s=>{CLUBINFO=s.exists?s.data():null;if(CLUBINFO&&!CLUBINFO.cid&&role)cidEnsure();if(ready&&!WQ&&!OVQ&&!afBusy()&&!(CPF.d&&cpTyping()))render()},()=>{})}
+function clubInfoSub(){if(clubInfoSub.on||!db)return;clubInfoSub.on=true;db.doc('clubIndex/'+CLUB_ID).onSnapshot(s=>{CLUBINFO=s.exists?s.data():null;if(CLUBINFO&&!CLUBINFO.cid&&!CLUBINFO.test&&role)cidEnsure();if(ready&&!WQ&&!OVQ&&!afBusy()&&!(CPF.d&&cpTyping()))render()},()=>{})}
 function clubsSub(){if(clubsSub.on||!db)return;clubsSub.on=true;db.doc('clubIndex').onSnapshot(s=>{CLUBS=s.exists&&s.data()?Object.entries(s.data()).map(([id,x])=>Object.assign({},x,{id})):[];if(['users','noclub'].includes(view)||role==='noclub')render()},()=>{})}
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(prefix){let c=String(prefix||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);const r=new Uint32Array(8);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*4294967296)}).getRandomValues(r);for(let i=0;i<8;i++)c+=CODE_ABC[r[i]%CODE_ABC.length];return c}
@@ -698,6 +705,28 @@ async function roleCheck(){
 }
 const clubName=()=>(CLUBINFO&&CLUBINFO.name)||(CLUB_ID===DEF_CLUB?'Milton Keynes CC':CLUB_ID.toUpperCase());
 const CLUBST={active:'Active',pending:'Waiting for approval',suspended:'Suspended'};
+/* ---------- test areas (1.32.1-ai35): each developer's preview has its own copy of the Dev club ---------- */
+const TA_FROM='mkcc';
+const TA_COPY=['club','fixtures','logos','sponsors','sounds','cards','teams','league','profile/pub','settings/pc','settings/dls','settings/memb','roles'];// roles last: replaces any default roles the app seeded into the empty area
+const TA_CLEAR=['matches','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
+let TA={st:'',at:0,busy:false,err:''};// st: '' unknown, 'empty', 'ready'
+async function taCheck(){if(!TEST_AREA||!db||TA.busy)return;try{const x=await db.get('@clubIndex/'+TEST_AREA);TA.st=x&&x.test?'ready':'empty';TA.at=(x&&x.at)||0;TA.by=(x&&x.email)||''}catch(e){TA.st='empty'}if(view==='home')render()}
+async function taSetup(){
+  if(!TEST_AREA||!isMaster())throw new Error('Only a Master can set up a test area');
+  const src='@clubs/'+TA_FROM+'/',dst='@clubs/'+TEST_AREA+'/',me=(user&&user.email)||'';
+  const from=(await db.get('@clubIndex/'+TA_FROM))||{};
+  await db.doc('@clubIndex/'+TEST_AREA).set({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM});
+  for(const p of TA_CLEAR)await db.doc(dst+p).set(null);
+  for(const p of TA_COPY){let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)}
+  return true}
+function taCard(){if(!TEST_AREA)return '';if(!TA.st){taCheck();return ''}
+  const who=TEST_WHO||TEST_AREA,M=isMaster(),when=TA.at?new Date(TA.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const btn=TA.st==='empty'?`<button class="pri" data-a="tasetup"${TA.busy?' disabled':''}>${TA.busy?'Copying…':'Set up my test area'}</button>`:`<button data-a="tareset"${TA.busy?' disabled':''}>${TA.busy?'Copying…':'Reset my test area'}</button>`;
+  return `<div class="card" id="tacard" style="border:3px solid #5e35b1;margin-bottom:12px"><h3 style="margin:0 0 4px;color:#5e35b1">🧪 Test area · ${esc(who)}</h3>
+  <p class="sm" style="margin:0">This preview uses <b>its own test area</b> (<code>${esc(TEST_AREA)}</code>): scores, nets, overlays and live channels here never touch the Dev site or anyone else's preview. Overlay links you copy here point to this test area too.</p>
+  ${TA.st==='empty'?'<p class="sm" style="margin:6px 0 0"><b>It is empty.</b> Set it up with a copy of the Dev squad, fixtures, logos, sponsors and settings (the Dev site is only read, never changed).</p>':`<p class="sm mute" style="margin:6px 0 0">Copied from the Dev club${when?' on '+esc(when):''}${TA.by?' by '+esc(TA.by):''}. Reset copies the Dev data again and clears this area's matches, nets, fines and live channels.</p>`}
+  ${TA.err?`<p class="sm" style="color:#c62828;margin:6px 0 0">${esc(TA.err)}</p>`:''}
+  <div class="row" style="margin-top:8px">${M?btn:'<span class="sm mute">Only a Master can set up or reset a test area.</span>'}</div></div>`}
 function rClubCard(){
   const st=CLUBINFO?CLUBINFO.status:'',M=isMaster();
   let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(clubName())}</b><div class="sm mute">${clubCid()?'Club ID <b>'+esc(clubCid())+'</b> · ':''}space ${esc(CLUB_ID)}${st?' · '+esc(CLUBST[st]||st):''}${isOwner()?' · you are the club owner':''}</div></div><a class="btn" href="#clubprofile" style="min-height:38px">Club profile</a></div>
@@ -706,12 +735,12 @@ function rClubCard(){
   if(M){
     if(!CLUBINFO&&CLUB_ID===DEF_CLUB)h+=`<p class="sm" style="margin:8px 0">MKCC's data is still in the old shared space. Copy it into the club's own space once, after the new database rules are published. The old copy is kept until you delete it in the Firebase console.</p><button class="pri" data-a="clubmig">Copy MKCC data into its club space</button>`;
     const L=(CLUBS||[]).slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.name).localeCompare(b.name));
-    h+=`<h3 style="margin:14px 0 6px">All clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b><span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
+    h+=`<h3 style="margin:14px 0 6px">All clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b>${c.test?' <span class="pill" style="background:#ede7f6;color:#5e35b1">test area</span>':''}<span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
       ${c.id===CLUB_ID?'<span class="sm mute">Viewing</span>':`<button data-a="clubgo" data-v="${esc(c.id)}">Open</button>`}
       ${c.status!=='active'?`<button class="pri" data-a="clubstat" data-v="${esc(c.id)}" data-s="active">Approve</button>`:''}${c.status!=='suspended'?`<button data-a="clubstat" data-v="${esc(c.id)}" data-s="suspended">Suspend</button>`:''}</div>`).join('')||'<p class="sm mute">No clubs registered yet.</p>'}`}
   return h+'</div>'}
 function rNoClub(){
-  const L=(CLUBS||[]).filter(c=>c.status==='active').sort((a,b)=>String(a.name).localeCompare(b.name));
+  const L=clubsReal(CLUBS).filter(c=>c.status==='active').sort((a,b)=>String(a.name).localeCompare(b.name));
   app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1><p style="color:var(--topm,#cfe3d8);margin:0">Signed in as ${esc(user.email||'')}. Which club are you with?</p></div></div><div class="band" style="max-width:560px">
   ${JOINFAIL?'<p style="color:#c62828;font-weight:700">That club code didn\'t match any club. Check it with your club admin.</p>':''}
   <div class="card"><b>I have a club code</b><p class="sm mute" style="margin:4px 0 8px">Ask your club admin or club WhatsApp. You're in straight away as a player.</p><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="ncode" autocomplete="off" autocapitalize="characters" placeholder="Club code" value="${esc(JOINQ)}" style="flex:1;min-width:0"><button class="pri" data-a="clubjoin">Join</button></div><p id="nmsg" class="sm" style="color:#c62828;margin:6px 0 0"></p></div>
@@ -1579,6 +1608,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
   {v:'1.32.1-ai32',t:'Fixtures can now be loaded two ways. <b>Import from league</b> reads the 1st XI and 2nd XI league fixtures from the Cherwell League site. <b>Upload CSV</b> takes a spreadsheet: tap <b>CSV template</b>, fill it in Excel, save as CSV and upload it (good for friendlies and cups). Both show a check-before-saving list first: new fixtures are added, ones already there are updated (never doubled), nothing is deleted, and each fixture keeps its YouTube setting, links and any started match.'},
   {v:'1.32.1-ai31',t:'Public or unlisted for nets and other unscheduled streams: the YouTube box (Stream page and Scheduled streams) now shows whether the standby stream is <b>Unlisted</b> or <b>Public</b>, with a button to switch it. Each channel has its own setting and it stays until you change it back. It takes effect at the next check (about an hour); to change it straight away use YouTube Studio → Content → Live.'},
@@ -1625,6 +1655,7 @@ const HELP_FAQ={
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
     ['How do I make a nets stream public?','Before going live, open the Stream page (or Media → Scheduled streams). In the YouTube box tap <b>Make public</b> for that channel. It changes at the next check (about an hour) and stays Public for later standby streams until you tap <b>Make unlisted</b>. To change it straight away: YouTube Studio → Content → Live → the stream → Visibility. Scheduled fixtures use their own Public/Unlisted setting.'],
     ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
+    ['What is the test area on a preview site?','Each developer\'s preview (/cricket-dev/p/<initials>/) works in its own test area: a copy of the Dev club\'s squad, fixtures, logos, sponsors and settings. Matches, nets, overlays and live channels there are separate from the Dev site and from other previews. On the preview\'s Home, <b>Set up my test area</b> makes the copy and <b>Reset my test area</b> starts again. Only Masters can do this. Nothing on the Dev site is changed.'],
     ['How do I load the season\'s fixtures?','Fixtures → <b>Import from league</b> reads your league fixtures from your league\'s website (Cherwell League for MKCC; other clubs enter their league website, ClubID and name the first time). It works once the league has published them, usually in spring. If your league\'s site can\'t be read, it says <b>Web import failed</b>: use the CSV instead. For friendlies or cups, tap <b>CSV template</b>, fill it in Excel (one fixture a row), use File → Save As → <b>CSV UTF-8</b>, then <b>Upload CSV</b>. You always see a list to check before anything is saved.'],
     ['Will importing fixtures again make duplicates?','No. A fixture is matched by team and date (or by opponent if the league moved the date), and updated instead. Nothing is deleted, and each fixture keeps its YouTube setting, Play-Cricket link and any match already started. Run Import from league again whenever the league changes something.'],
     ['How do I schedule a stream on YouTube?','Fixtures → Edit → set <b>Schedule on YouTube</b> (Public or Unlisted). The scheduler makes the stream at its next check (about once an hour), with its title and thumbnail, and puts it on its key 4 hours before the start: 1st XI on <b>MKCC 1s</b>, 2nd XI on <b>MKCC 2s</b>. Nets and anything else go into the standby <b>MKCC Live</b> stream on that key (unlisted). Check Media → Scheduled streams.'],
@@ -2127,7 +2158,7 @@ function rHome(){
   const m=match,inPlay=m&&S&&S.cur&&!S.done&&(S.feed.length>0||S.cur.st!=null);
   const fresh=m&&S&&S.cur&&!S.done&&!inPlay;
   app.innerHTML=`<div class="top"><div class="band">${nav()}</div></div>
-  <div class="band" style="text-align:center;padding-top:clamp(24px,5vw,56px)">
+  <div class="band" style="text-align:center;padding-top:clamp(24px,5vw,56px)">${TEST_AREA?`<div style="text-align:left;max-width:560px;margin:0 auto 14px">${taCard()}</div>`:''}
     <img src="${PCLOGO}" alt="Pitch Comedians" width="260" height="260" style="width:min(260px,62vw);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))">
     <h1 style="margin:18px 0 4px">Pitch Comedians Pavilion</h1>
     <p class="mute" style="margin:0 0 22px">Chai, banter and a bit of cricket. Live on YouTube.</p>
@@ -2140,7 +2171,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#help"><span class="ic">❓</span><b>Help</b><span class="sm">Questions, answers and a map of the app</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai33 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai35 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -2377,11 +2408,11 @@ function lgFixParse(html,div,our){// one division's fixtures grid -> our fixture
 const LG_DEF_BASE='https://www.cherwellcricketleague.com';
 async function lgFixCfg(){// this club's own league settings; MKCC falls back to its known ones, other clubs never do
   let saved=null;try{saved=await db.get('league/cfg')}catch(e){}
-  const c=CLUB_ID==='mkcc'?Object.assign({},LGCFG,saved||{}):Object.assign({},saved||{});
+  const c=mkccLike()?Object.assign({},LGCFG,saved||{}):Object.assign({},saved||{});
   c.base=String(c.base||LG_DEF_BASE).replace(/\/+$/,'');c.clubId=+c.clubId||0;c.our=String(c.our||'').trim();
   c.divs=Array.isArray(c.divs)?c.divs:c.divs?Object.values(c.divs):[];
   const mkccs=c.clubId===154&&/milton keynes/i.test(c.our)&&/cherwell/i.test(c.base);// MKCC's league identity belongs to MKCC only
-  c.ok=!!(c.clubId&&c.our)&&(CLUB_ID==='mkcc'||!mkccs);c.saved=saved;return c}
+  c.ok=!!(c.clubId&&c.our)&&(mkccLike()||!mkccs);c.saved=saved;return c}
 const lgHost=u=>{try{return new URL(u).host.replace(/^www\./,'')}catch(e){return String(u||'')}};
 async function lgFixImport(){
   lgSub();const cfg=await lgFixCfg();
@@ -2396,8 +2427,8 @@ async function lgFixImport(){
   if(!grids)return {fail:reached?'This league\'s website can\'t be read as fixtures.':'The league website could not be read'+(lastErr?' ('+lastErr+')':'')+'.',cfg};
   if(!ours)return {fail:'“'+cfg.our+'” was not found in the league\'s fixtures. Check “Your club\'s name on the league site” below.',cfg};
   return {rows:rows.map(f=>({f})),notes,src,cfg}}
-function lgFixForm(c){c=c||{};return `<div class="grid2" style="margin-top:8px"><div><label for="fxl_base">League website</label><input id="fxl_base" value="${esc(c.base||LG_DEF_BASE)}" placeholder="${LG_DEF_BASE}"></div><div><label for="fxl_club">Your ClubID on the league site</label><input id="fxl_club" type="number" value="${esc(c.ok||CLUB_ID==='mkcc'?c.clubId||'':'')}"></div></div>
-  <label for="fxl_our">Your club's name on the league site</label><input id="fxl_our" value="${esc(c.ok||CLUB_ID==='mkcc'?c.our||'':'')}" placeholder="e.g. Milton Keynes">
+function lgFixForm(c){c=c||{};return `<div class="grid2" style="margin-top:8px"><div><label for="fxl_base">League website</label><input id="fxl_base" value="${esc(c.base||LG_DEF_BASE)}" placeholder="${LG_DEF_BASE}"></div><div><label for="fxl_club">Your ClubID on the league site</label><input id="fxl_club" type="number" value="${esc(c.ok||mkccLike()?c.clubId||'':'')}"></div></div>
+  <label for="fxl_our">Your club's name on the league site</label><input id="fxl_our" value="${esc(c.ok||mkccLike()?c.our||'':'')}" placeholder="e.g. Milton Keynes">
   <p class="sm mute" style="margin:4px 0 8px">The ClubID is the number in your club page's address on the league site (…clubdetails.php?ClubID=<b>154</b>). Write the name as the league does, without the team number.</p>
   <button class="pri" data-a="fxlsave">Save and import</button>`}
 /* CSV */
@@ -2958,7 +2989,7 @@ function rTourWiz(){
   }else{
     clubsSub();
     const have=new Set((T.teams||[]).map(t=>t.name.toLowerCase())),clubT=CLUB.teams.map(t=>CLUB.short+' '+t).filter(n=>!have.has(n.toLowerCase()));
-    const sq=(teams||[]).filter(t=>t.name&&!have.has(t.name.toLowerCase())),oth=(CLUBS||[]).filter(c=>c.id!==CLUB_ID&&c.status==='active'&&!have.has(String(c.name).toLowerCase()));
+    const sq=(teams||[]).filter(t=>t.name&&!have.has(t.name.toLowerCase())),oth=clubsReal(CLUBS).filter(c=>c.id!==CLUB_ID&&c.status==='active'&&!have.has(String(c.name).toLowerCase()));
     body=`<div class="list">${(T.teams||[]).map((t,i)=>`<div class="item"><input id="tw_tm_${i}" value="${esc(t.name)}" maxlength="60" style="flex:1" aria-label="Team ${i+1}"><span class="sm mute" style="margin:0 6px">${esc({club:'Our club',squad:'Saved squad',other:'Club in the app',ph:'Placeholder',ext:'Joined by link'}[t.src]||'')}</span><button data-a="twdel" data-v="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="mute sm">No teams yet.</p>'}</div>
     <h3 style="margin-top:12px">Add teams</h3>
     ${clubT.length?`<div class="row">${clubT.map(n=>`<button data-a="twadd" data-v="club|${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}
@@ -5352,11 +5383,14 @@ document.addEventListener('click',async e=>{
     case 'fxtemplate':{const b=new Blob(['\ufeff'+fxCsvTemplate()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club').toLowerCase()+'-fixtures-template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Template downloaded. Fill it in, save as CSV, then Upload CSV.',6000);break}
     case 'fxisave':{if(!can('fixtures')||!FXI)break;el.disabled=true;const r=await fxImpSave();toast(r.n+' fixture'+(r.n===1?'':'s')+' saved'+(r.bad?', '+r.bad+' could not be saved':''),6000);render();break}
     case 'fxicancel':FXI=null;render();break;
+    case 'tasetup':case 'tareset':{if(!TEST_AREA||!isMaster()||TA.busy)break;
+      if(a==='tareset'&&el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to reset';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Reset my test area'}},4000);break}
+      TA.busy=true;TA.err='';render();try{await taSetup();toast('Test area ready: a fresh copy of the Dev club',5000);setTimeout(()=>location.reload(),900)}catch(x){TA.err='Could not copy: '+(x&&(x.code||x.message)||x)}TA.busy=false;TA.st='';render();break}
     case 'fxlchange':{e.preventDefault();FXI={src:'league',plan:[],notes:[],setup:true,cfg:FXI&&FXI.cfg};render();break}
     case 'fxlsave':{if(!can('fixtures'))break;let b=($('#fxl_base').value||'').trim(),cid=+$('#fxl_club').value,our=($('#fxl_our').value||'').trim().replace(/\s+\d+$/,'');
       try{const u=new URL(b);if(u.protocol!=='https:')throw 0;b=u.origin}catch(x){toast('The league website should be an https:// address');break}
       if(!(cid>0)){toast('Enter your ClubID (a number)');break}if(our.length<2){toast('Enter your club\'s name as the league writes it');break}
-      if(CLUB_ID!=='mkcc'&&cid===154&&/milton keynes/i.test(our)){toast('That is Milton Keynes CC\'s ClubID. Enter your own club\'s.',6000);break}
+      if(!mkccLike()&&cid===154&&/milton keynes/i.test(our)){toast('That is Milton Keynes CC\'s ClubID. Enter your own club\'s.',6000);break}
       let saved={};try{saved=(await db.get('league/cfg'))||{}}catch(x){}
       const o=Object.assign({},saved,{base:b,clubId:cid,our});if(saved.clubId&&+saved.clubId!==cid)delete o.divs;
       try{await db.doc('league/cfg').set(JSON.parse(JSON.stringify(o)));LGCFG=Object.assign({},LGCFG,o);toast('League settings saved')}catch(x){toast('Could not save the league settings');break}

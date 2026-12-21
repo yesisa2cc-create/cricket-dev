@@ -70,6 +70,7 @@ CLAUDE.md               this file
 docs/DEVELOPER-GUIDE.md setup, architecture, data model, release steps
 docs/CHANGELOG.md       every version, v1.0 to now (technical)
 docs/RELEASE-NOTES.md   every version in plain words + what to install (rules? files?)
+docs/DEV-TESTING-GUIDE.md  how we build, test (previews, test areas) and release; can / can't; decisions and why
 tests/                  Playwright tests against a fake in-browser database
 ```
 
@@ -188,7 +189,8 @@ Then check by hand on the Dev site from a phone, after the PR is merged.
 ## Working on a change
 
 1. Start from the latest `main` of cricket-dev. Make a branch named with **your initials**: `feature/<initials>-<short-name>` or `fix/<initials>-<short-name>` (for example `feature/ah-help-page`, `fix/hk-nets-timer`). Never push to `main` directly, even as a Master.
-   **Your own preview:** a few minutes after each push, your newest `feature/`, `fix/` or `docs/` branch with your initials is on your own test site, **https://yesisa2cc-create.github.io/cricket-dev/p/<initials>/** (`/p/ai/`, `/p/ah/`, `/p/hk/`, `/p/ma/`; list of all: `/cricket-dev/p/`). It uses the Dev database, shows a purple **PREVIEW** strip at the bottom and never touches anyone else's preview or the Dev site. Test there from your phone before you merge. The Dev site itself (`/cricket-dev/`) only changes when something is merged into `main`.
+   **Your own preview:** a few minutes after each push, your newest `feature/`, `fix/` or `docs/` branch with your initials is on your own test site, **https://yesisa2cc-create.github.io/cricket-dev/p/<initials>/** (`/p/ai/`, `/p/ah/`, `/p/hk/`, `/p/ma/`; list of all: `/cricket-dev/p/`). It uses the Dev database, shows a purple **PREVIEW** strip at the bottom and never touches anyone else's preview or the Dev site. Test there from your phone before you merge.
+   **Your own test area (since 1.32.1-ai35):** each preview works in its own club space, `test-<initials>` (`window.PREVIEW_CLUB`, set by `tools/build_site.py`), a copy of the Dev club. On the preview's Home, **Set up my test area** / **Reset my test area** copies the Dev club's squad, fixtures, logos, sponsors, sounds, cards, roles, saved squads, league data, public page and settings (`TA_COPY`), and clears the area's matches, nets, live channels, fines, availability, payments and tournaments (`TA_CLEAR`). It never copies accounts, profiles, juniors, payments or private contacts, and it never writes the Dev club. Master only. Test areas are hidden from club lists (`clubsReal`), get no official club ID, and are treated like MKCC (`mkccLike()`). The scheduler never touches them. A branch from before 1.32.1-ai35 has no test-area code: its preview shows a **red** strip, because it would use the Dev club. **Read `docs/DEV-TESTING-GUIDE.md`**: the full how-to, what you can and can't do, and what we decided and why. The Dev site itself (`/cricket-dev/`) only changes when something is merged into `main`.
 2. Keep each PR to one feature or fix.
 3. Give it the next unused number for your initials (rule 7). Set it in the `index.html` footer and, if the rules change, the `database.rules.json` header. Add an entry under that number in **Contributor builds** in `docs/CHANGELOG.md`, with your name. If `index.html` changes, add a plain-words line for that number at the top of `HELP_NEW` (the Help page's What's new) and update the Help FAQs your change affects.
 4. Run `bash tests/run_all.sh` (every test ends with `[]`), plus `node tests/rulecheck.js` if rules change. Add a test for anything new.

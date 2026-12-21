@@ -216,7 +216,7 @@ async def main():
         h = (HERE.parent / 'index.html').read_text()
         chk('FAQs and What\'s new mention the import', "How do I load the season" in h and "Will importing fixtures again make duplicates" in h)
         await pg.goto(U + '#help'); await pg.wait_for_timeout(500)
-        chk("What's new leads with 1.32.1-ai33", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai33')
+        chk("What's new has the 1.32.1-ai33 line", "{v:'1.32.1-ai33'" in h)
         print('FAILED:', ', '.join(fails) or 'none')
         print('page errors', errs)
         await b.close()
