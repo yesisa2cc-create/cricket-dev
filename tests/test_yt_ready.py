@@ -7,6 +7,7 @@ import pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'tools'))
 import yt_schedule as Y
+Y.PAUSE = 0
 
 fails = []
 def check(name, ok):
@@ -34,11 +35,13 @@ class FakeFB:
 
 class FakeYT:
     """A channel with one stream key. Video 'arrives' with send(); YouTube rules as tested live."""
-    def __init__(self):
-        self.b, self.n, self.video, self.calls = {}, 0, False, []
+    def __init__(self, keys=None):
+        self.b, self.n, self.calls = {}, 0, []
+        self.k = dict(keys or {'MKCC 2s': 'k2'})  # MKCC 1s missing: the scheduler makes it
+        self.video = {}
     def _new(self, it, auto, stop):
         self.n += 1; v = 'v%d' % self.n
-        self.b[v] = dict(it, lc='created', bound=False, auto=auto, stop=stop); return v
+        self.b[v] = dict(it, lc='created', bound=None, auto=auto, stop=stop); return v
     def create(self, it): self.calls.append('create'); return self._new(it, True, False)
     def update(self, v, it): self.b[v].update({k: it[k] for k in ('title', 'desc', 'start', 'priv')})
     def delete(self, v):
@@ -48,24 +51,27 @@ class FakeYT:
     def thumb(self, v, jpg): pass
     def add_to_playlist(self, t, v): pass
     def set_privacy(self, v, p): self.b[v]['priv'] = p
+    def keys(self): return dict(self.k)
+    def make_key(self, name):
+        self.k[name] = 'k' + name[-2]; self.calls.append('make_key'); return self.k[name]
     def on_key(self, sid):
         return [{'vid': v, 'lc': b['lc'], 'auto': b['auto'], 'stop': b['stop'], 'title': b['title']}
-                for v, b in self.b.items() if b['bound'] and b['lc'] not in ('complete', 'revoked')]
-    def key_active(self, sid): return self.video
-    def bind(self, v, sid): self.b[v]['bound'] = True; self.b[v]['lc'] = 'ready'; self.calls.append('bind')
-    def unbind(self, v): self.b[v]['bound'] = False; self.b[v]['lc'] = 'created'; self.calls.append('unbind')
+                for v, b in self.b.items() if b['bound'] == sid and b['lc'] not in ('complete', 'revoked')]
+    def key_active(self, sid): return bool(self.video.get(sid))
+    def bind(self, v, sid): self.b[v]['bound'] = sid; self.b[v]['lc'] = 'ready'; self.calls.append('bind')
+    def unbind(self, v): self.b[v]['bound'] = None; self.b[v]['lc'] = 'created'; self.calls.append('unbind')
     def fix_start(self, v): self.b[v]['auto'], self.b[v]['stop'] = True, False
-    def end(self, v): self.b[v]['lc'] = 'complete'; self.b[v]['bound'] = False
-    # PRISM
-    def send(self, on=True):
-        self.video = on
+    def end(self, v): self.b[v]['lc'] = 'complete'; self.b[v]['bound'] = None
+    # PRISM: a phone sends (or stops) on one key
+    def send(self, on=True, sid='k2'):
+        self.video[sid] = on
         for v, b in self.b.items():
-            if b['bound'] and on and b['lc'] == 'ready' and b['auto']:
+            if b['bound'] == sid and on and b['lc'] == 'ready' and b['auto']:
                 b['lc'] = 'live'; break  # the waiting stream goes live by itself
-            if b['bound'] and not on and b['lc'] == 'live' and b['stop']:
-                b['lc'] = 'complete'; b['bound'] = False  # what happened on 20 Dec with auto stop on
-    def live(self): return [v for v, b in self.b.items() if b['lc'] == 'live']
-    def waiting(self): return [v for v, b in self.b.items() if b['bound'] and b['lc'] == 'ready']
+            if b['bound'] == sid and not on and b['lc'] == 'live' and b['stop']:
+                b['lc'] = 'complete'; b['bound'] = None  # what happened on 20 Dec with auto stop on
+    def live(self, sid='k2'): return [v for v, b in self.b.items() if b['lc'] == 'live' and b['bound'] == sid]
+    def waiting(self, sid='k2'): return [v for v, b in self.b.items() if b['bound'] == sid and b['lc'] == 'ready']
 
 T = lambda d, t: Y.london_ms(d, t)
 def db_with(fx=None):
@@ -85,7 +91,7 @@ check('...set to start by itself and never stop on a drop-out', yt.b[sb]['auto']
 check('...unlisted, titled with the day', yt.b[sb]['priv'] == 'unlisted' and yt.b[sb]['title'] == '🏏 MKCC Live · Sun 27 Dec 2026')
 check('app told what is ready, with the link', R()['_ready']['kind'] == 'standby' and R()['_ready']['url'] == 'https://youtube.com/live/' + sb and R()['_ready']['key'] == 'MKCC 2s')
 n = yt.n; go(fb, yt, T('2026-12-27', '17:10')); go(fb, yt, T('2026-12-27', '17:20'))
-check('runs every 10 minutes change nothing', yt.n == n and yt.waiting() == [sb] and 'unbind' not in yt.calls)
+check('runs every 10 minutes change nothing', yt.n == n and yt.waiting() == [sb] and 'unbind' not in yt.calls and yt.calls.count('make_key') == 1)
 yt.send(True)
 check('PRISM goes live at 8pm: the standby goes live by itself', yt.live() == [sb])
 go(fb, yt, T('2026-12-27', '20:05'))
@@ -102,10 +108,9 @@ go(fb, yt, T('2026-12-27', '22:00'))
 go(fb, yt, T('2026-12-27', '23:00'))
 check('nets end, 60 min with no video: still live (a long tea break is fine)', yt.live() == [sb])
 e, logs = go(fb, yt, T('2026-12-27', '23:31'))
-check('91 min with no video: the stream is ended', yt.b[sb]['lc'] == 'complete' and not yt.live())
-go(fb, yt, T('2026-12-27', '23:41'))
+check('91 min with no video: the stream is ended', yt.b[sb]['lc'] == 'complete' and not yt.live() and not [v for v, b in yt.b.items() if b['lc'] == 'live'])
 sb2 = R()['_standby']['vid']
-check('next run: a new standby is waiting, the finished one is kept (recording)', sb2 != sb and yt.waiting() == [sb2] and sb in yt.b)
+check('same run: a new standby is waiting at once, the finished one is kept (recording)', sb2 != sb and yt.waiting() == [sb2] and sb in yt.b)
 go(fb, yt, T('2026-12-28', '09:00'))
 check('next day: same standby, title moved to the new day', R()['_standby']['vid'] == sb2 and yt.b[sb2]['title'] == '🏏 MKCC Live · Mon 28 Dec 2026')
 
@@ -141,19 +146,75 @@ check('match over: record finished, a standby waits again', R()['fx-m1']['st'] =
 # ---------------------------------------------------------------- someone set one up by hand
 fb, yt = FakeFB(db_with()), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
 go(fb, yt, T('2027-01-02', '12:00')); sb = R()['_standby']['vid']
-h = yt._new({'title': 'Hand-made in Studio', 'desc': '', 'start': 0, 'priv': 'public'}, True, False); yt.b[h]['bound'] = True; yt.b[h]['lc'] = 'ready'
+h = yt._new({'title': 'Hand-made in Studio', 'desc': '', 'start': 0, 'priv': 'public'}, True, False); yt.b[h]['bound'] = 'k2'; yt.b[h]['lc'] = 'ready'
 go(fb, yt, T('2027-01-02', '12:10'))
-check('a hand-made stream on the key (starts by itself) is used; the standby steps aside', yt.waiting() == [h] and sb not in yt.b and R()['_ready']['kind'] == 'other')
+check('a hand-made stream on MKCC 2s (starts by itself) is used; that key\'s standby steps aside', yt.waiting() == [h] and sb not in yt.b and R()['_ready']['kind'] == 'other')
 yt.b[h]['auto'] = False
 go(fb, yt, T('2027-01-02', '12:20'))
-check("...one that can't start by itself is taken off the key and a standby waits", not yt.b[h]['bound'] and h in yt.b and yt.waiting() == [R()['_standby']['vid']])
+check("...one that can't start by itself is taken off the key and a standby waits", yt.b[h]['bound'] is None and h in yt.b and yt.waiting() == [R()['_standby']['vid']])
 
 # ---------------------------------------------------------------- YouTube trouble is shown, not hidden
 class Broken(FakeYT):
     def on_key(self, sid): raise RuntimeError('403 liveBroadcasts: quota')
 fb, yt = FakeFB(db_with()), Broken(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
 e, logs = go(fb, yt, T('2027-01-02', '12:00'))
-check('YouTube error: counted, and the app is told', e == 1 and R()['_ready']['st'] == 'error' and 'quota' in R()['_ready']['err'] and R()['_run']['errors'] == 1)
+check('YouTube error on both keys: counted, and the app is told for each', e == 2 and R()['_ready1']['st'] == 'error' and R()['_ready']['st'] == 'error' and 'quota' in R()['_ready']['err'] and R()['_run']['errors'] == 2)
+
+# ---------------------------------------------------------------- two keys: the first run
+fb, yt = FakeFB(db_with()), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+go(fb, yt, T('2027-01-02', '09:00'))
+s1, s2 = R()['_standby1']['vid'], R()['_standby']['vid']
+check('MKCC 1s is made once, as a reusable key', yt.k.get('MKCC 1s') == 'k1' and yt.calls.count('make_key') == 1)
+check('a standby waits on each key', yt.waiting('k1') == [s1] and yt.waiting('k2') == [s2])
+check('...Channel 1 standby titled 1st XI', yt.b[s1]['title'] == '🏏 MKCC 1st XI Live · Sat 2 Jan 2027' and yt.b[s2]['title'] == '🏏 MKCC Live · Sat 2 Jan 2027')
+check('...app records for each channel', R()['_ready1']['key'] == 'MKCC 1s' and R()['_ready1']['ch'] == 1 and R()['_ready']['key'] == 'MKCC 2s' and R()['_ready']['ch'] == 2)
+go(fb, yt, T('2027-01-02', '10:00'))
+check('next run: no second key, nothing new', yt.calls.count('make_key') == 1 and yt.waiting('k1') == [s1] and yt.waiting('k2') == [s2])
+
+# ---------------------------------------------------------------- a Saturday with two matches, two phones
+fx = {'a': {'date': '2027-05-15', 'time': '13:00', 'team': '1st XI', 'opp': 'Olney', 'ytAuto': 'public'},
+      'b': {'date': '2027-05-15', 'time': '13:00', 'team': '2nd XI', 'opp': 'Bedford', 'venue': 'Away', 'ytAuto': 'public'}}
+fb, yt = FakeFB(db_with(fx)), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+go(fb, yt, T('2027-05-15', '07:00'))
+check('morning: both keys on standby, match streams made', len(yt.waiting('k1')) == 1 and len(yt.waiting('k2')) == 1 and R()['fx-a']['ch'] == 1 and R()['fx-b']['ch'] == 2)
+go(fb, yt, T('2027-05-15', '09:00'))
+a, b = R()['fx-a']['vid'], R()['fx-b']['vid']
+check('4 hours before: 1st XI stream on MKCC 1s, 2nd XI on MKCC 2s', yt.waiting('k1') == [a] and yt.waiting('k2') == [b])
+check('...both standbys deleted (never went live)', '_standby' not in R() and '_standby1' not in R())
+check('...app shows each channel its own match', R()['_ready1']['vid'] == a and R()['_ready']['vid'] == b)
+yt.send(True, 'k1'); yt.send(True, 'k2')
+check('both phones Go Live at 12:55: both matches live, each on its own stream', yt.live('k1') == [a] and yt.live('k2') == [b])
+go(fb, yt, T('2027-05-15', '13:10'))
+check('app shows both live', R()['_ready1']['st'] == 'live' and R()['_ready']['st'] == 'live')
+yt.send(False, 'k1'); go(fb, yt, T('2027-05-15', '14:00'))
+check('1st XI phone drops out: its match stays live, 2nd XI untouched', yt.live('k1') == [a] and yt.live('k2') == [b] and R()['_idle1']['vid'] == a and '_idle' not in R())
+yt.send(True, 'k1'); go(fb, yt, T('2027-05-15', '14:10'))
+check('1st XI back: same stream, drop-out cleared', yt.live('k1') == [a] and '_idle1' not in R())
+yt.send(False, 'k2'); go(fb, yt, T('2027-05-15', '18:30')); go(fb, yt, T('2027-05-15', '20:01'))
+check('2nd XI finished 18:30, 91 min idle: only the 2nd XI stream is ended', yt.b[b]['lc'] == 'complete' and yt.live('k1') == [a])
+check('...a standby waits on MKCC 2s again straight away; 1st XI still live', len(yt.waiting('k2')) == 1 and yt.live('k1') == [a])
+
+# ---------------------------------------------------------------- one match, phone on the "other" key: still goes live
+fx = {'a': {'date': '2027-05-22', 'time': '13:00', 'team': '1st XI', 'opp': 'Olney', 'ytAuto': 'public'}}
+fb, yt = FakeFB(db_with(fx)), FakeYT(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+go(fb, yt, T('2027-05-22', '10:00'))
+a = R()['fx-a']['vid']; s2 = R()['_standby']['vid']
+check('only a 1st XI match: it is on MKCC 1s; MKCC 2s keeps its standby', yt.waiting('k1') == [a] and yt.waiting('k2') == [s2])
+yt.send(True, 'k2')
+check('a phone on MKCC 2s still goes live (into the standby), never a dead end', yt.live('k2') == [s2])
+
+# ---------------------------------------------------------------- old records with no ch: worked out from the title
+check('old record, 2nd XI in title -> channel 2', Y.fx_ch({'title': '🏏 MKCC 2nd XI v Olney · Sat 8 May 2027'}) == 2)
+check('old record, 1st XI in title -> channel 1', Y.fx_ch({'title': '🏏 MKCC 1st XI v Olney · Sat 8 May 2027'}) == 1)
+
+# ---------------------------------------------------------------- one key failing doesn't stop the other
+class Half(FakeYT):
+    def on_key(self, sid):
+        if sid == 'k1': raise RuntimeError('500 backend')
+        return FakeYT.on_key(self, sid)
+fb, yt = FakeFB(db_with()), Half(); R = lambda: fb.d['clubs']['mkcc']['ytsched']
+e, logs = go(fb, yt, T('2027-01-02', '12:00'))
+check('MKCC 1s trouble: reported for Channel 1 only; MKCC 2s still has its standby', e == 1 and R()['_ready1']['st'] == 'error' and R()['_ready']['st'] == 'ready' and len(yt.waiting('k2')) == 1)
 
 # ---------------------------------------------------------------- the pure planner, edge cases
 acts, rd = Y.ready_plan({}, [], False, 0)
