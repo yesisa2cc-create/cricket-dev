@@ -8,6 +8,21 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah20 – 21 Dec (Ahsan, Favourites and swappable menu tabs) · rules change**
+- Phase 0, part 3 of 3 of the Club Analytics / Player Profile upgrade. Stacked on ah19 (`feature/ah-favourites`).
+- **Favourites:**
+  - A star on every page header (`.tnav`, saves the current `location.hash`, so filtered views kept in the address come back as saved) and on every section page tile (`.hubw` + `favStar()`).
+  - They show on Home (`#homefavs`), and on desktop in the side menu (`.sidefav`, up to 10).
+  - New page **Me → Favourites** (`#favs`, `rFavs()`): rename (30 characters), move up or down, remove; up to 24 favourites.
+  - Role starting set (`favDefault()`): anyone with `score` gets Start a new match, Score and Fixtures; everyone else gets Availability, Fixtures and My profile.
+  - Pages the role can't open are hidden (`favOk()`: `VIEW_PERM`, fines, section item lists), not deleted.
+- **Menu tabs:** the three tabs between Home and Me can each be any section or favourite (`favTabs()`, default Match centre, Analytics, Media). A tab the role can't open falls back to the default. When a favourite tab matches the page, it is marked instead of its section.
+- **Storage (new path, shared like `members`):** `prefs/<uid>` = `{favs: JSON string ≤ 4,000 chars, tabs: JSON string ≤ 200, at: number}`. Only that login can read or write it; the Master can read everything as before. There's a copy on the phone (`pcs_favs_<uid>`) so the menu draws at once. `GLOBAL_PATH` now includes `prefs`.
+- **Rules:** `database.rules.json` gains `prefs/$uid` (header 1.32.1-ah20). `tests/rulecheck.js` adds 15 checks (own read/write/delete, others and admins refused, size and type limits) and `hasChildren()` in its evaluator.
+- **Desktop side menu:** it now scrolls when it is taller than the window.
+- **Help:** a What's new line, the player FAQ "How do I add a favourite?", and Favourites in the You branch of the app map and in the Me menu.
+- **New test:** `tests/test_favourites.py`.
+
 **v1.32.1-ah19 – 21 Dec (Ahsan, Light / Dark / Follow phone, Pavilion night, Icon colour)**
 - Phase 0, part 2 of 3 of the Club Analytics / Player Profile upgrade. Built on ah18 (`feature/ah-theme` stacked on `feature/ah-new-layout`). No data, routing, auth or rules change.
 - App colours (`rColours`) gets a **Light or dark** switch (Follow phone / Light / Dark) saved as `mode` in `pcs_theme` on this phone. `applyTheme()` sets `html[data-theme]` (the existing `:root[data-theme=light|dark]` rules set `color-scheme`, so every `light-dark()` colour follows). A picked background colour still decides light or dark by itself, and the page says so.
