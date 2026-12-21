@@ -134,6 +134,15 @@ body:has(.appnav) #app>.top .h1ic{color:var(--navon)}
 body:has(.appnav) #app>.top .tnav .nb{background:var(--navpill);color:var(--navon)}
 body:has(.appnav) #app>.top .subnav{display:none}
 @media(prefers-reduced-motion:reduce){.hubt{transition:none}.hubt:hover{transform:none}}
+/* tile effect (1.32.1-ah19): Rings (default), Glow or Plain; the circles take the tile colour, else the icon colour */
+:root{--fxc:var(--tilec,var(--navon));
+ --fx-rings:radial-gradient(circle at calc(100% - 6px) calc(100% + 14px),transparent 0 52px,color-mix(in srgb,var(--fxc) 50%,transparent) 52px 53.5px,transparent 54px 64px,color-mix(in srgb,var(--fxc) 11%,transparent) 64px 92px,transparent 92.5px);
+ --fxh-rings:radial-gradient(circle at calc(100% - 50px) calc(100% + 60px),transparent 0 104px,color-mix(in srgb,var(--fxc) 50%,transparent) 104px 106px,transparent 106.5px 124px,color-mix(in srgb,var(--fxc) 11%,transparent) 124px 168px,transparent 168.5px);
+ --fx-glow:radial-gradient(120% 150% at 100% 100%,color-mix(in srgb,var(--fxc) 24%,transparent),transparent 62%);
+ --fx:var(--fx-rings);--fxh:var(--fxh-rings)}
+html[data-fx=glow]{--fx:var(--fx-glow);--fxh:var(--fx-glow)}html[data-fx=plain]{--fx:linear-gradient(transparent,transparent);--fxh:var(--fx)}
+.hubt{background:var(--fx),var(--tile)}
+body:has(.appnav) #app>.top{background:var(--fxh),var(--hdrbg)}
 /* phones go back with the phone's own back and the bottom bar (Ahsan, 21 Dec); a Home Screen app on iPhone has neither, so it keeps Back */
 @media(max-width:767px){html:not(.standalone) body:has(.appnav) .tnav [data-a=navback]{display:none}html:not(.standalone) body:has(.appnav) .tnav:not(:has(>:not([data-a=navback]))){display:none}}
 /* ---------- app navigation (1.32.1-ah18): phone bottom bar, tablet icon rail, desktop side menu; Phosphor icons (MIT) ---------- */
@@ -1673,7 +1682,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see. A <b>Tile colour</b> gives the tiles, cards and page headers a soft tint of any colour.'},
+  {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see. A <b>Tile colour</b> gives the tiles, cards and page headers a soft tint of any colour, and a <b>Tile effect</b> (Rings, Glow or Plain) adds circles or a glow in that colour.'},
   {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. On tablets and computers the menu floats as a rounded panel. Every page header is now a rounded tile like Home. To go back on a phone, use the phone\'s own back (swipe or back button) or tap a tab in the bottom bar; tablets, computers and the app saved to an iPhone Home Screen also have <b>← Back</b> at the top left. Tiles and cards have a stronger, softer look in light and dark mode. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
   {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
@@ -4383,7 +4392,8 @@ function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
   let t=tt||thGet();const R=document.documentElement.style;
   if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
-  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile'].forEach(v=>R.removeProperty(v));
+  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tilec'].forEach(v=>R.removeProperty(v));
+  if(['glow','plain'].includes(t.fx))document.documentElement.dataset.fx=t.fx;else delete document.documentElement.dataset.fx;   // Tile effect (1.32.1-ah19)
   // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
   const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
   let tc='#0b3b2c';
@@ -4394,7 +4404,7 @@ function applyTheme(tt){
     R.setProperty('color-scheme',L?'light':'dark');R.setProperty('--bg',t.bg);
     R.setProperty('--card',L?(thLum(t.bg)>235?'#ffffff':thMix(t.bg,'#ffffff',.75)):thMix(t.bg,'#ffffff',.08));
     R.setProperty('--line',L?thMix(t.bg,'#000000',.14):thMix(t.bg,'#ffffff',.2))}
-  if(thHex(t.tile))R.setProperty('--tile',`color-mix(in srgb, ${t.tile} 15%, var(--card))`);   // Tile colour (1.32.1-ah19): a tint, so text always stays readable
+  if(thHex(t.tile)){R.setProperty('--tile',`color-mix(in srgb, ${t.tile} 15%, var(--card))`);R.setProperty('--tilec',t.tile)}   // Tile colour (1.32.1-ah19): a tint, so text always stays readable
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
@@ -4429,7 +4439,10 @@ function rColours(){
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('tile',TH_ICON)}
     <label for="th_tile" style="margin-top:12px">Any colour</label><input id="th_tile" type="color" data-th="tile" value="${thHex(t.tile)?t.tile:'#1f7a4d'}">
     <div class="hubg" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hubt"><span class="hic">${ph('cricket')}</span><b>Score</b><span class="sm mute">How tiles look</span></div><div class="hubt"><span class="hic">${ph('calendar-dots')}</span><b>Fixtures</b><span class="sm mute">The season ahead</span></div></div>
-    ${thHex(t.tile)?'<div class="row" style="margin-top:10px"><button data-a="threset" data-k="tile">Tiles: plain</button></div>':''}</div>
+    ${thHex(t.tile)?'<div class="row" style="margin-top:10px"><button data-a="threset" data-k="tile">Tiles: plain</button></div>':''}
+    <label class="sm" style="margin-top:14px;font-weight:700">Tile effect</label>
+    <div class="hseg" role="group" aria-label="Tile effect">${[['rings','Rings'],['glow','Glow'],['plain','Plain']].map(([k,n])=>{const on=(t.fx||'rings')===k;return `<button data-a="thfx" data-v="${k}" class="${on?'on':''}" aria-pressed="${on}">${n}</button>`}).join('')}</div>
+    <p class="sm mute" style="margin:6px 0 0">Rings and Glow use the tile colour (or the icon colour if no tile colour is picked).</p></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Top bar</h3><p class="sm mute" style="margin:0">The page headers (as a soft tint), the phone's status bar and the live score.</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('top',TH_TOP)}
     <label for="th_top" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid, the same as team colours)</span></label><input id="th_top" type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}"></div>
@@ -5428,6 +5441,7 @@ document.addEventListener('click',async e=>{
     case 'thset':{const t=thGet();t[el.dataset.k]=v;thSave(t);rColours();break}
     case 'threset':{const t=thGet();delete t[el.dataset.k];thSave(t);rColours();break}
     case 'thmode':{const t=thGet();if(v==='auto')delete t.mode;else t.mode=v;thSave(t);rColours();break}
+    case 'thfx':{const t=thGet();if(v==='rings')delete t.fx;else t.fx=v;thSave(t);rColours();break}
     case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
     case 'undo':if(match&&match.ev.length){match.ev.pop();S=compute(match);sheet=null;save();render()}break;
