@@ -1,23 +1,12 @@
-"""How long YouTube keeps saying 'receiving video' after a phone stops (MKCC 1s, unlisted test)."""
-import os, sys, time, subprocess
+"""Read-only: is each key receiving video, and what is on it."""
+import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import yt_schedule as Y
-yt = Y.YouTube(); k1 = yt.keys()['MKCC 1s']
-ing = yt.call('GET', 'liveStreams', {'part': 'cdn', 'id': k1})['items'][0]['cdn']['ingestionInfo']
-print('::add-mask::' + ing['streamName']); u = ing['ingestionAddress'].rstrip('/') + '/' + ing['streamName']
-t = yt.call('POST', 'liveBroadcasts', {'part': 'snippet,status,contentDetails'}, {'snippet': {'title': 'TEST - please ignore (timing)', 'scheduledStartTime': Y.iso(int(time.time()*1000)+60000)},
-    'status': {'privacyStatus': 'unlisted', 'selfDeclaredMadeForKids': False}, 'contentDetails': dict(Y.CD)})['id']
-waiting = [b['vid'] for b in yt.on_key(k1)]
-for v in waiting: yt.unbind(v)
-yt.bind(t, k1)
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-re', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30', '-f', 'lavfi', '-i', 'sine', '-t', '60',
-    '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '2000k', '-g', '60', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-f', 'flv', u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-t0 = time.time()
-while time.time() - t0 < 240:
-    print('  %3ds after stop: receiving video = %s' % (time.time() - t0, yt.key_active(k1)))
-    if not yt.key_active(k1): break
-    time.sleep(10)
-try:
-    yt.end(t); time.sleep(5); yt.delete(t); print('test deleted')
-except Exception as e: print('tidy', e)
-for v in waiting: yt.bind(v, k1); print('standby put back', v)
+yt = Y.YouTube(); ids = yt.keys()
+for name in ('MKCC 2s', 'MKCC 1s'):
+    sid = ids[name]
+    s = yt.call('GET', 'liveStreams', {'part': 'status,cdn', 'id': sid})['items'][0]
+    st = s['status']; c = s['cdn']
+    print('KEY %s | receiving=%s | health=%s | %s %s' % (name, st.get('streamStatus'), (st.get('healthStatus') or {}).get('status'), c.get('resolution'), c.get('frameRate')))
+    for b in yt.on_key(sid):
+        print('   on key: %s | %s | %s | autostart=%s autostop=%s' % (b['vid'], b['title'], b['lc'], b['auto'], b['stop']))
