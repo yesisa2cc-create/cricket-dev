@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai33 – 21 Dec (Aamir, league import for other clubs: own settings only, clear failure, CSV offered)**
+- `lgFixCfg()`: Import from league reads the club's own `league/cfg` (one-off `db.get`). MKCC still falls back to its known settings; **other clubs never do**, and a saved copy of MKCC's identity (ClubID 154 / "Milton Keynes" on the Cherwell site, e.g. from an old Analysis refresh under another club) counts as not set up.
+- Not set up: "Set up your league first" card on Fixtures with **League website**, **ClubID** and **club name on the league site** boxes (`lgFixForm`, `fxlsave` → `league/cfg`, then imports at once); MKCC's ClubID is refused for another club; a trailing team number is dropped from the name. "Upload CSV instead" on the same card.
+- **Web import failed** card when the site can't be reached (with the reason), has no fixtures grid (another league's site), or the club's name isn't in the grid; it says "Please upload via CSV import" and offers Upload CSV, CSV template and the league settings.
+- The check list shows what it read: "Read from cherwellcricketleague.com · ClubID 154 · as “Milton Keynes”" with Change.
+- `lgGet(path, base)` takes an optional site; Analysis → League settings gains a **League website** box.
+- No rules change. `tests/test_fixture_import.py`: 48 checks (other club unset, MKCC identity refused, own settings saved and used, another league's site, name not found, site down, CSV from the failure card).
+
 **v1.32.1-ai32 – 21 Dec (Aamir, fixtures from the league site and from a CSV file)**
 - Fixtures page: **Import from league**, **Upload CSV** and **CSV template** buttons (fixtures permission).
 - Import from league (`lgFixImport`): finds MKCC's divisions on the league club page (`clubdetails.php`, as Analysis does; falls back to `LGCFG.divs`), reads each division's fixtures grid (`fixtures.php?DivisionID=…`) through the relay, takes MKCC's row (home) and column (away). Cell dates in any of 10/05, 10/05/27, 2027-05-10, 10 May, Sat 10th May 2027, May 10; a time in the cell if any, else 13:00; Win-Lose-Draw when the cell is marked wld, else Win-Lose; opponent "Chinnor 2" → "Chinnor 2nd XI"; competition "Cherwell League · Div 7C"; tier from the division number. Year from the page heading. On 21 Dec 2026 the 2027 grids are not yet filled, so it reports "no 2027 fixtures published yet".

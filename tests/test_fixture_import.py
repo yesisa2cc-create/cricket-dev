@@ -28,9 +28,13 @@ async def main():
         ctx = await b.new_context(viewport={'width': 400, 'height': 900}, accept_downloads=True)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pages = {'empty': False}
+        pages = {'empty': False, 'down': False}; calls = []
         async def relay(route):
             u = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query).get('u', [''])[0]
+            calls.append(u)
+            if pages['down']: await route.fulfill(status=500, body='relay down'); return
+            if 'otherleague.test' in u:
+                await route.fulfill(status=200, content_type='text/html', body='<html><body><h1>Other League</h1><p>Fixtures are on Play-Cricket.</p><a href="leaguetable.php?DivisionID=7">Division 3</a> 1st XI</body></html>'); return
             if 'clubdetails.php' in u: f = 'club.html'
             elif 'DivisionID=59' in u: f = 'div59_empty.html' if pages['empty'] else 'div59.html'
             elif 'DivisionID=55' in u: f = 'div59_empty.html' if pages['empty'] else 'div55.html'
@@ -88,6 +92,59 @@ async def main():
         t = await card()
         chk('import again: everything already up to date, nothing to save', '0 new' in t and '0 to update' in t and not await pg.evaluate("!!document.querySelector('[data-a=fxisave]')"))
         await pg.click('[data-a=fxicancel]')
+
+        chk('MKCC: the check list says which site and ClubID it read', 'Read from cherwellcricketleague.com · ClubID 154 · as “Milton Keynes”' in t)
+
+        # ---- another club (1.32.1-ai33): never MKCC's fixtures
+        async def load_other(cfg=None):
+            root = {'club': {'main': {'name': 'Bletchley Town CC', 'short': 'BTCC', 'teams': ['1st XI', '2nd XI'], 'members': []}}, 'fixtures': {},
+                    'settings': {'pc': {'worker': 'https://relay.test'}}}
+            if cfg: root['league'] = {'cfg': cfg}
+            d = {'clubIndex': {'mkcc': {'name': 'Milton Keynes CC', 'status': 'active'}, 'btcc': {'name': 'Bletchley Town CC', 'status': 'active'}},
+                 'clubs': {'mkcc': {'club': club}, 'btcc': root}}
+            await pg.goto(U + '#home')
+            await pg.evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('pcs_club','btcc');localStorage.setItem('mockdb',%s)" % json.dumps(json.dumps(d)))
+            await pg.goto(U + '#fixtures'); await pg.reload(); await pg.wait_for_timeout(1200)
+        async def other_db():
+            return (await pg.evaluate("JSON.parse(localStorage.getItem('mockdb'))"))['clubs']['btcc']
+        calls.clear(); await load_other()
+        await pg.click('[data-a=fximport]'); await pg.wait_for_timeout(1200)
+        t = await card()
+        chk('other club, no league settings: asked to set up, offered CSV; the league site is not read', 'Set up your league first' in t and 'Upload CSV instead' in t and not calls and 'Milton Keynes' not in t)
+        chk('...the boxes are empty, not MKCC\'s', await pg.evaluate("document.querySelector('#fxl_club').value===''&&document.querySelector('#fxl_our').value===''"))
+        await pg.screenshot(path=str(HERE / '_build' / 'fximp_setup.png'), full_page=True)
+        await pg.fill('#fxl_club', '154'); await pg.fill('#fxl_our', 'Milton Keynes'); await pg.click('[data-a=fxlsave]'); await pg.wait_for_timeout(600)
+        chk("...MKCC's ClubID refused for another club", 'league' not in await other_db() and "Milton Keynes CC's ClubID" in await pg.evaluate("document.body.innerText"))
+        await pg.fill('#fxl_club', '999'); await pg.fill('#fxl_our', 'Bletchley Town 2'); await pg.click('[data-a=fxlsave]'); await pg.wait_for_timeout(1800)
+        cfg = (await other_db()).get('league', {}).get('cfg', {})
+        t = await card()
+        chk('...own settings saved (team number dropped from the name), import runs at once', cfg.get('clubId') == 999 and cfg.get('our') == 'Bletchley Town' and cfg.get('base') == 'https://www.cherwellcricketleague.com' and 'ClubID 999 · as “Bletchley Town”' in t)
+        chk('...and only its own club page was read', any('ClubID=999' in c for c in calls) and not any('ClubID=154' in c for c in calls))
+        await load_other({'base': 'https://www.cherwellcricketleague.com', 'clubId': 154, 'our': 'Milton Keynes', 'season': 58})
+        await pg.click('[data-a=fximport]'); await pg.wait_for_timeout(1200)
+        chk("other club holding MKCC's saved identity (from an old Analysis refresh): still asked to set up", 'Set up your league first' in await card())
+        await load_other({'base': 'https://www.cherwellcricketleague.com', 'clubId': 999, 'our': 'Nowhere Town'})
+        await pg.click('[data-a=fximport]'); await pg.wait_for_timeout(1500)
+        t = await card()
+        chk('name not in the league fixtures: Web import failed, says why, offers CSV', 'Web import failed' in t and '“Nowhere Town” was not found' in t and 'Please upload via CSV import' in t)
+        await load_other({'base': 'https://otherleague.test', 'clubId': 12, 'our': 'Bletchley Town'})
+        await pg.click('[data-a=fximport]'); await pg.wait_for_timeout(1500)
+        t = await card()
+        await pg.screenshot(path=str(HERE / '_build' / 'fximp_fail.png'), full_page=True)
+        chk("another league's site: Web import failed, can't be read as fixtures, upload via CSV", 'Web import failed' in t and "can't be read as fixtures" in t and 'Please upload via CSV import' in t and await pg.evaluate("!!document.querySelector('#fxi input[data-fxcsv]')"))
+        chk('...nothing saved', (await other_db()).get('fixtures') in (None, {}))
+        pages['down'] = True
+        await load_other({'base': 'https://www.cherwellcricketleague.com', 'clubId': 999, 'our': 'Bletchley Town'})
+        await pg.click('[data-a=fximport]'); await pg.wait_for_timeout(1500)
+        t = await card()
+        chk('relay or site down: Web import failed with the reason, upload via CSV', 'Web import failed' in t and 'could not be read' in t and 'HTTP 500' in t)
+        pages['down'] = False
+        # the CSV route works for the other club
+        fn4 = HERE / '_build' / 'other.csv'; fn4.write_text('Date,Start time,Team,Opponent,Home/Away\n08/05/2027,13:00,1st XI,Olney 1st XI,Home\n')
+        await pg.set_input_files('#fxi input[data-fxcsv]', str(fn4)); await pg.wait_for_timeout(700)
+        await pg.click('[data-a=fxisave]'); await pg.wait_for_timeout(1000)
+        of = (await other_db()).get('fixtures') or {}
+        chk('...Upload CSV from the failure card saves to that club only', len(of) == 1 and list(of.values())[0]['opp'] == 'Olney 1st XI')
 
         # ---- no relay set
         await load(BASE_FIX, worker=False)
@@ -159,7 +216,7 @@ async def main():
         h = (HERE.parent / 'index.html').read_text()
         chk('FAQs and What\'s new mention the import', "How do I load the season" in h and "Will importing fixtures again make duplicates" in h)
         await pg.goto(U + '#help'); await pg.wait_for_timeout(500)
-        chk("What's new leads with 1.32.1-ai32", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai32')
+        chk("What's new leads with 1.32.1-ai33", await pg.evaluate("HELPMAP.newest()") == '1.32.1-ai33')
         print('FAILED:', ', '.join(fails) or 'none')
         print('page errors', errs)
         await b.close()
