@@ -130,7 +130,7 @@ svg.ph{fill:currentColor;flex:none}
 .appnav .it::-webkit-details-marker{display:none}.appnav details.avw{flex:1;min-width:0;margin:0;display:flex}.appnav .avb{width:auto;height:auto;margin:0;border-radius:0}.appnav details.avw>summary{flex:1}
 .appnav .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:clamp(10px,2.85vw,11.5px)}
 .appnav .pill{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;transition:background .15s}
-.appnav .ithome .pcmark{width:21px;height:32px}.appnav .ithome .pill{height:44px;border-radius:22px}.appnav .it svg.ph{width:24px;height:24px}.appnav .it .avp{box-shadow:none}
+.appnav .ithome .pcmark{width:18px;height:28px}.appnav .it svg.ph{width:24px;height:24px}.appnav .it .avp{box-shadow:none}
 .appnav .it.cur,.appnav details[open]>.it{color:var(--navon)}.appnav .it.cur .pill,.appnav details[open]>.it .pill{background:var(--navpill)}.appnav .it.cur .avp{box-shadow:0 0 0 2px var(--navon)}
 .appnav .it:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:12px}
 .appnav .sidesub{display:none}
@@ -2210,8 +2210,8 @@ function appNav(){
   if(!user||scoringMode()||!role||['noclub','pending','removed'].includes(role))return '';
   const cur=secOf(view),sub=subOf(view);
   const tab=(h,icon,t,on)=>`<a href="#${h}" class="it${on?' cur':''}"${on?' aria-current="page"':''}><span class="pill">${icon}</span><span class="lb">${esc(t)}</span></a>`;
-  // Home is the Pitch Comedians mark alone (Ahsan's pick, 21 Dec): no label, named for screen readers
-  let out=`<nav class="appnav" aria-label="Main menu"><a href="#home" class="it ithome${view==='home'?' cur':''}" aria-label="Home"${view==='home'?' aria-current="page"':''}><span class="pill"><span class="pcmark"></span></span></a>`;
+  // Home is the Pitch Comedians mark with "Home" (under it on phones and the tablet rail, beside it on desktop; Ahsan, 21 Dec)
+  let out=`<nav class="appnav" aria-label="Main menu"><a href="#home" class="it ithome${view==='home'?' cur':''}"${view==='home'?' aria-current="page"':''}><span class="pill"><span class="pcmark" role="img" aria-label="Pitch Comedians"></span></span><span class="lb">Home</span></a>`;
   const FL=favList(),FT=favTabs(),favOn=FT.some(id=>!SECS.some(x=>x.id===id)&&id===view);
   for(const id of FT){
     const S=SECS.find(x=>x.id===id);
