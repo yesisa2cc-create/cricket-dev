@@ -46,7 +46,7 @@ async def main():
     items=await pg.evaluate("[...document.querySelectorAll('.avdd a, .avdd button')].map(x=>x.innerText.split('\\n')[0]+(x.querySelector('svg.ico')?'+icon':''))")
     check('menu lists profile, settings, juniors, Help, privacy and sign out, each with an icon',items[:5]+items[-1:]==['My profile+icon','Account settings+icon','My juniors+icon','Help+icon','Privacy notice+icon','Sign out+icon'] and all(x.endswith('+icon') for x in items),items)
     await pg.screenshot(path='help_avatar_menu.png')
-    await pg.click('body',position={'x':20,'y':600});await pg.wait_for_timeout(150)
+    await pg.mouse.click(20,40);await pg.wait_for_timeout(150)   # above the Me sheet (1.32.1-ah20 made the sheet taller)
     check('tapping elsewhere closes the menu',await pg.evaluate("!document.querySelector('details.avw[open]')"))
     await go('#account')
     check('Account settings page',await pg.evaluate("!!document.querySelector('#account [data-a=acpw]')&&!!document.querySelector('#account [data-a=signout]')"))
