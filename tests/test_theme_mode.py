@@ -8,6 +8,7 @@ U=(HERE/'_build'/'index.html').as_uri()
 CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
 os.chdir(HERE/'_build')
 fails=[]
+document_fx=lambda x:x
 def chk(n,ok,extra=''):
   print(n,bool(ok),extra)
   if not ok:fails.append(n)
@@ -78,8 +79,14 @@ async def main():
     chk('tile colour sets a tint on tiles',('#1565c0' in tv) and bgc not in ('rgb(255, 255, 255)','rgba(0, 0, 0, 0)'),(tv,bgc))
     await pg.goto(U+'#mc');await pg.wait_for_timeout(400)
     hb=await pg.evaluate("getComputedStyle(document.querySelector('#app>.top')).backgroundImage")
-    chk('page header is a tile with the tinted gradient',hb.startswith('linear-gradient'),hb[:80])
+    chk('page header is a tile with the tinted gradient',('linear-gradient' in hb) and ('radial-gradient' in hb),hb[:80])
     await pg.goto(U+'#colours');await pg.wait_for_timeout(300)
+    rg=await pg.evaluate("getComputedStyle(document.querySelector('#thtilecard .hubt')).backgroundImage")
+    chk('Rings by default, in the tile colour',rg.count('radial-gradient')==1 and ('21, 101, 192' in rg or '0.0823529 0.396078 0.752941' in rg),rg[:120])
+    await pg.click('[data-a=thfx][data-v=plain]');await pg.wait_for_timeout(300)
+    rg=await pg.evaluate("getComputedStyle(document.querySelector('#thtilecard .hubt')).backgroundImage")
+    chk('Plain: no rings',('radial' not in rg) and document_fx(await pg.evaluate("document.documentElement.dataset.fx"))=='plain',rg[:80])
+    await pg.click('[data-a=thfx][data-v=rings]');await pg.wait_for_timeout(300)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
