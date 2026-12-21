@@ -22,6 +22,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Grid: 1 column on phones, 2 on tablets, 12 on desktop (8/4 and 6/6).
 - Help: a What's new line and the player FAQ "Where have the big tiles on Home gone?".
 - New test: `tests/test_dashboard.py`.
+- `database.rules.json` header reads 1.32.1-ah21 only because this PR is stacked on ah20 (the PR check needs the PR's own number on every changed file); the rules themselves are ah20's, unchanged.
 
 **v1.32.1-ah20 – 21 Dec (Ahsan, Favourites and swappable menu tabs) · rules change**
 - Phase 0, part 3 of 3 of the Club Analytics / Player Profile upgrade. Stacked on ah19 (`feature/ah-favourites`).
