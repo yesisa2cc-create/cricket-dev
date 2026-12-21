@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Fixtures - Cherwell Cricket League</title>
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="css/site-v2.css?v=1794851461">
+</head>
+<body>
+<div class="cl-sticky-header" id="clStickyHeader">
+<header class="cl-masthead py-2">
+  <div class="container-fluid px-3 d-flex align-items-center gap-3">
+    <a class="cl-badge-logo" href="index.php">
+      <img src="images/CLball.gif" width="32" height="32" alt="Cherwell" class="cl-badge-ball">
+      <span class="cl-brand-text"><b>Cherwell</b><span>CRICKET LEAGUE</span></span>
+    </a>
+    <div class="flex-grow-1"></div>
+        <a class="cl-live-pill" href="management.php">Login</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#clNavCollapse" aria-controls="clNavCollapse" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</header>
+
+<nav class="cl-navrow navbar navbar-expand-lg navbar-dark py-0">
+  <div class="container-fluid px-3">
+    <div class="collapse navbar-collapse" id="clNavCollapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="fixtures.php?DivisionID=1">Fixtures</a></li>
+        <li class="nav-item"><a class="nav-link" href="leaguetable.php?DivisionID=1">Tables</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navSubmitDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">Submit Forms</a>
+          <ul class="dropdown-menu" aria-labelledby="navSubmitDrop">
+            <li><a class="dropdown-item" href="submitresultMain26.php">Match Result</a></li>
+            <li><a class="dropdown-item" href="submitscorecardMain26.php">Match Scorecard</a></li>
+            <li><a class="dropdown-item" href="submitXMLscorecard26.php">Match File from TCS</a></li>
+            <li><a class="dropdown-item" href="submitresultPC26.php">Match from PCS Scorer/Play-cricket</a></li>
+            <li><a class="dropdown-item" href="submitMatchReport26.php">League Match Report</a></li>
+            <li><a class="dropdown-item" href="submitCupMatchReport26.php">Cup Match Report</a></li>
+            <li><a class="dropdown-item" href="submitCaptainsMain26.php?matchid=0">Captains Report on Umpires/Grounds</a></li>
+            <li><a class="dropdown-item" href="submitumpiresFeedback26.php?matchid=0">Umpires Marks on Ground/Teams</a></li>
+            <li><a class="dropdown-item" href="submitresultErrorsNew26.php">Report Submission Errors</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="clubs.php">Clubs</a></li>
+        <li class="nav-item"><a class="nav-link" href="stats_home.php">Archive</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navCupsDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">Cups</a>
+          <ul class="dropdown-menu" aria-labelledby="navCupsDrop">
+            <li><a class="dropdown-item" href="cups_home.php">Cups</a></li>
+            <li><a class="dropdown-item" href="submitresultCup26.php">Submit Cup Result</a></li>
+            <li><a class="dropdown-item" href="submitscorecardCup26.php">Submit Cup Scorecard</a></li>
+            <li><a class="dropdown-item" href="submitCupresultPC26.php">Submit Cup PCS Scorecard</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navAdminDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+          <ul class="dropdown-menu" aria-labelledby="navAdminDrop">
+            <li><a class="dropdown-item" href="committee.php">Committee</a></li>
+            <li><a class="dropdown-item" href="umpires.php">Umpires</a></li>
+            <li><a class="dropdown-item" href="scoring.php">Scorers</a></li>
+            <li><a class="dropdown-item" href="player_pool.php">Player Pool</a></li>
+            <li><a class="dropdown-item" href="rules_regs.php">Rules and Regulations</a></li>
+            <li><a class="dropdown-item" href="downloads/constitution26.pdf" target="_blank">League Constitution</a></li>
+            <li><a class="dropdown-item" href="welfare.php">Safeguarding and Welfare</a></li>
+            <li><a class="dropdown-item" href="resources.php">Resources</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+</div>
+
+
+
+<main class="container" style="max-width:1140px;">
+
+  <div class="cl-fixtures-sticky">
+    <div class="cl-panel mb-0">
+      <div class="cl-panel-head green">
+        <h4 class="mb-0">2027 Fixtures for Division 7C</h4>
+      </div>
+    </div>
+    <div class="cl-divswitch">
+  <a class="chev" href="fixtures.php?DivisionID=58" aria-label="Previous division">&lsaquo;</a>
+  <div class="cl-divscroll">
+                  <a class="cl-divpill"
+           href="fixtures.php?DivisionID=1"
+           title="Division 1">1</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=87"
+           title="Division 2A">2A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=88"
+           title="Division 2B">2B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=80"
+           title="Division 3A">3A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=81"
+           title="Division 3B">3B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=49"
+           title="Division 4A">4A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=50"
+           title="Division 4B">4B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=51"
+           title="Division 5A">5A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=52"
+           title="Division 5B">5B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=53"
+           title="Division 5C">5C</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=54"
+           title="Division 6A">6A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=55"
+           title="Division 6B">6B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=56"
+           title="Division 6C">6C</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=57"
+           title="Division 7A">7A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=58"
+           title="Division 7B">7B</a>
+                        <a class="cl-divpill current"
+           href="fixtures.php?DivisionID=59"
+           title="Division 7C">7C</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=60"
+           title="Division 8A">8A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=61"
+           title="Division 8B">8B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=62"
+           title="Division 8C">8C</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=84"
+           title="Division 9A">9A</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=85"
+           title="Division 9B">9B</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=86"
+           title="Division 9C">9C</a>
+                        <a class="cl-divpill"
+           href="fixtures.php?DivisionID=89"
+           title="Division 9D">9D</a>
+            </div>
+  <a class="chev" href="fixtures.php?DivisionID=60" aria-label="Next division">&rsaquo;</a>
+</div>
+  </div>
+
+  <p class="text-muted small">If you intend to load scorecards from PCS/play-cricket, do not create these fixtures yourself in play-cricket &ndash; use the league generated ones or it will not work.</p>
+
+    <div class="cl-toast-info mb-3">
+    <b>This week:</b>
+      </div>
+  
+  <p>
+    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#fixtureGrid" aria-expanded="false" aria-controls="fixtureGrid">
+      Show/hide fixture grid
+    </button>
+  </p>
+  <div class="collapse mb-3" id="fixtureGrid">
+    <div class="cl-panel">
+      <div class="cl-panel-body cl-lt-wrap">
+        <table class="cl-lt">
+          <thead>
+            <tr>
+              <th>Home &#x21e9; / Away &#x21e8;</th>
+              <th class="fw-bold">Bletchley Town 2</th><th class="fw-bold">Chearsley 2</th><th class="fw-bold">Chinnor 2</th><th class="fw-bold">Fringford 1</th><th class="fw-bold">Great Horwood 1</th><th class="fw-bold">Leighton Buzzard Town 3</th><th class="fw-bold">Little Gaddesden 1</th><th class="fw-bold">Milton Keynes 2</th><th class="fw-bold">Thame Town 3</th><th class="fw-bold">Westcott 2</th>            </tr>
+          </thead>
+          <tbody><tr><td class="team">Bletchley Town 2</td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Chearsley 2</td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Chinnor 2</td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">08/05</td><td class="n" style=""></td></tr><tr><td class="team">Fringford 1</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n cl-league">15 May</td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Great Horwood 1</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Leighton Buzzard Town 3</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Little Gaddesden 1</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td></tr><tr><td class="team">Milton Keynes 2</td><td class="n" style=""></td><td class="n" style=""></td><td class="n cl-league"><a href="#" id="getUser" data-id="9001">08/05</a></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n cl-wld" style="background:#fde">Sat 22 May<br>12:30</td><td class="n">05/06/2027<br>21/08/2027</td></tr><tr><td class="team">Thame Town 3</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n">&mdash;</td><td class="n" style=""></td></tr><tr><td class="team">Westcott 2</td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n" style=""></td><td class="n"><span title="Sat 19 Jun 2027">19/06</span></td><td class="n" style=""></td><td class="n">&mdash;</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="cl-legend">
+    <span class="cl-chip cl-chip-league">Win-Lose</span>
+    <span class="cl-chip cl-chip-wld">Win-Lose-Draw</span>
+  </div>
+
+  
+  <div class="cl-stream-note mb-4">
+    <img src="icons2/streaming.png" width="24" height="24" alt="">
+    Live Streaming is in use at this club - Please check before the match if you have any concerns or wish to request the match is not streamed.
+  </div>
+
+</main>
+
+<div class="modal fade" id="myModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Fixture Map</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><div id="dynamic-content"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="myModalReports" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Match Report</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><div id="dynamic-content2"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<footer class="cl-footer">&copy; Cherwell Cricket League 2027</footer>
+
+
+
+
+</body>
+</html>
+
+
