@@ -145,21 +145,24 @@ body:has(#pvstrip) .appnav{bottom:20px}
 .hic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--navpill);color:var(--navon);margin-bottom:6px}.hic svg{width:24px;height:24px}
 .h1ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:6px}
 @media(min-width:768px){
- .appnav{top:0;right:auto;width:88px;flex-direction:column;align-items:stretch;gap:2px;border-top-width:0;border-right-width:1px;padding:10px 4px;box-shadow:none;overflow-y:auto}
+ .appnav{top:12px;bottom:12px;left:12px;right:auto;width:88px;flex-direction:column;align-items:stretch;gap:2px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:24px;padding:10px 4px;overflow-y:auto;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+ body:has(#pvstrip) .appnav{bottom:32px}
  .appnav .it,.appnav details.avw{flex:none}.appnav .it{min-height:66px}
- body:has(.appnav){padding-bottom:0;padding-left:88px}body:has(.appnav) .toast{bottom:20px}
- .appnav .avdd{left:96px;right:auto;bottom:12px;width:310px}
+ .appnav .it.cur .pill,.appnav details[open]>.it .pill{background:linear-gradient(135deg,var(--navon),color-mix(in srgb,var(--navon) 60%,#000));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--navon) 40%,transparent)}
+ body:has(.appnav){padding-bottom:0;padding-left:112px;background-image:radial-gradient(1200px 600px at 0 0,color-mix(in srgb,var(--navon) 10%,transparent),transparent)}body:has(.appnav) .toast{bottom:20px}
+ body:has(.appnav) #app>.top{margin:12px 12px 0 0;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+ .appnav .avdd{left:112px;right:auto;bottom:12px;width:310px}
 }
 @media(min-width:1100px){
  .appnav{width:244px;padding:16px 12px;gap:2px;overflow-y:auto;overscroll-behavior:contain}
  .appnav .it{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;font-size:15px}
- .appnav .pill{width:auto;height:auto;background:none!important}.appnav .it.cur,.appnav details[open]>.it{background:var(--navpill)}
+ .appnav .pill{width:auto;height:auto;background:none!important;box-shadow:none!important}.appnav .it.cur,.appnav details[open]>.it{background:linear-gradient(135deg,var(--navon),color-mix(in srgb,var(--navon) 60%,#000));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--navon) 35%,transparent)}
  .appnav .lb{max-width:none;font-size:15px}
  .appnav .sidesub{display:flex;flex-direction:column;margin:2px 0 8px 23px;padding-left:10px;border-left:2px solid var(--line)}
  .appnav .sidesub a{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:13.5px;color:var(--mute);text-decoration:none}
  .appnav .sidesub a svg{width:18px;height:18px}.appnav .sidesub a.cur{color:var(--ink);font-weight:700}.appnav .sidesub a:hover{background:light-dark(#eef4f0,#1c2b24)}
- body:has(.appnav){padding-left:244px}.top .subnav{display:none}
- .appnav .avdd{left:252px}
+ body:has(.appnav){padding-left:268px}.top .subnav{display:none}
+ .appnav .avdd{left:268px}
 }
 /* Home dashboard (1.32.1-ah21) */
 .dash{padding-top:clamp(14px,3vw,28px)}
@@ -1690,7 +1693,7 @@ const HELP_NEW=[
   {v:'1.32.1-ah21',t:'<b>A new Home</b>: instead of repeating the menu, Home now shows what matters today: a greeting, the <b>live match</b> (or the latest result), the <b>next fixture</b> where you can say if you are available, your <b>favourites</b>, recent results and the club at a glance.'},
   {v:'1.32.1-ah20',t:'<b>Favourites</b>: tap the star on any page, or on a page tile, to add it to your favourites. They show on Home and, on a computer, in the side menu. In Me → <b>Favourites</b> you can rename, reorder or remove them and choose the three menu tabs between Home and Me. Saved to your account, so they follow you to any phone or computer.'},
   {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see.'},
-  {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
+  {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. On tablets and computers the menu and the green top bar float as rounded panels. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
   {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
   {v:'1.32.1-ai32',t:'Fixtures can now be loaded two ways. <b>Import from league</b> reads the 1st XI and 2nd XI league fixtures from the Cherwell League site. <b>Upload CSV</b> takes a spreadsheet: tap <b>CSV template</b>, fill it in Excel, save as CSV and upload it (good for friendlies and cups). Both show a check-before-saving list first: new fixtures are added, ones already there are updated (never doubled), nothing is deleted, and each fixture keeps its YouTube setting, links and any started match.'},
