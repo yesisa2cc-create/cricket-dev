@@ -193,6 +193,9 @@ body:has(#pvstrip) .appnav{bottom:20px}
 /* favourites (1.32.1-ah20) */
 .fstar{min-height:40px;min-width:40px;padding:0 10px;display:inline-grid;place-items:center;border-radius:12px;color:var(--mute);background:none}.fstar svg{width:22px;height:22px;fill:currentColor}.fstar.on{color:var(--gold,#e0a800)}
 .tnav .fstar{margin-left:auto;color:var(--topm,#cfe3d8);border-color:transparent}.tnav .fstar.on{color:#f2b705}.tnav{display:flex;align-items:center;gap:8px}
+body:has(.appnav) #app>.top .tnav .fstar{color:var(--navon);background:var(--navpill)}body:has(.appnav) #app>.top .tnav .fstar.on{color:#f2b705}
+/* phones: with no Back button the star sits in the header's top-right corner instead of taking a row */
+@media(max-width:767px){body:has(.appnav) #app>.top{position:relative}html:not(.standalone) body:has(.appnav) #app>.top .tnav{position:absolute;top:12px;right:12px;margin:0;z-index:1}html:not(.standalone) body:has(.appnav) #app>.top .band>h1,html:not(.standalone) body:has(.appnav) #app>.top .band>p{padding-right:44px}}
 .hubw{position:relative;display:flex}.hubw>.hubt{flex:1}.hubw>.fstar.tile{position:absolute;top:6px;right:6px;border:0}
 .favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .fv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--navpill);color:var(--navon);text-decoration:none;font-size:12.5px;font-weight:600;text-align:center;min-height:72px;justify-content:center}

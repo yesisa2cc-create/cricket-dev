@@ -9,6 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah20 – 21 Dec (Ahsan, Favourites and swappable menu tabs) · rules change**
+- On phones the header's favourites star sits in the header tile's top-right corner (no empty row now that phones have no ← Back), and uses the menu colours on the new light header tiles.
 - Phase 0, part 3 of 3 of the Club Analytics / Player Profile upgrade. Stacked on ah19 (`feature/ah-favourites`).
 - **Favourites:**
   - A star on every page header (`.tnav`, saves the current `location.hash`, so filtered views kept in the address come back as saved) and on every section page tile (`.hubw` + `favStar()`).
