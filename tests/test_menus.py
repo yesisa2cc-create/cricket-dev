@@ -16,6 +16,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
     pg=await b.new_page(viewport={'width':400,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('standalone'))")   # as a Home Screen app, so Back shows on a phone
     async def as_role(r,me=None):
       d=json.loads(json.dumps(base))
       if me is not None:d['users']['u1']=me
