@@ -27,6 +27,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `database.rules.json` header reads 1.32.1-ah21 only because this PR is stacked on ah20 (the PR check needs the PR's own number on every changed file); the rules themselves are ah20's, unchanged.
 
 **v1.32.1-ah20 – 21 Dec (Ahsan, Favourites and swappable menu tabs) · rules change**
+- On phones the header's favourites star sits in the header tile's top-right corner (no empty row now that phones have no ← Back), and uses the menu colours on the new light header tiles.
 - Phase 0, part 3 of 3 of the Club Analytics / Player Profile upgrade. Stacked on ah19 (`feature/ah-favourites`).
 - **Favourites:**
   - A star on every page header (`.tnav`, saves the current `location.hash`, so filtered views kept in the address come back as saved) and on every section page tile (`.hubw` + `favStar()`).
