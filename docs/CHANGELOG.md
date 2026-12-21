@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai34 – 21 Dec (Aamir, docs: main is protected)**
+- `main` now has a branch protection rule (set by Aamir in GitHub settings): pull request needed, required status check `check` (PR check), branch up to date with `main`, applies to everyone, no force pushes or deletion, no approvals (shared login). Tested: a direct push is refused; a PR is refused while its check is queued and when it fails.
+- GitHub Pages now deploys from GitHub Actions, so the per-developer previews are live at `/cricket-dev/p/<initials>/`.
+- CLAUDE.md: step 8 says how merging works now (Update branch); Automatic checks table and preview note updated. Docs only.
+
 **v1.32.1-ai33 – 21 Dec (Aamir, league import for other clubs: own settings only, clear failure, CSV offered)**
 - `lgFixCfg()`: Import from league reads the club's own `league/cfg` (one-off `db.get`). MKCC still falls back to its known settings; **other clubs never do**, and a saved copy of MKCC's identity (ClubID 154 / "Milton Keynes" on the Cherwell site, e.g. from an old Analysis refresh under another club) counts as not set up.
 - Not set up: "Set up your league first" card on Fixtures with **League website**, **ClubID** and **club name on the league site** boxes (`lgFixForm`, `fxlsave` → `league/cfg`, then imports at once); MKCC's ClubID is refused for another club; a trailing team number is dropped from the name. "Upload CSV instead" on the same card.
