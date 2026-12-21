@@ -88,6 +88,13 @@ async def main():
     rg=await pg.evaluate("getComputedStyle(document.querySelector('#thtilecard .hubt')).backgroundImage")
     chk('Plain: no rings',('radial' not in rg) and document_fx(await pg.evaluate("document.documentElement.dataset.fx"))=='plain',rg[:80])
     await pg.click('[data-a=thfx][data-v=rings]');await pg.wait_for_timeout(300)
+    await pg.click('[data-a=thset][data-k=txt][data-v="#e0b65a"]');await pg.wait_for_timeout(300)
+    tx=await pg.evaluate("getComputedStyle(document.querySelector('#thtilecard .hubt b')).color")
+    chk('text colour: gold writing on the tiles',tx=='rgb(224, 182, 90)',tx)
+    await pg.click('[data-a=thset][data-k=txt][data-v="#0e1630"]');await pg.wait_for_timeout(300)
+    chk('navy text on a blue tile warns it is hard to read',await pg.evaluate("!!document.querySelector('#thtxtwarn')"))
+    await pg.click('[data-a=threset][data-k=txt]');await pg.wait_for_timeout(300)
+    chk('Text: automatic clears it',await pg.evaluate("!('txt' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))"))
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
