@@ -8,6 +8,21 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah21 – 21 Dec (Ahsan, Home dashboard)**
+- Stacked on ah20 (`feature/ah-dashboard`). No data, routing, auth or rules change.
+- `rHome()` is now a dashboard, because the menu already lists the sections. The cards are:
+  - a greeting card with the full round Pitch Comedians badge as a faint watermark (Ahsan's choice, option C, whole badge inside the card);
+  - the live match (score, chase, Resume scoring for scorers, Scorecard, Supporters' page) or the latest result, with Start a new match and Start nets session for scorers;
+  - the next fixture with one-tap availability for a linked player (`data-a="dav"` → `avSet`, tap again to clear) and Start this match on match day;
+  - Favourites (`favChips()`);
+  - recent results (`dResults()`);
+  - the club at a glance (app figures until the history import in Phase 1);
+  - More (Help, Our club, Juniors, My profile).
+- The club profile progress card and footer are kept. Availability now re-renders Home when it changes (`afSub`).
+- Grid: 1 column on phones, 2 on tablets, 12 on desktop (8/4 and 6/6).
+- Help: a What's new line and the player FAQ "Where have the big tiles on Home gone?".
+- New test: `tests/test_dashboard.py`.
+
 **v1.32.1-ah20 – 21 Dec (Ahsan, Favourites and swappable menu tabs) · rules change**
 - Phase 0, part 3 of 3 of the Club Analytics / Player Profile upgrade. Stacked on ah19 (`feature/ah-favourites`).
 - **Favourites:**
