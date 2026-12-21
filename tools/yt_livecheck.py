@@ -9,3 +9,7 @@ for p in ('fixtures.php?DivisionID=55', 'fixtures.php?DivisionID=59', 'club_resu
     try:
         x = get(p); open('out/' + re.sub(r'\W+', '_', p) + '.html', 'w').write(x); print('SAVED', p, len(x))
     except Exception as e: print('ERR', p, e)
+import gzip, base64, glob
+for f in sorted(glob.glob('out/*.html')):
+    b = base64.b64encode(gzip.compress(open(f, 'rb').read())).decode()
+    for i in range(0, len(b), 3000): print('B64|%s|%d|%s' % (os.path.basename(f), i, b[i:i+3000]))
