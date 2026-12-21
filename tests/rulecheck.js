@@ -112,6 +112,12 @@ if(require.main===module){
     // registering a club: pending, own name on it, one club per account; nobody but the Master approves
     ['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY'},true],['Y','w','clubIndex/newcc',{name:'New CC',status:'active',by:'uY'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uZ'},false],['A','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uA'},false],['Y','w','clubIndex/Bad_Id',{name:'New CC',status:'pending',by:'uY'},false],['Y','w','clubIndex/bcc',{name:'Mine',status:'pending',by:'uY'},false],
     ['Q','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},false],['Q','w','clubIndex/pend',{name:'Pending Cricket Club',status:'pending',by:'uQ'},true],['BA','w','clubIndex/mkcc',{name:'MKCC',status:'suspended',by:'uOwner'},false],['M','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},true],['anon','r','clubIndex',null,true],
+    // test areas (1.32.1-ai35): a Master can create a preview's test area (active, marked test) and copy Dev data into it; nobody else can
+    ['M','w','clubIndex/test-ai',{name:'Test area · Aamir',short:'MKCC',status:'active',by:'uM',email:'m@x',at:1,test:true,from:'mkcc'},true],
+    ['M','w','clubs/test-ai/club/main',{name:'Milton Keynes CC',short:'MKCC',teams:['1st XI','2nd XI']},true],['M','w','clubs/test-ai/fixtures',{f1:{date:'2027-05-08',opp:'Chinnor'}},true],
+    ['M','w','clubs/test-ai/cards/m1/photo','data:image/jpeg;base64,AA',true],['M','w','clubs/test-ai/matches',null,true],
+    ['A','w','clubIndex/test-ai',{name:'Test area · Aamir',status:'active',by:'uA',test:true},false],['Y','w','clubIndex/test-ai',{name:'Test area',status:'active',by:'uY',test:true},false],
+    ['A','w','clubs/test-ai/club/main',{name:'X'},false],['P','w','clubs/test-ai/fixtures/f1',{date:'2027-05-08'},false],
     // pending club owner can set the club up; suspended club is frozen
     ['Q','w','clubs/pend/matches/z',{a:1},true],['S','w','clubs/susp/matches/z',{a:1},false],['S','r','clubs/susp/users',null,false],
   ];

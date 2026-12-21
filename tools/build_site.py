@@ -4,8 +4,12 @@ latest pushed branch at /p/<initials>/ (ai, ah, hk, ma). Run by .github/workflow
 
 A branch counts for someone when it is named feature/<initials>-…, fix/<initials>-… or docs/<initials>-…
 The newest one (by its last commit) is the preview. Previews use main's config.js (the Dev database), never
-their own, and have no live/ short link."""
-import datetime as dt, html, os, re, shutil, subprocess, sys, tarfile, io
+their own, and have no live/ short link.
+
+Test areas (1.32.1-ai35): each preview is told its own club space, test-<initials> (window.PREVIEW_CLUB, set
+before the app starts), so testing on a preview never touches the Dev club (mkcc) or anyone else's preview.
+The main Dev site is built exactly as before and never gets PREVIEW_CLUB."""
+import datetime as dt, html, io, json, os, re, shutil, subprocess, sys, tarfile
 
 TEAM = {'ai': 'Aamir', 'ah': 'Ahsan', 'hk': 'Hassan', 'ma': 'Muhammad Ali'}
 OUT = sys.argv[1] if len(sys.argv) > 1 else '_site'
@@ -59,9 +63,12 @@ def main():
         open(os.path.join(dst, 'config.js'), 'wb').write(cfg)  # always the Dev database
         p = os.path.join(dst, 'index.html')
         s = open(p, encoding='utf-8').read()
-        tag = '%s · %s · %s' % (ini, branch, sha)
+        old = 'PREVIEW_CLUB' not in s  # a branch from before 1.32.1-ai35 has no test-area code: it would use the Dev club
+        tag = ('%s · %s · %s · ⚠ OLD BRANCH: uses the Dev club, not a test area. Start a new branch from main' % (ini, branch, sha)) if old else ('%s · %s · %s · test area test-%s' % (ini, branch, sha, ini))
         s = s.replace('<title>', '<title>[PREVIEW %s] ' % ini, 1)
-        strip = ('<div id="pvstrip" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#5e35b1;color:#fff;'
+        pv = '<script>window.PREVIEW_CLUB="test-%s";window.PREVIEW_WHO=%s</script>' % (ini, json.dumps(name))
+        s = re.sub(r'(<head(?:\s[^>]*)?>)', lambda m: m.group(1) + pv, s, count=1) if re.search(r'<head(?:\s[^>]*)?>', s) else pv + s
+        strip = ('<div id="pvstrip" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:' + ('#c62828' if old else '#5e35b1') + ';color:#fff;'
                  'font:600 12px system-ui;text-align:center;padding:4px 6px;pointer-events:none;opacity:.92">PREVIEW · %s</div>'
                  '<script>if(/[?&]ov=1/.test(location.search)){var e=document.getElementById("pvstrip");e&&e.remove()}</script>') % html.escape(tag)
         s = s.replace('</body>', strip + '</body>', 1) if '</body>' in s else s + strip
@@ -78,7 +85,7 @@ def main():
     open(os.path.join(OUT, 'p', 'index.html'), 'w').write(
         '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>[DEV] Previews</title>'
         '<body style="font-family:system-ui;padding:20px;max-width:640px;margin:auto"><h2>Pavilion previews</h2>'
-        '<p>Each developer\'s newest pushed branch, on the Dev database. Built %s UTC.</p><ul style="line-height:1.5">%s</ul>'
+        '<p>Each developer\'s newest pushed branch, on the Dev database, each in its own test area (test-&lt;initials&gt;), never the Dev club. Built %s UTC.</p><ul style="line-height:1.5">%s</ul>'
         '<p><a href="../">Dev site (main)</a></p>' % (dt.datetime.now(dt.timezone.utc).strftime('%d %b %H:%M'), ''.join(li)))
 
 
