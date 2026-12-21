@@ -143,6 +143,11 @@ body:has(.appnav) #app>.top>.band>h1:first-of-type{grid-column:2;grid-row:1;marg
 body:has(.appnav) #app>.top .tnav>.fstar{grid-column:3;grid-row:1;margin-left:8px;width:40px;min-width:40px;min-height:40px;height:40px;padding:0;border-radius:50%}
 body:has(.appnav) #app>.top>.band>h1:first-of-type~p{margin-top:6px!important}
 @media(prefers-reduced-motion:reduce){.hubt{transition:none}.hubt:hover{transform:none}}
+/* phones: compact section tiles, three across, icon and name only, so a section fits on one screen (Ahsan, 21 Dec) */
+@media(max-width:767px){body:has(.appnav) .hubg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ body:has(.appnav) .hubg .hubt{min-height:98px;padding:12px 6px 10px;align-items:center;justify-content:flex-start;text-align:center;gap:6px;border-radius:16px}
+ body:has(.appnav) .hubg .hubt .sm{display:none}body:has(.appnav) .hubg .hubt b{font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}
+ body:has(.appnav) .hubg .hubt .hic{width:42px;height:42px;margin:0}}
 /* tile effect (1.32.1-ah19): Rings (default): three stacked circles in the bottom-right corner, the smallest the tile's own colour and two shades around it (Ahsan's reference); Glow; Plain. Shades come from the tile, never from the icon colour */
 :root{--fxc:light-dark(#1f7a4d,#e8f1ec);--fr1:color-mix(in srgb,var(--fxc) 13%,transparent);--fr2:color-mix(in srgb,var(--fxc) 6%,transparent);
  --fx-rings:radial-gradient(circle at calc(100% - 8px) calc(100% + 10px),transparent 0 38px,var(--fr1) 38.5px 60px,var(--fr2) 60.5px 86px,transparent 86.5px);
