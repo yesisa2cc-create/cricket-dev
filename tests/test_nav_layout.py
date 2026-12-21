@@ -45,8 +45,8 @@ async def main():
       sub=await pg.evaluate("getComputedStyle(document.querySelector('.appnav .sidesub')).display")
       chips=await pg.evaluate("getComputedStyle(document.querySelector('.top .subnav')).display")
       check((sub!='none')==(kind=='desktop') and chips=='none','%d px: section pages in side menu on desktop only, never as chips in the header (side %s, chips %s)'%(w,sub,chips))
-      hd=await pg.evaluate("(()=>{const t=document.querySelector('#app>.top'),c=getComputedStyle(t);return [parseFloat(c.borderTopLeftRadius),parseFloat(c.marginTop),t.querySelector('.tnav .nb')?1:0]})()")
-      check(hd[0]>=20 and hd[1]>=12 and hd[2]==1,'%d px: page header is a rounded tile with Back %s'%(w,hd))
+      hd=await pg.evaluate("(()=>{const t=document.querySelector('#app>.top'),c=getComputedStyle(t);return [parseFloat(c.borderTopLeftRadius),parseFloat(c.marginTop),(()=>{const b=t.querySelector('[data-a=navback]');return b&&b.offsetParent?1:0})()]})()")
+      check(hd[0]>=20 and hd[1]>=12 and hd[2]==(0 if kind=='phone' else 1),'%d px: page header is a rounded tile; Back button only off phones %s'%(w,hd))
       # nothing hidden behind the bar: last element on a long page can scroll clear of it
       await pg.evaluate("location.hash='#help'");await pg.wait_for_timeout(300)
       await pg.evaluate("window.scrollTo(0,document.body.scrollHeight)");await pg.wait_for_timeout(200)
