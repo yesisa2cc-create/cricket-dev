@@ -1653,6 +1653,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see.'},
   {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
   {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
@@ -1676,6 +1677,7 @@ const HELP_MORE={
 };
 const HELP_FAQ={
   pl:[
+    ['Can I use the app in dark mode?','Yes. Tap <b>Me</b> → <b>Account settings</b> → <b>App colours</b>. Choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>, or tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
     ['Where has the menu gone?','It moved. On a phone the main menu is the <b>bar at the bottom</b>: Home (the logo), Match centre, Analytics, Media and <b>Me</b>. On a tablet it runs down the left as icons; on a computer it is a side menu that also lists the pages of the section you are in. <b>← Back</b> is still at the top left.'],
     ['How do I join my club?','Create an account with your email, a password and your name. Then type the <b>club code</b> your club admin or club WhatsApp gives you, and you are in straight away as a player. No code? Pick your club and ask to join: an admin approves you and picks your role.'],
     ["I'm waiting for approval. What now?",'Your club admin approves new logins in Admin → Users. Give them a nudge on the club WhatsApp. If you have the club code, type it on the waiting screen to get in straight away.'],
@@ -2131,7 +2133,7 @@ function rAccount(){
   <div class="card"><div class="avh" style="border:0;padding:0">${avPic(a,56)}<div style="min-width:0"><b style="font-size:18px">${esc(a.nm)}</b><div class="sm mute avem">${esc(a.em)}</div><div class="sm mute">${esc(roleName(role))} · ${esc(clubName())}</div></div></div>
     <a class="btn" href="#profile" style="margin-top:12px">${ico('user')} Edit my details and photo</a></div>
   <div class="card" style="margin-top:12px"><b>Password</b><p class="sm mute" style="margin:4px 0 8px">We email you a link to set a new password.</p><button data-a="acpw">${ico('key')} Email me a password link</button><p id="acmsg" class="sm mute" style="margin:8px 0 0"></p></div>
-  <div class="card" style="margin-top:12px"><b>Look of the app</b><p class="sm mute" style="margin:4px 0 8px">Colours are saved on this phone only.</p><a class="btn" href="#colours">${ico('palette')} App colours</a></div>
+  <div class="card" style="margin-top:12px"><b>Look of the app</b><p class="sm mute" style="margin:4px 0 8px">Light or dark, colours and icon colour. Saved on this phone only.</p><a class="btn" href="#colours">${ico('palette')} App colours</a></div>
   <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div></div>`;
 }
 function nav(){
@@ -2235,7 +2237,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="hic">${ph(SEC_ICO[S.id]||'caret-right')}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b><span class="sm">Questions, answers and a map of the app</span></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ah18 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ah19 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4350,11 +4352,20 @@ function thPush(t){try{setLive({theme:t&&t.stream?{top:thHex(t.top)?t.top:'#0b3b
 function thHex(c){return /^#[0-9a-f]{6}$/i.test(c||'')}
 function thLum(c){const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);return 0.299*r+0.587*g+0.114*b}
 function thMix(c,w,p){const h=(x,i)=>parseInt(x.slice(1+i*2,3+i*2),16);return '#'+[0,1,2].map(i=>Math.round(h(c,i)*(1-p)+h(w,i)*p).toString(16).padStart(2,'0')).join('')}
+// Light / Dark / Follow phone, Pavilion night and Icon colour (1.32.1-ah19). Saved on this phone with the other app colours (pcs_theme).
+function thMode(t){return ['light','dark'].includes(t&&t.mode)?t.mode:'auto'}
+// WCAG contrast ratio, used to warn when an icon colour is hard to see on light or dark cards
+function thRel(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function thCR(a,b){const x=thRel(a),y=thRel(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const TH_NIGHT={mode:'dark',top:'#0e1630',bg:'#111a2e',icon:'#e0b65a'};
+const TH_ICON=[['#1f7a4d','Club green'],['#5cc98f','Mint green'],['#e0b65a','Pavilion gold'],['#f2b705','Yellow'],['#1565c0','Blue'],['#64b5f6','Sky blue'],['#7b1fa2','Purple'],['#ba68c8','Lilac'],['#c62828','Red'],['#ef6c00','Orange'],['#00838f','Teal'],['#37474f','Slate']];
 function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
   let t=tt||thGet();const R=document.documentElement.style;
   if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
-  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme'].forEach(v=>R.removeProperty(v));
+  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill'].forEach(v=>R.removeProperty(v));
+  // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
+  const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
   let tc='#0b3b2c';
   if(thHex(t.top)){const L=thLum(t.top)>165;tc=t.top;
     R.setProperty('--top',t.top);R.setProperty('--topt',L?'#111111':'#ffffff');R.setProperty('--topm',L?'rgba(0,0,0,.7)':'rgba(255,255,255,.8)');
@@ -4363,6 +4374,7 @@ function applyTheme(tt){
     R.setProperty('color-scheme',L?'light':'dark');R.setProperty('--bg',t.bg);
     R.setProperty('--card',L?(thLum(t.bg)>235?'#ffffff':thMix(t.bg,'#ffffff',.75)):thMix(t.bg,'#ffffff',.08));
     R.setProperty('--line',L?thMix(t.bg,'#000000',.14):thMix(t.bg,'#ffffff',.2))}
+  if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
 const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#2e7d32','Grass green'],['#00695c','Teal'],['#00838f','Turquoise'],['#4caf50','Lime green'],
@@ -4378,7 +4390,20 @@ const TH_BG=[['#f3f6f3','Light grey'],['#ffffff','White'],['#fafafa','Off-white'
 function rColours(){
   const t=thGet();
   const sw=(k,list)=>`<div class="thsw">${list.map(([c,n])=>`<button data-a="thset" data-k="${k}" data-v="${c}" class="${t[k]===c?'on':''}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pick the two main colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
+  const md=thMode(t),ic=thHex(t.icon)?t.icon:'',night=['mode','top','bg','icon'].every(k=>t[k]===TH_NIGHT[k]);
+  // warn only for the look(s) this phone can actually show
+  const can=thHex(t.bg)?[thLum(t.bg)>165?'light':'dark']:md==='auto'?['light','dark']:[md];
+  const icw=ic?can.filter(k=>thCR(ic,k==='light'?'#ffffff':'#14201b')<3):[];
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours and the icon colour. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
+  <div class="card" id="thmodecard"><h3 style="margin-top:0">Light or dark</h3>
+    <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
+    <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
+    <div class="row" style="margin-top:12px;align-items:center"><button data-a="thnight" class="${night?'pri':''}" style="background:${night?'':'#0e1630'};color:${night?'':'#e0b65a'};border-color:#0e1630">🌙 Pavilion night</button><span class="sm mute">${night?'On. Pick any other colour to leave it.':'Navy and gold, easy on the eyes after dark.'}</span></div></div>
+  <div class="card" style="margin-top:14px" id="thiconcard"><h3 style="margin-top:0">Icon colour</h3><p class="sm mute" style="margin:0">The selected menu tab and the page icons. ${ic?'':'Now: following the app colours (green).'}</p>
+    <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('icon',TH_ICON)}
+    <label for="th_icon" style="margin-top:12px">Any colour</label><input id="th_icon" type="color" data-th="icon" value="${ic||'#1f7a4d'}">
+    <div class="row" style="margin-top:10px;align-items:center;gap:10px"><span class="hic" style="margin:0">${ph('chart-bar')}</span><span class="hic" style="margin:0">${ph('cricket')}</span><span class="hic" style="margin:0">${ph('calendar-dots')}</span>${ic?'<button data-a="threset" data-k="icon">Icons: follow app colours</button>':''}</div>
+    ${icw.length?`<p class="sm" id="thicwarn" style="color:#c62828;margin:8px 0 0">⚠ This colour is hard to see in ${icw.join(' and ')} mode. It still works, but a ${icw[0]==='light'?'darker':'lighter'} shade will be easier to read.</p>`:''}</div>
   <div class="card"><h3 style="margin-top:0">Top bar</h3><p class="sm mute" style="margin:0">The band at the top with the menu and the live score.</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('top',TH_TOP)}
     <label for="th_top" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid, the same as team colours)</span></label><input id="th_top" type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}"></div>
@@ -4389,7 +4414,7 @@ function rColours(){
   <div class="row" style="margin-top:14px"><button data-a="threset" data-k="top">Reset top bar</button><button data-a="threset" data-k="bg">Background: follow phone</button></div>
   <div class="card" style="margin-top:14px"><label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:0"><input type="checkbox" data-a="thstream" ${t.stream?'checked':''} style="width:22px;min-height:22px"> Use these colours on the stream scorecards and match summary</label>
   <p class="sm mute" style="margin:8px 0 0">The top bar colour goes on the header, footer and result bar; the background colour on the body. Team colours stay as they are.</p></div>
-  <p class="sm mute">The app colours are saved on this device. The stream setting is shared, so the stream follows whoever last changed it.</p></div>`;
+  <p class="sm mute">Light or dark, the app colours and the icon colour are saved on this device. The stream setting is shared, so the stream follows whoever last changed it.</p></div>`;
 }
 function rLogos(){
   const names=new Map();const add=n=>{const k=clubKeyOf(n);if(k&&!names.has(k))names.set(k,n.replace(/\s\d+$/,''))};
@@ -5376,6 +5401,8 @@ document.addEventListener('click',async e=>{
     case 'thstream':{const t=thGet();t.stream=el.checked;thSave(t);if(!t.stream)thPush(t);break}
     case 'thset':{const t=thGet();t[el.dataset.k]=v;thSave(t);rColours();break}
     case 'threset':{const t=thGet();delete t[el.dataset.k];thSave(t);rColours();break}
+    case 'thmode':{const t=thGet();if(v==='auto')delete t.mode;else t.mode=v;thSave(t);rColours();break}
+    case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
     case 'undo':if(match&&match.ev.length){match.ev.pop();S=compute(match);sheet=null;save();render()}break;
     case 'end':sheet={t:'end'};render();break;

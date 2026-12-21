@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah19 – 21 Dec (Ahsan, Light / Dark / Follow phone, Pavilion night, Icon colour)**
+- Phase 0, part 2 of 3 of the Club Analytics / Player Profile upgrade. Built on ah18 (`feature/ah-theme` stacked on `feature/ah-new-layout`). No data, routing, auth or rules change.
+- App colours (`rColours`) gets a **Light or dark** switch (Follow phone / Light / Dark) saved as `mode` in `pcs_theme` on this phone. `applyTheme()` sets `html[data-theme]` (the existing `:root[data-theme=light|dark]` rules set `color-scheme`, so every `light-dark()` colour follows). A picked background colour still decides light or dark by itself, and the page says so.
+- **Pavilion night** preset (`TH_NIGHT`): dark mode, navy top bar `#0e1630`, navy background `#111a2e`, gold icons `#e0b65a`.
+- **Icon colour** (`icon` in `pcs_theme`, quick picks `TH_ICON` + any colour): sets `--navon` and `--navpill` (16% tint on the card colour), which colour the selected menu tab, the Me menu icons and the page icon tiles. "Icons: follow app colours" clears it. A warning shows when its contrast ratio is under 3:1 on light (`#fff`) or dark (`#14201b`) cards (`thCR`, WCAG formula).
+- Not changed: the overlay (`applyTheme` still returns early), supporters' page and scorecard; the stream theme still only takes top bar and background.
+- Help: What's new line and the player FAQ "Can I use the app in dark mode?"; Account settings card wording.
+- New test: `tests/test_theme_mode.py`.
+
 **v1.32.1-ah18 – 21 Dec (Ahsan, new menus: phone bottom bar, tablet rail, desktop side menu, Phosphor icons)**
 - Phase 0, part 1 of 3 of the Club Analytics / Player Profile upgrade (plan agreed with Ahsan 20–21 Dec). Layout only: no data, routing, auth, rules or scoring change.
 - Main menu is one list (`appNav()`, rendered by `head()` and `rHome()` after the green top bar), laid out by width in CSS: phone (<768 px) a fixed bottom bar; tablet (768–1099 px) an 88 px icon rail on the left; desktop (≥1100 px) a 244 px side menu that also lists the current section's pages (`.sidesub`; the chip sub-menu in the top bar is hidden there). Items: Home (the new one-colour Pitch Comedians mark alone, no label, `aria-label="Home"`; a CSS mask so it takes the menu colour; Ahsan's "top left" pick, 21 Dec), Match centre, Analytics, Media (each only if the role has a page in it) and **Me**.
