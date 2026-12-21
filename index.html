@@ -215,6 +215,8 @@ body:has(#pvstrip) .appnav{bottom:20px}
 .tnav .fstar{margin-left:auto;color:var(--topm,#cfe3d8);border-color:transparent}.tnav .fstar.on{color:#f2b705}.tnav{display:flex;align-items:center;gap:8px}
 body:has(.appnav) #app>.top .tnav .fstar{color:var(--navon);background:var(--navpill)}body:has(.appnav) #app>.top .tnav .fstar.on{color:#f2b705}
 .hubw{position:relative;display:flex}.hubw>.hubt{flex:1}.hubw>.fstar.tile{position:absolute;top:6px;right:6px;border:0}
+.hubw>.fstar.tile,.hubw>.fstar.tile.on{background:none;box-shadow:none}html.tiled .hubw>.fstar.tile:not(.on){color:var(--tmute)}
+@media(max-width:767px){body:has(.appnav) .hubw>.fstar.tile{top:2px;right:2px;min-width:32px;min-height:32px;padding:0}body:has(.appnav) .hubw>.fstar.tile svg{width:18px;height:18px}}
 .favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .fv{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--navpill);color:var(--navon);text-decoration:none;font-size:12.5px;font-weight:600;text-align:center;min-height:72px;justify-content:center}
 .fv svg{width:26px;height:26px;fill:currentColor}.fv span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap;padding:0 4px}.fv.add{background:none;border:1.5px dashed var(--line);color:var(--mute)}
