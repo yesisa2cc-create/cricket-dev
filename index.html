@@ -119,6 +119,20 @@ body.wq .lnk{pointer-events:none}
 @media(min-width:720px){.hubg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hubt{display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:92px;padding:14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#e3e3e3);text-decoration:none;color:inherit;text-align:left}
 .hubt b{font-size:17px}
+/* tiles and page headers (1.32.1-ah18): one look for every tile, card and page header, light and dark */
+:root{--tile:var(--card);--tline:light-dark(#dfe7e2,rgba(255,255,255,.09));--tshc:light-dark(rgba(16,48,32,.07),rgba(0,0,0,.5));--tsh:0 1px 2px var(--tshc),0 10px 26px var(--tshc);
+ --hdrbg:linear-gradient(120deg,var(--tile),color-mix(in srgb,var(--top,var(--g)) 11%,var(--tile)))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--card:#16241e}}:root[data-theme=dark]{--card:#16241e}
+.hubt{background:var(--tile);border-color:var(--tline);border-radius:18px;box-shadow:var(--tsh);transition:transform .15s,box-shadow .15s}
+.hubt:hover{transform:translateY(-2px);box-shadow:0 2px 4px var(--tshc),0 14px 32px var(--tshc)}
+body:has(.appnav) .card{background:var(--tile);border-color:var(--tline);border-radius:18px;box-shadow:var(--tsh)}
+body:has(.appnav) #app>.top{background:var(--hdrbg);color:var(--ink);border:1px solid var(--tline);border-radius:22px;margin:12px 12px 0;box-shadow:var(--tsh);overflow:hidden}
+body:has(.appnav) #app>.top h1,body:has(.appnav) #app>.top h2,body:has(.appnav) #app>.top b{color:var(--ink)!important}
+body:has(.appnav) #app>.top p,body:has(.appnav) #app>.top .sm{color:var(--mute)!important}
+body:has(.appnav) #app>.top .h1ic{color:var(--navon)}
+body:has(.appnav) #app>.top .tnav .nb{background:var(--navpill);color:var(--navon)}
+body:has(.appnav) #app>.top .subnav{display:none}
+@media(prefers-reduced-motion:reduce){.hubt{transition:none}.hubt:hover{transform:none}}
 /* ---------- app navigation (1.32.1-ah18): phone bottom bar, tablet icon rail, desktop side menu; Phosphor icons (MIT) ---------- */
 body.ui h1,body.ui h2,body.ui h3{font-family:var(--head);letter-spacing:-.015em}
 svg.ph{fill:currentColor;flex:none}
@@ -150,7 +164,7 @@ body:has(#pvstrip) .appnav{bottom:20px}
  .appnav .it,.appnav details.avw{flex:none}.appnav .it{min-height:66px}
  .appnav .it.cur .pill,.appnav details[open]>.it .pill{background:linear-gradient(135deg,var(--navon),color-mix(in srgb,var(--navon) 60%,#000));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--navon) 40%,transparent)}
  body:has(.appnav){padding-bottom:0;padding-left:112px;min-height:100vh;box-sizing:border-box;background-image:radial-gradient(1200px 600px at 0 0,color-mix(in srgb,var(--navon) 10%,transparent),transparent)}body:has(.appnav) .toast{bottom:20px}
- body:has(.appnav) #app>.top{margin:12px 12px 0 0;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+ body:has(.appnav) #app>.top{margin:12px 12px 0 0;border-radius:24px}
  .appnav .avdd{left:112px;right:auto;bottom:12px;width:310px}
 }
 @media(min-width:1100px){
@@ -1657,7 +1671,7 @@ function rJuniors(){
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
   {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see.'},
-  {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. On tablets and computers the menu and the green top bar float as rounded panels. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
+  {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. On tablets and computers the menu floats as a rounded panel. Every page header is now a rounded tile like Home, with <b>← Back</b> at the top left; to jump back to a section, tap its tab in the menu. Tiles and cards have a stronger, softer look in light and dark mode. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
   {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
   {v:'1.32.1-ai32',t:'Fixtures can now be loaded two ways. <b>Import from league</b> reads the 1st XI and 2nd XI league fixtures from the Cherwell League site. <b>Upload CSV</b> takes a spreadsheet: tap <b>CSV template</b>, fill it in Excel, save as CSV and upload it (good for friendlies and cups). Both show a check-before-saving list first: new fixtures are added, ones already there are updated (never doubled), nothing is deleted, and each fixture keeps its YouTube setting, links and any started match.'},
