@@ -54,7 +54,7 @@ async def main():
       await pg.close()
     pg=await page(400,860,hash='#fixtures')
     check(await pg.evaluate(labels)=='Home,Match centre*,Analytics,Media,Me','master tabs + current section: '+await pg.evaluate(labels))
-    check(await pg.evaluate("(()=>{const h=document.querySelector('.appnav .ithome');return !!h.querySelector('.pcmark')&&!h.querySelector('.lb')&&h.getAttribute('aria-label')==='Home'})()"),'Home is the Pitch Comedians mark alone, named Home')
+    check(await pg.evaluate("(()=>{const h=document.querySelector('.appnav .ithome');return !!h.querySelector('.pcmark')&&(h.querySelector('.lb')||{}).textContent==='Home'})()"),'Home is the Pitch Comedians mark with Home under it')
     check(await pg.evaluate("document.querySelectorAll('.appnav svg.ph').length>=3"),'Phosphor icons drawn')
     await pg.evaluate("location.hash='#mc'");await pg.wait_for_timeout(300)
     check(await pg.evaluate("document.querySelectorAll('.hubt .hic svg').length")>=8,'section page tiles have icons')
