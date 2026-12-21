@@ -1702,7 +1702,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see. A <b>Tile colour</b> paints the page tiles and headers in any colour (the writing turns black or white to suit), and a <b>Tile effect</b> (Rings, Glow or Plain) adds three circles or a glow in shades of it.'},
+  {v:'1.32.1-ah19',t:'<b>Light or dark</b>: App colours (Me, Account settings) now has a Light / Dark / Follow phone switch, a one-tap <b>Pavilion night</b> look (navy and gold), and an <b>Icon colour</b> for the selected tab and page icons. The app warns you if an icon colour is hard to see. A <b>Tile colour</b> paints the page tiles and headers in any colour (the writing turns black or white to suit), and a <b>Tile effect</b> (Rings, Glow or Plain) adds three circles or a glow in shades of it. A <b>Text colour</b> sets the writing on tiles and headers (automatic by default), with a warning if it is hard to read.'},
   {v:'1.32.1-ah18',t:'A new look for the menus. On a phone the main menu is now a <b>bar at the bottom</b> (Home, Match centre, Analytics, Media, Me); on a tablet it is an icon rail down the left, and on a computer a side menu that also lists the pages of the section you are in. On tablets and computers the menu floats as a rounded panel. Every page header is now a rounded tile like Home. To go back on a phone, use the phone\'s own back (swipe or back button) or tap a tab in the bottom bar; tablets, computers and the app saved to an iPhone Home Screen also have <b>← Back</b> at the top left. Tiles and cards have a stronger, softer look in light and dark mode. On phones the section pages show compact tiles, three across, so a whole section fits on the screen. Home is the Pitch Comedians logo (tap it to go Home). <b>Me</b> (your picture) opens your profile, settings, Help and, for admins, every Admin page. Section pages now have icons, and headings use a new font.'},
   {v:'1.32.1-ai35',t:'For developers: each preview site (/p/ai/, /p/ah/, /p/hk/, /p/ma/) now has its own <b>test area</b>, a separate copy of the Dev club. Scores, nets, overlays and live channels tested there never show on the Dev site or anyone else\'s preview. Open your preview\'s Home and tap <b>Set up my test area</b> (or <b>Reset</b> to start fresh). The Dev site itself is unchanged.'},
   {v:'1.32.1-ai33',t:'Import from league now uses only your own club\'s league settings: a club that hasn\'t set them is asked for its league website, ClubID and name (right there on Fixtures), and never gets another club\'s fixtures. If a league\'s website can\'t be read as fixtures, it says <b>Web import failed</b> and offers <b>Upload CSV</b> instead. The check list now shows which site and ClubID it read.'},
@@ -4407,6 +4407,7 @@ function thMode(t){return ['light','dark'].includes(t&&t.mode)?t.mode:'auto'}
 function thRel(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 function thCR(a,b){const x=thRel(a),y=thRel(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 const TH_NIGHT={mode:'dark',top:'#0e1630',bg:'#111a2e',icon:'#e0b65a'};
+const TH_TXT=[['#ffffff','White'],['#111111','Black'],['#fdf6e3','Cream'],['#e0b65a','Pavilion gold'],['#f2b705','Yellow'],['#b9f6ca','Mint'],['#0f3d2b','Club green'],['#0e1630','Navy']];
 const TH_ICON=[['#1f7a4d','Club green'],['#5cc98f','Mint green'],['#e0b65a','Pavilion gold'],['#f2b705','Yellow'],['#1565c0','Blue'],['#64b5f6','Sky blue'],['#7b1fa2','Purple'],['#ba68c8','Lilac'],['#c62828','Red'],['#ef6c00','Orange'],['#00838f','Teal'],['#37474f','Slate']];
 function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
@@ -4424,8 +4425,10 @@ function applyTheme(tt){
     R.setProperty('color-scheme',L?'light':'dark');R.setProperty('--bg',t.bg);
     R.setProperty('--card',L?(thLum(t.bg)>235?'#ffffff':thMix(t.bg,'#ffffff',.75)):thMix(t.bg,'#ffffff',.08));
     R.setProperty('--line',L?thMix(t.bg,'#000000',.14):thMix(t.bg,'#ffffff',.2))}
-  document.documentElement.classList.toggle('tiled',!!thHex(t.tile));
-  if(thHex(t.tile)){const L=thLum(t.tile)>150;R.setProperty('--tile',t.tile);R.setProperty('--tink',L?'#111111':'#ffffff');R.setProperty('--tmute',L?'rgba(0,0,0,.66)':'rgba(255,255,255,.78)')}   // Tile colour (1.32.1-ah19): a tint, so text always stays readable
+  document.documentElement.classList.toggle('tiled',!!(thHex(t.tile)||thHex(t.txt)));
+  if(thHex(t.tile)){const L=thLum(t.tile)>150;R.setProperty('--tile',t.tile);R.setProperty('--tink',L?'#111111':'#ffffff');R.setProperty('--tmute',L?'rgba(0,0,0,.66)':'rgba(255,255,255,.78)')}   // Tile colour (1.32.1-ah19): full colour, writing black or white to suit
+  else if(thHex(t.txt)){R.setProperty('--tink','var(--ink)');R.setProperty('--tmute','var(--mute)')}
+  if(thHex(t.txt)){R.setProperty('--tink',t.txt);R.setProperty('--tmute',`color-mix(in srgb, ${t.txt} 78%, transparent)`)}   // Text colour on tiles and headers (1.32.1-ah19)
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
@@ -4446,7 +4449,8 @@ function rColours(){
   // warn only for the look(s) this phone can actually show
   const can=thHex(t.bg)?[thLum(t.bg)>165?'light':'dark']:md==='auto'?['light','dark']:[md];
   const icw=ic?can.filter(k=>thCR(ic,k==='light'?'#ffffff':'#14201b')<3):[];
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours, the icon colour and the tile colour. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
+  const txw=thHex(t.txt)?(thHex(t.tile)?(thCR(t.txt,t.tile)<4.5?['tile']:[]):can.filter(k=>thCR(t.txt,k==='light'?'#ffffff':'#16241e')<4.5)):[];
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours, the icon colour, and the tile and text colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
   <div class="card" id="thmodecard"><h3 style="margin-top:0">Light or dark</h3>
     <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
     <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
@@ -4461,6 +4465,11 @@ function rColours(){
     <label for="th_tile" style="margin-top:12px">Any colour</label><input id="th_tile" type="color" data-th="tile" value="${thHex(t.tile)?t.tile:'#1f7a4d'}">
     <div class="hubg" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hubt"><span class="hic">${ph('cricket')}</span><b>Score</b><span class="sm mute">How tiles look</span></div><div class="hubt"><span class="hic">${ph('calendar-dots')}</span><b>Fixtures</b><span class="sm mute">The season ahead</span></div></div>
     ${thHex(t.tile)?'<div class="row" style="margin-top:10px"><button data-a="threset" data-k="tile">Tiles: plain</button></div>':''}
+    <label class="sm" style="margin-top:14px;font-weight:700">Text colour</label><p class="sm mute" style="margin:0">The writing and icons on the tiles and page headers. ${thHex(t.txt)?'':'Now: automatic (black or white to suit the tile).'}</p>
+    ${sw('txt',TH_TXT)}
+    <label for="th_txt" style="margin-top:12px">Any colour</label><input id="th_txt" type="color" data-th="txt" value="${thHex(t.txt)?t.txt:'#ffffff'}">
+    ${thHex(t.txt)?'<div class="row" style="margin-top:10px"><button data-a="threset" data-k="txt">Text: automatic</button></div>':''}
+    ${txw.length?`<p class="sm" id="thtxtwarn" style="color:#c62828;margin:8px 0 0">⚠ This text colour is hard to read on the tiles${txw.length<2?' in '+txw[0]+' mode':''}. Pick a ${txw[0]==='light'||thHex(t.tile)&&thLum(t.tile)>150?'darker':'lighter'} colour, or tap Text: automatic.</p>`:''}
     <label class="sm" style="margin-top:14px;font-weight:700">Tile effect</label>
     <div class="hseg" role="group" aria-label="Tile effect">${[['rings','Rings'],['glow','Glow'],['plain','Plain']].map(([k,n])=>{const on=(t.fx||'rings')===k;return `<button data-a="thfx" data-v="${k}" class="${on?'on':''}" aria-pressed="${on}">${n}</button>`}).join('')}</div>
     <p class="sm mute" style="margin:6px 0 0">Rings: three circles in the corner, in shades of the tile colour. Glow: a soft light in the corner.</p></div>
@@ -4474,7 +4483,7 @@ function rColours(){
   <div class="row" style="margin-top:14px"><button data-a="threset" data-k="top">Reset top bar</button><button data-a="threset" data-k="bg">Background: follow phone</button></div>
   <div class="card" style="margin-top:14px"><label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:0"><input type="checkbox" data-a="thstream" ${t.stream?'checked':''} style="width:22px;min-height:22px"> Use these colours on the stream scorecards and match summary</label>
   <p class="sm mute" style="margin:8px 0 0">The top bar colour goes on the header, footer and result bar; the background colour on the body. Team colours stay as they are.</p></div>
-  <p class="sm mute">Light or dark, the app colours, the icon colour and the tile colour are saved on this device. The stream setting is shared, so the stream follows whoever last changed it.</p></div>`;
+  <p class="sm mute">Light or dark, the app colours, the icon colour and the tile and text colours are saved on this device. The stream setting is shared, so the stream follows whoever last changed it.</p></div>`;
 }
 function rLogos(){
   const names=new Map();const add=n=>{const k=clubKeyOf(n);if(k&&!names.has(k))names.set(k,n.replace(/\s\d+$/,''))};
