@@ -26,6 +26,10 @@ async def main():
     await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
     await pg.set_input_files('input[data-histf]:not([webkitdirectory])',FILES);await pg.wait_for_timeout(900)
     await pg.click('[data-a=histsave]');await pg.wait_for_timeout(700)
+    await pg.goto(U+'#home');await pg.wait_for_timeout(900)
+    g=await pg.inner_text('#dglance')
+    check('Home at a Glance uses the history','at a Glance' in g and 'players all time' in g and 'wickets taken' in g and 'runs scored' in g)
+    el=pg.locator('#dglance');await el.scroll_into_view_if_needed();await el.screenshot(path='glance.png')
     # 3. the page at three widths: no sideways scrolling
     for w,h in [(360,800),(768,1024),(1280,900)]:
       await pg.set_viewport_size({'width':w,'height':h});await pg.goto(U+'#analytics');await pg.wait_for_timeout(900)

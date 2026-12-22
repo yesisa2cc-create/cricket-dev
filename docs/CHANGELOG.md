@@ -14,6 +14,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Scorecard (live and past): Match charts card with worm, Manhattan (wicket dots), wagon wheel (always grass green with mowing stripes in every theme; 1–3 white, four yellow, six pink; innings and batter filter, 4s and 6s reach the rope) and a "Show the numbers" table. A labelled Demo shows until the first ball.
 - Match fields for analytics (`match.meta`: season, team_id, team_category, game_type, competition, rule_type, pc_match_id), saved on new matches from the fixture and club profile teams; older matches get the same fields worked out when read (`matchMeta(m)`), so no stored match is rewritten.
 - Player page and Compare: last 10 innings coloured by score band (duck rose, 1–24 sky, 25–49 green, 50–99 amber, 100+ violet) with a key (Ahsan, 22 Dec).
+- Home: "at a Glance" capitalised; with club history loaded it shows matches played since the first season (Play-Cricket results plus app matches), players all time, runs and wickets, alongside squad, fixtures to come and teams (Ahsan, 22 Dec).
 - New test `tests/test_live_visuals.py`. No rules change (rules header carries ah25 because the branch includes ah20/ah22 rules).
 
 **v1.32.1-ah24 – 22 Dec (Ahsan, Player pages: Analytics upgrade Phase 3)**
