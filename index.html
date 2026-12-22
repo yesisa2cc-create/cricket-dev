@@ -168,6 +168,9 @@ html.tilec body:has(.appnav) .card{background:color-mix(in srgb,var(--tile) var(
 html.tilec body:has(.appnav) .card :not(.thprev)>.hubt{background:color-mix(in srgb,var(--tile) var(--tsh2,15%),var(--card));color:var(--ink);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);box-shadow:none;border-color:transparent}
 html.tilec body:has(.appnav) .card :not(.thprev)>.hubt .hic{background:color-mix(in srgb,var(--tile) 20%,transparent);color:light-dark(color-mix(in srgb,var(--tile) 75%,#000),color-mix(in srgb,var(--tile) 55%,#fff))}
 html.tilec body:has(.appnav) .card .hseg button.on{background:var(--tile);color:var(--tink)}
+html.tilec{--line:color-mix(in srgb,var(--tile) 20%,light-dark(#d9e2dc,#26362e));--tline:color-mix(in srgb,var(--tile) 22%,var(--card))}   /* fixed greys and greens become shades of the tile colour (Ahsan 22 Dec 00:47) */
+html.tilec .hseg{background:color-mix(in srgb,var(--tile) 12%,var(--card))}html.tilec .hseg button.on{background:var(--tile);color:var(--tink);box-shadow:none}
+html.tilec .top nav .avdd a:hover,html.tilec .avdd .avout:hover,html.tilec .top nav .avdd a.on,html.tilec .appnav .avdd a:hover,html.tilec .appnav .avdd a.on,html.tilec .appnav .avdd .avout:hover,html.tilec .appnav .sidesub a:hover{background:color-mix(in srgb,var(--tile) 12%,var(--card))}
 html.tiled{--tsh1:7%;--tsh2:15%}html.tiled[data-theme=dark]{--tsh1:12%;--tsh2:22%}
 @media(prefers-color-scheme:dark){html.tiled:not([data-theme=light]){--tsh1:12%;--tsh2:22%}}
 /* phones go back with the phone's own back and the bottom bar (Ahsan, 21 Dec); a Home Screen app on iPhone has neither, so it keeps Back */
