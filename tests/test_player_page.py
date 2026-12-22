@@ -122,6 +122,12 @@ async def main():
     pl=await pg.evaluate("(()=>{const b=document.querySelector('.anst button.on'),o=document.querySelector('.anst button:not(.on)');return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(o).backgroundColor,getComputedStyle(b.parentNode).backgroundColor]})()")
     check('All / Current / Ex buttons look the same as on Club Analytics',an==pl)
     # 8. widths
+    await pg.set_viewport_size({'width':430,'height':900});await pg.goto(U+'#pl-101');await pg.wait_for_timeout(700)
+    cls=await pg.evaluate("[...document.querySelectorAll('.plform span')].map(s=>s.className)")
+    check('last 10 innings coloured by score band',bool(cls) and all(c in ('pf0','pf1','pf25','pf50','pf100','') for c in cls) and any(cls))
+    check('score band key shown',await pg.locator('.pfkey').count()>=1)
+    el=pg.locator('.plform').first;await el.scroll_into_view_if_needed();bx=await el.bounding_box()
+    await pg.screenshot(path='last10-colours.png',clip={'x':0,'y':max(bx['y']-50,0),'width':430,'height':bx['height']+110})
     for w,h in [(360,800),(768,1024),(1280,900)]:
       await pg.set_viewport_size({'width':w,'height':h})
       for v in ['#pl','#pl-101','#pl-101~102']:
