@@ -39,7 +39,7 @@ async def main():
     body=lambda: pg.evaluate("document.body.innerText")
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
     mem=[{'id':'m%d'%i,'name':n,'role':'All-rounder','team':'0'} for i,n in enumerate(A)]+[{'id':'z1','name':'Bill Carter','role':'Bowler','team':'0'}]
-    await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps({'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}}})))
+    await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps({'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}},'users':{'u9':{'email':'alan@test.com','r':'player','mid':'m0','name':'Alan Brook'}}})))
     await pg.reload();await pg.wait_for_timeout(600)
     # 1. one match scored in the app, with Alan Brook batting
     await score(pg)
@@ -78,6 +78,12 @@ async def main():
     check('games = 5 on Play-Cricket + 1 in the app',['Games','6'] in g)
     check('charts and cards drawn',await pg.evaluate("!!document.querySelector('svg.chr')&&!!document.querySelector('.plform')&&!!document.querySelector('.plheat')&&!!document.querySelector('.plms')"))
     check('app insights link',await pg.evaluate("!!document.querySelector('a[href=\"#player-m0\"]')"))
+    # 5b. the same icons on the player's personal profile
+    await pg.goto(U+'#profile-u9');await pg.wait_for_timeout(1500)
+    pt=await pg.evaluate("[...document.querySelectorAll('.pfbdg .plic')].map(x=>x.title)")
+    check('profile shows the status and rank icons',len(pt)>=2 and pt[0].startswith('Current player') and 'Top 10% for runs among all players' in pt)
+    check('profile links to the whole career',await pg.evaluate("!!document.querySelector('.pfbdg a[href=\"#pl-101\"]')"))
+    await pg.screenshot(path='player_profile_icons.png')
     # 6. junior with no senior figures
     await pg.goto(U+'#pl-106');await pg.wait_for_timeout(800)
     check('junior: empty state','No senior figures yet' in await body())

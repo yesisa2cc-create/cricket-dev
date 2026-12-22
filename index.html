@@ -478,6 +478,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .hilk{margin-top:8px}.hilr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}@media(min-width:600px){.hilr{grid-template-columns:160px minmax(0,1fr) auto;align-items:center}}.hilr input{min-height:42px}
 .ch .ln.k3{stroke:var(--k3)}.ch .ln.k4{stroke:var(--k4)}.ch .ln.k6{stroke:var(--k6)}.ch circle.k3{fill:var(--k3)}.ch circle.k4{fill:var(--k4)}.ch circle.k6{fill:var(--k6)}.ch rect.k4{fill:var(--k4)}
 .plic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:help;vertical-align:middle}.plic .ico{width:19px;height:19px;margin:0}.plic.cur{color:var(--k3);border-color:color-mix(in srgb,var(--k3) 45%,var(--line))}.plic.jr{color:var(--k1)}.plic.top{width:40px;height:40px;color:light-dark(#8a5a00,#F0B840);background:color-mix(in srgb,var(--k2) 16%,var(--card));border:2px solid color-mix(in srgb,var(--k2) 70%,transparent)}.plic.top .ico{width:21px;height:21px}.plhn .plic{margin-left:4px}.plnm{display:inline-flex;align-items:center;gap:6px}.plnm .plic{width:26px;height:26px}.plnm .plic .ico{width:15px;height:15px}
+.pfbdg{align-items:center;margin:0 0 2px;padding:0 16px 12px}.pfh .pfcar{color:inherit;font-weight:600;font-size:14px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -1518,7 +1519,7 @@ let HA={pub:undefined,D:null,err:'',lb:'runs'};
 const ANF_DEF={st:'all',era:'',sea:'',team:'',cat:'',gt:''};
 function anF(){try{return Object.assign({},ANF_DEF,JSON.parse(sessionStorage.getItem('pcs_anf')||'{}'))}catch(e){return Object.assign({},ANF_DEF)}}
 function anSet(o){const d=document.querySelector('.anfd');if(d)HA.fo=d.open;const f=Object.assign(anF(),o);if('sea' in o&&o.sea)f.era='';if('era' in o&&o.era)f.sea='';if('team' in o&&o.team)f.cat='';if('cat' in o&&o.cat)f.team='';sessionStorage.setItem('pcs_anf',JSON.stringify(f));render()}
-function anLoad(){HA.pub=null;db.get('hist/pub').then(p=>{HA.pub=p||false;try{HA.D=p?HIST.load(p):null}catch(e){HA.err=String(e.message||e);HA.D=null}if(view==='analytics'||view==='histimport'||/^pl(-|$)/.test(view))render()},e=>{HA.pub=false;HA.err=String(e&&e.message||e);if(view==='analytics'||/^pl(-|$)/.test(view))render()})}
+function anLoad(){HA.pub=null;db.get('hist/pub').then(p=>{HA.pub=p||false;try{HA.D=p?HIST.load(p):null}catch(e){HA.err=String(e.message||e);HA.D=null}if(view==='analytics'||view==='histimport'||/^(pl|profile)(-|$)/.test(view))render()},e=>{HA.pub=false;HA.err=String(e&&e.message||e);if(view==='analytics'||/^pl(-|$)/.test(view))render()})}
 const CATN={senior:'Senior teams',social:'Social',junior:'Junior teams',indoor:'Indoor'};
 const GTN={league:'League',cup:'Cup',friendly:'Friendly',other:'Other'};
 /** Words for the chosen filters, e.g. "Current players · Senior teams · 2020–26". */
@@ -1718,6 +1719,10 @@ function rPlCmp(D,a,b){const A=HIST.player(D,a),B=HIST.player(D,b);
     <div class="card c6"><h3 style="margin-top:0">${ph('chart-pie-slice',0,'ico')} Player shape</h3><div class="seg" role="group" aria-label="Compared with">${[['all','All'],['cur','Current'],['ex','Ex']].map(([v,t])=>`<button data-a="plst" data-v="${v}" class="${PLS.st===v?'on':''}" aria-pressed="${PLS.st===v}">${t}</button>`).join('')}</div>
       ${chRadar(PL_AX.map(x=>x[1]),[{n:A.name,k:1,v:PL_AX.map(x=>ra[x[0]])},{n:B.name,k:2,v:PL_AX.map(x=>rb[x[0]])}],{aria:'Percentiles of both players'})}
       <ul class="dnl row"><li><i class="k1"></i>${esc(A.name)}</li><li><i class="k2"></i>${esc(B.name)}</li></ul>${chNums(['Measure',A.name,B.name],PL_AX.map(x=>[x[1],ra[x[0]],rb[x[0]]]))}</div></div></div>`}
+/** Status and rank icons for a squad member linked to Play-Cricket (profile page), or '' if none. */
+function plBadgesFor(mid){const mem=((CLUB&&CLUB.members)||[]).find(m=>m.id===mid);if(!mem||!mem.pc||!HA.D||!HA.D.players[mem.pc])return '';
+  const D=HA.D,P={cur:D.players[mem.pc][1]==='c',jr:!!D.players[mem.pc][2]},B=HIST.badges(D,mem.pc,PLS.st);
+  return `<div class="plbdg pfbdg">${plStatus(P)}${B.map(b=>plIc(PL_BIC[b.k]||'medal',`Top ${b.top}% for ${b.t} among ${plGrp(PLS.st)}`,'top')).join('')}<a class="pfcar" href="#pl-${esc(mem.pc)}">Whole career →</a></div>`}
 /* ---------- end player page ---------- */
 /* ---------- player insights (Analysis → Players) ---------- */
 let INS={ball:'leather',season:'all',team:'all',lastN:0,data:null,at:0,busy:false,a:'',b:''};
@@ -2191,6 +2196,7 @@ function rProfile(){
   if(T.self&&u.mid&&T.p.photo&&CARDS_OK&&!(CARDS[u.mid]&&CARDS[u.mid].photo)&&!rProfile.bf){rProfile.bf=1;cardPhotoSet(u.mid,T.p.photo).then(()=>render(),()=>{})}
   const tab=PF.tab||(T.p.first?'ov':'ed');
   if(u.mid&&tab!=='ed'&&!INS.data&&!INS.busy)insLoad();
+  if(u.mid&&HA.pub===undefined)anLoad();
   const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   let body='';
   if(tab==='ed')body=rProfEdit(T,p,u);
@@ -2218,6 +2224,7 @@ function pfHero(T,p,u,nm,sq,ini,tab){
       <div style="min-width:0"><div class="nm">${esc(nm)}</div>${aka?`<div class="aka">Squad name: ${esc(aka)}</div>`:''}
         <div class="chips">${chips.length?chips.map(c=>`<span class="chip">${esc(c)}</span>`).join(''):`<button class="chip add" data-a="pftab" data-v="ed" style="color:#fff;min-height:0">+ Add playing role and styles</button>`}</div></div></div>
     <div class="club"><a href="#clubprofile"><span class="crw">${crestTag(CPUB&&CPUB.crest,clubName(),32)}</span> ${esc(clubName())}</a>${cid?(PF.cid?`<span class="cid">· Club ID ${esc(cid)}</span> <button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Hide ID</button>`:`<button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Show club ID</button>`):''}</div>
+    ${u.mid?plBadgesFor(u.mid):''}
     ${A?`<div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>`:''}
     <div class="foot">${pidPart}<span class="row" style="gap:8px;align-items:center">${p.pid&&!p.hid?`<button class="gh" data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile ID">Share</button>`:''}${p.pid&&T.self?`<label class="pfsw"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} aria-label="Show my profile ID"> Show</label>`:''}</span></div>
   </div>`;
@@ -2451,7 +2458,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah24',t:'<b>Player pages</b> (Analytics → Players): a page for every player in the club\'s history: career figures, a player shape chart against the club, the last 10 innings, career arc, batting positions, how out and how they take wickets, next milestones, best performances and more. Tap <b>Compare with</b> to put two players side by side. Squad members linked to their Play-Cricket player also count the matches scored in the app (each match once).'},
+  {v:'1.32.1-ah24',t:'<b>Player pages</b> (Analytics → Players): a page for every player in the club\'s history: career figures, a player shape chart against the club, the last 10 innings, career arc, batting positions, how out and how they take wickets, next milestones, best performances and more. Round icons show whether they are a current or ex-player and where they rank (hover or tap for what each means); they show on the player\'s own profile too. Tap <b>Compare with</b> to put two players side by side. Squad members linked to their Play-Cricket player also count the matches scored in the app (each match once).'},
   {v:'1.32.1-ah23',t:'<b>Club analytics</b> (Analytics → Club analytics): the club\'s whole Play-Cricket history since 1978. Choose <b>All, Current or Ex-players</b>, and filter by era, season, team, category or game type. See runs, wickets and fielding victims with a season-by-season line, the <b>record book</b> and <b>leaders</b> (runs, wickets, victims, sixes, games, average), <b>charts</b> (results, innings worm, batting positions, how wickets fell, season worm), eras, longest serving, juniors to seniors, grounds and catches. Every chart has <b>Show the numbers</b>. Under-18s show as first name and initial.'},
   {v:'1.32.1-ah22',t:'<b>Club history</b> (Admin → Club history): admins can load the club\'s Play-Cricket statistics (the CSV files from its Statistics pages). The app adds everything up, shows the totals and checks them before anything is saved, and loading again replaces what is there, so nothing is counted twice. Players see nothing new yet: the new Analytics and player pages built on it come next. New permission: <b>Club history</b> (Admin by default).'},
   {v:'1.32.1-ah21',t:'<b>A new Home</b>: instead of repeating the menu, Home now shows what matters today: a greeting, the <b>live match</b> (or the latest result), the <b>next fixture</b> where you can say if you are available, your <b>favourites</b>, recent results and the club at a glance. The Home cards follow your <b>Tile colour</b> too: the live score in the full colour, the rest in a light shade. The greeting shows the <b>weather</b> where you are (if you allow location), or at the club ground.'},
