@@ -58,15 +58,17 @@ w('registered-players.csv',['player_name','play_cricket_player_id','teams'],[['A
 w('team-categories.csv',['team_key','team_label','team_category','play_cricket_team_id','play_cricket_team_name','note'],[['t1','1st XI','senior','11','Test 1st XI',''],['u13','Under 13s','junior','12','Under 13s','']])
 w('all-pairs-batting.csv',['season','rule_type','rank','player_id','player_name','games','inns','runs','times_out','net_runs','high_score','avg','50s','100s','strike_rate','4s','6s','ducks'],[['all','Pairs',1,'106','Gus Hale',3,3,21,2,11,9,'5.5',0,0,'60.0',2,0,0]])
 SC='season,match_id,innings,batting_side,batting_position,row_order,player_id,batter,dismissal,wicket_type,fielder,bowler,runs,balls,fours,sixes,sr,date,competition,rule_type_id'.split(',')
-w('scorecard-batting.csv',SC,[['2025','9001','1','MKCC','1','1','101','Alan Brook','b X','bowled','','X',55,40,6,1,'','3 MAY 2025','Division 3',1],
+w('scorecard-batting.csv',SC,[['2025','9001','1','MKCC','1','1','101','Alan Brook','b Xavier Quinn','bowled','','Xavier Quinn',55,40,6,1,'','3 MAY 2025','Division 3',1],
   ['2025','9001','1','MKCC','2','2','104','Dev Evans','not out','','','',12,15,1,0,'','3 MAY 2025','Division 3',1],
   ['2025','9001','2','opposition','1','1','','Opp One','b Bill Carter','bowled','','Bill Carter',20,25,2,0,'','3 MAY 2025','Division 3',1],
-  ['2025','9002','1','MKCC','1','1','101','Alan Brook','c Y b Z','caught','Y','Z',30,28,3,0,'','10 MAY 2025','FRIENDLY',1],
+  ['2025','9002','1','MKCC','1','1','101','Alan Brook','c Y b Xavier Quinn','caught','Y','Xavier Quinn',30,28,3,0,'','10 MAY 2025','FRIENDLY',1],
   ['2025','9002','1','MKCC','','12','103','Chris Dale','did not bat','','','',0,0,0,0,'','10 MAY 2025','FRIENDLY',1]])
 w('scorecard-bowler-wickets-resolved.csv',SC+['bowler_player_id','bowler_resolution','bowler_confidence','fielder_player_id','fielder_resolution','fielder_confidence'],
   [['2025','9001','2','opposition','1','1','','Opp One','b Bill Carter','bowled','','Bill Carter',20,25,2,0,'','3 MAY 2025','Division 3',1,'102','match_xi','high','','blank',''],
    ['2025','9001','2','opposition','2','2','','Opp Two','c Chris Dale b B Cart','caught','Chris Dale','B Cart',4,6,0,0,'','3 MAY 2025','Division 3',1,'','unresolved','','103','match_xi','high'],
    ['2025','9002','2','opposition','1','1','','Opp Three','b Unsure','bowled','','Unsure',9,10,1,0,'','10 MAY 2025','FRIENDLY',1,'','unsure','','','blank','']])
 w('game-types.csv',['competition','game_type','innings_rows','rule'],[['Division 3','league',3,''],['FRIENDLY','friendly',2,'']])
+w('partnerships-top20.csv',['season','rank_in_season','wicket','runs','players_involved','team','match_date','opposition'],
+  [['2025','1','1','120*','Alan Brook & Bill Carter','Test CC - 1st XI','03 May 2025','Opp CC - 1st XI'],['2024','1','3','64','Bill Carter & Someone Else','Test CC - 1st XI','11 May 2024','Opp CC - 2nd XI']])
 w('notes.csv',['anything','else'],[['x','y']])  # not a stats file: left out
 print('ok')

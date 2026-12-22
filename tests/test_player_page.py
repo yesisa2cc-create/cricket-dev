@@ -126,6 +126,9 @@ async def main():
     cls=await pg.evaluate("[...document.querySelectorAll('.plform span')].map(s=>s.className)")
     check('last 10 innings coloured by score band',bool(cls) and all(c in ('pf0','pf1','pf25','pf50','pf100','') for c in cls) and any(cls))
     check('score band key shown',await pg.locator('.pfkey').count()>=1)
+    t=await pg.inner_text('#app')
+    check('best partnerships with partner',"Best partnerships" in t and 'with Bill Carter' in t and '120*' in t)
+    check('most often out to (short name)','Most often out to' in t and 'Xavier Q' in t and 'Xavier Quinn' not in t)
     el=pg.locator('.plform').first;await el.scroll_into_view_if_needed();bx=await el.bounding_box()
     await pg.screenshot(path='last10-colours.png',clip={'x':0,'y':max(bx['y']-50,0),'width':430,'height':bx['height']+110})
     for w,h in [(360,800),(768,1024),(1280,900)]:

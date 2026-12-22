@@ -1,6 +1,6 @@
 season,match_id,innings,batting_side,batting_position,row_order,player_id,batter,dismissal,wicket_type,fielder,bowler,runs,balls,fours,sixes,sr,date,competition,rule_type_id
-2025,9001,1,MKCC,1,1,101,Alan Brook,b X,bowled,,X,55,40,6,1,,3 MAY 2025,Division 3,1
+2025,9001,1,MKCC,1,1,101,Alan Brook,b Xavier Quinn,bowled,,Xavier Quinn,55,40,6,1,,3 MAY 2025,Division 3,1
 2025,9001,1,MKCC,2,2,104,Dev Evans,not out,,,,12,15,1,0,,3 MAY 2025,Division 3,1
 2025,9001,2,opposition,1,1,,Opp One,b Bill Carter,bowled,,Bill Carter,20,25,2,0,,3 MAY 2025,Division 3,1
-2025,9002,1,MKCC,1,1,101,Alan Brook,c Y b Z,caught,Y,Z,30,28,3,0,,10 MAY 2025,FRIENDLY,1
+2025,9002,1,MKCC,1,1,101,Alan Brook,c Y b Xavier Quinn,caught,Y,Xavier Quinn,30,28,3,0,,10 MAY 2025,FRIENDLY,1
 2025,9002,1,MKCC,,12,103,Chris Dale,did not bat,,,,0,0,0,0,,10 MAY 2025,FRIENDLY,1
