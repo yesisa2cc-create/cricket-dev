@@ -479,6 +479,8 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .ch .ln.k3{stroke:var(--k3)}.ch .ln.k4{stroke:var(--k4)}.ch .ln.k6{stroke:var(--k6)}.ch circle.k3{fill:var(--k3)}.ch circle.k4{fill:var(--k4)}.ch circle.k6{fill:var(--k6)}.ch rect.k4{fill:var(--k4)}
 .plic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:help;vertical-align:middle}.plic .ico{width:19px;height:19px;margin:0}.plic.cur{color:var(--k3);border-color:color-mix(in srgb,var(--k3) 45%,var(--line))}.plic.jr{color:var(--k1)}.plic.top{width:40px;height:40px;color:light-dark(#8a5a00,#F0B840);background:color-mix(in srgb,var(--k2) 16%,var(--card));border:2px solid color-mix(in srgb,var(--k2) 70%,transparent)}.plic.top .ico{width:21px;height:21px}.plhn .plic{margin-left:4px}.plnm{display:inline-flex;align-items:center;gap:6px}.plnm .plic{width:26px;height:26px}.plnm .plic .ico{width:15px;height:15px}
 .pfbdg{align-items:center;margin:0 0 2px;padding:0 16px 12px}.pfh .pfcar{color:inherit;font-weight:600;font-size:14px;margin-left:auto}
+.plaz{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 8px}.plaz button,.plaz span{flex:1 0 26px;min-height:34px;min-width:26px;padding:0;border-radius:8px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center}.plaz button{border:1px solid var(--line);background:var(--card);color:inherit}.plaz span{opacity:.3}#plmain li{scroll-margin-top:90px}
+#plmain li.plhit{background:color-mix(in srgb,var(--k2) 22%,transparent);border-radius:10px;transition:background .4s}
 </style>
 </head>
 <body>
@@ -1645,21 +1647,26 @@ const plIc=(ic,t,cls)=>`<button type="button" class="plic${cls?' '+cls:''}" data
 function plStatus(P){return (P.cur?plIc('user-check','Current player: in a registered squad this season','cur'):plIc('clock-counter-clockwise','Ex-player: played for the club before, not in a squad now','ex'))+(P.jr?plIc('student','Junior (under 18)','jr'):'')}
 const PL_BIC={runs:'cricket',avg:'chart-line-up',sr:'lightning',bound:'fire',wkts:'target',field:'hand-grabbing'};
 function plTop(t,sub){return head(`<h1 style="color:var(--topt,#fff)">${t}</h1>${sub?`<p style="color:var(--topm,#cfe3d8);margin:0">${sub}</p>`:''}`)}
-function rPl(){
+function rPl(){const ae=document.activeElement,qf=ae&&ae.dataset&&ae.dataset.plq!=null?[ae.selectionStart,ae.value]:null;
+  rPl2();if(qf){const q=$('[data-plq]');if(q){if(q.value!==qf[1]){q.value=qf[1];PLS.q=qf[1];q.dispatchEvent(new Event('input',{bubbles:true}))}q.focus();try{q.setSelectionRange(qf[0],qf[0])}catch(x){}}}}
+function rPl2(){
   if(HA.pub===undefined)anLoad();if(!INS.data&&approved())insLoad();
   if(HA.pub===undefined||HA.pub===null){app.innerHTML=plTop('Players')+`<div class="band"><div class="card"><p class="mute" style="margin:0">Loading the club's history…</p></div></div>`;return}
   if(!HA.D){app.innerHTML=plTop('Players')+`<div class="band" style="max-width:760px"><div class="card"><h3 style="margin-top:0">No club history yet</h3><p>${can('history')?'Load it in <a href="#histimport">Admin → Club history</a>.':'An admin can load it.'}</p><p class="sm" style="margin:0"><a href="#players">Player insights from app-scored matches</a></p></div></div>`;return}
   const id=view.slice(3);if(!id)return rPlFind(HA.D);
   if(id.includes('~')){const [a,b]=id.split('~');return rPlCmp(HA.D,a,b)}
   return rPlOne(HA.D,id)}
+/** First letter of a name for the A–Z bar (leading dashes or dots skipped). */
+const plL=n=>(String(n).replace(/^[^A-Za-z]+/,'').charAt(0)||'#').toUpperCase();
 function rPlFind(D){const L=HIST.playerList(D).filter(p=>PLS.st==='all'||(PLS.st==='cur')===p.cur),C=HIST.choices(D).n;
   const meta=p=>{const b=D.bat.car[p.pid],w=D.bowl.car[p.pid];const r=+HIST.cv('bat',b,'runs')||0,k=+HIST.cv('bowl',w,'wickets')||0;return p.std?`${nfmt(r)} runs · ${nfmt(k)} wkts`:'Juniors (Pairs) only'};
   const linked=new Set(((CLUB&&CLUB.members)||[]).filter(m=>m.pc).map(m=>m.id)),appM=((CLUB&&CLUB.members)||[]).filter(m=>!linked.has(m.id)&&INS.data&&INS.data[m.id]);
   app.innerHTML=plTop('Players','Every player in the club\'s history. Tap a name for their page.')+`<div class="band" style="max-width:860px">
     <div class="card"><div class="seg anst" role="group" aria-label="Players">${[['all','All',C.all],['cur','Current',C.cur],['ex','Ex-players',C.ex]].map(([v,t,n])=>`<button data-a="plst" data-v="${v}" class="${PLS.st===v?'on':''}" aria-pressed="${PLS.st===v}">${t} <span class="ann">${nfmt(n)}</span></button>`).join('')}</div>
+    <nav class="plaz" aria-label="Jump to a letter">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>L.some(p=>plL(p.name)===l)?`<button data-a="plaz" data-v="${l}" aria-label="First names starting with ${l}">${l}</button>`:`<span aria-hidden="true">${l}</span>`).join('')}</nav>
     <input data-plq type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(PLS.q)}" style="width:100%;min-height:44px;font-size:16px"></div>
-    <div class="card" style="margin-top:12px"><ul class="plist">${L.map(p=>`<li data-n="${esc(p.name.toLowerCase())}"${PLS.q&&!p.name.toLowerCase().includes(PLS.q.toLowerCase())?' hidden':''}><a href="#pl-${esc(p.pid)}"><span class="plnm"><b>${esc(p.name)}</b>${p.cur?`<span class="plic cur" role="img" title="Current player" aria-label="Current player">${ph('user-check',0,'ico')}</span>`:''}</span><span class="sm mute">${meta(p)}</span></a></li>`).join('')}</ul></div>
-    ${appM.length?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Squad members not linked to Play-Cricket</h3><p class="sm mute">Their figures come from matches scored in the app only.${can('squad')&&can('history')?' Link them on <a href="#histimport">Admin → Club history</a>.':''}</p><ul class="plist">${appM.map(m=>`<li data-n="${esc(m.name.toLowerCase())}"><a href="#player-${esc(m.id)}"><b>${esc(m.name)}</b><span class="sm mute">${INS.data[m.id].recs.length} app matches</span></a></li>`).join('')}</ul></div>`:''}
+    <div class="card" style="margin-top:12px"><ul class="plist" id="plmain">${L.map(p=>`<li data-n="${esc(p.name.toLowerCase())}" data-l="${plL(p.name)}" id="plaz-${plL(p.name)}-${esc(p.pid)}"${PLS.q&&!p.name.toLowerCase().includes(PLS.q.trim().toLowerCase())?' hidden':''}><a href="#pl-${esc(p.pid)}"><span class="plnm"><b>${esc(p.name)}</b>${p.cur&&PLS.st==='all'?`<span class="plic cur" role="img" title="Current player" aria-label="Current player">${ph('user-check',0,'ico')}</span>`:''}</span><span class="sm mute">${meta(p)}</span></a></li>`).join('')}</ul></div>
+    ${appM.length?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Squad members not linked to Play-Cricket</h3><p class="sm mute">Their figures come from matches scored in the app only.${can('squad')&&can('history')?' Link them on <a href="#histimport">Admin → Club history</a>.':''}</p><ul class="plist">${appM.map(m=>`<li data-n="${esc(m.name.toLowerCase())}"${PLS.q&&!m.name.toLowerCase().includes(PLS.q.trim().toLowerCase())?' hidden':''}><a href="#player-${esc(m.id)}"><b>${esc(m.name)}</b><span class="sm mute">${INS.data[m.id].recs.length} app matches</span></a></li>`).join('')}</ul></div>`:''}
     <p class="sm mute" style="margin-top:10px"><a href="#compare">Compare app-scored matches</a> (ball-by-ball detail from matches scored in the app)</p></div>`}
 function rPlOne(D,pid){const P=HIST.player(D,pid);
   if(!P){app.innerHTML=plTop('Player not found')+`<div class="band"><div class="card"><p>No player with that ID in the club's history.</p><a href="#pl">Find a player</a></div></div>`;return}
@@ -2487,7 +2494,7 @@ const HELP_MORE={
 };
 const HELP_FAQ={
   pl:[
-    ['How do I find a player\'s page?','Go to <b>Analytics</b> → <b>Players</b> and type a name, or tap All, Current or Ex-players. Each page shows the player\'s whole Play-Cricket career for the club, plus matches scored in the app once an admin has linked them. Tap <b>Compare with</b> and pick another name to see them side by side.'],
+    ['How do I find a player\'s page?','Go to <b>Analytics</b> → <b>Players</b> and type a name, or tap All, Current or Ex-players. Tap a letter in the <b>A–Z</b> bar to jump to the first player whose first name starts with it. Each page shows the player\'s whole Play-Cricket career for the club, plus matches scored in the app once an admin has linked them. Tap <b>Compare with</b> and pick another name to see them side by side.'],
     ['What is Club analytics?','<b>Analytics</b> → <b>Club analytics</b> shows the club\'s Play-Cricket history since 1978: totals, the record book, leaders and charts. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, ask an admin to load it.'],
     ['Why do team figures ignore the season I picked?','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
     ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or latest result, the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites and recent results. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
@@ -6610,6 +6617,7 @@ document.addEventListener('click',async e=>{
     case 'anst':anSet({st:v});break;
     case 'plst':PLS.st=v;render();break;
     case 'pltip':toast(v);break;
+    case 'plaz':{const li=[...document.querySelectorAll('#plmain li')].find(x=>!x.hidden&&x.dataset.l===v);if(li){li.scrollIntoView({block:'start',behavior:'smooth'});document.querySelectorAll('.plhit').forEach(x=>x.classList.remove('plhit'));li.classList.add('plhit');setTimeout(()=>li.classList.remove('plhit'),1800);const a2=li.querySelector('a');if(a2)a2.focus({preventScroll:true})}else toast('No one starting with '+v+' for this search');break}
     case 'pclink':if(hiLink(+v,el.dataset.p)){clubSave();render()}break;
     case 'pclinkall':{if(!HA.D)break;const sg=hiSuggest(HA.D);sg.forEach(x=>hiLink(x.i,x.pid));clubSave();toast(sg.length+' linked');render();break}
     case 'plarc':PLS.arc=v;render();break;
