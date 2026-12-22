@@ -14,7 +14,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Cards: eras, longest serving, juniors (Pairs) to seniors (left out when their first dated Pairs season is after their first Standard season, e.g. an adult filling in), grounds (Play-Cricket placeholders and grounds with under 3 innings left out), fielder–bowler catches.
 - New data-layer functions in `window.HIST` (`scopeRows`, `kpis`, `seasonSeries`, `leaders`, `records`, `choices`, `worm`, `byPosition`, `dismissals`, `wicketTypes`, `runsComp`, `results`, `seasonWorm`, `eraCards`, `servants`, `pathway`, `grounds`, `combos`). Play-Cricket has no team-by-season table, so team + season shows all seasons with a note.
 - Fixes: after saving club history the Analytics page shows it straight away (before, it needed a reload); Help → What's new showed `<b>` tags as text, now shows bold words (`tests/test_help.py` checks it).
-- No rules change. No new data paths.
+- No new rules and no new data paths. The rules header says 1.32.1-ah23 only because this branch carries ah22's rules change (stacked on #55).
 - Checked against MKCC: all 103,450 / 5,455 / 2,544 / 654; current 32,413 / 1,675 / 839 / 102; 1st XI 42,206 / 2,247 / 1,141 / 302; current 1st XI 7,212 / 427 / 204 / 38; 1st XI results P456 W184 D44 L202 T4 NR22.
 - Tests: `tests/test_club_analytics.py` (360, 768 and 1280 px, filters, totals), analytics checks added to `tests/hist_unit.js`. Help: What's new line and two FAQs.
 - Stacked on ah22 (PR #55); merge after #51–#55.
