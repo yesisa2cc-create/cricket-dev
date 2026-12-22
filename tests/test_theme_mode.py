@@ -100,6 +100,9 @@ async def main():
     chk('with a tile colour, main buttons take the tile colour with white writing',pb==[bgc,'rgb(255, 255, 255)'],pb)
     cc=await pg.evaluate("[getComputedStyle(document.querySelector('#thiconcard')).backgroundColor,getComputedStyle(document.querySelector('#thiconcard h3')).color]")
     chk('across the board: other cards take a light shade of the tile colour with normal writing',cc[0] not in (bgc,'rgb(255, 255, 255)') and cc[1] in ('rgb(13, 26, 20)','rgb(232, 241, 236)'),cc)
+    await pg.evaluate("(()=>{const t=JSON.parse(localStorage.getItem('pcs_theme')||'{}');delete t.icon;localStorage.setItem('pcs_theme',JSON.stringify(t));applyTheme()})()")
+    nv=await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--navon')")
+    chk('no icon colour: menu follows the tile colour',bgc and '#1565c0' in nv,nv)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
