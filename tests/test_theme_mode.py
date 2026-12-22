@@ -104,6 +104,11 @@ async def main():
     nv=await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--navon')")
     chk('no icon colour: menu follows the tile colour',bgc and '#1565c0' in nv,nv)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{const c=document.querySelector('#th_tile');c.value='#0e1630';c.dispatchEvent(new Event('change',{bubbles:true}))})()");await pg.wait_for_timeout(200)
+    await pg.click('[data-a=thfx][data-v=glow]');await pg.wait_for_timeout(300)
+    tt=await pg.evaluate("JSON.parse(localStorage.getItem('pcs_theme')||'{}')")
+    chk('a picker that only sends change keeps its colour when the effect is changed',tt.get('tile')=='#0e1630' and tt.get('fx')=='glow',tt)
+    await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
     await pg.click('[data-a=thnight]');await pg.wait_for_timeout(200)
