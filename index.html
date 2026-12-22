@@ -164,13 +164,13 @@ html.tiled .hubt .hic{background:color-mix(in srgb,var(--tink) 12%,transparent);
 html.tiled body:has(.appnav) #app>.top .tnav .nb,html.tiled body:has(.appnav) #app>.top .h1ic{background:color-mix(in srgb,var(--tink) 12%,transparent);color:var(--tink)}
 html.tiled body:has(.appnav) #app>.top .h1ic{background:none}
 /* Tile colour across the board (1.32.1-ah19, Ahsan 22 Dec): section tiles and page headers in the full tile colour; every other card a light shade of it with normal writing; main and chosen buttons in the full colour */
-html.tilec body:has(.appnav) .card{background:color-mix(in srgb,var(--tile) var(--tsh1,7%),var(--card));border-color:color-mix(in srgb,var(--tile) 22%,var(--card))}
-html.tilec body:has(.appnav) .card :not(.thprev)>.hubt{background:color-mix(in srgb,var(--tile) var(--tsh2,15%),var(--card));color:var(--ink);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);box-shadow:none;border-color:transparent}
+html.tilec body:has(.appnav) .card{background:var(--tsc);border-color:color-mix(in srgb,var(--tile) 22%,var(--card))}
+html.tilec body:has(.appnav) .card :not(.thprev)>.hubt{background:var(--tsi);color:var(--ink);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);box-shadow:none;border-color:transparent}
 html.tilec body:has(.appnav) .card :not(.thprev)>.hubt .hic{background:color-mix(in srgb,var(--tile) 20%,transparent);color:light-dark(color-mix(in srgb,var(--tile) 75%,#000),color-mix(in srgb,var(--tile) 55%,#fff))}
 html.tilec body:has(.appnav) .card .hseg button.on{background:var(--tile);color:var(--tink)}
 html.tilec{--line:color-mix(in srgb,var(--tile) 20%,light-dark(#d9e2dc,#26362e));--tline:color-mix(in srgb,var(--tile) 22%,var(--card))}   /* fixed greys and greens become shades of the tile colour (Ahsan 22 Dec 00:47) */
-html.tilec .hseg{background:color-mix(in srgb,var(--tile) 12%,var(--card))}html.tilec .hseg button.on{background:var(--tile);color:var(--tink);box-shadow:none}
-html.tilec .top nav .avdd a:hover,html.tilec .avdd .avout:hover,html.tilec .top nav .avdd a.on,html.tilec .appnav .avdd a:hover,html.tilec .appnav .avdd a.on,html.tilec .appnav .avdd .avout:hover,html.tilec .appnav .sidesub a:hover{background:color-mix(in srgb,var(--tile) 12%,var(--card))}
+html.tilec .hseg{background:var(--tsi)}html.tilec .hseg button.on{background:var(--tile);color:var(--tink);box-shadow:none}
+html.tilec .top nav .avdd a:hover,html.tilec .avdd .avout:hover,html.tilec .top nav .avdd a.on,html.tilec .appnav .avdd a:hover,html.tilec .appnav .avdd a.on,html.tilec .appnav .avdd .avout:hover,html.tilec .appnav .sidesub a:hover{background:var(--tsi)}
 html.tiled{--tsh1:7%;--tsh2:15%}html.tiled[data-theme=dark]{--tsh1:12%;--tsh2:22%}
 @media(prefers-color-scheme:dark){html.tiled:not([data-theme=light]){--tsh1:12%;--tsh2:22%}}
 /* phones go back with the phone's own back and the bottom bar (Ahsan, 21 Dec); a Home Screen app on iPhone has neither, so it keeps Back */
@@ -4415,6 +4415,7 @@ function thMix(c,w,p){const h=(x,i)=>parseInt(x.slice(1+i*2,3+i*2),16);return '#
 function thMode(t){return ['light','dark'].includes(t&&t.mode)?t.mode:'auto'}
 // WCAG contrast ratio, used to warn when an icon colour is hard to see on light or dark cards
 function thRel(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function thHsl(c){const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=Math.round(h*60+360)%360}const sa=d?d/(1-Math.abs(2*l-1)):0;return [h,Math.round(sa*100),Math.round(l*100)]}
 function thCR(a,b){const x=thRel(a),y=thRel(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 const TH_NIGHT={mode:'dark',top:'#0e1630',bg:'#111a2e',icon:'#e0b65a'};
 const TH_TXT=[['#ffffff','White'],['#111111','Black'],['#fdf6e3','Cream'],['#e0b65a','Pavilion gold'],['#f2b705','Yellow'],['#b9f6ca','Mint'],['#0f3d2b','Club green'],['#0e1630','Navy']];
@@ -4423,7 +4424,7 @@ function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
   let t=tt||thGet();const R=document.documentElement.style;
   if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
-  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit'].forEach(v=>R.removeProperty(v));
+  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit','--tsc','--tsi'].forEach(v=>R.removeProperty(v));
   if(['glow','plain'].includes(t.fx))document.documentElement.dataset.fx=t.fx;else delete document.documentElement.dataset.fx;   // Tile effect (1.32.1-ah19)
   // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
   const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
@@ -4436,6 +4437,7 @@ function applyTheme(tt){
     R.setProperty('--card',L?(thLum(t.bg)>235?'#ffffff':thMix(t.bg,'#ffffff',.75)):thMix(t.bg,'#ffffff',.08));
     R.setProperty('--line',L?thMix(t.bg,'#000000',.14):thMix(t.bg,'#ffffff',.2))}
   document.documentElement.classList.toggle('tiled',!!(thHex(t.tile)||thHex(t.txt)));document.documentElement.classList.toggle('tilec',!!thHex(t.tile));   // tilec: a tile colour is chosen (cards take shades of it)
+  if(thHex(t.tile)){const [hh,ss]=thHsl(t.tile),sc=Math.min(Math.max(ss,30),60);R.setProperty('--tsc',`light-dark(hsl(${hh} ${sc}% 95%), hsl(${hh} ${Math.min(sc,40)}% 12%))`);R.setProperty('--tsi',`light-dark(hsl(${hh} ${sc}% 89%), hsl(${hh} ${Math.min(sc,40)}% 18%))`)}   // light shades keep the tile colour's hue, so navy stays navy, not grey (Ahsan 22 Dec 00:56)
   if(thHex(t.tile)){const L=thLum(t.tile)>150;R.setProperty('--tile',t.tile);R.setProperty('--tink',L?'#111111':'#ffffff');R.setProperty('--tmute',L?'rgba(0,0,0,.66)':'rgba(255,255,255,.78)')}   // Tile colour (1.32.1-ah19): full colour, writing black or white to suit
   else if(thHex(t.txt)){R.setProperty('--tink','var(--ink)');R.setProperty('--tmute','var(--mute)')}
   if(thHex(t.txt)){R.setProperty('--tink',t.txt);R.setProperty('--tmute',`color-mix(in srgb, ${t.txt} 78%, transparent)`)}   // Text colour on tiles and headers (1.32.1-ah19)
