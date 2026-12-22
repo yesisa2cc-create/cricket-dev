@@ -82,7 +82,7 @@ async def main():
     await pg.click('.plhd .plic.top >> nth=0');await pg.wait_for_timeout(300)
     check('tapping an icon shows its description',(await pg.evaluate("(document.querySelector('.toast')||document.body).innerText")).find('Top 10%')>=0)
     check('includes the app-scored match',' includes 1 match scored in the app' in t)
-    g=await pg.evaluate("[...document.querySelectorAll('.itile')].map(x=>x.innerText.split('\\n'))")
+    g=await pg.evaluate("[...document.querySelectorAll('.plk .ankpi')].map(x=>x.innerText.split('\\n').reverse())")
     check('games = 5 on Play-Cricket + 1 in the app',['Games','6'] in g)
     check('charts and cards drawn',await pg.evaluate("!!document.querySelector('svg.chr')&&!!document.querySelector('.plform')&&!!document.querySelector('.plheat')&&!!document.querySelector('.plms')"))
     check('app insights link',await pg.evaluate("!!document.querySelector('a[href=\"#player-m0\"]')"))
@@ -100,6 +100,12 @@ async def main():
     await pg.fill('[data-plcmp]','Bill Carter · 102');await pg.dispatch_event('[data-plcmp]','change');await pg.wait_for_timeout(900)
     check('compare opens',await pg.evaluate("location.hash")=='#pl-101~102')
     check('compare rows and two shapes',await pg.evaluate("document.querySelectorAll('.plcr').length===10&&document.querySelectorAll('.chrp').length===2"))
+    # 7b. same button colours as Club analytics
+    await pg.goto(U+'#analytics');await pg.wait_for_timeout(900)
+    an=await pg.evaluate("(()=>{const b=document.querySelector('.anst button.on'),o=document.querySelector('.anst button:not(.on)');return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(o).backgroundColor,getComputedStyle(b.parentNode).backgroundColor]})()")
+    await pg.goto(U+'#pl');await pg.wait_for_timeout(900)
+    pl=await pg.evaluate("(()=>{const b=document.querySelector('.anst button.on'),o=document.querySelector('.anst button:not(.on)');return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(o).backgroundColor,getComputedStyle(b.parentNode).backgroundColor]})()")
+    check('All / Current / Ex buttons look the same as on Club analytics',an==pl)
     # 8. widths
     for w,h in [(360,800),(768,1024),(1280,900)]:
       await pg.set_viewport_size({'width':w,'height':h})

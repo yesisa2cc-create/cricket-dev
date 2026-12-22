@@ -10,6 +10,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 
 **v1.32.1-ah24 – 22 Dec (Ahsan, Player pages: Analytics upgrade Phase 3)**
 - New **Analytics → Players** (`#pl`, `rPl`, section `/* ---------- player page ---------- */`): every player in the club's history, All / Current / Ex with counts and a search box.
+- Player pages use the same switch (`.hseg`) and figure tiles (`.ankpi`) as Club analytics, so buttons, tiles and text look the same on every page.
 - A–Z bar on the Players list (All, Current and Ex): tap a letter to jump to the first player whose first name starts with it (highlighted); letters with nobody are greyed out.
 - New player page `#pl-<Play-Cricket id>`: header (Current / Ex / Junior and rank badges as round icons, each with its meaning on hover and on tap, e.g. "Top 1% for runs among all players"; seasons; teams), career figures, player shape (six-axis radar of percentiles against All / Current / Ex), last 10 innings, career arc (runs or wickets by season, career average line), batting positions (innings or average), how out, how the wickets came, next milestones, consistency, match-ups (most dismissed batters, who caught off their bowling, whose bowling they caught off), best performances, by team. Registered juniors with no Standard figures get an empty state. Partnerships and bogey bowler aren't in the Play-Cricket export, and the page says so.
 - The same status and rank icons show on the personal profile (My profile and Users → profile) for a linked squad member, with a Whole career link.
