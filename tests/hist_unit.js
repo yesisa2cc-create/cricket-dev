@@ -41,6 +41,17 @@ eq('load(pub) gives the same data',JSON.stringify(H.load(JSON.parse(JSON.stringi
 // a missing season makes a check fail (so nothing is saved)
 const r3=H.build(F.filter(f=>f.name!=='2024-standard-batting.csv'),{});
 eq('missing season file is caught',r3.report.checks.filter(c=>!c.ok).map(c=>c.t),['Runs: seasons add up to the career total']);
+// Club Analytics (1.32.1-ah23): filters, headline figures, leaders, records
+eq('analytics: all players',[H.kpis(D,{}).runs,H.kpis(D,{}).wkts,H.kpis(D,{}).vic,H.kpis(D,{}).players],[1169,70,22,6]);
+eq('analytics: current players',[H.kpis(D,{st:'cur'}).runs,H.kpis(D,{st:'cur'}).players],[1014,4]);
+eq('analytics: one season uses the season tables',[H.kpis(D,{sea:'2024'}).runs,H.kpis(D,{sea:'2024'}).src],[542,'season']);
+eq('analytics: choices',[H.choices(D).seasons,H.choices(D).teams.map(t=>t.n),H.choices(D).n],[[2025,2024],['1st XI','Under 13s'],{all:6,cur:4,ex:2}]);
+eq('analytics: top run scorers',H.leaders(D,{},'runs',3).rows.map(r=>[r.name,r.v]),[['Alan Brook',730],['Bill Carter',240],['Chris Dale',135]]);
+eq('analytics: records',[H.records(D,{}).hs.v,H.records(D,{}).bb.v,H.records(D,{}).wkts.name],['243','3/20','Bill Carter']);
+eq('analytics: longest serving',H.servants(D,{},1).map(x=>[x.name,x.seasons,x.first,x.last]),[['Alan Brook',2,2024,2025]]);
+eq('analytics: Pairs cricketers',H.pathway(D,{}).pairs,1);
+eq('analytics: batting position 1',H.byPosition(D,{})[0],{pos:1,runs:85,outs:2,fours:9,sixes:1,inns:2,avg:42.5,bound:10});
+eq('analytics: how batters were out',H.dismissals(D,{}),{bowled:1,caught:1});
 // real MKCC files (local only)
 if(process.env.HIST_DIR){
   const t=Date.now(),m=H.build(read(process.env.HIST_DIR),{at:1,by:'u'}),M=m.report,MD=m.D;
@@ -54,6 +65,11 @@ if(process.env.HIST_DIR){
   eq('MKCC scorecard runs by game type',H.scRunsByGt(MD),{friendly:19794,league:77736,other:190,cup:904});
   eq('MKCC scorecard wickets by game type',H.scWktsByGt(MD),{friendly:1385,league:4723,cup:81,other:8});
   eq('MKCC scorecard: matches, unsure, unmatched, names to review',[M.totals.matches,M.unsure,M.unres,M.reviewNames],[1212,616,389,201]);
+  const A=(f)=>{const k=H.kpis(MD,f);return[k.runs,k.wkts,k.vic,k.players]};
+  eq('MKCC analytics all / current / 1st XI / current 1st XI',[A({}),A({st:'cur'}),A({team:'1st XI'}),A({st:'cur',team:'1st XI'})],[[103450,5455,2544,654],[32413,1675,839,102],[42206,2247,1141,302],[7212,427,204,38]]);
+  eq('MKCC analytics longest serving',H.servants(MD,{},1).map(x=>[x.name,x.seasons]),[['Keith Brady',23]]);
+  eq('MKCC analytics Pairs to Standard',[H.pathway(MD,{}).pairs,H.pathway(MD,{}).on.length,H.pathway(MD,{}).on.some(x=>x.pid==='6573751')],[84,21,false]);
+  eq('MKCC analytics 1st XI results',H.results(MD,{team:'1st XI'}).tot,{p:456,w:184,d:44,l:202,t:4,nr:22});
   eq('MKCC every check passes',M.checks.filter(c=>!c.ok).map(c=>c.t),[]);
 }else console.log('(set HIST_DIR to also check the real MKCC files)');
 console.log('FAILED: '+(bad.length?bad.join('; '):'none'));process.exit(bad.length?1:0);

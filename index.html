@@ -1342,7 +1342,8 @@ async function clrGo(){
       .sort((a,b)=>b.seasons-a.seasons||(b.last-b.first)-(a.last-a.first)||a.name.localeCompare(b.name)).slice(0,n||10)}
   /** Pairs (junior) cricketers who went on to play Standard cricket for the club. */
   function pathway(D,f){const okSt=f.st==='cur'?isCur(D):f.st==='ex'?isEx(D):null;const pp=new Set([...Object.keys(D.pbat.car||{}),...Object.values(D.pbat.sea||{}).flatMap(Object.keys),...Object.values(D.pbat.team||{}).flatMap(Object.keys)]);
-    const pairs=[...pp].filter(p=>!/^n-/.test(p)),on=pairs.filter(p=>D.players[p]&&D.players[p][3]&&(!okSt||okSt(p)));
+    const first=(T,p)=>{let m=Infinity;for(const [s,r] of Object.entries(T.sea||{}))if(/^\d{4}$/.test(s)&&r[p])m=Math.min(m,+s);return m};const fStd=p=>Math.min(first(D.bat,p),first(D.bowl,p),first(D.field,p));// left out if their first dated Pairs season is after their first Standard season (an adult filling in at a Pairs game); Pairs rows with no season (team files only) can't be dated, so they stay
+    const pairs=[...pp].filter(p=>!/^n-/.test(p)),on=pairs.filter(p=>D.players[p]&&D.players[p][3]&&(!okSt||okSt(p))&&!(isFinite(first(D.pbat,p))&&first(D.pbat,p)>fStd(p)));
     return{pairs:pairs.length,on:on.map(pid=>({pid,name:nameOf(D,pid),runs:+cv('bat',D.bat.car[pid],'runs')||0,wkts:+cv('bowl',D.bowl.car[pid],'wickets')||0})).sort((a,b)=>b.runs+20*b.wkts-(a.runs+20*a.wkts))}}
   /** Grounds: club innings and average club total per venue (scorecards). */
   function grounds(D,f,n){const c=D.inn.cols,ix=k=>c.indexOf(k),o={};
@@ -1378,7 +1379,7 @@ async function hiSave(){
   HI.busy=true;render();
   try{const at=Date.now();b.pub.meta.at=at;b.club.meta.at=at;
     await db.doc('hist/club').set(b.club);await db.doc('hist/pub').set(b.pub);
-    HI.saved=true;HI.cur=b.pub.meta;toast('Club history saved')}
+    HI.saved=true;HI.cur=b.pub.meta;HA.pub=undefined;HA.D=null;HA.err=null;toast('Club history saved')}
   catch(e){toast('Could not save: '+(e&&e.message||e),8000)}
   HI.busy=false;render()}
 function hiTot(m){const t=m.tot||{},n=m.n||{},s=m.seasons||[];
@@ -2265,7 +2266,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah23',t:'<b>Club analytics</b> (Analytics → Club analytics): the club\'s whole Play-Cricket history since 1978. Choose <b>All, Current or Ex-players</b>, and filter by era, season, team, category or game type. See runs, wickets and fielding victims with a season-by-season line, the <b>record book</b> and <b>leaders</b> (runs, wickets, victims, sixes, games, average). Under-18s show as first name and initial.'},
+  {v:'1.32.1-ah23',t:'<b>Club analytics</b> (Analytics → Club analytics): the club\'s whole Play-Cricket history since 1978. Choose <b>All, Current or Ex-players</b>, and filter by era, season, team, category or game type. See runs, wickets and fielding victims with a season-by-season line, the <b>record book</b> and <b>leaders</b> (runs, wickets, victims, sixes, games, average), <b>charts</b> (results, innings worm, batting positions, how wickets fell, season worm), eras, longest serving, juniors to seniors, grounds and catches. Every chart has <b>Show the numbers</b>. Under-18s show as first name and initial.'},
   {v:'1.32.1-ah22',t:'<b>Club history</b> (Admin → Club history): admins can load the club\'s Play-Cricket statistics (the CSV files from its Statistics pages). The app adds everything up, shows the totals and checks them before anything is saved, and loading again replaces what is there, so nothing is counted twice. Players see nothing new yet: the new Analytics and player pages built on it come next. New permission: <b>Club history</b> (Admin by default).'},
   {v:'1.32.1-ah21',t:'<b>A new Home</b>: instead of repeating the menu, Home now shows what matters today: a greeting, the <b>live match</b> (or the latest result), the <b>next fixture</b> where you can say if you are available, your <b>favourites</b>, recent results and the club at a glance. The Home cards follow your <b>Tile colour</b> too: the live score in the full colour, the rest in a light shade. The greeting shows the <b>weather</b> where you are (if you allow location), or at the club ground.'},
   {v:'1.32.1-ah20',t:'<b>Favourites</b>: tap the star on any page, or on a page tile, to add it to your favourites. They show on Home and, on a computer, in the side menu. In Me → <b>Favourites</b> you can rename, reorder or remove them and choose the three menu tabs between Home and Me. Saved to your account, so they follow you to any phone or computer. To change your favourites, tap the pencil at the top right of the Favourites card.'},
@@ -2293,6 +2294,8 @@ const HELP_MORE={
 };
 const HELP_FAQ={
   pl:[
+    ['What is Club analytics?','<b>Analytics</b> → <b>Club analytics</b> shows the club\'s Play-Cricket history since 1978: totals, the record book, leaders and charts. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, ask an admin to load it.'],
+    ['Why do team figures ignore the season I picked?','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
     ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or latest result, the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites and recent results. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
     ['How do I add a favourite?','Tap the <b>star</b> at the top of any page, or the small star on a page tile. Your favourites show on Home (and in the side menu on a computer). Tap <b>Me</b> → <b>Favourites</b> to rename, reorder or remove them, or to change the three menu tabs. They are saved to your account.'],
     ['Can I use the app in dark mode?','Yes. Tap <b>Me</b> → <b>Account settings</b> → <b>App colours</b>. Choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>, or tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
@@ -2393,7 +2396,7 @@ function rHelp(){
       <p style="margin:0 0 8px">The app sits in the middle. Each leg leads to a branch, and each branch leads to its pages. The branches are the same as the main menu: <b>Home</b>, the sections, and <b>Me</b> (your picture), which opens your profile, account settings and Help, and Admin for admins.</p>
       <div class="hkeys">${key('hub','The middle: the app, or the branch you opened')}${key('br','A branch: tap it to see its pages')}${key('pg','A page you can open: tap it to go there')}${key('off','A page that needs a permission you haven\'t got')}${key('info','A link outside the app, such as the supporters\' page')}</div></div>`;
   }else{
-    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's new</h2>${HELP_NEW.slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${esc(x.t)}</p>`).join('')}</div>`;
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's new</h2>${HELP_NEW.slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${x.t}</p>`).join('')}</div>`;
   }
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">FAQs, a map of the app and what's new</p>`)
     :`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
