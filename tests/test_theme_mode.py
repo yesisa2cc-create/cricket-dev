@@ -98,6 +98,8 @@ async def main():
     await pg.evaluate("(()=>{const t=JSON.parse(localStorage.getItem('pcs_theme')||'{}');t.icon='#e0b65a';localStorage.setItem('pcs_theme',JSON.stringify(t));applyTheme()})()")
     pb=await pg.evaluate("(()=>{const b=document.createElement('button');b.className='pri';document.body.appendChild(b);const c=getComputedStyle(b);const r=[c.backgroundColor,c.color];b.remove();return r})()")
     chk('main buttons follow the icon colour, dark writing on gold',pb==['rgb(224, 182, 90)','rgb(17, 17, 17)'],pb)
+    cc=await pg.evaluate("[getComputedStyle(document.querySelector('#thiconcard')).backgroundColor,getComputedStyle(document.querySelector('#thiconcard h3')).color]")
+    chk('across the board: other cards take the tile colour with matching writing',cc[0]==bgc and cc[1]!='rgb(13, 26, 20)',cc)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
