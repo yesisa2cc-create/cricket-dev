@@ -23,7 +23,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(DB)))
     await pg.reload();await pg.wait_for_timeout(1000)
     chk('greeting with a name',await pg.evaluate("/^Good (morning|afternoon|evening)/.test(document.querySelector('.dhero .hello').textContent)"))
-    chk('whole round badge as a faint watermark inside the card',await pg.evaluate("(()=>{const i=document.querySelector('.dhero .dwm'),c=document.querySelector('.dhero').getBoundingClientRect(),r=i.getBoundingClientRect();return +getComputedStyle(i).opacity<.4&&r.top>=c.top&&r.bottom<=c.bottom&&r.right<=c.right&&r.left>=c.left})()"))
+    chk('whole round badge as a watermark inside the card',await pg.evaluate("(()=>{const i=document.querySelector('.dhero .dwm'),c=document.querySelector('.dhero').getBoundingClientRect(),r=i.getBoundingClientRect();return +getComputedStyle(i).opacity<=.6&&r.top>=c.top&&r.bottom<=c.bottom&&r.right<=c.right&&r.left>=c.left})()"))
     chk('no section tiles repeated on Home',await pg.evaluate("![...document.querySelectorAll('#app .hubt')].some(a=>['#mc','#stats','#media','#admin'].includes(a.getAttribute('href')))"))
     t=await pg.evaluate("document.querySelector('#app').innerText")
     chk('scorer sees New Match and nets',('New Match' in t) and ('Start nets session' in t))

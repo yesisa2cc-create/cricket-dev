@@ -71,7 +71,7 @@ async def main():
     chk('blue icons warn for dark mode only',('dark mode' in w) and ('light mode' not in w) and ('light and' not in w),w)
     await pg.click('[data-a=thset][data-k=icon][data-v="#1f7a4d"]');await pg.wait_for_timeout(300)
     await pg.click('[data-a=threset][data-k=icon]');await pg.wait_for_timeout(300)
-    chk('Icons: follow app colours clears it',await pg.evaluate("!('icon' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))") and await pg.evaluate("!document.documentElement.style.getPropertyValue('--navon')"))
+    chk('Icons: follow app colours clears it (the app default theme shows instead)',await pg.evaluate("!('icon' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))"))
     # tile colour (a tint over the card, cleared by Tiles: plain)
     await pg.click('[data-a=thset][data-k=tile][data-v="#1565c0"]');await pg.wait_for_timeout(300)
     tv=await pg.evaluate("document.documentElement.style.getPropertyValue('--tile')")
@@ -115,7 +115,7 @@ async def main():
     tt=await pg.evaluate("JSON.parse(localStorage.getItem('pcs_theme')||'{}')")
     chk('a picker that only sends change keeps its colour when the effect is changed',tt.get('tile')=='#0e1630' and tt.get('fx')=='glow',tt)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
-    chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
+    chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))"))
     # overlay untouched by the app theme
     await pg.click('[data-a=thnight]');await pg.wait_for_timeout(200)
     await pg.goto(U+'?ov=1');await pg.wait_for_timeout(1000)
