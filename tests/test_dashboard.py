@@ -46,6 +46,15 @@ async def main():
     await pg.reload();await pg.wait_for_timeout(1000)
     t=await pg.evaluate("document.querySelector('#app').innerText")
     chk('player: dashboard without Start a new match',('Start a new match' not in t) and ('Next fixture' in t))
+    # weather on the greeting (22 Dec): stub location and Open-Meteo
+    pw=await b.new_page(viewport={'width':400,'height':860});pw.on('pageerror',lambda e:errs.append(str(e)))
+    await pw.add_init_script("""navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:52.04,longitude:-0.76}});
+      if(navigator.permissions)navigator.permissions.query=()=>Promise.resolve({state:'granted'});
+      const F=window.fetch;window.fetch=(u,o)=>String(u).includes('open-meteo')?Promise.resolve({json:()=>Promise.resolve({current:{temperature_2m:7.6,weather_code:61,wind_speed_10m:12.2,is_day:1}})}):F(u,o);""")
+    await pw.goto(U+'#home');await pw.evaluate("sessionStorage.removeItem('pcs_wx');localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(DB)));await pw.reload();await pw.wait_for_timeout(1500)
+    wx=await pw.evaluate("(document.querySelector('#dwx')||{}).innerText||''")
+    chk('greeting shows the weather here',('8°C' in wx) and ('Rain' in wx) and ('12 mph' in wx),wx)
+    await pw.close()
     # Home cards follow the tile colour (22 Dec)
     await pg.evaluate("localStorage.setItem('pcs_theme',JSON.stringify({tile:'#0e1630',txt:'#fdf6e3'}))");await pg.reload();await pg.wait_for_timeout(1000)
     r=await pg.evaluate("(()=>{const c=document.querySelector('#dglance'),d=c.closest('.dc')||c,g=getComputedStyle(d),k=[...document.querySelectorAll('#app .card')].map(e=>getComputedStyle(e).backgroundColor);return [g.backgroundColor,g.color,k]})()")
