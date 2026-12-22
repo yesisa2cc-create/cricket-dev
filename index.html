@@ -176,7 +176,9 @@ body:has(#pvstrip) .appnav{bottom:20px}
 .hic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--navpill);color:var(--navon);margin-bottom:6px}.hic svg{width:24px;height:24px}
 .h1ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:6px}
 @media(min-width:768px){
- .appnav{top:12px;bottom:12px;left:12px;right:auto;width:88px;flex-direction:column;align-items:stretch;gap:2px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:24px;padding:10px 4px;overflow-y:auto;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 40px rgba(0,0,0,.12)}
+ .appnav{top:12px;bottom:12px;left:12px;right:auto;width:88px;flex-direction:column;align-items:stretch;gap:2px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:24px;padding:10px 4px;overflow-y:auto;background:none;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+ /* the frosted glass sits on a layer behind the menu: a blur on the menu itself would trap the Me menu inside it (it opens beside the rail) */
+ .appnav::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
  body:has(#pvstrip) .appnav{bottom:32px}
  .appnav .it,.appnav details.avw{flex:none}.appnav .it{min-height:66px}
  .appnav .it.cur .pill,.appnav details[open]>.it .pill{background:linear-gradient(135deg,var(--navon),color-mix(in srgb,var(--navon) 60%,#000));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--navon) 40%,transparent)}
