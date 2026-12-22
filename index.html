@@ -5392,14 +5392,15 @@ function netsOvUpdate(){
    by a watcher, so pickers in any page, panel or dialog get one without
    changes there. Typing a valid code sets the picker and fires its usual
    input and change events, so the existing handlers save it. */
-const hexNorm=v=>{v=String(v||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():''};
+const hexNorm=v=>{v=String(v||'').replace(/\s+/g,'');{const m=v.match(/#?([0-9a-f]{6})$/i)||v.match(/^#?([0-9a-f]{6})/i);if(m&&v.replace(/^#/,'').length>6)v=m[1]}v=v.replace(/^#/,'');   // pasted codes: spaces dropped, last full code kept (1.32.1-ah19)
+  if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():''};
 function hexify(root){(root||document).querySelectorAll('input[type=color]:not([data-hex])').forEach(c=>{
   c.dataset.hex='1';const w=document.createElement('span');w.className='hexw';c.parentNode.insertBefore(w,c);w.appendChild(c);
-  const h=document.createElement('input');h.type='text';h.className='hexin';h.maxLength=7;h.value=(c.value||'').toUpperCase();h.spellcheck=false;h.autocomplete='off';h.setAttribute('autocapitalize','characters');
+  const h=document.createElement('input');h.type='text';h.className='hexin';h.maxLength=24;h.value=(c.value||'').toUpperCase();h.spellcheck=false;h.autocomplete='off';h.setAttribute('autocapitalize','characters');
   h.setAttribute('aria-label',(c.getAttribute('aria-label')||(c.id&&document.querySelector('label[for="'+c.id+'"]')?.textContent)||'Colour')+' hex code');h.placeholder='#RRGGBB';w.appendChild(h)})}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList)return;
   if(t.classList.contains('hexin')){const c=t.parentNode&&t.parentNode.querySelector('input[type=color]'),v=hexNorm(t.value);t.classList.toggle('bad',!!t.value.trim()&&!v);
-    if(c&&v&&v!==c.value.toLowerCase()&&(t.value.replace('#','').length===6)){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}return}
+    const n=t.value.replace(/[\s#]/g,'').length;if(c&&v&&n>=6){if(n>6)t.value=v.toUpperCase();if(v!==c.value.toLowerCase()){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}}return}
   if(t.type==='color'){const h=t.parentNode&&t.parentNode.querySelector('.hexin');if(h&&document.activeElement!==h){h.value=t.value.toUpperCase();h.classList.remove('bad')}}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('hexin')){const v=hexNorm(t.value),c=t.parentNode.querySelector('input[type=color]');
   if(v&&c){t.value=v.toUpperCase();t.classList.remove('bad');if(v!==c.value.toLowerCase()){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}}else if(c){t.value=c.value.toUpperCase();t.classList.remove('bad')}}},true);
