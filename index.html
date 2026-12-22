@@ -4565,7 +4565,9 @@ function applyTheme(tt){
   else if(thHex(t.txt)){R.setProperty('--tink','var(--ink)');R.setProperty('--tmute','var(--mute)')}
   if(thHex(t.txt)){R.setProperty('--tink',t.txt);R.setProperty('--tmute',`color-mix(in srgb, ${t.txt} 78%, transparent)`)}   // Text colour on tiles and headers (1.32.1-ah19)
   if(thHex(t.icon)&&!thHex(t.tile)){R.setProperty('--pri',t.icon);R.setProperty('--prit',thLum(t.icon)>150?'#111111':'#ffffff')}
-  if(thHex(t.tile)){R.setProperty('--pri',t.tile);R.setProperty('--prit',thHex(t.txt)?t.txt:(thLum(t.tile)>150?'#111111':'#ffffff'))}
+  if(thHex(t.tile)){const [hh,ss]=thHsl(t.tile),sd=Math.min(Math.max(ss,25),40),lt=thHex(t.txt)?t.txt:(thLum(t.tile)>150?'#111111':'#ffffff');
+    R.setProperty('--pri',`light-dark(${t.tile}, hsl(${hh} ${Math.min(Math.max(ss,30),60)}% 72%))`);R.setProperty('--prit',`light-dark(${lt}, #111111)`);   // dark mode: a lighter version so main buttons stand out on dark cards
+    if(!thHex(t.bg)){R.setProperty('--bg',`light-dark(hsl(${hh} 22% 96%), hsl(${hh} ${sd}% 6%))`);R.setProperty('--card',`light-dark(#ffffff, hsl(${hh} ${sd}% 10%))`)}}   // no Main background chosen: page and cards follow the tile colour's hue too (Ahsan 22 Dec 00:56)
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   else if(thHex(t.tile)){R.setProperty('--navon',`light-dark(${t.tile}, color-mix(in srgb, ${t.tile} 55%, #fff))`);R.setProperty('--navpill',`color-mix(in srgb, ${t.tile} 16%, var(--card))`)}   // no Icon colour: menu and icons follow the tile colour (Ahsan 22 Dec)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
