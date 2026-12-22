@@ -17,7 +17,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps({'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'],'members':[]}}})))
     await pg.reload();await pg.wait_for_timeout(700)
     await pg.goto(U+'#colours');await pg.wait_for_timeout(400)
-    n=await pg.evaluate("[...document.querySelectorAll('.thsw')].map(g=>g.querySelectorAll('button').length)")
+    n=await pg.evaluate("[...document.querySelectorAll('.thsw')].filter(g=>!g.closest('#thiconcard')&&!g.closest('#thtilecard')).map(g=>g.querySelectorAll('button').length)")
     print('quick picks',n);chk('36 top bar and 24 background quick picks',n==[36,24])
     cols=await pg.evaluate("getComputedStyle(document.querySelector('.thsw')).gridTemplateColumns.split(' ').length")
     chk('6 across',cols==6)

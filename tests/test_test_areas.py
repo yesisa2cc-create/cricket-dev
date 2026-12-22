@@ -114,6 +114,8 @@ async def main():
         await go('pv_ai.html', 'home'); await pg.wait_for_timeout(500)
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300)
         chk('reset asks for a second tap', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
+        await pg.evaluate("render()"); await pg.wait_for_timeout(200)   # Home redraws (live score, weather) must not lose the first tap
+        chk('...and still asks after Home redraws', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
         d = await D()
         chk('reset: test area nets and live cleared, Dev data copied again', not d['clubs']['test-ai'].get('nets') and not d['clubs']['test-ai'].get('live') and d['clubs']['test-ai']['club'] == MK['club'])
