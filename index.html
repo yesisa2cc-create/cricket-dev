@@ -5407,6 +5407,7 @@ new MutationObserver(()=>{if(document.querySelector('input[type=color]:not([data
 
 /* ---------- events ---------- */
 document.addEventListener('change',e=>{
+  {const k=e.target&&e.target.dataset&&e.target.dataset.th;if(k&&e.target.type==='color'){const t=thGet();if(t[k]!==e.target.value){t[k]=e.target.value;thSave(t)}const h=e.target.parentNode&&e.target.parentNode.querySelector('.hexin');if(h&&document.activeElement!==h)h.value=e.target.value.toUpperCase()}}   // iPhone colour pickers may send only a change event (1.32.1-ah19)
   if(e.target.dataset&&e.target.dataset.fxcsv&&e.target.files&&e.target.files[0]){const f=e.target.files[0];e.target.value='';
     if(/\.xlsx?$/i.test(f.name)){toast('That is an Excel file. In Excel use File → Save As → CSV UTF-8, then upload the .csv file.',8000);return}
     if(f.size>2e6){toast('That file is too big for a fixtures list.');return}
