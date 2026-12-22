@@ -11,6 +11,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 **v1.32.1-ah21 – 21 Dec (Ahsan, Home dashboard)**
 - The greeting card and dashboard cards use ah18's shared tile look (`--hdrbg`, `--tile`, `--tline`, `--tsh`), so Home matches every other page header and tile; the cards keep the normal card colour so their buttons stay readable; the greeting follows the Tile colour (ah19); with a Tile colour the greeting card takes it in full, writing black or white to suit.
 - Home cards follow the Tile colour like the rest of the app (Ahsan's mock-up, 22 Dec 00:22): the live score card in the full tile colour with the Text colour; other cards a light shade with normal writing; favourites and More tiles a slightly stronger shade; the chosen availability button (Yes) in the full tile colour.
+- The greeting card takes a light shade of the tile colour (the greeting itself in the tile colour), so the live score card is the one full-colour card on Home (Ahsan, 22 Dec 00:56).
 - Tablet (768–1099 px): the dashboard grid packs cards (`grid-auto-flow: row dense`) so no half-empty rows; the floating side menu from ah18 is carried up.
 - Stacked on ah20 (`feature/ah-dashboard`). No data, routing, auth or rules change.
 - `rHome()` is now a dashboard, because the menu already lists the sections. The cards are:
