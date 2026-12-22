@@ -68,7 +68,11 @@ async def main():
     # 5. a player page with an app match added
     await pg.goto(U+'#pl-101');await pg.wait_for_timeout(1500)
     t=await body()
-    check('player page: name, current, badge',all(x in t for x in ['Alan Brook','Current','Top 10% runs among all players']))
+    check('player page: name',all(x in t for x in ['Alan Brook','Current player']))
+    tips=await pg.evaluate("[...document.querySelectorAll('.plhd .plic')].map(x=>x.title)")
+    check('status and rank shown as icons with a description',tips[0].startswith('Current player') and 'Top 10% for runs among all players' in tips and await pg.evaluate("[...document.querySelectorAll('.plhd .plic')].every(x=>x.innerText.trim()===''&&x.getAttribute('aria-label'))"))
+    await pg.click('.plhd .plic.top >> nth=0');await pg.wait_for_timeout(300)
+    check('tapping an icon shows its description',(await pg.evaluate("(document.querySelector('.toast')||document.body).innerText")).find('Top 10%')>=0)
     check('includes the app-scored match',' includes 1 match scored in the app' in t)
     g=await pg.evaluate("[...document.querySelectorAll('.itile')].map(x=>x.innerText.split('\\n'))")
     check('games = 5 on Play-Cricket + 1 in the app',['Games','6'] in g)
