@@ -97,9 +97,9 @@ async def main():
     chk('Text: automatic clears it',await pg.evaluate("!('txt' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))"))
     await pg.evaluate("(()=>{const t=JSON.parse(localStorage.getItem('pcs_theme')||'{}');t.icon='#e0b65a';localStorage.setItem('pcs_theme',JSON.stringify(t));applyTheme()})()")
     pb=await pg.evaluate("(()=>{const b=document.createElement('button');b.className='pri';document.body.appendChild(b);const c=getComputedStyle(b);const r=[c.backgroundColor,c.color];b.remove();return r})()")
-    chk('main buttons follow the icon colour, dark writing on gold',pb==['rgb(224, 182, 90)','rgb(17, 17, 17)'],pb)
+    chk('with a tile colour, main buttons take the tile colour with white writing',pb==[bgc,'rgb(255, 255, 255)'],pb)
     cc=await pg.evaluate("[getComputedStyle(document.querySelector('#thiconcard')).backgroundColor,getComputedStyle(document.querySelector('#thiconcard h3')).color]")
-    chk('across the board: other cards take the tile colour with matching writing',cc[0]==bgc and cc[1]!='rgb(13, 26, 20)',cc)
+    chk('across the board: other cards take a light shade of the tile colour with normal writing',cc[0] not in (bgc,'rgb(255, 255, 255)') and cc[1] in ('rgb(13, 26, 20)','rgb(232, 241, 236)'),cc)
     await pg.click('[data-a=threset][data-k=tile]');await pg.wait_for_timeout(300)
     chk('Tiles: plain clears it',await pg.evaluate("!('tile' in JSON.parse(localStorage.getItem('pcs_theme')||'{}'))&&!document.documentElement.style.getPropertyValue('--tile')"))
     # overlay untouched by the app theme
