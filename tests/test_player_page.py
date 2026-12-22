@@ -70,6 +70,7 @@ async def main():
     check('A-Z on Current: no E (Ed Foster is an ex-player)',await pg.evaluate("!document.querySelector('[data-a=plaz][data-v=E]')"))
     await pg.click('[data-a=plaz][data-v=G]');await pg.wait_for_timeout(300)
     check('A-Z on Current: G jumps to Gus H',(await pg.evaluate("(document.querySelector('#plmain li.plhit')||{}).innerText||''")).startswith('Gus H'))
+    check('tapped letter uses the button colour',await pg.evaluate("(()=>{const b=document.querySelector('.plaz button.on'),h=document.querySelector('.hseg button.on');return !!b&&!!h&&getComputedStyle(b).backgroundColor===getComputedStyle(h).backgroundColor})()"))
     await pg.click('[data-a=plst][data-v=all]');await pg.wait_for_timeout(400)
     await pg.fill('[data-plq]','alan');await pg.wait_for_timeout(500)
     sr=await pg.evaluate("[...document.querySelectorAll('.plist li:not([hidden]) b')].map(x=>x.innerText)");check('search narrows the list',sr==['Alan Brook'])
