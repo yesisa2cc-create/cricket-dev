@@ -11,7 +11,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 **v1.32.1-ah25 – 22 Dec (Ahsan, Live ball-by-ball: Analytics upgrade Phase 4)**
 - Scoring feed items now carry the over (`ov`), the batter's runs (`r`) and an optional shot direction (`d`: fl, sq, mw, lo, lf, cv, pt, tm). The direction is saved as a `{k:'fix', i, d}` event, so the ball itself is never rewritten; Undo removes a ball and its direction together.
 - Score screen: optional "Where did the shot go?" row (8 zones) under the pad after a scoring shot.
-- Scorecard (live and past): Match charts card with worm, Manhattan (wicket dots), wagon wheel (innings and batter filter, 4s and 6s reach the rope) and a "Show the numbers" table. A labelled Demo shows until the first ball.
+- Scorecard (live and past): Match charts card with worm, Manhattan (wicket dots), wagon wheel (always grass green with mowing stripes in every theme; 1–3 white, four yellow, six pink; innings and batter filter, 4s and 6s reach the rope) and a "Show the numbers" table. A labelled Demo shows until the first ball.
 - Match fields for analytics (`match.meta`: season, team_id, team_category, game_type, competition, rule_type, pc_match_id), saved on new matches from the fixture and club profile teams; older matches get the same fields worked out when read (`matchMeta(m)`), so no stored match is rewritten.
 - Player page and Compare: last 10 innings coloured by score band (duck rose, 1–24 sky, 25–49 green, 50–99 amber, 100+ violet) with a key (Ahsan, 22 Dec).
 - New test `tests/test_live_visuals.py`. No rules change (rules header carries ah25 because the branch includes ah20/ah22 rules).

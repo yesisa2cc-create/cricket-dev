@@ -60,6 +60,11 @@ async def main():
     check('wagon wheel has 3 shot lines',await pg.locator('#lviz .wag .wl').count()==3)
     check('Manhattan has bars',await pg.locator('#lviz svg rect.k1').count()>=2)
     await pg.screenshot(path='live-visuals.png',full_page=True)
+    for md in ['light','dark']:
+      await pg.emulate_media(color_scheme=md);await pg.wait_for_timeout(200)
+      el=pg.locator('#lviz .wag');await el.scroll_into_view_if_needed();bx=await el.bounding_box()
+      await pg.screenshot(path=f'wagon-{md}.png',clip={'x':0,'y':bx['y']-30,'width':430,'height':bx['height']+70})
+    check('wagon wheel field is grass green',await pg.evaluate("getComputedStyle(document.querySelector('#lviz .wag .wgr')).fill")=='rgb(31, 95, 36)')
     await pg.set_viewport_size({'width':1280,'height':900});await pg.wait_for_timeout(300)
     w=await pg.evaluate("document.documentElement.scrollWidth");check('no sideways scroll on desktop',w<=1280)
     print('FAILED:',bad or 'none')
