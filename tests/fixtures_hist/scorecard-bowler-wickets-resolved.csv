@@ -1,0 +1,4 @@
+season,match_id,innings,batting_side,batting_position,row_order,player_id,batter,dismissal,wicket_type,fielder,bowler,runs,balls,fours,sixes,sr,date,competition,rule_type_id,bowler_player_id,bowler_resolution,bowler_confidence,fielder_player_id,fielder_resolution,fielder_confidence
+2025,9001,2,opposition,1,1,,Opp One,b Bill Carter,bowled,,Bill Carter,20,25,2,0,,3 MAY 2025,Division 3,1,102,match_xi,high,,blank,
+2025,9001,2,opposition,2,2,,Opp Two,c Chris Dale b B Cart,caught,Chris Dale,B Cart,4,6,0,0,,3 MAY 2025,Division 3,1,,unresolved,,103,match_xi,high
+2025,9002,2,opposition,1,1,,Opp Three,b Unsure,bowled,,Unsure,9,10,1,0,,10 MAY 2025,FRIENDLY,1,,unsure,,,blank,
