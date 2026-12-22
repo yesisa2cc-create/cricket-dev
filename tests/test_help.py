@@ -1,5 +1,5 @@
 """Help page and profile menu (1.32.1-ah17): FAQs, an App map (spider) and What's new for players and admins;
-the round picture menu at the right of the top bar and the Account settings page.
+the round picture menu at the right of the top bar and the Account Settings page.
 The map is built from the menus (SECS), so every menu page must appear on it; the newest
 "What's new" line must carry the footer's version, so each update keeps Help current."""
 import asyncio,json,os,pathlib,re
@@ -44,12 +44,12 @@ async def main():
     check('round picture shows initials when there is no photo',av is not None and av[0]=='SPAN' and len(av[1])>=1,av)
     await pg.click('nav details.avw summary');await pg.wait_for_timeout(200)
     items=await pg.evaluate("[...document.querySelectorAll('.avdd a, .avdd button')].map(x=>x.innerText.split('\\n')[0]+(x.querySelector('svg.ico')?'+icon':''))")
-    check('menu lists profile, settings, juniors, Help, privacy and sign out, each with an icon',items[:5]+items[-1:]==['My profile+icon','Account settings+icon','My juniors+icon','Help+icon','Privacy notice+icon','Sign out+icon'] and all(x.endswith('+icon') for x in items),items)
+    check('menu lists profile, settings, juniors, Help, privacy and sign out, each with an icon',items[:5]+items[-1:]==['My Profile+icon','Account Settings+icon','My Juniors+icon','Help+icon','Privacy Notice+icon','Sign out+icon'] and all(x.endswith('+icon') for x in items),items)
     await pg.screenshot(path='help_avatar_menu.png')
     await pg.mouse.click(20,40);await pg.wait_for_timeout(150)   # above the Me sheet (1.32.1-ah20 made the sheet taller)
     check('tapping elsewhere closes the menu',await pg.evaluate("!document.querySelector('details.avw[open]')"))
     await go('#account')
-    check('Account settings page',await pg.evaluate("!!document.querySelector('#account [data-a=acpw]')&&!!document.querySelector('#account [data-a=signout]')"))
+    check('Account Settings page',await pg.evaluate("!!document.querySelector('#account [data-a=acpw]')&&!!document.querySelector('#account [data-a=signout]')"))
     check('picture menu marked on its pages',await pg.evaluate("!!document.querySelector('summary.avb.cur')"))
     await pg.screenshot(path='help_account.png',full_page=True)
     await go('#home')
@@ -60,7 +60,7 @@ async def main():
     await pg.click('[data-a=helpsec][data-v=map]');await pg.wait_for_timeout(300)
     check('App map section has the spider and a key',await pg.evaluate("!!document.querySelector('svg.spd g.hub')&&document.querySelectorAll('.hkey').length==5"))
     br=await pg.evaluate(nodes);print('admin branches',br)
-    check('admin map has every section plus You, Watch and Behind the scenes',[x.split(':')[0] for x in br]==['Match centre','Media','Analytics','Admin','You','Watch and share','Behind the scenes'])
+    check('admin map has every section plus You, Watch and Behind the Scenes',[x.split(':')[0] for x in br]==['Match Centre','Media','Analytics','Admin','You','Watch and Share','Behind the Scenes'])
     await pg.screenshot(path='help_admin_map.png',full_page=True)
     # every menu page is on the map (the map builds itself from SECS)
     secs=await pg.evaluate("HELPMAP.secs()")
@@ -81,9 +81,9 @@ async def main():
     check('tapping a page on the map opens it',await pg.evaluate("location.hash")=='#fixtures')
     await go('#help');await whole();await pg.click('[data-a=helptab][data-v=pl]');await pg.wait_for_timeout(200);await pg.click('[data-a=helpsec][data-v=map]');await pg.wait_for_timeout(300)
     br=[x.split(':')[0] for x in await pg.evaluate(nodes)];print('players branches (as master)',br)
-    check('players map leaves out Admin and Behind the scenes',not({'Admin','Behind the scenes'}&set(br)) and 'You' in br)
+    check('players map leaves out Admin and Behind the Scenes',not({'Admin','Behind the Scenes'}&set(br)) and 'You' in br)
     await click_node('mc');got=[x.split(':')[0] for x in await pg.evaluate(nodes)]
-    check('players map shows only pages anyone can open',('Start a new match' not in got) and ('Availability' in got),got)
+    check('players map shows only pages anyone can open',('New Match' not in got) and ('Availability' in got),got)
     await pg.click('[data-a=helpsec][data-v=faq]');await pg.wait_for_timeout(250)
     check('players FAQs',await pg.evaluate(faqs)>=10)
     await pg.click('[data-a=helpsec][data-v=new]');await pg.wait_for_timeout(250)
@@ -100,7 +100,7 @@ async def main():
     await go('#help');await pg.click('[data-a=helpsec][data-v=map]');await pg.wait_for_timeout(250)
     check('player sees no admin tab',await pg.evaluate("document.querySelectorAll('[data-a=helptab]').length")==0)
     br=[x.split(':')[0] for x in await pg.evaluate(nodes)];print('player branches',br)
-    check('player map has no Admin branch',('Admin' not in br) and ('Match centre' in br))
+    check('player map has no Admin branch',('Admin' not in br) and ('Match Centre' in br))
     await click_node('you');lk=await pg.evaluate("[...document.querySelectorAll('#help .hli a.btn')].map(a=>a.getAttribute('href'))")
     check('You branch links to profile and juniors','#profile' in lk and '#myjuniors' in lk,lk)
     await pg.screenshot(path='help_player.png',full_page=True)

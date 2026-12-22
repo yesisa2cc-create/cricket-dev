@@ -1,4 +1,4 @@
-"""Club Analytics (1.32.1-ah23): with the made-up club history saved, Analytics > Club analytics shows the headline
+"""Club Analytics (1.32.1-ah23): with the made-up club history saved, Analytics > Club Analytics shows the headline
 figures, the record book, leaders and charts; the Current / Ex switch and the season filter change the figures;
 the page fits a phone, a tablet and a computer screen; and without history it says how to load it."""
 import asyncio,json,os,pathlib,glob
@@ -21,7 +21,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
     # 1. nothing loaded yet: the page says how to load it
     await pg.goto(U+'#analytics');await pg.reload();await pg.wait_for_timeout(900)
-    check('no history: says how to load it','Club history' in await body() and await pg.query_selector('.ankpi') is None)
+    check('no history: says how to load it','Club History' in await body() and await pg.query_selector('.ankpi') is None)
     # 2. load the made-up club through the import page (as Master)
     await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
     await pg.set_input_files('input[data-histf]:not([webkitdirectory])',FILES);await pg.wait_for_timeout(900)
@@ -32,7 +32,7 @@ async def main():
       check(f'{w} px: no sideways scrolling',not await pg.evaluate("document.documentElement.scrollWidth>innerWidth"))
       await pg.screenshot(path=f'club_analytics_{w}.png',full_page=True)
     await pg.set_viewport_size({'width':400,'height':900});await pg.goto(U+'#analytics');await pg.wait_for_timeout(700)
-    check('Analytics menu has a Club analytics tile',await pg.evaluate("!!document.querySelector('a[href=\"#analytics\"]')"))
+    check('Analytics menu has a Club Analytics tile',await pg.evaluate("!!document.querySelector('a[href=\"#analytics\"]')"))
     check('headline figures: 1,169 runs, 70 wickets, 22 victims, 6 players',(await kpis())==['1,169','70','22','6'])
     t=await body()
     check('record book: highest score 243 and best bowling 3/20','243' in t and '3/20' in t)

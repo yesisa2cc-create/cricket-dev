@@ -25,7 +25,7 @@ async def main():
     favs="[...document.querySelectorAll('#homefavs .fv:not(.add) span')].map(x=>x.textContent).join(',')"
     tabs="[...document.querySelectorAll('.appnav .it')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
     prefs="JSON.parse(localStorage.getItem('mockdb')).prefs"
-    chk('scorer starts with New match, Score, Fixtures',await pg.evaluate(favs)=='Start a new match,Score,Fixtures',await pg.evaluate(favs))
+    chk('scorer starts with New match, Score, Fixtures',await pg.evaluate(favs)=='New Match,Score,Fixtures',await pg.evaluate(favs))
     # star on a page header
     await pg.goto(U+'#avail');await pg.wait_for_timeout(500)
     chk('page header has a star (not on)',await pg.evaluate("(()=>{const s=document.querySelector('.tnav .fstar');return !!s&&!s.classList.contains('on')})()"))
@@ -38,7 +38,7 @@ async def main():
     await pg.click('.hubw:has(a[href="#compare"]) .fstar');await pg.wait_for_timeout(400)
     chk('tile star adds without opening the page',await pg.evaluate("location.hash")=='#stats' and await pg.evaluate("document.querySelector('.hubw:has(a[href=\"#compare\"]) .fstar').classList.contains('on')"))
     await pg.goto(U+'#home');await pg.wait_for_timeout(500)
-    chk('Home shows the new favourites',await pg.evaluate(favs)=='Start a new match,Score,Fixtures,Availability,Compare players',await pg.evaluate(favs))
+    chk('Home shows the new favourites',await pg.evaluate(favs)=='New Match,Score,Fixtures,Availability,Compare Players',await pg.evaluate(favs))
     # edit page: rename, move, remove
     await pg.goto(U+'#favs');await pg.wait_for_timeout(500)
     chk('Favourites page opens from Me and marks Me',(await pg.evaluate(tabs)).endswith('Me*'))
@@ -46,26 +46,26 @@ async def main():
     await pg.click('[data-a=favmove][data-v="3"][data-d="-1"]');await pg.wait_for_timeout(300)
     await pg.click('[data-a=favdel][data-v="0"]');await pg.wait_for_timeout(300)
     await pg.goto(U+'#home');await pg.wait_for_timeout(500)
-    chk('renamed, moved up and removed',await pg.evaluate(favs)=='Score,Who can play,Fixtures,Compare players',await pg.evaluate(favs))
+    chk('renamed, moved up and removed',await pg.evaluate(favs)=='Score,Who can play,Fixtures,Compare Players',await pg.evaluate(favs))
     # menu tabs: swap Media for Availability
     await pg.goto(U+'#favs');await pg.wait_for_timeout(400)
     await pg.select_option('[data-favtab="2"]','avail');await pg.wait_for_timeout(400)
     await pg.goto(U+'#avail');await pg.wait_for_timeout(400)
-    chk('third tab is now the favourite, current on its page',await pg.evaluate(tabs)=='Home,Match centre,Analytics,Who can play*,Me',await pg.evaluate(tabs))
+    chk('third tab is now the favourite, current on its page',await pg.evaluate(tabs)=='Home,Match Centre,Analytics,Who can play*,Me',await pg.evaluate(tabs))
     await pg.screenshot(path='fav_tabs_phone.png')
     # desktop side menu lists favourites
     await pg.set_viewport_size({'width':1280,'height':800});await pg.goto(U+'#fixtures');await pg.wait_for_timeout(500)
     side=await pg.evaluate("[...document.querySelectorAll('.appnav .sidefav a')].map(a=>a.textContent).join(',')")
-    chk('desktop side menu lists favourites',side.startswith('Score,Who can play,Fixtures,Compare players'),side)
+    chk('desktop side menu lists favourites',side.startswith('Score,Who can play,Fixtures,Compare Players'),side)
     await pg.screenshot(path='fav_desktop.png')
     await pg.set_viewport_size({'width':400,'height':860})
     # follows you: a new phone (localStorage cleared apart from the database) loads them from the account
     db=await pg.evaluate("localStorage.getItem('mockdb')")
     await pg.evaluate("localStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(db))
     await pg.goto(U+'#home');await pg.reload();await pg.wait_for_timeout(1000)
-    chk('favourites come back from the account on another phone',await pg.evaluate(favs)=='Score,Who can play,Fixtures,Compare players',await pg.evaluate(favs))
+    chk('favourites come back from the account on another phone',await pg.evaluate(favs)=='Score,Who can play,Fixtures,Compare Players',await pg.evaluate(favs))
     await pg.goto(U+'#favs');await pg.wait_for_timeout(400);await pg.click('[data-a=favtabreset]');await pg.wait_for_timeout(300)
-    chk('tabs reset to Match centre, Analytics, Media',(await pg.evaluate(tabs)).startswith('Home,Match centre,Analytics,Media'))
+    chk('tabs reset to Match Centre, Analytics, Media',(await pg.evaluate(tabs)).startswith('Home,Match Centre,Analytics,Media'))
     await pg.close()
     # a player: starting set, and admin pages they can't open are hidden even if saved
     d2=json.loads(json.dumps(DB));d2['prefs']={'u2':{'favs':json.dumps([{'h':'#users'},{'h':'#fixtures'}]),'tabs':json.dumps(['mc','users','media']),'at':1}}
@@ -73,10 +73,10 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.setItem('mockuid','u2');sessionStorage.setItem('mockemail','pl@test.com');localStorage.setItem('mockrole','player');localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(d2)))
     await pg.reload();await pg.wait_for_timeout(1000)
     chk('player: Users hidden from favourites',await pg.evaluate(favs)=='Fixtures',await pg.evaluate(favs))
-    chk('player: a tab they cannot open falls back to Analytics',await pg.evaluate(tabs)=='Home*,Match centre,Analytics,Media,Me',await pg.evaluate(tabs))
+    chk('player: a tab they cannot open falls back to Analytics',await pg.evaluate(tabs)=='Home*,Match Centre,Analytics,Media,Me',await pg.evaluate(tabs))
     await pg.evaluate("localStorage.setItem('mockdb',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('mockdb')),{prefs:{}})));localStorage.removeItem('pcs_favs_u2')")
     await pg.reload();await pg.wait_for_timeout(1000)
-    chk('player starts with Availability, Fixtures, My profile',await pg.evaluate(favs)=='Availability,Fixtures,My profile',await pg.evaluate(favs))
+    chk('player starts with Availability, Fixtures, My Profile',await pg.evaluate(favs)=='Availability,Fixtures,My Profile',await pg.evaluate(favs))
     print('FAILED:',', '.join(fails) or 'none')
     print('page errors',errs);await b.close()
 asyncio.run(main())

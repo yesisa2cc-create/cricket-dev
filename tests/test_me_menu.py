@@ -1,5 +1,5 @@
 """Me menu (1.32.1-ah18 fix, 22 Dec): on a tablet and a computer the Me menu opens beside the side menu,
-and its links (My profile...) can be seen and tapped. A blur on the side menu used to trap it inside the rail."""
+and its links (My Profile...) can be seen and tapped. A blur on the side menu used to trap it inside the rail."""
 import asyncio,os,pathlib
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -17,7 +17,7 @@ async def main():
       top=await pg.evaluate("(()=>{const e=document.querySelector('.appnav .avdd a[href=\"#profile\"]'),r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.y>=0&&r.bottom<=innerHeight&&!!t&&e.contains(t)})()")
       await pg.click('.appnav .avdd a[href="#profile"]');await pg.wait_for_timeout(400)
       ok=top and await pg.evaluate('location.hash')=='#profile'
-      print(w,'px: My profile in the Me menu can be seen and tapped',ok)
+      print(w,'px: My Profile in the Me menu can be seen and tapped',ok)
       if not ok:fails.append(str(w))
       await pg.close()
     await b.close()

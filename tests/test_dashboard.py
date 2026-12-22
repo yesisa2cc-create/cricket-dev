@@ -26,7 +26,7 @@ async def main():
     chk('whole round badge as a faint watermark inside the card',await pg.evaluate("(()=>{const i=document.querySelector('.dhero .dwm'),c=document.querySelector('.dhero').getBoundingClientRect(),r=i.getBoundingClientRect();return +getComputedStyle(i).opacity<.4&&r.top>=c.top&&r.bottom<=c.bottom&&r.right<=c.right&&r.left>=c.left})()"))
     chk('no section tiles repeated on Home',await pg.evaluate("![...document.querySelectorAll('#app .hubt')].some(a=>['#mc','#stats','#media','#admin'].includes(a.getAttribute('href')))"))
     t=await pg.evaluate("document.querySelector('#app').innerText")
-    chk('scorer sees Start a new match and nets',('Start a new match' in t) and ('Start nets session' in t))
+    chk('scorer sees New Match and nets',('New Match' in t) and ('Start nets session' in t))
     chk('next fixture is the earliest coming up',await pg.evaluate("document.querySelector('#dnext').innerText.includes('Bicester')"))
     chk('cards: favourites, recent results, at a glance, More with Help',await pg.evaluate("!!document.querySelector('#homefavs .fv')&&!!document.querySelector('#dres')&&!!document.querySelector('#dglance')&&!!document.querySelector('.dmore .hubt[href=\"#help\"]')"))
     await pg.click('[data-a=dav][data-v=yes]');await pg.wait_for_timeout(500)
@@ -45,7 +45,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.setItem('mockuid','u2');sessionStorage.setItem('mockemail','pl@test.com');localStorage.setItem('mockrole','player');localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(DB)))
     await pg.reload();await pg.wait_for_timeout(1000)
     t=await pg.evaluate("document.querySelector('#app').innerText")
-    chk('player: dashboard without Start a new match',('Start a new match' not in t) and ('Next fixture' in t))
+    chk('player: dashboard without New Match',('New Match' not in t) and ('Next fixture' in t))
     # weather on the greeting (22 Dec): stub location and Open-Meteo
     pw=await b.new_page(viewport={'width':400,'height':860});pw.on('pageerror',lambda e:errs.append(str(e)))
     await pw.add_init_script("""navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:52.04,longitude:-0.76}});

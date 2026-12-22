@@ -1,5 +1,5 @@
 """Menus (1.32.1-ai6; main menu moved to the bottom bar / rail / side menu in 1.32.1-ah18, Admin now inside Me):
-Home + Match centre / Analytics / Media / Me with sub-menus,
+Home + Match Centre / Analytics / Media / Me with sub-menus,
 a Back button on every page, a tidy home screen, and a Back bar on the overlay Preview only."""
 import asyncio,json,os,pathlib
 from playwright.async_api import async_playwright
@@ -35,7 +35,7 @@ async def main():
     print('home nav',await pg.evaluate(nav),'| back on home',await pg.evaluate(hasBack))
     print('home tiles',await pg.evaluate(tiles))
     t=await pg.evaluate("document.body.innerText")
-    print('home keeps start buttons',('Start a new match' in t) and ('nets' in t.lower()),'| old link row gone','Stream setup' not in t)
+    print('home keeps start buttons',('New Match' in t) and ('nets' in t.lower()),'| old link row gone','Stream setup' not in t)
     await pg.screenshot(path='menus_home.png',full_page=True)
     for sec in ['mc','media','stats','admin']:
       await go('#'+sec);print(sec,'hub:',await pg.evaluate(tiles),'| nav',await pg.evaluate(nav))
@@ -54,7 +54,7 @@ async def main():
     await pg.click('[data-a=navback]');await pg.wait_for_timeout(300);print('then ->',await h())
     # deep pages get the right section and Back
     pages={'#players':'Analytics','#compare':'Analytics','#analysis':'Analytics','#users':'Me','#roles':'Me','#club':'Me','#cleardata':'Me',
-      '#matches':'Match centre','#card':'Match centre','#report':'Match centre','#dls':'Match centre','#nets':'Match centre','#new':'Match centre','#fines':'Match centre',
+      '#matches':'Match Centre','#card':'Match Centre','#report':'Match Centre','#dls':'Match Centre','#nets':'Match Centre','#new':'Match Centre','#fines':'Match Centre',
       '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media','#colours':'Media'}
     bad=[]
     for k,v in pages.items():

@@ -1,4 +1,4 @@
-"""Club history import (1.32.1-ah22): an admin uploads the club's Play-Cricket CSVs, sees the totals and checks,
+"""Club History import (1.32.1-ah22): an admin uploads the club's Play-Cricket CSVs, sees the totals and checks,
 saves, loads the same files again (nothing changes), a missing season blocks saving, and only the History permission opens it."""
 import asyncio,json,os,pathlib,glob
 from playwright.async_api import async_playwright
@@ -32,7 +32,7 @@ async def main():
       await pg.set_input_files('input[data-histf]:not([webkitdirectory])',files);await pg.wait_for_timeout(900)
     # 1. Admin opens it from the Admin section
     await boot(base,h='#admin')
-    check('Admin section has a Club history tile',await pg.evaluate("!!document.querySelector('a[href=\"#histimport\"]')"))
+    check('Admin section has a Club History tile',await pg.evaluate("!!document.querySelector('a[href=\"#histimport\"]')"))
     await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
     check('nothing loaded yet','No club history loaded yet' in await body())
     # 2. choose the files: totals and checks shown, nothing saved yet
