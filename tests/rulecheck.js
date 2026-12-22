@@ -33,7 +33,7 @@ function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);
 module.exports={canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
-  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false},o);
+  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false,history:false},o);
   const db0={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
       captain:{name:'Captain',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true})},
       player:{name:'Player',p:P({score:true,stream:true,finesSee:true})},
@@ -212,6 +212,15 @@ if(require.main===module){
   T.push(['P','w','prefs/uP',FV(),true],['P','r','prefs/uP',null,true],['P','w','prefs/uP',null,true],['P','w','prefs/uA',FV(),false],['P','r','prefs/uA',null,false],
     ['A','r','prefs/uP',null,false],['A','w','prefs/uP',FV(),false],['M','r','prefs/uP',null,true],['anon','r','prefs/uP',null,false],['anon','w','prefs/uP',FV(),false],
     ['P','w','prefs/uP',FV({favs:'x'.repeat(4001)}),false],['P','w','prefs/uP',FV({tabs:'x'.repeat(201)}),false],['P','w','prefs/uP',FV({favs:[1]}),false],['P','w','prefs/uP',{favs:'[]',at:1},false],['P','w','prefs/uP',FV({at:'now'}),false]);
+  // Club history (1.32.1-ah22): approved club users read hist/pub; History (or Users) permission reads hist/club; only History saves.
+  db.clubs.mkcc.roles.admin.p.history=true;
+  const HP=(o)=>Object.assign({meta:{hash:'ddb79a8a',at:1,by:'uA'},d:{players:'{}',bat:'{}'}},o||{});
+  T.push(['A','w','clubs/mkcc/hist/pub',HP(),true],['M','w','clubs/mkcc/hist/pub',HP(),true],['C','w','clubs/mkcc/hist/pub',HP(),false],['P','w','clubs/mkcc/hist/pub',HP(),false],['BA','w','clubs/mkcc/hist/pub',HP(),false],
+    ['A','w','clubs/mkcc/hist/club',{full:'{}',review:'[]',meta:{hash:'x',at:1}},true],['C','w','clubs/mkcc/hist/club',{full:'{}'},false],
+    ['P','r','clubs/mkcc/hist/pub',null,true],['L','r','clubs/mkcc/hist/pub',null,true],['N','r','clubs/mkcc/hist/pub',null,false],['anon','r','clubs/mkcc/hist/pub',null,false],['BA','r','clubs/mkcc/hist/pub',null,false],
+    ['A','r','clubs/mkcc/hist/club',null,true],['P','r','clubs/mkcc/hist/club',null,false],['C','r','clubs/mkcc/hist/club',null,false],['BA','r','clubs/mkcc/hist/club',null,false],
+    ['A','w','clubs/mkcc/hist/pub',{meta:{hash:'x',at:1}},false],['A','w','clubs/mkcc/hist/pub',HP({meta:{at:1}}),false],['A','w','clubs/mkcc/hist',null,false],
+    ['A','w','clubs/mkcc/roles/rnew4',{name:'Historian',p:P({history:true})},true]);
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear

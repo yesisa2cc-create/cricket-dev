@@ -15,7 +15,7 @@ ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
-PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members']
+PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members','history']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
 NRD=NR("data.child('r')");NRN=NR("newData.child('r')")
@@ -107,6 +107,12 @@ club={
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
+ # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial), read by approved club users;
+ # club = full junior names and the bowler review list, History or Users permission. Only the History permission saves (replaces) it.
+ "hist":{"pub":{".read":APP,".write":A('history'),
+     ".validate":"newData.hasChildren(['meta','d']) && newData.child('meta').child('hash').isString() && newData.child('meta').child('at').isNumber()",
+     "d":{"$k":{".validate":"newData.isString()"}}},
+   "club":{".read":A('history','users'),".write":A('history')}},
  "memb":{".read":A('members','users'),".write":A('members','users'),
    "$season":{
      "$member":{".read":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
