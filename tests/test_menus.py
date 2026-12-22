@@ -1,4 +1,5 @@
-"""Menus (1.32.1-ai6): Home + Match centre / Media / Analytics / Admin with sub-menus,
+"""Menus (1.32.1-ai6; main menu moved to the bottom bar / rail / side menu in 1.32.1-ah18, Admin now inside Me):
+Home + Match centre / Analytics / Media / Me with sub-menus,
 a Back button on every page, a tidy home screen, and a Back bar on the overlay Preview only."""
 import asyncio,json,os,pathlib
 from playwright.async_api import async_playwright
@@ -15,6 +16,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
     pg=await b.new_page(viewport={'width':400,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('standalone'))")   # as a Home Screen app, so Back shows on a phone
     async def as_role(r,me=None):
       d=json.loads(json.dumps(base))
       if me is not None:d['users']['u1']=me
@@ -22,7 +24,7 @@ async def main():
       await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(d)))
       if r!='master':await pg.evaluate("localStorage.setItem('mockrole','x')")
       await pg.reload();await pg.wait_for_timeout(900)
-    nav="[...document.querySelectorAll('nav > a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
+    nav="[...document.querySelectorAll('.appnav .it')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
     sub="[...document.querySelectorAll('.subnav a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
     tiles="[...document.querySelectorAll('.hubt b')].map(x=>x.textContent).join(',')"
     hasBack="!!document.querySelector('[data-a=navback]')"
@@ -51,7 +53,7 @@ async def main():
     await pg.click('[data-a=navback]');await pg.wait_for_timeout(300);print('direct back ->',await h())
     await pg.click('[data-a=navback]');await pg.wait_for_timeout(300);print('then ->',await h())
     # deep pages get the right section and Back
-    pages={'#players':'Analytics','#compare':'Analytics','#analysis':'Analytics','#users':'Admin','#roles':'Admin','#club':'Admin','#cleardata':'Admin',
+    pages={'#players':'Analytics','#compare':'Analytics','#analysis':'Analytics','#users':'Me','#roles':'Me','#club':'Me','#cleardata':'Me',
       '#matches':'Match centre','#card':'Match centre','#report':'Match centre','#dls':'Match centre','#nets':'Match centre','#new':'Match centre','#fines':'Match centre',
       '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media','#colours':'Media'}
     bad=[]

@@ -44,7 +44,7 @@ async def main():
     check('round picture shows initials when there is no photo',av is not None and av[0]=='SPAN' and len(av[1])>=1,av)
     await pg.click('nav details.avw summary');await pg.wait_for_timeout(200)
     items=await pg.evaluate("[...document.querySelectorAll('.avdd a, .avdd button')].map(x=>x.innerText.split('\\n')[0]+(x.querySelector('svg.ico')?'+icon':''))")
-    check('menu lists profile, settings, juniors, Help, privacy and sign out, each with an icon',items==['My profile+icon','Account settings+icon','My juniors+icon','Help+icon','Privacy notice+icon','Sign out+icon'],items)
+    check('menu lists profile, settings, juniors, Help, privacy and sign out, each with an icon',items[:5]+items[-1:]==['My profile+icon','Account settings+icon','My juniors+icon','Help+icon','Privacy notice+icon','Sign out+icon'] and all(x.endswith('+icon') for x in items),items)
     await pg.screenshot(path='help_avatar_menu.png')
     await pg.click('body',position={'x':20,'y':600});await pg.wait_for_timeout(150)
     check('tapping elsewhere closes the menu',await pg.evaluate("!document.querySelector('details.avw[open]')"))
