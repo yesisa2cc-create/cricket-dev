@@ -87,7 +87,7 @@ async def main():
     await pg.click('[data-a=helpsec][data-v=faq]');await pg.wait_for_timeout(250)
     check('players FAQs',await pg.evaluate(faqs)>=10)
     await pg.click('[data-a=helpsec][data-v=new]');await pg.wait_for_timeout(250)
-    hn=await pg.evaluate("document.getElementById('help').innerText");check("What's new section (newest 12, bold words shown as bold)",'1.32.1-ai29' in hn and '<b>' not in hn)
+    hn=await pg.evaluate("document.getElementById('help').innerText");check("What's new section (newest 12, bold words shown as bold)",hn.count('1.32.1-')==12 and '<b>' not in hn)
     # What's new carries the build number in the footer
     ver=re.search(r'Version (\S+) ·',t).group(1)
     top=await pg.evaluate("HELPMAP.newest()")

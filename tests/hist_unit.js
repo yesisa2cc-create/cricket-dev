@@ -52,6 +52,19 @@ eq('analytics: longest serving',H.servants(D,{},1).map(x=>[x.name,x.seasons,x.fi
 eq('analytics: Pairs cricketers',H.pathway(D,{}).pairs,1);
 eq('analytics: batting position 1',H.byPosition(D,{})[0],{pos:1,runs:85,outs:2,fours:9,sixes:1,inns:2,avg:42.5,bound:10});
 eq('analytics: how batters were out',H.dismissals(D,{}),{bowled:1,caught:1});
+// Player pages (1.32.1-ah24)
+eq('player list (current, has Standard figures)',H.playerList(D).map(p=>[p.pid,p.cur,p.std]),[['101',true,true],['102',true,true],['103',false,true],['104',true,true],['105',false,true],['106',true,false]]);
+{const P=H.player(D,'101');eq('player: career',[P.car.games,P.car.runs,P.car.hs,P.car.wkts,P.car.bb,P.car.vic],[5,730,243,6,'3/20',8]);
+ eq('player: seasons and teams',[P.seasons,P.first,P.last,P.teams.map(t=>t.name)],[2,2024,2025,['1st XI']]);
+ eq('player: form from scorecards, oldest first',P.form.map(x=>x.v),[55,30]);
+ eq('player: batting position 1',P.pos[0],{pos:1,inns:2,runs:85,avg:42.5});
+ eq('player: how out',P.how,{bowled:1,caught:1});
+ eq('player: next milestone',P.ms[0],['Runs',{v:730,to:1000,left:270,pct:46}]);}
+eq('player: radar percentiles',H.radar(D,'101','all'),{runs:90,avg:90,sr:50,bound:17,wkts:38,field:63});
+eq('player: badges',H.badges(D,'101','all').map(b=>[b.k,b.top]),[['runs',10],['avg',10]]);
+eq('player: junior with no Standard figures',[H.player(D,'106').std,H.player(D,'106').seasons],[false,0]);
+eq('player: unknown id',H.player(D,'999'),null);
+eq('Play-Cricket date',H.pcDate('19 JULY 2025'),Date.UTC(2025,6,19));
 // real MKCC files (local only)
 if(process.env.HIST_DIR){
   const t=Date.now(),m=H.build(read(process.env.HIST_DIR),{at:1,by:'u'}),M=m.report,MD=m.D;
@@ -70,6 +83,9 @@ if(process.env.HIST_DIR){
   eq('MKCC analytics longest serving',H.servants(MD,{},1).map(x=>[x.name,x.seasons]),[['Keith Brady',23]]);
   eq('MKCC analytics Pairs to Standard',[H.pathway(MD,{}).pairs,H.pathway(MD,{}).on.length,H.pathway(MD,{}).on.some(x=>x.pid==='6573751')],[84,21,false]);
   eq('MKCC analytics 1st XI results',H.results(MD,{team:'1st XI'}).tot,{p:456,w:184,d:44,l:202,t:4,nr:22});
+  {const P=H.player(MD,'930598');eq('MKCC player Nimesh Chavda',[P.car.runs,P.car.wkts,P.car.hs,P.car.bb,P.seasons,P.first,P.last],[4024,246,144,'6/36',16,2004,2019]);
+   eq('MKCC player Nimesh Chavda badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 1','wkts 1','field 4']);
+   eq('MKCC player list',H.playerList(MD).length,654);}
   eq('MKCC every check passes',M.checks.filter(c=>!c.ok).map(c=>c.t),[]);
 }else console.log('(set HIST_DIR to also check the real MKCC files)');
 console.log('FAILED: '+(bad.length?bad.join('; '):'none'));process.exit(bad.length?1:0);

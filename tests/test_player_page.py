@@ -1,0 +1,95 @@
+"""Player pages (1.32.1-ah24): with the made-up club history saved, an admin links squad members to their
+Play-Cricket players (exact-name suggestions only), Analytics > Players lists everyone with All / Current / Ex
+and a search, a player page shows career figures (plus matches scored in the app for a linked member, each
+counted once), shape chart, form, positions and milestones, a junior with no senior figures gets an empty state,
+two players compare side by side, and every page fits 360, 768 and 1280 px."""
+import asyncio,json,os,pathlib,glob,random
+from playwright.async_api import async_playwright
+HERE=pathlib.Path(__file__).resolve().parent
+U=(HERE/'_build'/'index.html').as_uri()
+CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
+os.chdir(HERE/'_build')
+FILES=sorted(glob.glob(str(HERE/'fixtures_hist'/'*.csv')))
+random.seed(7)
+A=['Alan Brook','Sam One','Sam Two','Sam Three','Sam Four','Sam Five']
+B=['Opp A','Opp B','Opp C','Opp D','Opp E','Opp F']
+fails=[]
+def check(name,ok):
+  print(name,ok)
+  if not ok: fails.append(name)
+async def score(pg):
+    await pg.goto(U+'#new');await pg.wait_for_timeout(500)
+    await pg.fill('#title','Friendly');await pg.fill('#overs','2')
+    await pg.fill('#aname','Milton Keynes CC 1st XI');await pg.fill('#apl','\n'.join(A))
+    await pg.fill('#bname','Chinnor');await pg.fill('#bpl','\n'.join(B))
+    await pg.click('button[type=submit]');await pg.wait_for_timeout(600)
+    for step in range(200):
+      if await pg.query_selector('[data-a=nextinn]'):
+        await pg.click('[data-a=nextinn]');await pg.wait_for_timeout(120);continue
+      if await pg.query_selector('a[href="#report"]'):break
+      picks=await pg.query_selector_all('[data-a=pick]:not([disabled])')
+      if picks:
+        c=picks[0];sel='[data-a=pick][data-s="%s"][data-v="%s"]'%(await c.get_attribute('data-s'),await c.get_attribute('data-v'))
+        await pg.click(sel);await pg.wait_for_timeout(30);continue
+      await pg.click('[data-a=run][data-v="%s"] >> nth=0'%random.choice(['0','1','4']));await pg.wait_for_timeout(20)
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path=CHROME)
+    pg=await b.new_page(viewport={'width':400,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    body=lambda: pg.evaluate("document.body.innerText")
+    await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
+    mem=[{'id':'m%d'%i,'name':n,'role':'All-rounder','team':'0'} for i,n in enumerate(A)]+[{'id':'z1','name':'Bill Carter','role':'Bowler','team':'0'}]
+    await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps({'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI','2nd XI'],'members':mem}}})))
+    await pg.reload();await pg.wait_for_timeout(600)
+    # 1. one match scored in the app, with Alan Brook batting
+    await score(pg)
+    # 2. load the made-up history
+    await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
+    await pg.set_input_files('input[data-histf]:not([webkitdirectory])',FILES);await pg.wait_for_timeout(900)
+    await pg.click('[data-a=histsave]');await pg.wait_for_timeout(900)
+    await pg.goto(U+'#home');await pg.goto(U+'#histimport');await pg.wait_for_timeout(1200)
+    # 3. link the squad: exact-name suggestions only
+    check('link card shown',await pg.evaluate("!!document.getElementById('hilink')"))
+    sg=await pg.evaluate("[...document.querySelectorAll('[data-a=pclink]')].map(x=>x.innerText)")
+    check('suggests only exact names (Alan Brook, Bill Carter)',sg==['Link Alan Brook · 101','Link Bill Carter · 102'])
+    await pg.click('[data-a=pclinkall]');await pg.wait_for_timeout(800)
+    ms=await pg.evaluate("JSON.parse(localStorage.getItem('mockdb')).club.main.members.filter(m=>m.pc).map(m=>m.name+'='+m.pc)")
+    check('linked and saved on the squad',ms==['Alan Brook=101','Bill Carter=102'])
+    await pg.fill('[data-pclink="6"]','Alan Brook · 101');await pg.dispatch_event('[data-pclink="6"]','change');await pg.wait_for_timeout(400)
+    check('one squad member per Play-Cricket player',(await pg.evaluate("JSON.parse(localStorage.getItem('mockdb')).club.main.members[6].pc"))=='102')
+    # 4. the finder
+    await pg.goto(U+'#pl');await pg.wait_for_timeout(1500)
+    check('Players lists all 6',await pg.evaluate("document.querySelectorAll('.plist li').length")>=6)
+    await pg.click('[data-a=plst][data-v=ex]');await pg.wait_for_timeout(400)
+    check('Ex-players: Chris Dale and Ed Foster',await pg.evaluate("[...document.querySelector('.plist').querySelectorAll('li b')].map(x=>x.innerText)")==['Chris Dale','Ed Foster'])
+    await pg.click('[data-a=plst][data-v=all]');await pg.wait_for_timeout(400)
+    await pg.fill('[data-plq]','alan');await pg.wait_for_timeout(200)
+    check('search narrows the list',await pg.evaluate("[...document.querySelectorAll('.plist li:not([hidden]) b')].map(x=>x.innerText)")==['Alan Brook'])
+    # 5. a player page with an app match added
+    await pg.goto(U+'#pl-101');await pg.wait_for_timeout(1500)
+    t=await body()
+    check('player page: name, current, badge',all(x in t for x in ['Alan Brook','Current','Top 10% runs among all players']))
+    check('includes the app-scored match',' includes 1 match scored in the app' in t)
+    g=await pg.evaluate("[...document.querySelectorAll('.itile')].map(x=>x.innerText.split('\\n'))")
+    check('games = 5 on Play-Cricket + 1 in the app',['Games','6'] in g)
+    check('charts and cards drawn',await pg.evaluate("!!document.querySelector('svg.chr')&&!!document.querySelector('.plform')&&!!document.querySelector('.plheat')&&!!document.querySelector('.plms')"))
+    check('app insights link',await pg.evaluate("!!document.querySelector('a[href=\"#player-m0\"]')"))
+    # 6. junior with no senior figures
+    await pg.goto(U+'#pl-106');await pg.wait_for_timeout(800)
+    check('junior: empty state','No senior figures yet' in await body())
+    # 7. compare
+    await pg.goto(U+'#pl-101');await pg.wait_for_timeout(800)
+    await pg.fill('[data-plcmp]','Bill Carter · 102');await pg.dispatch_event('[data-plcmp]','change');await pg.wait_for_timeout(900)
+    check('compare opens',await pg.evaluate("location.hash")=='#pl-101~102')
+    check('compare rows and two shapes',await pg.evaluate("document.querySelectorAll('.plcr').length===10&&document.querySelectorAll('.chrp').length===2"))
+    # 8. widths
+    for w,h in [(360,800),(768,1024),(1280,900)]:
+      await pg.set_viewport_size({'width':w,'height':h})
+      for v in ['#pl','#pl-101','#pl-101~102']:
+        await pg.goto(U+v);await pg.wait_for_timeout(700)
+        check(f'{w} px {v}: no sideways scrolling',not await pg.evaluate("document.documentElement.scrollWidth>innerWidth"))
+      await pg.goto(U+'#pl-101');await pg.wait_for_timeout(700);await pg.screenshot(path=f'player_page_{w}.png',full_page=True)
+    await b.close()
+    print('FAILED:',', '.join(fails) if fails else 'none')
+    print(errs)
+asyncio.run(main())
