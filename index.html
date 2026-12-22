@@ -4439,6 +4439,7 @@ function applyTheme(tt){
   if(thHex(t.icon)&&!thHex(t.tile)){R.setProperty('--pri',t.icon);R.setProperty('--prit',thLum(t.icon)>150?'#111111':'#ffffff')}
   if(thHex(t.tile)){R.setProperty('--pri',t.tile);R.setProperty('--prit',thHex(t.txt)?t.txt:(thLum(t.tile)>150?'#111111':'#ffffff'))}
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
+  else if(thHex(t.tile)){R.setProperty('--navon',`light-dark(${t.tile}, color-mix(in srgb, ${t.tile} 55%, #fff))`);R.setProperty('--navpill',`color-mix(in srgb, ${t.tile} 16%, var(--card))`)}   // no Icon colour: menu and icons follow the tile colour (Ahsan 22 Dec)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
 const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#2e7d32','Grass green'],['#00695c','Teal'],['#00838f','Turquoise'],['#4caf50','Lime green'],
@@ -4464,7 +4465,7 @@ function rColours(){
     <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
     <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
     <div class="row" style="margin-top:12px;align-items:center"><button data-a="thnight" class="${night?'pri':''}" style="background:${night?'':'#0e1630'};color:${night?'':'#e0b65a'};border-color:#0e1630">🌙 Pavilion night</button><span class="sm mute">${night?'On. Pick any other colour to leave it.':'Navy and gold, easy on the eyes after dark.'}</span></div></div>
-  <div class="card" style="margin-top:14px" id="thiconcard"><h3 style="margin-top:0">Icon colour</h3><p class="sm mute" style="margin:0">The selected menu tab, the page icons and, when no tile colour is chosen, the main buttons (like + Add fixture). ${ic?'':'Now: following the app colours (green).'}</p>
+  <div class="card" style="margin-top:14px" id="thiconcard"><h3 style="margin-top:0">Icon colour</h3><p class="sm mute" style="margin:0">The selected menu tab, the page icons and, when no tile colour is chosen, the main buttons (like + Add fixture). ${ic?'':thHex(t.tile)?'Now: following the tile colour.':'Now: following the app colours (green).'}</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('icon',TH_ICON)}
     <label for="th_icon" style="margin-top:12px">Any colour</label><input id="th_icon" type="color" data-th="icon" value="${ic||'#1f7a4d'}">
     <div class="row" style="margin-top:10px;align-items:center;gap:10px"><span class="hic" style="margin:0">${ph('chart-bar')}</span><span class="hic" style="margin:0">${ph('cricket')}</span><span class="hic" style="margin:0">${ph('calendar-dots')}</span>${ic?'<button data-a="threset" data-k="icon">Icons: follow app colours</button>':''}</div>
