@@ -31,6 +31,8 @@ async def main():
     check('wickets by batting position card','Wickets by Batting Position' in t and 'Top order 1–3' in t)
     el=await pg.query_selector("h3:has-text('Wickets by Batting Position')")
     if el: await (await el.evaluate_handle('e=>e.closest(".card")')).as_element().screenshot(path='_build/wkts-by-pos.png')
+    check('most ducks card',await pg.evaluate("!!document.evaluate(\"//h3[contains(.,'Most Ducks')]\",document,null,9,null).singleNodeValue"))
+    check('one card grid on the page',await pg.evaluate("document.querySelectorAll('.dsh.angrid').length")==1)
     check('best bowling card','Best Bowling in a Match' in t and '5/21' in t and 'Xavier' not in t.split('Best Bowling in a Match')[1][:300])
     check('record partnerships card','Record Partnerships by Wicket' in t and 'Alan Brook & Bill Carter' in t and 'Someone E' in t)
     await pg.goto(U+'#home');await pg.wait_for_timeout(900)
