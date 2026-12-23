@@ -30,6 +30,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Player page (Ahsan, 23 Dec): career average points labelled (chLines `vals`); Best Partnerships open the match scorecard (`HIST.partMatch` finds the match by date and either batter, 507 of 576; `HIST.matchCard`); By Team has Batting / Bowling (players who bowl) / Fielding tabs and a season choice (`HIST.playerTeams`; Play-Cricket team files are career only, so one season shows all teams together).
 - Rankings (Ahsan, 23 Dec, after Aamir Iqbal's top 10% runs looked flattering): Player shape, Compare and badges rank only regulars (`RK_MIN`: 10 innings for runs/average/strike rate/boundaries, boundaries also need fours or sixes recorded; 20 overs for wickets; 10 games for fielding). Below the minimum the figure shows with "Not ranked: needs …". Web labels show rank/of (60th/142).
 - Club Analytics (Ahsan, 23 Dec): Most Ducks card (season tables `ducks`, follows filters; the most in each era when no era or season is chosen). All cards in one grid (the chart cards were in separate grids, which left gaps); full-width cards go first (`order:-1`), so no gap forms above them.
+- Badges fairer (Ahsan, 23 Dec): top 5% of the ranked group or its leader (`HIST.BADGE.top`); strike rate and boundaries also need the top half for runs; badge text gives the position (60th of 142).
 - New test `tests/test_live_visuals.py`. No rules change (rules header carries ah25 because the branch includes ah20/ah22 rules).
 
 **v1.32.1-ah24 – 22 Dec (Ahsan, Player pages: Analytics upgrade Phase 3)**

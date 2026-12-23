@@ -81,9 +81,9 @@ async def main():
     t=await body()
     check('player page: name',all(x in t for x in ['Alan Brook','Current player']))
     tips=await pg.evaluate("[...document.querySelectorAll('.plhd .plic')].map(x=>x.title)")
-    check('status and rank shown as icons with a description',tips[0].startswith('Current player') and 'Top 10% for runs among all players' in tips and await pg.evaluate("[...document.querySelectorAll('.plhd .plic')].every(x=>x.innerText.trim()===''&&x.getAttribute('aria-label'))"))
+    check('status and rank shown as icons with a description',tips[0].startswith('Current player') and '1st of 5 all players for runs (top 20%)' in tips and await pg.evaluate("[...document.querySelectorAll('.plhd .plic')].every(x=>x.innerText.trim()===''&&x.getAttribute('aria-label'))"))
     await pg.click('.plhd .plic.top >> nth=0');await pg.wait_for_timeout(300)
-    check('tapping an icon shows its description',(await pg.evaluate("(document.querySelector('.toast')||document.body).innerText")).find('Top 10%')>=0)
+    check('tapping an icon shows its description',(await pg.evaluate("(document.querySelector('.toast')||document.body).innerText")).find('(top 20%)')>=0)
     check('includes the app-scored match',' includes 1 match scored in the app' in t)
     g=await pg.evaluate("[...document.querySelectorAll('.plk .ankpi')].map(x=>x.innerText.split('\\n').reverse())")
     check('games = 5 on Play-Cricket + 1 in the app',['Games','6'] in g)
@@ -92,7 +92,7 @@ async def main():
     # 5b. the same icons on the player's personal profile
     await pg.goto(U+'#profile-u9');await pg.wait_for_timeout(1500)
     pt=await pg.evaluate("[...document.querySelectorAll('.pfbdg .plic')].map(x=>x.title)")
-    check('profile shows the status and rank icons',len(pt)>=2 and pt[0].startswith('Current player') and 'Top 10% for runs among all players' in pt)
+    check('profile shows the status and rank icons',len(pt)>=2 and pt[0].startswith('Current player') and '1st of 5 all players for runs (top 20%)' in pt)
     check('profile links to the whole career',await pg.evaluate("!!document.querySelector('.pfbdg a[href=\"#pl-101\"]')"))
     await pg.screenshot(path='player_profile_icons.png')
     # 6. junior with no senior figures
