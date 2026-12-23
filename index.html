@@ -1378,10 +1378,11 @@ async function clrGo(){
   /** Leaderboard: top n players for a figure. avg = batting average (runs / outs) with a minimum number of innings. */
   function leaders(D,f,what,n){n=n||10;const s=scopeRows(D,f),R=s.rows;let k,val,extra=()=>'';
     const minInn=f.sea?5:(f.era||f.team||f.cat)?10:20;
-    if(what==='avg'){k='bat';val=v=>{const i=+cv(k,v,'innings')||0,no=+cv(k,v,'not_outs')||0,r=+cv(k,v,'runs')||0;return i>=minInn&&i-no>0?r/(i-no):null};extra=v=>(cv(k,v,'innings')||0)+' inns'}
+    if(what==='sr'){k='bat';const mi=f.sea?5:RK_MIN.inns;val=v=>{const i=+cv(k,v,'innings')||0,r=+cv(k,v,'strike_rate')||0;return i>=mi&&r>0?r:null};extra=v=>(+cv(k,v,'runs')||0).toLocaleString('en-GB')+' runs · '+(cv(k,v,'innings')||0)+' inns'}
+    else if(what==='avg'){k='bat';val=v=>{const i=+cv(k,v,'innings')||0,no=+cv(k,v,'not_outs')||0,r=+cv(k,v,'runs')||0;return i>=minInn&&i-no>0?r/(i-no):null};extra=v=>(cv(k,v,'innings')||0)+' inns'}
     else{const m={runs:['bat','runs'],wkts:['bowl','wickets'],vic:['field','total_victims'],sixes:['bat','sixes'],games:['bat','games'],fours:['bat','fours'],ducks:['bat','ducks'],hundreds:['bat','hundreds'],fifties:['bat','fifties']}[what];k=m[0];val=v=>+cv(k,v,m[1])||0}
     const out=[];for(const [pid,v] of Object.entries(R[k])){const x=val(v);if(x==null||x<=0)continue;out.push({pid,name:nameOf(D,pid),v:x,extra:extra(v)})}
-    out.sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));return{rows:out.slice(0,n),minInn:what==='avg'?minInn:0,notes:s.notes}}
+    out.sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));return{rows:out.slice(0,n),minInn:what==='avg'?minInn:what==='sr'?(f.sea?5:RK_MIN.inns):0,notes:s.notes}}
   /** Display name for a player id (under-18s already first name + initial). */
   function nameOf(D,pid){const p=D.players[pid];if(p)return p[0];if(/^n-/.test(pid))return pid.slice(2).split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');return (D.pairsNames||{})[pid]||'Player '+pid}
   /** Record book for a scope: most runs, wickets, games, victims, highest score, best bowling. */
@@ -1745,6 +1746,9 @@ function rAnalytics(){
     <div class="card c6"><h3 style="margin-top:0">${ph('ranking',0,'ico')} Leaders</h3><div class="anlbt" role="tablist">${LBT.map(([v,t])=>`<button data-a="anlb" data-v="${v}" class="${HA.lb===v?'on':''}" role="tab" aria-selected="${HA.lb===v}">${t}</button>`).join('')}</div>
       ${LB.rows.length?`<ol class="anlb">${LB.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(r.name)}${r.extra?` <span class="sm mute">${esc(r.extra)}</span>`:''}</span><b>${HA.lb==='avg'?r.v.toFixed(2):nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No figures for these filters.</p>'}
       ${LB.minInn?`<p class="sm mute" style="margin:6px 0 0">At least ${LB.minInn} innings.</p>`:''}</div>
+    ${(()=>{const SR=HIST.leaders(D,f,'sr',5);
+      return `<div class="card c6"><h3 style="margin-top:0">${ph('lightning',0,'ico')} Best Strike Rate</h3>${SR.rows.length?`<ol class="anlb">${SR.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2"><a href="#pl-${esc(r.pid)}">${esc(r.name)}</a> <span class="sm mute">${esc(r.extra)}</span></span><b>${r.v.toFixed(1)}</b></li>`).join('')}</ol>`:'<p class="mute">No figures for these filters.</p>'}
+        <p class="sm mute" style="margin:6px 0 0">Top 5 ${f.st==='cur'?'current players':f.st==='ex'?'ex-players':'of all players'} (switch with All, Current, Ex at the top). Runs per 100 balls, at least ${SR.minInn} innings, from Play-Cricket's season tables.</p></div>`})()}
     ${(()=>{const DK=HIST.leaders(D,f,'ducks',10),ER=HIST.ERAS.filter(e=>e[0]).map(([e,l])=>[l,HIST.leaders(D,Object.assign({},f,{era:e,sea:''}),'ducks',1).rows[0]]).filter(x=>x[1]);
       return `<div class="card c6"><h3 style="margin-top:0">${ph('x-circle',0,'ico')} Most Ducks</h3>${DK.rows.length?`<ol class="anlb">${DK.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2"><a href="#pl-${esc(r.pid)}">${esc(r.name)}</a></span><b>${nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No ducks for these filters.</p>'}
         ${!f.era&&!f.sea&&ER.length?`<h4 style="margin:10px 0 4px">Most in each era</h4><div class="anrecs">${ER.map(([l,r])=>`<div class="anrec"><span class="sm mute">${esc(l)}</span><b>${nfmt(r.v)}</b><span>${esc(r.name)}</span></div>`).join('')}</div>`:''}
