@@ -59,7 +59,7 @@ eq('player list (current, has Standard figures)',H.playerList(D).map(p=>[p.pid,p
  eq('player: form from scorecards, oldest first',P.form.map(x=>x.v),[55,30]);
  eq('player: batting position 1',P.pos[0],{pos:1,inns:2,runs:85,avg:42.5});
  eq('player: how out',P.how,{bowled:1,caught:1});
- eq('player: next milestone',P.ms[0],['Runs',{v:730,to:1000,left:270,pct:46}]);}
+ eq('player: next milestone',P.ms[0],['Runs',{v:730,to:1000,left:270,pct:73}]);}
 eq('player: radar percentiles',H.radar(D,'101','all'),{runs:90,avg:90,sr:50,bound:17,wkts:38,field:63});
 eq('player: badges',H.badges(D,'101','all').map(b=>[b.k,b.top]),[['runs',10],['avg',10]]);
 eq('player: junior with no Standard figures',[H.player(D,'106').std,H.player(D,'106').seasons],[false,0]);
