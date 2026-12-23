@@ -1337,11 +1337,21 @@ async function clrGo(){
   function bbNum(v){const m=/^(\d+)\/(\d+)$/.exec(String(v||''));return m?[+m[1],+m[2]]:null}
   const bbBetter=(a,b)=>{const x=bbNum(a),y=bbNum(b);if(!x)return false;if(!y)return true;return x[0]>y[0]||(x[0]===y[0]&&x[1]<y[1])};
   /** Add rows for one player across seasons or teams: counts add up, best score and best bowling are kept, averages are worked out later. */
-  function addRows(k,a,b){if(!a)return b.slice();return COLS[k].map((c,i)=>{
+  function addRows(k,a,b){if(!a)return b.slice();const C=COLS[k],ix=c=>C.indexOf(c),g=(r,c)=>+r[ix(c)]||0,
+    ob=o=>{const v=String(o==null?'':o).split('.');return (+v[0]||0)*6+(+v[1]||0)},bo=n=>Math.floor(n/6)+(n%6?'.'+(n%6):''),
+    // balls faced is not in the export: work it out from runs and strike rate, so combined rows keep a true strike rate (1.32.1-ah25)
+    bf=(r,rc,sc)=>{const R=g(r,rc),S=g(r,sc);return R>0?(S>0?R*100/S:NaN):0},r2=x=>x==null||!isFinite(x)?null:Math.round(x*100)/100;
+  const out=C.map((c,i)=>{
     if(c==='high_score')return hsNum(b[i])>hsNum(a[i])?b[i]:a[i];
     if(c==='best_bowling')return bbBetter(b[i],a[i])?b[i]:a[i];
+    if(k==='bowl'&&c==='overs')return bo(ob(a[i])+ob(b[i]));
     if(NOADD.has(c))return null;
-    return (typeof a[i]==='number'||typeof b[i]==='number')?(+(a[i]||0))+(+(b[i]||0)):a[i]})}
+    return (typeof a[i]==='number'||typeof b[i]==='number')?(+(a[i]||0))+(+(b[i]||0)):a[i]});
+  if(k==='bat'||k==='pbat'){const rc='runs',sc='strike_rate',io=k==='bat'?[g(out,'innings')-g(out,'not_outs')]:[g(out,'times_out')],balls=bf(a,rc,sc)+bf(b,rc,sc);
+    out[ix(sc)]=balls>0?r2(g(out,rc)*100/balls):null;out[ix(k==='bat'?'average':'avg')]=io[0]>0?r2(g(out,rc)/io[0]):null}
+  if(k==='bowl'){const balls=ob(out[ix('overs')]),w=g(out,'wickets'),r=g(out,'runs');
+    out[ix('economy_rate')]=balls>0?r2(r*6/balls):null;out[ix('average')]=w>0?r2(r/w):null;out[ix('strike_rate')]=w>0?r2(balls/w):null}
+  return out}
   const ERAS=[['','All time'],['1978-1999','1978–99'],['2000-2009','2000–09'],['2010-2019','2010–19'],['2020-2099','2020–26']];
   /**
    * Which rows a filter covers, per kind, for each player.
