@@ -26,6 +26,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Player page: shows the player's photo (the one-photo picture shared by their profile and career card, `cards/<member>/photo`, already public) when their squad member is linked to the Play-Cricket player; a junior's only with the guardian's photo consent. No rules change: profiles stay private (Ahsan, 23 Dec). The same photo already shows on the career card and stream scoreboard (1.32.1-ai7 one photo); Ahsan agreed all three places keep the one photo. A line by the profile photo and a privacy-notice line say where it shows.
 - Card packing: Club Analytics, player pages and Compare use a two-column grid where each card takes 2px rows to its own height (a ResizeObserver keeps it right when a card opens or a chart changes), and later cards that fit fill any hole, so every gap is 14px. All card titles in title case (Ahsan, 23 Dec). Player shape labels sit beside the web; Career figures in rows of 5.
 - Player page: Where the Runs Came From (fours, sixes, running, from season tables) for everyone; How the Wickets Came only for players who bowl: squad role decides (Batter / Wicket-keeper = no), else any wicket (Ahsan, 23 Dec).
+- Form colours (Ahsan, 23 Dec): 1–10 grey, 11–24 blue, 25–49 amber, 50–99 green (25–49 and 50–99 swapped), duck rose, 100+ violet.
 - New test `tests/test_live_visuals.py`. No rules change (rules header carries ah25 because the branch includes ah20/ah22 rules).
 
 **v1.32.1-ah24 – 22 Dec (Ahsan, Player pages: Analytics upgrade Phase 3)**

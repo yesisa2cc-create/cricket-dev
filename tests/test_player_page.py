@@ -125,7 +125,7 @@ async def main():
     # 8. widths
     await pg.set_viewport_size({'width':430,'height':900});await pg.goto(U+'#pl-101');await pg.wait_for_timeout(700)
     cls=await pg.evaluate("[...document.querySelectorAll('.plform span')].map(s=>s.className)")
-    check('last 10 innings coloured by score band',bool(cls) and all(c in ('pf0','pf1','pf25','pf50','pf100','') for c in cls) and any(cls))
+    check('last 10 innings coloured by score band',bool(cls) and all(c in ('pf0','pf1','pf11','pf25','pf50','pf100','') for c in cls) and any(cls))
     check('score band key shown',await pg.locator('.pfkey').count()>=1)
     t=await pg.inner_text('#app')
     check('best partnerships with partner',"Best Partnerships" in t and 'with Bill Carter' in t and '120*' in t)
