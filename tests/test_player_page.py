@@ -36,6 +36,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
     pg=await b.new_page(viewport={'width':400,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.add_init_script('window.__RKMIN__={inns:1,overs:0,games:0}')  # the made-up players have few innings
     body=lambda: pg.evaluate("document.body.innerText")
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
     mem=[{'id':'m%d'%i,'name':n,'role':'All-rounder','team':'0'} for i,n in enumerate(A)]+[{'id':'z1','name':'Bill Carter','role':'Bowler','team':'0'}]

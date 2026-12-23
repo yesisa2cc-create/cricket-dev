@@ -61,8 +61,11 @@ eq('player list (current, has Standard figures)',H.playerList(D).map(p=>[p.pid,p
  eq('player: batting position 1',P.pos[0],{pos:1,inns:3,runs:103,avg:103/3});
  eq('player: how out',P.how,{bowled:2,caught:1});
  eq('player: next milestone',P.ms[0],['Runs',{v:730,to:1000,left:270,pct:73}]);}
-eq('player: radar percentiles',H.radar(D,'101','all'),{runs:90,avg:90,sr:50,bound:17,wkts:38,field:63});
+{const r=H.radar(D,'101','all');eq('player: under the minimums nothing is ranked, figures kept',[r.runs,r.det.runs.raw,r.det.runs.need],[null,730,'10 innings']);}
+Object.assign(H.RK_MIN,{inns:1,overs:0,games:0});// the made-up players have few innings: rank everyone for the next checks
+eq('player: radar percentiles',H.radar(D,'101','all'),{runs:90,avg:90,sr:50,bound:10,wkts:38,field:63});
 eq('player: badges',H.badges(D,'101','all').map(b=>[b.k,b.top]),[['runs',10],['avg',10]]);
+Object.assign(H.RK_MIN,{inns:10,overs:20,games:10});
 eq('player: junior with no Standard figures',[H.player(D,'106').std,H.player(D,'106').seasons],[false,0]);
 eq('player: unknown id',H.player(D,'999'),null);
 eq('Play-Cricket date',H.pcDate('19 JULY 2025'),Date.UTC(2025,6,19));
@@ -85,7 +88,7 @@ if(process.env.HIST_DIR){
   eq('MKCC analytics Pairs to Standard',[H.pathway(MD,{}).pairs,H.pathway(MD,{}).on.length,H.pathway(MD,{}).on.some(x=>x.pid==='6573751')],[84,21,false]);
   eq('MKCC analytics 1st XI results',H.results(MD,{team:'1st XI'}).tot,{p:456,w:184,d:44,l:202,t:4,nr:22});
   {const P=H.player(MD,'930598');eq('MKCC player Nimesh Chavda',[P.car.runs,P.car.wkts,P.car.hs,P.car.bb,P.seasons,P.first,P.last],[4024,246,144,'6/36',16,2004,2019]);
-   eq('MKCC player Nimesh Chavda badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 1','wkts 1','field 4']);
+   eq('MKCC player Nimesh Chavda badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 2','wkts 2','field 7']);
    eq('MKCC player list',H.playerList(MD).length,654);}
   {const pp=H.playerParts(MD,'6573751'),mc=H.matchCard(MD,pp[0].mid),bt=mc.inns.find(i=>i.ours).bat;
    eq('MKCC partnership scorecard found (236* with Hassan Kayani, 9 May 2026)',[pp[0].runs,pp[0].mid,bt.filter(x=>x.pid==='6573751'||x.pid==='6568682').map(x=>x.runs)],[236,7364182,[98,101]]);
