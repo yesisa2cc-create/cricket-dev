@@ -1131,7 +1131,8 @@ async function clrGo(){
   const MAIN={bat:'runs',bowl:'wickets',field:'total_victims',pbat:'runs'};
   /** What a file holds, from its header (file names vary). @returns {string} '' when not used */
   function kind(h,rows){
-    if(has(h,'players_involved','wicket','runs'))return 'part';// top partnerships by season (1.32.1-ah25)
+    if(has(h,'players_involved','wicket','runs'))return 'part';
+    if(has(h,'batting_side','bowler','overs','maidens','wickets')&&!h.includes('batter'))return 'scbowl';// every bowler's figures in every scorecard (1.32.1-ah25)// top partnerships by season (1.32.1-ah25)
     if(has(h,'batting_side','batter','dismissal'))return h.includes('bowler_player_id')?'scw':'scbat';
     if(has(h,'batting_side','batter_rows','total'))return 'scinn';
     if(has(h,'competition','game_type'))return 'gtype';
@@ -1170,7 +1171,7 @@ async function clrGo(){
     o=o||{};
     const rep={files:[],ignored:[],dups:0,clash:0,twice:0,noid:0,warn:[]};
     const S={bat:{},bowl:{},field:{},pbat:{}};// kind -> key -> {pid, sea, tid, v[]}
-    const names={},reg={},regTeams={},tcat={},tnames={},gtype={},scb={},scw={},inn={},tsum={},part={};
+    const names={},reg={},regTeams={},tcat={},tnames={},gtype={},scb={},scw={},inn={},tsum={},part={},sbw={};
     for(const f of files){
       const {h,rows}=objs(f.text);const k=kind(h,rows);
       if(!k){rep.ignored.push(f.name);continue}
@@ -1194,6 +1195,7 @@ async function clrGo(){
       else if(k==='scw'){for(const r of rows){const key=r.match_id+'|'+r.innings+'|'+r.row_order;scw[key]=r}}
       else if(k==='scinn'){for(const r of rows)inn[r.match_id+'|'+r.innings]=r}
       else if(k==='tsum'){for(const r of rows)tsum[r.season+'|'+r.team]=r}
+      else if(k==='scbowl'){for(const r of rows)if(r.batting_side!=='MKCC'&&r.batting_side!=='club')sbw[r.match_id+'|'+r.innings+'|'+r.bowler]=r}// our bowlers (they bowled at the opposition; 'empty'/'uncertain' sides kept only if the name is one of ours)
       else if(k==='part'){for(const r of rows)part[r.season+'|'+r.match_date+'|'+r.wicket+'|'+r.players_involved]=r}
     }
     // players: everyone with Standard figures, plus registered players (juniors often have none)
@@ -1248,10 +1250,16 @@ async function clrGo(){
     for(const [pid,o] of Object.entries(bogN)){const a=Object.entries(o).filter(x=>x[1]>=2).sort((x,y)=>y[1]-x[1]||cmp(x[0],y[0])).slice(0,5);if(a.length)BOG[pid]=a.map(([n,c])=>[short(n),c])}// counted by full name, kept as "First L"
     // Top partnerships by season (1.32.1-ah25): each batter matched to a player by exact name, else kept as a short name
     const byName={};for(const pid of ids){const n=title(names[pid]||reg[pid]||'').toLowerCase();if(n)byName[n]=byName[n]===undefined?pid:null}
-    const who=n=>{n=title(n);if(!n||/^unsure$/i.test(n))return 'n:Unknown';const id=byName[n.toLowerCase()];return id&&P[id]?id:'n:'+short(n)};
+    const who=n=>{n=title(n);if(!n||/^unsure$/i.test(n))return 'n:Unknown';const id=byName[n.toLowerCase()];return id&&P[id]?id:'n:'+(/^[A-Z]\.?\s/.test(n)?n:short(n))};// "P Meggitt" is kept as recorded; full names not matched to a player become "First L"
     const PART={cols:['season','wkt','runs','no','a','b','team','date','opp'],rows:Object.values(part).map(r=>{const [x,y]=String(r.players_involved||'').split(/\s+&\s+/);
       return [+r.season||0,+r.wicket||0,int(String(r.runs).replace('*','')),/\*/.test(r.runs)?1:0,who(x||''),who(y||''),r.team||'',r.match_date||'',r.opposition||'']}).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]||a[0]-b[0])};
-    const D={players:P,pairsNames,bat:T.bat,bowl:T.bowl,field:T.field,pbat:T.pbat,teams,sc:SCB,scw:SCW,inn:INN,tsum:TS,part:PART,bog:BOG};
+    const ov2b=o=>{const [a,b]=String(o||'0').split('.');return (+a||0)*6+(+b||0)};
+    const jrComp=c=>/^(u\d{1,2}\b|bucks u\d)/i.test(String(c||'').trim());const innComp={};for(const r of Object.values(inn))innComp[r.match_id]=r.competition||'';
+    const SBW={cols:['season','match','inn','who','balls','maidens','runs','wkts','wd','nb','jr'],rows:Object.values(sbw).filter(r=>r.bowler&&!/^unsure$/i.test(r.bowler)&&ov2b(r.overs)>0)
+      .map(r=>{const j=jrComp(innComp[r.match_id])?1:0;let w=who(r.bowler);if(j&&/^n:/.test(w))w='n:'+short(title(r.bowler));// junior matches: names not matched to a player are always "First L"
+        return r.batting_side==='opposition'||!/^n:/.test(w)?[+r.season||0,+r.match_id||0,+r.innings||0,w,ov2b(r.overs),int(r.maidens),int(r.runs),int(r.wickets),int(r.wides),int(r.noballs),j]:null}).filter(Boolean)
+      .sort((a,b)=>cmp(a[0],b[0])||cmp(a[1],b[1])||cmp(a[2],b[2]))};
+    const D={players:P,pairsNames,bat:T.bat,bowl:T.bowl,field:T.field,pbat:T.pbat,teams,sc:SCB,scw:SCW,inn:INN,tsum:TS,part:PART,bog:BOG,sbw:SBW};
     const data={};for(const k of Object.keys(D))data[k]=JSON.stringify(D[k]);
     const h=hash(Object.keys(data).map(k=>k+':'+data[k]).join('\n'));
     const tot=totals(D);
@@ -1496,7 +1504,16 @@ async function clrGo(){
   function playerParts(D,pid){const nm=x=>/^n:/.test(x)?x.slice(2):((D.players[x]||[])[0]||'');
     return ((D.part&&D.part.rows)||[]).filter(r=>r[4]===pid||r[5]===pid).slice(0,5).map(r=>({season:r[0],wkt:r[1],runs:r[2],no:!!r[3],team:r[6],date:r[7],opp:r[8],with:nm(r[4]===pid?r[5]:r[4]),withId:r[4]===pid?r[5]:r[4]}))}
   function bogey(D,pid){return ((D.bog||{})[pid]||[]).map(([name,n])=>({name,n}))}
-  G.HIST={partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
+  /** Best bowling figures in a match from the scorecards (wickets, then fewest runs), following season/era and player filters. */
+  function bowlFigs(D,f,n){const S=D.sbw;if(!S)return [];const mi=matchInfo(D),okSt=f.st==='cur'?isCur(D):f.st==='ex'?isEx(D):null,nm=x=>/^n:/.test(x)?x.slice(2):((D.players[x]||[])[0]||'');
+    const jr=f.cat==='junior';return S.rows.filter(r=>r[7]>0&&!!r[10]===jr&&seaOk(f,r[0])&&(!okSt||(!/^n:/.test(r[3])&&okSt(r[3])))).sort((a,b)=>b[7]-a[7]||a[6]-b[6]||a[0]-b[0]).slice(0,n||10)
+      .map(r=>({season:r[0],who:r[3],name:nm(r[3]),w:r[7],r:r[6],ov:Math.floor(r[4]/6)+(r[4]%6?'.'+r[4]%6:''),m:r[5],d:(mi[r[1]]||{}).d||'',comp:(mi[r[1]]||{}).comp||''}))}
+  /** One player's scorecard bowling: best 5 figures and their maidens, economy and wides/no-balls on the scorecards. */
+  function playerFigs(D,pid){const S=D.sbw;if(!S)return null;const mi=matchInfo(D),mine=S.rows.filter(r=>r[3]===pid);if(!mine.length)return {best:[],n:0};
+    const b=mine.reduce((a,r)=>a+r[4],0),runs=mine.reduce((a,r)=>a+r[6],0);
+    return {n:mine.length,maidens:mine.reduce((a,r)=>a+r[5],0),econ:b?runs/b*6:null,extras:mine.reduce((a,r)=>a+r[8]+r[9],0),
+      best:mine.filter(r=>r[7]>0).sort((a,b)=>b[7]-a[7]||a[6]-b[6]).slice(0,5).map(r=>({w:r[7],r:r[6],ov:Math.floor(r[4]/6)+(r[4]%6?'.'+r[4]%6:''),d:(mi[r[1]]||{}).d||'',comp:(mi[r[1]]||{}).comp||''}))}}
+  G.HIST={bowlFigs,playerFigs,partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
 })(typeof window!=='undefined'?window:globalThis);
 /* ---------- end club history data layer ---------- */
 /* ---------- club history import page ---------- */
@@ -1695,7 +1712,9 @@ function anMore(D,f){
   const ptLine=x=>`<span class="ann2">${esc(x.an)} &amp; ${esc(x.bn)}<br><span class="sm mute">${x.wkt?ordW(x.wkt)+' wkt · ':''}${esc(x.team.replace(/^Milton Keynes CC - /,''))} v ${esc(x.opp)} · ${esc(x.date||x.season)}</span></span><b>${x.runs}${x.no?'*':''}</b>`;
   if(D.part)out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Record partnerships</h3><p class="sm mute">Best stand for each wicket · Play-Cricket's top 20 per season</p>${PT.byWkt.length?`<ol class="anlb">${PT.byWkt.map(x=>`<li><span class="anr">${x.wkt}</span>${ptLine(x)}</li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`,
     `<div class="card c6"><h3>${ph('trophy',0,'ico')} Highest partnerships</h3><p class="sm mute">Any wicket · * unbroken</p>${PT.top.length?`<ol class="anlb">${PT.top.map((x,i)=>`<li><span class="anr">${i+1}</span>${ptLine(x)}</li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`);
-  else out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Partnerships</h3><p class="sm mute" style="margin:0">Load the club history again on Admin → Club History to add Play-Cricket's partnerships file.</p></div>`);
+  const BF=HIST.bowlFigs(D,f,10);
+  if(D.sbw)out.push(`<div class="card c6"><h3>${ph('target',0,'ico')} Best bowling in a match</h3><p class="sm mute">From the scorecards${f.cat==='junior'?' · junior matches':' · junior matches left out (pick Junior in Category to see them)'}</p>${BF.length?`<ol class="anlb">${BF.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${/^n:/.test(x.who)?esc(x.name):`<a href="#pl-${esc(x.who)}">${esc(x.name)}</a>`}<br><span class="sm mute">${x.ov} ov${x.m?', '+x.m+' mdn':''} · ${esc(x.comp)} · ${esc(x.d||x.season)}</span></span><b>${x.w}/${x.r}</b></li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`);
+  if(!D.part)out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Partnerships</h3><p class="sm mute" style="margin:0">Load the club history again on Admin → Club History to add Play-Cricket's partnerships file.</p></div>`);
   return `<div class="dsh angrid" style="margin-top:12px">${out.join('')}</div>`}
 const ordW=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 /* ---------- end club analytics page ---------- */
@@ -1794,7 +1813,8 @@ function rPlOne(D,pid){const P=HIST.player(D,pid);
   const few=a=>a.length&&a[0].n<5?'<p class="sm mute" style="margin:4px 0 0">Small numbers: read with care.</p>':'';
   out.push(sec('c6','Match-ups','users-three',`<h4>Most dismissed (opposition batters)</h4>${li(P.victims)}${few(P.victims)}<h4>Caught off their bowling by</h4>${li(P.catchers)}<h4>Their catches off</h4>${li(P.caughtOff)}${D.bog?`<h4>Most often out to</h4>${(()=>{const B=HIST.bogey(D,pid);return B.length?`<ol class="anlb">${B.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(x.name)}</span><b>${x.n}</b></li>`).join('')}</ol><p class="sm mute" style="margin:4px 0 0">Opposition bowlers by name (first name and initial), 2 or more dismissals on the scorecards.</p>`:'<p class="sm mute">No bowler has got them out more than once on the scorecards.</p>'})()}`:'<p class="sm mute" style="margin:6px 0 0">Load the club history again to see which bowlers got them out most.</p>'}`));
   out.push(sec('c6','Best performances','trophy',`<h4>Top scores</h4>${P.best.length?`<ol class="anlb">${P.best.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(plD(x.d))} <span class="sm mute">${esc(plC(x.comp))}</span></span><b>${x.runs}${x.out?'':'*'}</b></li>`).join('')}</ol>`:'<p class="sm mute">None.</p>'}
-    <h4>Most wickets in a match</h4>${P.bestB.length?`<ol class="anlb">${P.bestB.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(plD(x.d))} <span class="sm mute">${esc(plC(x.comp))}</span></span><b>${x.wkts}</b></li>`).join('')}</ol>`:'<p class="sm mute">None.</p>'}
+    ${(()=>{const Q=HIST.playerFigs(D,pid);return Q&&Q.n?`<h4>Best bowling figures</h4>${Q.best.length?`<ol class="anlb">${Q.best.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(plD(x.d))} <span class="sm mute">${x.ov} ov · ${esc(plC(x.comp))}</span></span><b>${x.w}/${x.r}</b></li>`).join('')}</ol>`:''}<p class="sm mute" style="margin:4px 0 0">${Q.n} spells on the scorecards · ${Q.maidens} maidens · economy ${Q.econ==null?'–':Q.econ.toFixed(2)} · ${Q.extras} wides and no-balls</p>`:''})()}
+    ${D.sbw&&(HIST.playerFigs(D,pid)||{}).n?'':`<h4>Most wickets in a match</h4>${P.bestB.length?`<ol class="anlb">${P.bestB.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(plD(x.d))} <span class="sm mute">${esc(plC(x.comp))}</span></span><b>${x.wkts}</b></li>`).join('')}</ol>`:'<p class="sm mute">None.</p>'}`}
     <p class="sm mute" style="margin:6px 0 0">From the scorecards Play-Cricket has (not every match).</p>`));
   if(D.part){const PP=HIST.playerParts(D,pid);out.push(sec('c6','Best partnerships','users-three',PP.length?`<ol class="anlb">${PP.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">with ${!/^n:/.test(x.withId)?`<a href="#pl-${esc(x.withId)}">${esc(x.with)}</a>`:esc(x.with)}<br><span class="sm mute">${ordW(x.wkt)} wkt · v ${esc(x.opp)} · ${esc(x.date||x.season)}</span></span><b>${x.runs}${x.no?'*':''}</b></li>`).join('')}</ol><p class="sm mute" style="margin:4px 0 0">From Play-Cricket's top 20 partnerships each season · * unbroken</p>`:'<p class="sm mute">Not in any season\'s top 20 partnerships.</p>'))}
   if(P.teams.length)out.push(sec('c6','By team','shield',`<table class="antab sm"><tr><th>Team</th><th>Games</th><th>Runs</th><th>Wkts</th></tr>${P.teams.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.games}</td><td>${nfmt(t.runs)}</td><td>${t.wkts}</td></tr>`).join('')}</table>`));
@@ -2580,7 +2600,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah25',t:'Live match charts: the scorecard now shows a worm, a Manhattan (runs per over with wickets) and a wagon wheel, with a Demo picture until the first ball. Scorers can tap where each scoring shot went, under the scoring buttons. It is optional and Undo removes it with the ball. Partnerships: record stands by wicket on Club Analytics, best partnerships and the bowlers who got them out most on player pages (load the club history again to add them). Home\'s Club at a Glance now counts the club\'s whole Play-Cricket history (matches, players, runs, wickets). On player pages and Compare, the last 10 innings are coloured by score: duck, 1–24, 25–49, 50–99 and 100+.'},
+  {v:'1.32.1-ah25',t:'Live match charts: the scorecard now shows a worm, a Manhattan (runs per over with wickets) and a wagon wheel, with a Demo picture until the first ball. Scorers can tap where each scoring shot went, under the scoring buttons. It is optional and Undo removes it with the ball. Best bowling figures (for example 8/9) from every scorecard on Club Analytics and player pages, with maidens and economy. Partnerships: record stands by wicket on Club Analytics, best partnerships and the bowlers who got them out most on player pages (load the club history again to add them). Home\'s Club at a Glance now counts the club\'s whole Play-Cricket history (matches, players, runs, wickets). On player pages and Compare, the last 10 innings are coloured by score: duck, 1–24, 25–49, 50–99 and 100+.'},
   {v:'1.32.1-ah24',t:'Menu and page names now use capitals (Match Centre, Club Analytics), Start a new match is now <b>New Match</b>, and the A–Z letters are all the same size and the one you tap shows in the button colour. Charts use richer colours: club green, sky blue, amber, violet and rose, with a soft fill under lines. A grey or black tile colour now gives grey card shades, not green. In light mode cards are white, with inner tiles in a light shade of the tile colour. New <b>Themes</b> on App Colours: ten one-tap looks. The app now starts in <b>Badge Navy and Gold</b> (light) or <b>Pavilion Night</b> (dark), and the badge on Home is clearer in light and dark. Reset my test area works again (the second tap was being lost when Home refreshed). <b>Compare Players</b> now compares any two players from the club\'s history, for their whole career or one season, with charts. <b>Player pages</b> (Analytics → Players): a page for every player in the club\'s history: career figures, a player shape chart against the club, the last 10 innings, career arc, batting positions, how out and how they take wickets, next milestones, best performances and more. Round icons show whether they are a current or ex-player and where they rank (hover or tap for what each means); they show on the player\'s own profile too. Tap <b>Compare with</b> to put two players side by side. Squad members linked to their Play-Cricket player also count the matches scored in the app (each match once).'},
   {v:'1.32.1-ah23',t:'<b>Club Analytics</b> (Analytics → Club Analytics): the club\'s whole Play-Cricket history since 1978. Choose <b>All, Current or Ex-players</b>, and filter by era, season, team, category or game type. See runs, wickets and fielding victims with a season-by-season line, the <b>record book</b> and <b>leaders</b> (runs, wickets, victims, sixes, games, average), <b>charts</b> (results, innings worm, batting positions, how wickets fell, season worm), eras, longest serving, juniors to seniors, grounds and catches. Every chart has <b>Show the numbers</b>. Under-18s show as first name and initial.'},
   {v:'1.32.1-ah22',t:'<b>Club History</b> (Admin → Club History): admins can load the club\'s Play-Cricket statistics (the CSV files from its Statistics pages). The app adds everything up, shows the totals and checks them before anything is saved, and loading again replaces what is there, so nothing is counted twice. Players see nothing new yet: the new Analytics and player pages built on it come next. New permission: <b>Club History</b> (Admin by default).'},

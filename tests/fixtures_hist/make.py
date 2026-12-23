@@ -70,5 +70,8 @@ w('scorecard-bowler-wickets-resolved.csv',SC+['bowler_player_id','bowler_resolut
 w('game-types.csv',['competition','game_type','innings_rows','rule'],[['Division 3','league',3,''],['FRIENDLY','friendly',2,'']])
 w('partnerships-top20.csv',['season','rank_in_season','wicket','runs','players_involved','team','match_date','opposition'],
   [['2025','1','1','120*','Alan Brook & Bill Carter','Test CC - 1st XI','03 May 2025','Opp CC - 1st XI'],['2024','1','3','64','Bill Carter & Someone Else','Test CC - 1st XI','11 May 2024','Opp CC - 2nd XI']])
+w('scorecard-bowling.csv',['season','match_id','innings','batting_side','bowler','overs','maidens','runs','wickets','wides','noballs','econ','date'],
+  [['2025','9001','2','opposition','Bill Carter','8.3','2','21','5','1','0','2.47','3 MAY 2025'],['2025','9002','2','opposition','Bill Carter','6','0','30','2','0','1','5.0','10 MAY 2025'],
+   ['2025','9001','1','MKCC','Xavier Quinn','10','1','40','1','0','0','4.0','3 MAY 2025']])
 w('notes.csv',['anything','else'],[['x','y']])  # not a stats file: left out
 print('ok')

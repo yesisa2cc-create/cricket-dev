@@ -28,6 +28,7 @@ async def main():
     await pg.click('[data-a=histsave]');await pg.wait_for_timeout(700)
     await pg.goto(U+'#analytics');await pg.wait_for_timeout(900)
     t=await pg.inner_text('#app')
+    check('best bowling card','Best bowling in a match' in t and '5/21' in t and 'Xavier' not in t.split('Best bowling in a match')[1][:300])
     check('record partnerships card','Record partnerships' in t and 'Alan Brook & Bill Carter' in t and 'Someone E' in t)
     await pg.goto(U+'#home');await pg.wait_for_timeout(900)
     g=await pg.inner_text('#dglance')
