@@ -120,6 +120,14 @@ async def main():
         d = await D()
         chk('reset: test area nets and live cleared, Dev data copied again', not d['clubs']['test-ai'].get('nets') and not d['clubs']['test-ai'].get('live') and d['clubs']['test-ai']['club'] == MK['club'])
         chk('...Dev club still exactly as it was', d['clubs']['mkcc'] == before)
+        # ---- one part refused by the database: the rest is still copied and the message names the part
+        await pg.evaluate("localStorage.setItem('mockdenywrite','^clubs/test-ai/sponsors$')")
+        await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
+        t = await pg.evaluate("document.body.innerText")
+        d = await D()
+        chk('refused part named, rest still copied', 'copy sponsors (PERMISSION_DENIED)' in t and d['clubs']['test-ai'].get('roles') == MK.get('roles'))
+        await pg.evaluate("localStorage.removeItem('mockdenywrite')")
 
         # ---- test areas never appear in club lists; the Master's list marks them
         await go('index.html', 'home')

@@ -931,9 +931,12 @@ async function taSetup(){
   if(!TEST_AREA||!isMaster())throw new Error('Only a Master can set up a test area');
   const src='@clubs/'+TA_FROM+'/',dst='@clubs/'+TEST_AREA+'/',me=(user&&user.email)||'';
   const from=(await db.get('@clubIndex/'+TA_FROM))||{};
-  await db.doc('@clubIndex/'+TEST_AREA).set({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM});
-  for(const p of TA_CLEAR)await db.doc(dst+p).set(null);
-  for(const p of TA_COPY){let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)}
+  const bad=[],step=async(what,fn)=>{try{await fn()}catch(x){bad.push(what+' ('+(x&&(x.code||x.message)||x)+')');try{console.warn('Test area step failed:',what,x)}catch(e){}}};
+  // each part on its own (1.32.1-ah25): one refused part no longer stops the rest, and the message names it
+  await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM}));
+  for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
+  for(const p of TA_COPY)await step('copy '+p,async()=>{let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)});
+  if(bad.length)throw new Error('these parts were refused: '+bad.join(', '));
   return true}
 function taCard(){if(!TEST_AREA)return '';if(!TA.st){taCheck();return ''}
   const who=TEST_WHO||TEST_AREA,M=isMaster(),when=TA.at?new Date(TA.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -6584,7 +6587,7 @@ document.addEventListener('click',async e=>{
     case 'fxicancel':FXI=null;render();break;
     case 'tasetup':case 'tareset':{if(!TEST_AREA||!isMaster()||TA.busy)break;
       if(a==='tareset'&&Date.now()-(TA.sure||0)>=6000){TA.sure=Date.now();el.textContent='Tap again to reset';setTimeout(()=>{if(view==='home'&&!TA.busy)render()},6100);break}TA.sure=0;   // kept in TA, not on the button: Home redraws often (live score, weather), which used to lose the first tap
-      TA.busy=true;TA.err='';render();try{await taSetup();toast('Test area ready: a fresh copy of the Dev club',5000);setTimeout(()=>location.reload(),900)}catch(x){TA.err='Could not copy: '+(x&&(x.code||x.message)||x)}TA.busy=false;TA.st='';render();break}
+      TA.busy=true;TA.err='';render();try{await taSetup();toast('Test area ready: a fresh copy of the Dev club',5000);setTimeout(()=>location.reload(),900)}catch(x){TA.err='Could not copy all of it: '+(x&&(x.message||x.code)||x)+'. Everything else was copied.'}TA.busy=false;TA.st='';render();break}
     case 'fxlchange':{e.preventDefault();FXI={src:'league',plan:[],notes:[],setup:true,cfg:FXI&&FXI.cfg};render();break}
     case 'fxlsave':{if(!can('fixtures'))break;let b=($('#fxl_base').value||'').trim(),cid=+$('#fxl_club').value,our=($('#fxl_our').value||'').trim().replace(/\s+\d+$/,'');
       try{const u=new URL(b);if(u.protocol!=='https:')throw 0;b=u.origin}catch(x){toast('The league website should be an https:// address');break}

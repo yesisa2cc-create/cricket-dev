@@ -16,6 +16,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Player page and Compare: last 10 innings coloured by score band (duck rose, 1–24 sky, 25–49 green, 50–99 amber, 100+ violet) with a key (Ahsan, 22 Dec).
 - Home: "at a Glance" capitalised; with club history loaded it shows matches played since the first season (Play-Cricket results plus app matches), players all time, runs and wickets, alongside squad, fixtures to come and teams (Ahsan, 22 Dec).
 - Club history: Play-Cricket's partnerships file (`players_involved`, top 20 per season) is now imported as `hist/pub` part `part` (batters matched by exact name, else "First L"), and the bowler who dismissed each MKCC batter on the scorecards as `bog` (opposition names shortened to "First L", 2+ dismissals, top 5). Club Analytics: Record partnerships (best per wicket) and Highest partnerships; player page: Best partnerships and Most often out to. Needs the history loaded again (Ahsan, 22 Dec).
+- Test area: Set up / Reset now does each part on its own, so one part refused by the database no longer stops the rest, and the message names the refused part (for example "copy settings/memb (PERMISSION_DENIED)") (Ahsan, 23 Dec).
 - New test `tests/test_live_visuals.py`. No rules change (rules header carries ah25 because the branch includes ah20/ah22 rules).
 
 **v1.32.1-ah24 – 22 Dec (Ahsan, Player pages: Analytics upgrade Phase 3)**
