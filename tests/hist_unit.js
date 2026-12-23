@@ -87,6 +87,10 @@ if(process.env.HIST_DIR){
   {const P=H.player(MD,'930598');eq('MKCC player Nimesh Chavda',[P.car.runs,P.car.wkts,P.car.hs,P.car.bb,P.seasons,P.first,P.last],[4024,246,144,'6/36',16,2004,2019]);
    eq('MKCC player Nimesh Chavda badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 1','wkts 1','field 4']);
    eq('MKCC player list',H.playerList(MD).length,654);}
+  {const pp=H.playerParts(MD,'6573751'),mc=H.matchCard(MD,pp[0].mid),bt=mc.inns.find(i=>i.ours).bat;
+   eq('MKCC partnership scorecard found (236* with Hassan Kayani, 9 May 2026)',[pp[0].runs,pp[0].mid,bt.filter(x=>x.pid==='6573751'||x.pid==='6568682').map(x=>x.runs)],[236,7364182,[98,101]]);
+   eq('MKCC partnerships matched to a scorecard',MD.part.rows.filter(r=>H.partMatch(MD,r)).length,507);
+   eq('MKCC by team has bowling and fielding',H.playerTeams(MD,'930598',0).some(t=>t.bowl.w>0&&t.field.vic>0),true);}
   eq('MKCC every check passes',M.checks.filter(c=>!c.ok).map(c=>c.t),[]);
 }else console.log('(set HIST_DIR to also check the real MKCC files)');
 console.log('FAILED: '+(bad.length?bad.join('; '):'none'));process.exit(bad.length?1:0);
