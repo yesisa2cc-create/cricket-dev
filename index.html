@@ -933,7 +933,9 @@ async function taSetup(){
   const from=(await db.get('@clubIndex/'+TA_FROM))||{};
   const bad=[],step=async(what,fn)=>{try{await fn()}catch(x){bad.push(what+' ('+(x&&(x.code||x.message)||x)+')');try{console.warn('Test area step failed:',what,x)}catch(e){}}};
   // each part on its own (1.32.1-ah25): one refused part no longer stops the rest, and the message names it
-  await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM}));
+  // keep a club ID the area already has: the rules refuse a club's index entry that drops or changes its cid
+  const was=await db.get('@clubIndex/'+TEST_AREA).catch(()=>null)||{};
+  await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set(Object.assign({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM},was.cid?{cid:was.cid}:{})));
   for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
   for(const p of TA_COPY)await step('copy '+p,async()=>{let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)});
   if(bad.length)throw new Error('these parts were refused: '+bad.join(', '));

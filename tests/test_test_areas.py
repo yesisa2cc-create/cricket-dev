@@ -128,6 +128,12 @@ async def main():
         d = await D()
         chk('refused part named, rest still copied', 'copy sponsors (PERMISSION_DENIED)' in t and d['clubs']['test-ai'].get('roles') == MK.get('roles'))
         await pg.evaluate("localStorage.removeItem('mockdenywrite')")
+        # ---- an area with a club ID keeps it on reset (the rules refuse an index entry that drops its cid)
+        await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.clubIndex['test-ai'].cid='cl-tst001';localStorage.setItem('mockdb',JSON.stringify(d))})()")
+        await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
+        d = await D()
+        chk('reset keeps the area club ID', d['clubIndex']['test-ai'].get('cid') == 'cl-tst001')
 
         # ---- test areas never appear in club lists; the Master's list marks them
         await go('index.html', 'home')
