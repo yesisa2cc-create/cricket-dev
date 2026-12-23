@@ -158,7 +158,7 @@ async def main():
     await pg.goto(U+'#pl-101');await pg.wait_for_timeout(700)
     check('player shape: table closed by default, web and legend showing',await pg.evaluate("!document.querySelector('#plshpd').open&&!!document.querySelector('.chr .chrp')&&!!document.querySelector('.chdots')"))
     await pg.click('#plshpd summary');await pg.click('[data-a=plst][data-v=cur]');await pg.wait_for_timeout(500)
-    check('player shape: opened table stays open after changing tab',await pg.evaluate("document.querySelector('#plshpd').open&&/of /.test(document.querySelector('.plshp').innerText)"))
+    check('player shape: opened table stays open after changing tab',await pg.evaluate("document.querySelector('#plshpd').open&&/of /.test(document.querySelector('.plshp').innerText)&&/Top /.test(document.querySelector('.plshp').innerText)&&!/Middle/.test(document.querySelector('.plshp').innerText)"))
     await pg.click('[data-a=plst][data-v=all]');await pg.wait_for_timeout(300)
     check('no photo: none shown',await pg.evaluate("!document.querySelector('.plph')"))
     await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));const m=d.club.main.members.find(x=>String(x.pc)==='101');d.cards=d.cards||{};d.cards[m.id]=Object.assign({},d.cards[m.id],{photo:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='});localStorage.setItem('mockdb',JSON.stringify(d))})()")
