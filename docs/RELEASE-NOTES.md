@@ -26,6 +26,7 @@ Do them in this order:
      - plus anything later on this list
    - (ah20) **Rules change**: adds `prefs/<uid>` (each person's favourites and menu tabs; only they can read or write it). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah22) **Rules change**: adds `clubs/<c>/hist` (club history: public part for approved club users, admin part for the History permission). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah25) **Rules change**: `prefs/<uid>` may also hold `ptiles` (the tiles a player picks for My Profile). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
 2. **Press Release to Live** for the new plain version. No extra files are needed: the 16 icon files are already on Live.

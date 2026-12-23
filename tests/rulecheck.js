@@ -212,6 +212,8 @@ if(require.main===module){
   T.push(['P','w','prefs/uP',FV(),true],['P','r','prefs/uP',null,true],['P','w','prefs/uP',null,true],['P','w','prefs/uA',FV(),false],['P','r','prefs/uA',null,false],
     ['A','r','prefs/uP',null,false],['A','w','prefs/uP',FV(),false],['M','r','prefs/uP',null,true],['anon','r','prefs/uP',null,false],['anon','w','prefs/uP',FV(),false],
     ['P','w','prefs/uP',FV({favs:'x'.repeat(4001)}),false],['P','w','prefs/uP',FV({tabs:'x'.repeat(201)}),false],['P','w','prefs/uP',FV({favs:[1]}),false],['P','w','prefs/uP',{favs:'[]',at:1},false],['P','w','prefs/uP',FV({at:'now'}),false]);
+  // My Profile tiles (1.32.1-ah25): prefs/<uid>.ptiles, a short JSON string, only the person themselves
+  T.push(['P','w','prefs/uP',FV({ptiles:'["form","shape"]'}),true],['P','w','prefs/uP',FV({ptiles:'x'.repeat(401)}),false],['P','w','prefs/uP',FV({ptiles:3}),false],['A','w','prefs/uP',FV({ptiles:'[]'}),false]);
   // Club history (1.32.1-ah22): approved club users read hist/pub; History (or Users) permission reads hist/club; only History saves.
   db.clubs.mkcc.roles.admin.p.history=true;
   const HP=(o)=>Object.assign({meta:{hash:'ddb79a8a',at:1,by:'uA'},d:{players:'{}',bat:'{}'}},o||{});
