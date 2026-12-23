@@ -62,11 +62,19 @@ w('scorecard-batting.csv',SC,[['2025','9001','1','MKCC','1','1','101','Alan Broo
   ['2025','9001','1','MKCC','2','2','104','Dev Evans','not out','','','',12,15,1,0,'','3 MAY 2025','Division 3',1],
   ['2025','9001','2','opposition','1','1','','Opp One','b Bill Carter','bowled','','Bill Carter',20,25,2,0,'','3 MAY 2025','Division 3',1],
   ['2025','9002','1','MKCC','1','1','101','Alan Brook','c Y b Xavier Quinn','caught','Y','Xavier Quinn',30,28,3,0,'','10 MAY 2025','FRIENDLY',1],
-  ['2025','9002','1','MKCC','','12','103','Chris Dale','did not bat','','','',0,0,0,0,'','10 MAY 2025','FRIENDLY',1]])
+  ['2025','9002','1','MKCC','','12','103','Chris Dale','did not bat','','','',0,0,0,0,'','10 MAY 2025','FRIENDLY',1],
+  # 9003: a PDF-style card. Both innings say "opposition"; ours has no IDs, short names and figures run into the name cell
+  ['2025','9003','1','opposition','1','1','','A Brook                         18            20            2             0          90.00','b Zed Opp','bowled','','Zed Opp','','','','','','17 MAY 2025','FRIENDLY',1],
+  ['2025','9003','1','opposition','2','2','','B Carter','c Q b Zed Opp','caught','Q','Zed Opp',7,9,1,0,'','17 MAY 2025','FRIENDLY',1],
+  ['2025','9003','1','opposition','3','3','','C Dale','not out','','','',3,4,0,0,'','17 MAY 2025','FRIENDLY',1],
+  ['2025','9003','1','opposition','4','4','','D Evans','not out','','','',1,2,0,0,'','17 MAY 2025','FRIENDLY',1],
+  ['2025','9003','2','opposition','1','1','','Opp Four','b Bill Carter','bowled','','Bill Carter',2,5,0,0,'','17 MAY 2025','FRIENDLY',1],
+  ['2025','9003','2','opposition','2','2','','Opp Five','not out','','','',40,30,5,0,'','17 MAY 2025','FRIENDLY',1]])
 w('scorecard-bowler-wickets-resolved.csv',SC+['bowler_player_id','bowler_resolution','bowler_confidence','fielder_player_id','fielder_resolution','fielder_confidence'],
   [['2025','9001','2','opposition','1','1','','Opp One','b Bill Carter','bowled','','Bill Carter',20,25,2,0,'','3 MAY 2025','Division 3',1,'102','match_xi','high','','blank',''],
    ['2025','9001','2','opposition','2','2','','Opp Two','c Chris Dale b B Cart','caught','Chris Dale','B Cart',4,6,0,0,'','3 MAY 2025','Division 3',1,'','unresolved','','103','match_xi','high'],
-   ['2025','9002','2','opposition','1','1','','Opp Three','b Unsure','bowled','','Unsure',9,10,1,0,'','10 MAY 2025','FRIENDLY',1,'','unsure','','','blank','']])
+   ['2025','9002','2','opposition','1','1','','Opp Three','b Unsure','bowled','','Unsure',9,10,1,0,'','10 MAY 2025','FRIENDLY',1,'','unsure','','','blank',''],
+   ['2025','9003','1','opposition','1','1','','A Brook','b Zed Opp','bowled','','Zed Opp',18,20,2,0,'','17 MAY 2025','FRIENDLY',1,'','unresolved','','','blank','']])
 w('game-types.csv',['competition','game_type','innings_rows','rule'],[['Division 3','league',3,''],['FRIENDLY','friendly',2,'']])
 w('partnerships-top20.csv',['season','rank_in_season','wicket','runs','players_involved','team','match_date','opposition'],
   [['2025','1','1','120*','Alan Brook & Bill Carter','Test CC - 1st XI','03 May 2025','Opp CC - 1st XI'],['2024','1','3','64','Bill Carter & Someone Else','Test CC - 1st XI','11 May 2024','Opp CC - 2nd XI']])
