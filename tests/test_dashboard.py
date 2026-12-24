@@ -45,7 +45,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.setItem('mockuid','u2');sessionStorage.setItem('mockemail','pl@test.com');localStorage.setItem('mockrole','player');localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(DB)))
     await pg.reload();await pg.wait_for_timeout(1000)
     t=await pg.evaluate("document.querySelector('#app').innerText")
-    chk('player: dashboard without New Match',('New Match' not in t) and ('Next fixture' in t))
+    chk('player: dashboard without New Match',('New Match' not in t) and ('Next Fixture' in t))
     # weather on the greeting (22 Dec): stub location and Open-Meteo
     pw=await b.new_page(viewport={'width':400,'height':860});pw.on('pageerror',lambda e:errs.append(str(e)))
     await pw.add_init_script("""navigator.geolocation.getCurrentPosition=(ok)=>ok({coords:{latitude:52.04,longitude:-0.76}});

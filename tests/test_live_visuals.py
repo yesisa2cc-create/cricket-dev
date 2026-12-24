@@ -27,7 +27,7 @@ async def main():
     await pg.goto(U+'#card');await pg.wait_for_timeout(500)
     t=await pg.inner_text('#lviz')
     check('demo charts clearly labelled','Demo' in t and 'made-up' in t)
-    check('demo has worm, Manhattan, wagon wheel',all(x in t for x in ['Worm','Manhattan','Wagon wheel']))
+    check('demo has worm, Manhattan, wagon wheel',all(x in t for x in ['Worm','Manhattan','Wagon Wheel']))
     await pg.goto(U+'#score');await pg.wait_for_timeout(500)
     async def picks():
       for _ in range(6):

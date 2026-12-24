@@ -726,7 +726,7 @@ function liveVizHtml(){if(!match||!S)return '';let D=lvData(S),demo=false;
   return `<div class="card lviz" id="lviz"><h3 style="margin-top:0">${ph('chart-line-up',0,'ico')} Match charts${demo?' <span class="demo">Demo</span>':''}</h3>${demo?'<p class="sm mute" style="margin:0 0 8px">These are made-up pictures to show what you will get. Real charts appear after the first ball.</p>':''}
     <h4>Worm</h4>${chLines(D.map((x,j)=>({n:tnm(x.team),k:j+1,pts:x.cum})),labels,{aria:'Runs after each over'})}<ul class="dnl row">${D.map((x,j)=>`<li><i class="k${j+1}"></i>${tnm(x.team)}</li>`).join('')}</ul>
     ${sw}<h4>Manhattan: ${tnm(I.team)}</h4>${chMan(I,ii+1)}<ul class="dnl row"><li><i class="k${ii+1}"></i>Runs in the over</li><li><i class="k6"></i>Wicket</li></ul>
-    <h4>Wagon wheel: ${tnm(I.team)}</h4>${!demo&&bats.length>1?`<select data-lvbat="1" aria-label="Batter"><option value="">All batters</option>${bats.map(b=>`<option value="${b}"${LV.bat===String(b)?' selected':''}>${esc(nm(I.team,b))}</option>`).join('')}</select>`:''}
+    <h4>Wagon Wheel: ${tnm(I.team)}</h4>${!demo&&bats.length>1?`<select data-lvbat="1" aria-label="Batter"><option value="">All batters</option>${bats.map(b=>`<option value="${b}"${LV.bat===String(b)?' selected':''}>${esc(nm(I.team,b))}</option>`).join('')}</select>`:''}
     ${sh.length?chWagon(sh)+'<ul class="dnl row wgk"><li><i class="w1"></i>1 to 3</li><li><i class="w4"></i>Four</li><li><i class="w6"></i>Six</li></ul>':`<p class="sm mute">No shot directions yet. The scorer can tap where each scoring shot went, under the scoring buttons (it's optional).</p>`}
     ${chNums(['Over',...D.map(x=>tnm(x.team)+' runs'),...D.map(x=>tnm(x.team)+' wickets')],labels.map((l,k)=>[l,...D.map(x=>x.ov[k]??''),...D.map(x=>x.wk[k]??'')]))}</div>`}
 /** Made-up innings for the demo picture. */
@@ -968,7 +968,7 @@ function rClubCard(){
   if(M){
     if(!CLUBINFO&&CLUB_ID===DEF_CLUB)h+=`<p class="sm" style="margin:8px 0">MKCC's data is still in the old shared space. Copy it into the club's own space once, after the new database rules are published. The old copy is kept until you delete it in the Firebase console.</p><button class="pri" data-a="clubmig">Copy MKCC data into its club space</button>`;
     const L=(CLUBS||[]).slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.name).localeCompare(b.name));
-    h+=`<h3 style="margin:14px 0 6px">All clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b>${c.test?' <span class="pill" style="background:#ede7f6;color:#5e35b1">test area</span>':''}<span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
+    h+=`<h3 style="margin:14px 0 6px">All Clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b>${c.test?' <span class="pill" style="background:#ede7f6;color:#5e35b1">test area</span>':''}<span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
       ${c.id===CLUB_ID?'<span class="sm mute">Viewing</span>':`<button data-a="clubgo" data-v="${esc(c.id)}">Open</button>`}
       ${c.status!=='active'?`<button class="pri" data-a="clubstat" data-v="${esc(c.id)}" data-s="active">Approve</button>`:''}${c.status!=='suspended'?`<button data-a="clubstat" data-v="${esc(c.id)}" data-s="suspended">Suspend</button>`:''}</div>`).join('')||'<p class="sm mute">No clubs registered yet.</p>'}`}
   return h+'</div>'}
@@ -1030,7 +1030,7 @@ function rUsers(){
   <div class="card" style="margin-top:12px"><b>Your own squad name</b><p class="sm mute" style="margin:4px 0 0">So you can set your own availability.</p>${link({id:'__me',mid:MYMID})}</div>
   ${can('clear')?`<div class="card" style="margin-top:12px"><b>Before the season</b><p class="sm" style="margin:6px 0 8px">Remove test matches, nets sessions, availability, fines, saved opposition squads and club members outside the 1st and 2nd XI.</p><a class="btn" href="#cleardata">Clear Test Data…</a></div>`:''}
   ${sec('Waiting for approval','pending','Nobody waiting.')}${RL.map(x=>sec(x.name,x.id,'None yet.')).join('')}
-  ${orphans.length?`<h3>Role deleted (${orphans.length})</h3>${orphans.map(row).join('')}`:''}
+  ${orphans.length?`<h3>Role Deleted (${orphans.length})</h3>${orphans.map(row).join('')}`:''}
   ${by('removed').length?sec('Removed','removed',''):''}</div>`;
 }
 const RP={sel:null};
@@ -1082,7 +1082,7 @@ function rClear(){
   if(CLR.busy)body='<p class="mute">Counting…</p>';
   else if(CLR.err)body=`<p>Could not read the data: ${esc(CLR.err)}</p>`;
   else if(CLR.done)body=`<div class="card"><h3 style="margin-top:0">Done</h3><p>${esc(CLR.done)}</p><p class="sm mute">A backup file was downloaded to this device before clearing.</p><a class="btn pri" href="#home">Back to Home</a></div>`;
-  else body=`<div class="card"><h3 style="margin-top:0">Will be removed</h3><ul>
+  else body=`<div class="card"><h3 style="margin-top:0">Will Be Removed</h3><ul>
       <li><b>${CLR.m}</b> match${CLR.m===1?'':'es'} (with their highlights and reports)</li>
       <li><b>${CLR.n}</b> nets session${CLR.n===1?'':'s'}</li>
       <li>All availability replies and all fines</li>
@@ -1654,7 +1654,7 @@ function rHistImport(){
   if(HI.busy)body+=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working…</p></div>`;
   if(HI.err)body+=`<div class="card" style="margin-top:12px"><p style="margin:0;color:var(--red,#c62828)">Those files couldn't be read: ${esc(HI.err)}</p></div>`;
   if(b&&!HI.busy){const r=b.report,bad=r.checks.filter(x=>!x.ok),same=c&&c.hash===b.pub.meta.hash;
-    body+=`<div class="card" id="hirep" style="margin-top:12px"><h3 style="margin-top:0">What the files hold</h3>${hiTot(b.pub.meta)}
+    body+=`<div class="card" id="hirep" style="margin-top:12px"><h3 style="margin-top:0">What the Files Hold</h3>${hiTot(b.pub.meta)}
       <h3>Checks</h3><ul class="hichk">${r.checks.map(x=>`<li class="${x.ok?'ok':'bad'}">${ph(x.ok?'check-circle':'warning',0,'ico')} <span>${esc(x.t)}${x.ok?'':`: <b>${nfmt(x.got)}</b>, expected <b>${nfmt(x.want)}</b>`}</span></li>`).join('')||'<li>No stats files found.</li>'}</ul>
       ${r.unres||r.unsure?`<p class="sm">Scorecard bowlers: ${nfmt(r.unsure)} wicket${r.unsure===1?' is':'s are'} down as "Unsure" and ${nfmt(r.unres)} (${nfmt(r.reviewNames)} name${r.reviewNames===1?'':'s'}) couldn't be matched to a player. They are kept apart and never guessed; an admin will match them once, later.</p>`:''}
       ${r.warn.map(w=>`<p class="sm">${esc(w)}</p>`).join('')}
@@ -1761,7 +1761,7 @@ function rAnalytics(){
         <p class="sm mute" style="margin:6px 0 0">Top 5 ${f.st==='cur'?'current players':f.st==='ex'?'ex-players':'of all players'} (switch with All, Current, Ex at the top). Runs per 100 balls, at least ${SR.minInn} innings, from Play-Cricket's season tables.</p></div>`})()}
     ${(()=>{const DK=HIST.leaders(D,f,'ducks',10),ER=HIST.ERAS.filter(e=>e[0]).map(([e,l])=>[l,HIST.leaders(D,Object.assign({},f,{era:e,sea:''}),'ducks',1).rows[0]]).filter(x=>x[1]);
       return `<div class="card c6"><h3 style="margin-top:0">${ph('x-circle',0,'ico')} Most Ducks</h3>${DK.rows.length?`<ol class="anlb">${DK.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2"><a href="#pl-${esc(r.pid)}">${esc(r.name)}</a></span><b>${nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No ducks for these filters.</p>'}
-        ${!f.era&&!f.sea&&ER.length?`<h4 style="margin:10px 0 4px">Most in each era</h4><div class="anrecs">${ER.map(([l,r])=>`<div class="anrec"><span class="sm mute">${esc(l)}</span><b>${nfmt(r.v)}</b><span>${esc(r.name)}</span></div>`).join('')}</div>`:''}
+        ${!f.era&&!f.sea&&ER.length?`<h4 style="margin:10px 0 4px">Most in Each Era</h4><div class="anrecs">${ER.map(([l,r])=>`<div class="anrec"><span class="sm mute">${esc(l)}</span><b>${nfmt(r.v)}</b><span>${esc(r.name)}</span></div>`).join('')}</div>`:''}
         <p class="sm mute" style="margin:6px 0 0">Out for 0 (not-out noughts don't count), from Play-Cricket's season tables. Few seasons before 2007 were recorded in full.</p></div>`})()}`;
   body+=anCharts(D,f)+anMore(D,f)+'</div>';
   app.innerHTML=top+`<div class="band anband">${body}</div>`;
@@ -1907,7 +1907,7 @@ function rPlFind(D){const L=HIST.playerList(D).filter(p=>PLS.st==='all'||(PLS.st
     <nav class="plaz" aria-label="Jump to a letter">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>L.some(p=>plL(p.name)===l)?`<button data-a="plaz" data-v="${l}" class="${PLS.az===l?'on':''}" aria-pressed="${PLS.az===l}" aria-label="First names starting with ${l}">${l}</button>`:`<span aria-hidden="true">${l}</span>`).join('')}</nav>
     <input data-plq type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(PLS.q)}" style="width:100%;min-height:44px;font-size:16px"></div>
     <div class="card" style="margin-top:12px"><ul class="plist" id="plmain">${(()=>{PLS.hitDone=0;return ""})()}${L.map(p=>`<li data-n="${esc(p.name.toLowerCase())}" data-l="${plL(p.name)}"${PLS.hitTill>Date.now()&&!PLS.hitDone&&plL(p.name)===PLS.az&&!(PLS.q&&!p.name.toLowerCase().includes(PLS.q.trim().toLowerCase()))&&(PLS.hitDone=1)?' class="plhit"':''} id="plaz-${plL(p.name)}-${esc(p.pid)}"${PLS.q&&!p.name.toLowerCase().includes(PLS.q.trim().toLowerCase())?' hidden':''}><a href="#pl-${esc(p.pid)}"><span class="plnm"><b>${esc(p.name)}</b>${p.cur&&PLS.st==='all'?`<span class="plic cur" role="img" title="Current player" aria-label="Current player">${ph('user-check',0,'ico')}</span>`:''}</span><span class="sm mute">${meta(p)}</span></a></li>`).join('')}</ul></div>
-    ${appM.length?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Squad members not linked to Play-Cricket</h3><p class="sm mute">Their figures come from matches scored in the app only.${can('squad')&&can('history')?' Link them on <a href="#histimport">Admin → Club History</a>.':''}</p><ul class="plist">${appM.map(m=>`<li data-n="${esc(m.name.toLowerCase())}"${PLS.q&&!m.name.toLowerCase().includes(PLS.q.trim().toLowerCase())?' hidden':''}><a href="#player-${esc(m.id)}"><b>${esc(m.name)}</b><span class="sm mute">${INS.data[m.id].recs.length} app matches</span></a></li>`).join('')}</ul></div>`:''}
+    ${appM.length?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Squad Members Not Linked to Play-Cricket</h3><p class="sm mute">Their figures come from matches scored in the app only.${can('squad')&&can('history')?' Link them on <a href="#histimport">Admin → Club History</a>.':''}</p><ul class="plist">${appM.map(m=>`<li data-n="${esc(m.name.toLowerCase())}"${PLS.q&&!m.name.toLowerCase().includes(PLS.q.trim().toLowerCase())?' hidden':''}><a href="#player-${esc(m.id)}"><b>${esc(m.name)}</b><span class="sm mute">${INS.data[m.id].recs.length} app matches</span></a></li>`).join('')}</ul></div>`:''}
     <p class="sm mute" style="margin-top:10px"><a href="#compare">Compare app-scored matches</a> (ball-by-ball detail from matches scored in the app)</p></div>`}
 /** A match scorecard in a tap-to-open box (1.32.1-ah25): our batting with names, their innings as a total, our bowling.
     The player (and their partner) are in bold. */
@@ -1940,7 +1940,7 @@ function rPlOne(D,pid,collect){const P=HIST.player(D,pid);
     ${(()=>{const d=R.det||{},K=PL_AX.map(a=>a[0]);return chRadarFig(PL_AX.map(a=>a[1]),K.map(k=>Math.max((d[k]&&d[k].top||{}).v||0,(d[k]||{}).v||0)),K.map(k=>(d[k]||{}).v),R.others||[],K.map(k=>(d[k]||{}).mid),{name:P.name,lab:K.map(k=>{const x=(R.det||{})[k]||{};return x.rank?ordN(x.rank)+'/'+nfmt(x.of):x.need?'not ranked':''}),aria:'Player shape against '+plGrp(st)})})()}
     ${'' && chRadar(PL_AX.map(a=>a[1]),[{n:P.name,k:1,v:PL_AX.map(a=>R[a[0]])}],{mid:1,pcts:1,aria:'Percentiles: '+PL_AX.map(a=>a[1]+' '+(R[a[0]]==null?'none':R[a[0]])).join(', ')})}
     <ul class="dnl row"><li><i class="k1"></i>${esc(P.name)}</li><li><i class="k2"></i>${nfmt((R.others||[]).length)} other ${st==='all'?'players':plGrp(st)}, one dot each</li><li><i class="chmidk b"></i>Middle of the group</li></ul>
-    <details class="plshpd" id="plshpd"${PLS.shp?' open':''}><summary class="sm">Figures and ranks</summary>
+    <details class="plshpd" id="plshpd"${PLS.shp?' open':''}><summary class="sm">Figures and Ranks</summary>
     <p class="sm mute" style="margin:4px 0 6px">Further out is better: the edge is the best of ${st==='all'?'':'the '}${plGrp(st)}. The bar shows how high up they rank. Only regulars are ranked (10 innings, 20 overs or 10 games).${(R.det&&Object.values(R.det).some(x=>x.v!=null&&!x.inG))?' * Where they would rank.':''}</p>
     ${plShapeRows(R)}</details>`));
   out.push(sec('c6','Form: Last 10 Innings','lightning',P.form.length?`<div class="plform">${P.form.map(x=>`<span class="${pfCls(x)}" title="${esc(plD(x.d))}: ${x.v}${x.out?'':' not out'}"><b>${x.v}${x.out?'':'*'}</b><i>${esc(plD(x.d).replace(/ (\d{2})(\d{2})$/,' $2'))}</i></span>`).join('')}</div>${PF_KEY}<p class="sm mute" style="margin:6px 0 0">Play-Cricket scorecards, oldest first · * not out</p>`:'<p class="mute">No scorecard innings.</p>'));
@@ -2306,7 +2306,7 @@ function rFinesMatch(id){
   if(!m){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Fines</h1>`)+`<div class="band"><p class="mute">Loading match… If it doesn't appear, it may be older than the last 30 matches.</p><a class="btn" href="#fines">← Club fines</a></div>`;return}
   const xi=finesMembersOf(m),list=FINES.filter(f=>f.matchId===id).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   const tot=list.reduce((s,f)=>s+(+f.amt||0),0);
-  const grid=ed?`<div class="card"><h3 style="margin-top:0">Add fines</h3>${xi.length?'':'<p class="sm mute">No club squad players found in this match (older matches are matched by name). Use "Other club member" below.</p>'}
+  const grid=ed?`<div class="card"><h3 style="margin-top:0">Add Fines</h3>${xi.length?'':'<p class="sm mute">No club squad players found in this match (older matches are matched by name). Use "Other club member" below.</p>'}
     <datalist id="fn_why">${FINE_WHY.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>
     ${xi.map(mm=>`<div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:8px;align-items:center"><span style="flex:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(mm.name)}</b></span><input data-famt="${esc(mm.id)}" type="number" inputmode="decimal" min="0" step="0.5" placeholder="£" style="width:72px;min-height:42px"><input data-fwhy="${esc(mm.id)}" list="fn_why" placeholder="Reason" style="flex:1.5;min-width:0;min-height:42px"></div>`).join('')}
     <div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:12px;align-items:center"><select data-fother="1" style="flex:1.2;min-width:0;min-height:42px">${memOpts(FN.other,'Other club member…')}</select><input data-famt="__o" type="number" inputmode="decimal" min="0" step="0.5" placeholder="£" style="width:72px;min-height:42px"><input data-fwhy="__o" list="fn_why" placeholder="Reason" style="flex:1.5;min-width:0;min-height:42px"></div>
@@ -2314,7 +2314,7 @@ function rFinesMatch(id){
   const rows=list.map(f=>fineRow(f,ed,false)).join('');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Fines</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(mTitle(m))} · ${esc(fmtDate(mDateISO(m)))}</p>`)+`<div class="band" style="max-width:720px">
     <div class="row" style="justify-content:space-between;margin-bottom:10px"><a href="#fines" class="sm">← Club fines</a></div>${grid}
-    <div class="card list" style="margin-top:12px"><h3 style="margin-top:0">Fines this match ${list.length?'· '+gbp(tot):''}</h3>${rows||'<p class="mute" style="margin:0">No fines yet.</p>'}</div>${afFoot()}</div>`;
+    <div class="card list" style="margin-top:12px"><h3 style="margin-top:0">Fines This Match ${list.length?'· '+gbp(tot):''}</h3>${rows||'<p class="mute" style="margin:0">No fines yet.</p>'}</div>${afFoot()}</div>`;
 }
 function fineRow(f,ed,showMatch){
   return `<div class="item" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(f.name||memName(f.mid))}</b> · <b>${gbp(f.amt)}</b>${f.why?' · '+esc(f.why):''}<div class="sm mute">${showMatch?esc(fmtDate(f.date||''))+' · '+esc(f.mtitle||'')+' · ':''}${f.paid?'✅ Paid'+(f.paidAt?' '+new Date(f.paidAt).toLocaleDateString('en-GB'):''):'⏳ Owed'}</div></div>
@@ -2435,7 +2435,7 @@ function rFines(){
     <div class="row" style="gap:8px"><select data-fnseason="1" style="width:auto">${[['','All seasons'],...yrs.map(y=>[y,y+' season'])].map(([v,l])=>`<option value="${v}" ${FN.season===v?'selected':''}>${l}</option>`).join('')}</select><button data-a="finecopy">Copy report for WhatsApp</button><button data-a="finecsv">Download spreadsheet (CSV)</button></div>
     <div class="itiles" style="margin-top:12px">${tile('Total fined',gbp(T.fined))}${tile('Paid',gbp(T.paid),'#1e8e3e')}${tile('Still owed',gbp(T.owed),T.owed>0?'#c62828':'')}${tile('Fines',L.length)}</div>
     ${addBox}
-    <div class="card" style="margin-top:12px"><h3 style="margin-top:0">By player</h3>${rows.length?`<div class="scroll"><table class="lt"><thead><tr><th>Player</th><th class="r">Fines</th><th class="r">Fined</th><th class="r">Paid</th><th class="r">Owed</th>${ed?'<th></th>':''}</tr></thead><tbody>
+    <div class="card" style="margin-top:12px"><h3 style="margin-top:0">By Player</h3>${rows.length?`<div class="scroll"><table class="lt"><thead><tr><th>Player</th><th class="r">Fines</th><th class="r">Fined</th><th class="r">Paid</th><th class="r">Owed</th>${ed?'<th></th>':''}</tr></thead><tbody>
       ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="r">${r.n}</td><td class="r">${gbp(r.fined)}</td><td class="r">${gbp(r.paid)}</td><td class="r"><b style="color:${r.owed>0?'#c62828':'inherit'}">${gbp(r.owed)}</b></td>${ed?`<td>${r.owed>0?`<button data-a="finepayall" data-v="${esc(r.mid||'')}" data-k="${esc(r.name)}" style="min-height:34px;padding:0 8px;font-size:14px">Paid all</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="margin:0">No fines yet.</p>'}</div>
     ${L.length?`<details class="card" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">Every fine (${L.length})</summary><div class="list">${L.map(f=>fineRow(f,ed,true)).join('')}</div></details>`:''}${afFoot()}</div>`;
 }
@@ -2903,7 +2903,7 @@ function rHelp(){
   const secs=seg('helpsec',helpSec,[['faq','FAQs'],['map','App map'],['new',"What's new"]]);
   let body='';
   if(helpSec==='faq'){
-    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from admins':'Questions from players'}</h2>${HELP_FAQ[helpTab].map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from Admins':'Questions from players'}</h2>${HELP_FAQ[helpTab].map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
       <p class="sm mute" style="margin:10px 0 0">Want to see where everything is? Open the <button class="lnk" data-a="helpsec" data-v="map">App map</button>.</p></div>`;
   }else if(helpSec==='map'){
     const map=sel?helpSpider(sel.t,sel.items.map(it=>[it[0],it[1],it[0][0]==='@'?'info':helpCanOpen(it)?'pg':'off']),sel.t+': its pages')
@@ -2911,14 +2911,14 @@ function rHelp(){
     const list=sel?sel.items.map(it=>`<div class="hli"><div><b>${esc(it[1])}</b><div class="sm mute">${esc(it[3]||'')}${isAd&&helpPerm(it[2])?` · <i>Needs: ${esc(helpPerm(it[2]))}</i>`:''}</div></div>${helpCanOpen(it)?`<a class="btn" href="#${esc(it[0])}" style="min-height:38px">Open</a>`:''}</div>`).join('')
                  :B.map(b=>`<div class="hli" data-a="helpnode" data-v="${esc(b.id)}" style="cursor:pointer"><div><b>${b.ic} ${esc(b.t)}</b><div class="sm mute">${esc(b.d)} · ${b.items.length} page${b.items.length===1?'':'s'}</div></div><span class="mute">›</span></div>`).join('');
     const key=(cls,t)=>`<div class="hkey"><svg viewBox="0 0 44 24" aria-hidden="true" class="spd"><g class="hn ${cls}">${cls==='hub'?'<circle cx="22" cy="12" r="11"/>':'<rect x="2" y="3" width="40" height="18" rx="6"/>'}</g></svg><span>${t}</span></div>`;
-    body=`<div class="card"><h2 style="margin:0 0 4px;font-size:20px">${sel?`${sel.ic} ${esc(sel.t)}`:'App map'}</h2>
+    body=`<div class="card"><h2 style="margin:0 0 4px;font-size:20px">${sel?`${sel.ic} ${esc(sel.t)}`:'App Map'}</h2>
       <p class="sm mute" style="margin:0 0 6px">${sel?'Tap a page to open it. Tap the middle to go back to the whole app.':isAd?'A spider diagram of everything in the app. Tap a branch to see its pages and who can use them.':'A spider diagram of what players can use. Tap a branch to see its pages.'}</p>
       ${map}<div class="hlist">${list}</div>${sel?'<button data-a="helpnode" data-v="" style="margin-top:10px">← Whole app</button>':''}</div>
-    <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">How to read the map</h2>
+    <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">How to Read the Map</h2>
       <p style="margin:0 0 8px">The app sits in the middle. Each leg leads to a branch, and each branch leads to its pages. The branches are the same as the main menu: <b>Home</b>, the sections, and <b>Me</b> (your picture), which opens your profile, account settings and Help, and Admin for admins.</p>
       <div class="hkeys">${key('hub','The middle: the app, or the branch you opened')}${key('br','A branch: tap it to see its pages')}${key('pg','A page you can open: tap it to go there')}${key('off','A page that needs a permission you haven\'t got')}${key('info','A link outside the app, such as the supporters\' page')}</div></div>`;
   }else{
-    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's new</h2>${HELP_NEW.slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${x.t}</p>`).join('')}</div>`;
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's New</h2>${HELP_NEW.slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${x.t}</p>`).join('')}</div>`;
   }
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">FAQs, a map of the app and what's new</p>`)
     :`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
@@ -3332,7 +3332,7 @@ function rFavs(){
   ${L.length?L.map((f,i)=>`<div class="item favrow"><span class="hic" style="margin:0;width:38px;height:38px">${ph(favIcon(f.h))}</span><input data-favname="${i}" value="${esc(f.t)}" aria-label="Name for ${esc(f.t)}" maxlength="30" style="flex:1;min-width:0">
     <button data-a="favmove" data-v="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">${ph('arrow-up')}</button><button data-a="favmove" data-v="${i}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="Move down">${ph('arrow-down')}</button><button data-a="favdel" data-v="${i}" aria-label="Remove ${esc(f.t)}">${ph('trash')}</button></div>`).join(''):'<p class="mute">No favourites yet.</p>'}
   ${FAVS?'':'<p class="sm mute" style="margin:8px 0 0">These are suggestions for your role. Change them any time.</p>'}</div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Menu tabs</h3><p class="sm mute" style="margin:0 0 8px">Pick the three tabs between Home and Me. Any section or favourite can be a tab.</p>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Menu Tabs</h3><p class="sm mute" style="margin:0 0 8px">Pick the three tabs between Home and Me. Any section or favourite can be a tab.</p>
   ${[0,1,2].map(i=>`<label for="favtab${i}">Tab ${i+1}</label><select id="favtab${i}" data-favtab="${i}">${opts.map(([v,t])=>`<option value="${esc(v)}"${T[i]===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`).join('')}
   <div class="row" style="margin-top:10px"><button data-a="favtabreset">Back to Match Centre, Analytics, Media</button></div></div>
   <p class="sm mute">Pages your role can't open are hidden, not lost: they come back if your role changes.</p></div>`;
@@ -3478,17 +3478,17 @@ function rHome(){
     <div class="dtm"><div><div class="dsm">${esc(tn(0))} v ${esc(tn(1))}</div>${inPlay?`<div class="dsc">${esc(T.short||tn(I.bat))} ${I.runs}/${I.w}</div><div class="dsm">${ovs(I.lb)} of ${I.maxOv} overs · RR ${rr(I.runs,I.lb)}</div>`:''}</div>
     ${inPlay&&S.target&&S.inn.length===2?`<div class="dsm" style="text-align:right">Target ${S.target}<br>Need ${Math.max(0,S.target-I.runs)} from ${I.maxOv*6-I.lb} balls</div>`:''}</div>
     <div class="dbtn">${sc?`<a href="#score">${inPlay?'Resume scoring':'Start scoring'}</a>`:''}<a href="#card">Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
-  else lv=`<div class="dc c8" id="dlive"><h3>${ph('trophy')}<span>${last?'Latest result':'Matches'}</span></h3>
+  else lv=`<div class="dc c8" id="dlive"><h3>${ph('trophy')}<span>${last?'Latest Result':'Matches'}</span></h3>
     ${last?`<b style="font-size:18px">${esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name))}</b><div class="dsm2">${esc(last.r)}</div><div class="row" style="margin-top:10px"><a class="btn" href="#past-${esc(last.x.id)}">Scorecard</a></div>`:'<p class="mute" style="margin:0">No matches scored yet.</p>'}
     ${sc?`<div class="row" style="margin-top:12px"><a class="btn pri" href="#new">+ New Match</a>${nets}</div>`:''}</div>`;
   const myv=nx&&MYMID?((AVAIL[nx.id]||{})[MYMID]||{}).v||'':'';
-  const fx=`<div class="dc c4" id="dnext"><h3>${ph('calendar-dots')}<span>Next fixture</span></h3>
+  const fx=`<div class="dc c4" id="dnext"><h3>${ph('calendar-dots')}<span>Next Fixture</span></h3>
     ${nx?`<b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(nx)}</b><div class="dsm2">${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</div>
       ${nx.date===today&&sc?`<div class="row" style="margin-top:10px">${nx.matchId?'<a class="btn pri" href="#score">Go to scoring</a>':`<button class="pri" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`}</div>`:''}
       ${MYMID?`<div class="dsm2" style="margin-top:10px">Are you available?</div><div class="dav">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(nx.id)}" class="${myv===k?'on':''}" style="${myv===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${myv===k}">${l}</button>`).join('')}</div>`:''}
       <a class="sm" href="#fixtures" style="display:inline-block;margin-top:10px">All fixtures${up.length>1?' ('+up.length+')':''}</a>`:`<p class="mute" style="margin:0">No fixtures coming up.</p><a class="sm" href="#fixtures">Fixtures</a>`}</div>`;
   const fav=`<div class="dc c8" id="homefavs"><h3>${ph('star',true)}<span>Favourites</span><a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a></h3>${favChips()}</div>`;
-  const rs=`<div class="dc c4" id="dres"><h3>${ph('list-numbers')}<span>Recent results</span></h3>${res.length?res.slice(0,3).map(o=>`<a class="drow" href="#past-${esc(o.x.id)}"><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2">${esc(o.r)}</span></a>`).join(''):'<p class="mute" style="margin:0">Results show here after each match.</p>'}</div>`;
+  const rs=`<div class="dc c4" id="dres"><h3>${ph('list-numbers')}<span>Recent Results</span></h3>${res.length?res.slice(0,3).map(o=>`<a class="drow" href="#past-${esc(o.x.id)}"><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2">${esc(o.r)}</span></a>`).join(''):'<p class="mute" style="margin:0">Results show here after each match.</p>'}</div>`;
   if(HA.pub===undefined&&db)try{anLoad()}catch(e){}
   let hk='';if(HA.D){try{const K=HIST.kpis(HA.D,{st:'all'}),R=HIST.results(HA.D,{}),y0=Object.keys(R.by).sort()[0],n=x=>Number(x||0).toLocaleString('en-GB');
     hk=(R.tot.p?`<div><b>${n(R.tot.p+matches.length)}</b><span>matches played${y0?' since '+y0:''}</span></div>`:`<div><b>${n(matches.length)}</b><span>matches in the app</span></div>`)+`<div><b>${n(K.players)}</b><span>players all time</span></div><div><b>${n(K.runs)}</b><span>runs scored</span></div><div><b>${n(K.wkts)}</b><span>wickets taken</span></div>`}catch(e){hk=''}}
@@ -3548,10 +3548,10 @@ function rClub(){
   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Usual team</th><th></th></tr></thead><tbody>
   ${ms.map(m=>`<tr><td><input data-cm="name" data-i="${m.i}" value="${esc(m.name)}" style="min-height:38px;padding:4px 8px">${leadTag(m.id)}</td><td>${roleSel(m.role,m.i)}</td><td>${teamSel(m.team??'both',m.i)}</td><td class="r" style="white-space:nowrap"><button data-a="cardedit" data-v="${esc(m.id)}" style="min-height:36px;padding:0 10px">${(CARDS[m.id]||{}).photo?'📷 ':''}Card</button> <button data-a="cmdel" data-v="${m.i}" style="min-height:36px;padding:0 10px">✕</button></td></tr>`).join('')||'<tr><td colspan="4" class="mute">No members yet. Add them above, or paste a list below.</td></tr>'}
   </tbody></table></div>
-  <details style="margin-top:12px"><summary style="font-weight:600;cursor:pointer">Paste a list of members</summary>
+  <details style="margin-top:12px"><summary style="font-weight:600;cursor:pointer">Paste a List of Members</summary>
   <p class="sm">One per line: <code>Name, Role, Team</code>. Role and team are optional, e.g. <code>H Kayani, Batter, 2nd XI</code> or just <code>M Ali</code>. Roles: Batter, All-rounder, Bowler, Wicket-keeper (or BAT, AR, BWL, WK).</p>
   <textarea id="cm_paste" style="min-height:160px"></textarea><div class="row" style="margin-top:8px"><button data-a="cmpaste">Add these members</button></div></details>
-  <details style="margin-top:12px" ${cardImpReport?'open':''}><summary style="font-weight:600;cursor:pointer">Import player card figures (text from Claude)</summary>
+  <details style="margin-top:12px" ${cardImpReport?'open':''}><summary style="font-weight:600;cursor:pointer">Import Player Card Figures (text from Claude)</summary>
   <p class="sm">Paste the import text Claude gives you. Players are matched by name; anyone not in the squad yet is added. Existing photos are kept.</p>
   <textarea id="cm_cardimp" style="min-height:160px" placeholder='[{"name":"…","base":{…}}]'></textarea><div class="row" style="margin-top:8px"><button data-a="cardimp">Import figures</button></div>
   ${cardImpReport?`<div class="card" style="margin-top:10px"><b>Import result</b>${cardImpReport.first.length?`<p class="sm" style="color:var(--red)"><b>Matched by first name only, please check:</b><br>${cardImpReport.first.map(esc).join('<br>')}</p>`:''}${cardImpReport.added.length?`<p class="sm"><b>Not found in the squad, so added as new members:</b><br>${cardImpReport.added.map(esc).join('<br>')}</p>`:''}<p class="sm mute">Exact name matches: ${cardImpReport.exact.length}</p></div>`:''}</details></div></div>`;
@@ -3624,7 +3624,7 @@ function rYtStreams(){ytSub();
   const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled Streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
   ${ytReady(2)}${ytReady(1)}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
-  <div class="card list"><h2>Coming up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
+  <div class="card list"><h2>Coming Up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
   f=f||{};
@@ -3651,12 +3651,12 @@ function rFixtures(){ytSub();
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Fixtures</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load the season once. On the day, tap Start match and everything is filled in.</p>`)+`<div class="band">
   ${!can('fixtures')?'':fxEdit!==null?fxForm(FIX.find(f=>f.id===fxEdit)):`<div class="row" style="margin-bottom:12px"><button class="pri" data-a="fxnew">+ Add fixture</button><button data-a="fxpastebox">Paste a list</button><button data-a="fximport">Import from league</button><label class="btn" style="cursor:pointer">Upload CSV<input type="file" accept=".csv,text/csv" data-fxcsv="1" style="display:none"></label><button data-a="fxtemplate">CSV template</button><a class="btn" href="#club">Club Squad</a></div>`}
   ${can('fixtures')?fxImpCard():''}
-  ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check before saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}${f.rules?' · <b>'+(f.rules==='ccl-wld'?'Win-Lose-Draw':'Win-Lose')+'</b>':''}</div></div>`).join('')}</div>
+  ${fxPreview?`<div class="card sheet" style="margin-top:12px"><h3>Check Before Saving (${fxPreview.length})</h3><div class="list">${fxPreview.map(f=>`<div class="item"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')} · ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${esc(f.opp)}${f.pc?' · link ✓':''}${f.rules?' · <b>'+(f.rules==='ccl-wld'?'Win-Lose-Draw':'Win-Lose')+'</b>':''}</div></div>`).join('')}</div>
   <div class="grid2" style="margin-top:10px"><div><label for="fx_brules">Match rules for the rest</label><select id="fx_brules">${fxRulesOpts('')}</select></div><div><label for="fx_btier">League tier</label><select id="fx_btier">${fxTierOpts('')}</select></div></div>
   <p class="sm mute" style="margin:4px 0 0">Fixtures marked Win-Lose or Win-Lose-Draw above keep that format. You can change any fixture later with Edit.</p><div class="row" style="margin-top:10px"><button class="pri" data-a="fxpastesave">Save all</button><button data-a="fxpastecancel">Cancel</button></div></div>`:''}
-  <div id="fxpaste" style="display:none" class="card"><h3>Paste fixtures</h3><p class="sm">Copy the fixtures list from your club's Play-Cricket site (Matches → Fixtures & Results) and paste it here, or type one per line, e.g. <code>02/05/2026 12:30 MKCC 2nd XI v ATCC 2nd XI</code>. Links on the same line are kept. You'll see a preview before anything is saved.</p>
+  <div id="fxpaste" style="display:none" class="card"><h3>Paste Fixtures</h3><p class="sm">Copy the fixtures list from your club's Play-Cricket site (Matches → Fixtures & Results) and paste it here, or type one per line, e.g. <code>02/05/2026 12:30 MKCC 2nd XI v ATCC 2nd XI</code>. Links on the same line are kept. You'll see a preview before anything is saved.</p>
   <textarea id="fx_text" style="min-height:180px"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-a="fxparse">Preview</button></div></div>
-  <div class="card list" style="margin-top:14px"><h2>Coming up</h2>${up.map(f=>fxRow(f,today)).join('')||'<p class="mute">No fixtures yet.</p>'}</div>
+  <div class="card list" style="margin-top:14px"><h2>Coming Up</h2>${up.map(f=>fxRow(f,today)).join('')||'<p class="mute">No fixtures yet.</p>'}</div>
   ${past.length?`<details class="card" style="margin-top:14px"><summary style="font-weight:600;cursor:pointer">Earlier fixtures (${past.length})</summary><div class="list">${past.map(f=>fxRow(f,today)).join('')}</div></details>`:''}</div>`;
 }
 function fxParse(text){
@@ -3930,7 +3930,7 @@ function edHtml(){
   const e=m.ev[sheet.i];if(!e||!e.w)return '';const T=m.teams,fld=1-(compute(m).inn[sheet.k]||{bat:0}).bat;
   const b=(a,v,t,on)=>`<button data-a="${a}" data-v="${v}" class="${on?'on':''}">${t}</button>`;
   const needF=['caught','run out','stumped'].includes(sheet.how);
-  return `<div class="card sheet" style="margin-bottom:12px"><h3>Edit dismissal · ${esc(T[1-fld].players[e.w.p]||'')}</h3>
+  return `<div class="card sheet" style="margin-bottom:12px"><h3>Edit Dismissal · ${esc(T[1-fld].players[e.w.p]||'')}</h3>
   <label>How out</label><div class="opts">${['bowled','caught','lbw','stumped','run out','hit wicket'].map(x=>b('edhow',x,x[0].toUpperCase()+x.slice(1),sheet.how===x)).join('')}</div>
   ${needF?`<label>${sheet.how==='stumped'?'Wicketkeeper':'Fielder'}</label><div class="opts">${T[fld].players.map((n,p)=>b('edf',p,esc(n),sheet.f===p)).join('')}${b('edf',-1,'Unsure / unknown',sheet.f===-1)}</div>`:''}
   <p class="sm mute">Runs, balls and the result don't change. Saved as a correction, so you can change it again.</p>
@@ -4010,7 +4010,7 @@ function sheetHtml(I){
   }
   if(sheet.t==='endm'){
     const two=S.inn.length===2;
-    return `<div class="card sheet"><h3>End the match</h3><p class="sm mute">Pick how it finished. You can undo this afterwards.</p><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    return `<div class="card sheet"><h3>End the Match</h3><p class="sm mute">Pick how it finished. You can undo this afterwards.</p><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
     ${two?b('endmok','auto','Result from the scores'):''}
     ${S.rules?b('endmok','rain','Rain or light: no more play'):b('endmok','No result (abandoned)','Abandoned: no result')}
     ${S.rules&&S.rules.preset==='ccl-wld'&&two?b('endmok','cutoff','7.30pm cut-off reached (rule 4.8)'):''}
@@ -4023,7 +4023,7 @@ function sheetHtml(I){
   if(sheet.t==='end'){const R=S.rules,d=R&&S.inn.length===1;
     return `<div class="card sheet"><h3>End this innings now?</h3><p class="sm mute">${d?'Declare to close the 1st innings (league rules: declarations are allowed in the 1st innings only). Use End innings for anything else, such as a shortened game.':R?'League rules do not allow a declaration in the 2nd innings. Use this only for a shortened game.':'Use this for a declaration or a shortened game.'} Overs, all out and target reached end it automatically.</p><div class="row">${d?'<button class="dang" data-a="decl">Declare</button>':''}<button class="${d?'':'dang'}" data-a="endok">End innings</button><button data-a="cancel">Cancel</button></div></div>`}
   if(sheet.t==='cut'){const first=S.inn.length===1;
-    return `<div class="card sheet"><h3>Reduce overs (rain or bad light)</h3><p class="sm mute">Enter the umpires' new total for the whole match. Win-Lose-Draw has no revised target: the target stays ${S.inn.length===2?S.target:'the 1st innings score + 1'}. The league's table gives the 1st innings its share.</p>
+    return `<div class="card sheet"><h3>Reduce Overs (rain or bad light)</h3><p class="sm mute">Enter the umpires' new total for the whole match. Win-Lose-Draw has no revised target: the target stays ${S.inn.length===2?S.target:'the 1st innings score + 1'}. The league's table gives the 1st innings its share.</p>
     <p class="sm">Now: ${S.total} overs in the match${first?`, ${I.maxOv} for ${esc(tn(I.bat))}`:`; ${esc(tn(S.inn[0].bat))} used ${S.o1}, ${esc(tn(I.bat))} has ${I.maxOv}`}.</p>
     <label for="cut_tot">New total overs for the match</label><input id="cut_tot" data-cut="1" inputmode="numeric" value="${esc(sheet.tot||'')}">
     <p class="sm" id="cut_out">${esc(cutText(sheet.tot))}</p>
@@ -4321,12 +4321,12 @@ function rTourWiz(){
     const have=new Set((T.teams||[]).map(t=>t.name.toLowerCase())),clubT=CLUB.teams.map(t=>CLUB.short+' '+t).filter(n=>!have.has(n.toLowerCase()));
     const sq=(teams||[]).filter(t=>t.name&&!have.has(t.name.toLowerCase())),oth=clubsReal(CLUBS).filter(c=>c.id!==CLUB_ID&&c.status==='active'&&!have.has(String(c.name).toLowerCase()));
     body=`<div class="list">${(T.teams||[]).map((t,i)=>`<div class="item"><input id="tw_tm_${i}" value="${esc(t.name)}" maxlength="60" style="flex:1" aria-label="Team ${i+1}"><span class="sm mute" style="margin:0 6px">${esc({club:'Our club',squad:'Saved squad',other:'Club in the app',ph:'Placeholder',ext:'Joined by link'}[t.src]||'')}</span><button data-a="twdel" data-v="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="mute sm">No teams yet.</p>'}</div>
-    <h3 style="margin-top:12px">Add teams</h3>
+    <h3 style="margin-top:12px">Add Teams</h3>
     ${clubT.length?`<div class="row">${clubT.map(n=>`<button data-a="twadd" data-v="club|${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}
     <div class="grid2" style="margin-top:8px"><div><label for="tw_sq">Saved squads and clubs in the app</label><select id="tw_sq"><option value="">Choose…</option>${sq.length?`<optgroup label="Saved squads">${sq.map(t=>`<option value="squad|${esc(t.name)}">${esc(t.name)}</option>`).join('')}</optgroup>`:''}${oth.length?`<optgroup label="Clubs in the app">${oth.map(c=>`<option value="other|${esc(c.name)}|${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>`:''}</select></div><div style="align-self:end"><button data-a="twaddsel">Add</button></div></div>
     <div class="grid2"><div><label for="tw_new">New team by name</label><input id="tw_new" maxlength="60" placeholder="e.g. Olney Town"></div><div style="align-self:end" class="row"><button data-a="twaddname">Add</button><button data-a="twph">+ Placeholder</button></div></div>
     <p class="sm mute">Placeholders (Team 1, Team 2…) let you publish now and rename them later.</p>
-    <h3 style="margin-top:12px">Join link for other clubs</h3><p class="sm" style="margin:0">Send this to a club so they can ask to enter a team. You accept or decline each request.</p>
+    <h3 style="margin-top:12px">Join Link for Other Clubs</h3><p class="sm" style="margin:0">Send this to a club so they can ask to enter a team. You accept or decline each request.</p>
     <div class="row" style="margin-top:6px"><input readonly value="${esc(tourJoinUrl(T))}" style="flex:1" aria-label="Join link"><button data-a="twcopy">Copy</button></div>
     ${TW.isNew?'<p class="sm mute">The link works once the tournament is published.</p>':''}`;
   }
@@ -4432,12 +4432,12 @@ function tourSetupHtml(T){
   const lgS=S.filter(s=>s.type==='league');
   return `<div class="card"><h2>Set-up checklist</h2><div class="list">${chk(okSt,'Stages and groups')}${chk(okFx,'Fixtures drawn')}${chk(okOff,'Officials: a scorer for every fixture still to play')}</div>
     <div class="row" style="margin-top:8px"><button data-a="touredit" data-v="${esc(T.id)}">Edit details, rules and teams</button></div></div>
-  <div class="card" style="margin-top:14px"><h2>Stages and groups</h2><p class="sm mute" style="margin-top:0">For example League → Semi-finals → Final, or Groups → Super 6 → Final. Drawn fixtures can be moved between groups and stages with Edit.</p>
+  <div class="card" style="margin-top:14px"><h2>Stages and Groups</h2><p class="sm mute" style="margin-top:0">For example League → Semi-finals → Final, or Groups → Super 6 → Final. Drawn fixtures can be moved between groups and stages with Edit.</p>
     ${S.map(stCard).join('')}<div class="row" style="margin-top:10px"><button data-a="tourstadd" data-v="${esc(T.id)}:league">+ League / group stage</button><button data-a="tourstadd" data-v="${esc(T.id)}:ko">+ Knockout stage</button></div></div>
-  <div class="card" style="margin-top:14px"><h2>Points adjustments</h2><p class="sm mute" style="margin-top:0">Bonus points or penalties with a reason. They stay as they are when results change.</p>
+  <div class="card" style="margin-top:14px"><h2>Points Adjustments</h2><p class="sm mute" style="margin-top:0">Bonus points or penalties with a reason. They stay as they are when results change.</p>
     <div class="grid2"><div><label for="ta_team">Team</label><select id="ta_team">${(T.teams||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div><div class="grid2"><div><label for="ta_pts">Points</label><input id="ta_pts" inputmode="decimal" placeholder="+0.5 or -2"></div><div><label for="ta_sg">Stage</label><select id="ta_sg">${lgS.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div></div></div>
     <label for="ta_note">Reason</label><input id="ta_note" maxlength="100" placeholder="e.g. Slow over rate"><div class="row" style="margin-top:8px"><button class="pri" data-a="touradj" data-v="${esc(T.id)}">Add adjustment</button></div></div>
-  <div class="card" style="margin-top:14px"><h2>Add a match played outside the tournament</h2><p class="sm mute" style="margin-top:0">Turn a match already scored in the app into a tournament match.</p>
+  <div class="card" style="margin-top:14px"><h2>Add a Match Played Outside the Tournament</h2><p class="sm mute" style="margin-top:0">Turn a match already scored in the app into a tournament match.</p>
     ${open.length?`<label for="tl_m">Match</label><select id="tl_m">${open.map(m=>`<option value="${esc(m.id)}">${esc((m.teams||[]).map(t=>t.name).join(' v '))} · ${esc(new Date(m.created||0).toLocaleDateString('en-GB'))}</option>`).join('')}</select>
     <div class="grid2"><div><label for="tl_fx">Fixture</label><select id="tl_fx"><option value="">New fixture</option>${tourFx(T).filter(f=>!hasRes(f)&&f.a&&f.b).map(f=>`<option value="${esc(f.id)}">${esc(tourStage(T,f.sg).name)}: ${esc(tourTeam(T,f.a).name)} v ${esc(tourTeam(T,f.b).name)}</option>`).join('')}</select></div>
     <div><label for="tl_sg">Stage / group (new fixture)</label><select id="tl_sg">${S.flatMap(s=>s.type==='ko'?[[s.id+'|',s.name]]:(s.groups||[]).map(g=>[s.id+'|'+g.id,s.name+(g.name?' · '+g.name:'')])).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></div></div>
@@ -4454,7 +4454,7 @@ function tourTeamsHtml(T,pub){
   const act=tourActive(T).length,full=T.cap&&act>=T.cap,late=T.jdl&&todayISO()>T.jdl;
   return `<div class="card list"><h2>Teams <span class="mute" style="font-size:18px">${act}${T.cap?' of '+T.cap:''}</span></h2>${(T.teams||[]).map(t=>`<div class="item"><div><b style="${t.wd?'text-decoration:line-through':''}">${esc(t.name)}</b>${t.wd?' <span class="sm" style="color:#b26a00;font-weight:700">WITHDRAWN</span>':''}<br><span class="sm mute">${esc([src[t.src],t.club].filter(Boolean).join(' · '))}</span></div>${ed?`<button data-a="tourwd" data-v="${esc(T.id)}:${esc(t.id)}">${t.wd?'Reinstate':'Withdraw'}</button>`:''}</div>`).join('')}
     ${ed?`<p class="sm mute">A withdrawn team keeps its played matches, scorecards and stats, but isn't drawn into new fixtures or the next stage. Add host-club teams straight away with Set-up → Edit details, rules and teams.</p>`:''}</div>
-  ${ed?`<div class="card" style="margin-top:14px"><h2>Join link</h2><p class="sm" style="margin-top:0">${T.joinOff?'<b>Applications are paused.</b> ':''}${full?'<b>The tournament is full.</b> ':''}${late?'<b>The entry deadline has passed.</b> ':''}Send it to other clubs so they can ask to enter a team.</p>
+  ${ed?`<div class="card" style="margin-top:14px"><h2>Join Link</h2><p class="sm" style="margin-top:0">${T.joinOff?'<b>Applications are paused.</b> ':''}${full?'<b>The tournament is full.</b> ':''}${late?'<b>The entry deadline has passed.</b> ':''}Send it to other clubs so they can ask to enter a team.</p>
     <div class="row"><input readonly value="${esc(tourJoinUrl(T))}" style="flex:1" aria-label="Join link"><button data-a="tourcopy" data-v="${esc(tourJoinUrl(T))}">Copy</button></div>
     <div class="grid2" style="margin-top:8px"><div><label for="tj_cap">Team cap (0 = none)</label><input id="tj_cap" type="number" min="0" max="48" value="${esc(T.cap||0)}"></div><div><label for="tj_dl">Entry deadline</label><input id="tj_dl" type="date" value="${esc(T.jdl||'')}"></div></div>
     <div class="row" style="margin-top:8px"><button data-a="tourjset" data-v="${esc(T.id)}">Save</button><button data-a="tourjoff" data-v="${esc(T.id)}">${T.joinOff?'Open applications':'Pause applications'}</button><button data-a="tourjnew" data-v="${esc(T.id)}">New link</button></div>
@@ -4474,7 +4474,7 @@ function rTour(T,pub){
   if(tourTab==='table')body=tourStages(T).map(st=>st.type==='ko'?`<div class="card" style="margin-top:14px"><h2>${esc(st.name)}</h2>${tourFx(T).filter(f=>f.sg===st.id).map(f=>tourFxRow(T,f,pub)).join('')||'<p class="mute sm">Drawn from the stage before.</p>'}</div>`
       :(st.groups||[]).map(g=>`<div class="card" style="margin-top:14px"><h2>${esc(st.name)}${g.name?' · '+esc(g.name):''}</h2>${tourTableHtml(T,st,g,pub)}</div>`).join('')).join('')
     +`<p class="sm mute" style="margin:8px 0 0">${esc(tourPtsTxt(T))}. Level on points: most wins, then net run rate (legal balls; all out counts as the full overs). * = points adjustment.</p>
-    <div class="card" style="margin-top:14px"><h2>Match rules</h2><p class="sm" style="margin:0">${esc(tourRulesTxt(T))}</p></div>`;
+    <div class="card" style="margin-top:14px"><h2>Match Rules</h2><p class="sm" style="margin:0">${esc(tourRulesTxt(T))}</p></div>`;
   if(tourTab==='fx')body=`<div class="card list" style="margin-top:14px">${tourFixturesHtml(T,pub)}</div>`;
   if(tourTab==='teams')body=`<div style="margin-top:14px">${tourTeamsHtml(T,pub)}</div>`;
   if(tourTab==='stats')body=`<div class="card" style="margin-top:14px">${tourStatsHtml(T)}</div>`;
@@ -4496,7 +4496,7 @@ function rTourJoin(){
       try{const o=await db.get('treq/'+tid+'/'+user.uid);mine=Object.entries(o||{}).map(([k,r])=>Object.assign({rid:k},r))}catch(e){}
       TJ.T=T;TJ.mine=mine;TJ.busy=false;render()})()}
   const T=TJ.T;let body;
-  const mineHtml=TJ.mine.length?`<h3>Your requests</h3>${TJ.mine.map(r=>`<div class="item"><div><b>${esc(r.team)}</b><br><span class="sm">${esc({pending:'Pending: the organisers will approve or decline it',approved:'Approved: your team is in',declined:'Declined',withdrawn:'Withdrawn'}[r.status]||r.status)}${r.why?' · '+esc(r.why):''}</span></div>${r.status==='pending'?`<button data-a="tjwd" data-v="${esc(tid)}:${esc(r.rid)}">Withdraw</button>`:''}</div>`).join('')}`:'';
+  const mineHtml=TJ.mine.length?`<h3>Your Requests</h3>${TJ.mine.map(r=>`<div class="item"><div><b>${esc(r.team)}</b><br><span class="sm">${esc({pending:'Pending: the organisers will approve or decline it',approved:'Approved: your team is in',declined:'Declined',withdrawn:'Withdrawn'}[r.status]||r.status)}${r.why?' · '+esc(r.why):''}</span></div>${r.status==='pending'?`<button data-a="tjwd" data-v="${esc(tid)}:${esc(r.rid)}">Withdraw</button>`:''}</div>`).join('')}`:'';
   if(TJ.busy)body='<p class="mute">Loading…</p>';
   else if(!T||!code||T.join!==code)body='<p>This join link is not valid any more. Ask the tournament organiser for a new one.</p>'+mineHtml;
   else if(T.joinOff||(T.jdl&&todayISO()>T.jdl)||(T.cap&&tourActive(T).length>=T.cap))body=`<p><b>${esc(T.name)}</b> isn't taking entries at the moment${T.cap&&tourActive(T).length>=T.cap?' (it is full)':T.jdl&&todayISO()>T.jdl?' (the entry deadline has passed)':''}.</p>`+mineHtml;
@@ -4693,7 +4693,7 @@ function rScore(){
    <div class="sm mute" style="margin-top:8px">${I.over.length?'This over':'Last over'}</div><div class="chips">${(I.over.length?I.over:I.prevOver).map(chip).join('')||'<span class="sm mute">No balls yet</span>'}</div>
    <div class="sm mute" style="margin-top:8px">Partnership ${I.part.r} (${I.part.b}) · Extras ${I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb}</div></div></div>
    <div class="l-body">${body}</div>
-   <div class="l-ctrl">${!S.done&&!I.closed?`<div class="card" style="margin-bottom:14px"><h3>This innings</h3><div class="row"><button data-a="pcmode" data-v="score" class="${pcOn()?'':'on'}">Score here</button><button data-a="pcmode" data-v="follow" class="${pcOn()?'on':''}">Follow Play-Cricket</button></div><p class="sm mute" style="margin:8px 0 0">Use Follow when the opposition score on Play-Cricket and nobody is free to score here.</p></div>`:''}${!S.done?`<div class="card"><h3>Match</h3><div class="row">${!I.closed?'<button data-a="end">End innings</button>':''}${S.rules&&S.rules.preset==='ccl-wld'?'<button data-a="cut">Reduce overs</button>':S.inn.length===2?'<button data-a="dls">DLS / reduce overs</button>':''}<button class="dang" data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div><p class="sm mute" style="margin:8px 0 0">Innings end by themselves on overs, all out or target reached. Use these for declarations, rain or a concession.</p></div>`:''}
+   <div class="l-ctrl">${!S.done&&!I.closed?`<div class="card" style="margin-bottom:14px"><h3>This Innings</h3><div class="row"><button data-a="pcmode" data-v="score" class="${pcOn()?'':'on'}">Score here</button><button data-a="pcmode" data-v="follow" class="${pcOn()?'on':''}">Follow Play-Cricket</button></div><p class="sm mute" style="margin:8px 0 0">Use Follow when the opposition score on Play-Cricket and nobody is free to score here.</p></div>`:''}${!S.done?`<div class="card"><h3>Match</h3><div class="row">${!I.closed?'<button data-a="end">End innings</button>':''}${S.rules&&S.rules.preset==='ccl-wld'?'<button data-a="cut">Reduce overs</button>':S.inn.length===2?'<button data-a="dls">DLS / reduce overs</button>':''}<button class="dang" data-a="endm">End match</button><button data-a="undo">↶ Undo last</button></div><p class="sm mute" style="margin:8px 0 0">Innings end by themselves on overs, all out or target reached. Use these for declarations, rain or a concession.</p></div>`:''}
    <div class="card" style="margin-top:14px"><h3>Stream</h3><div class="row">
     <button data-a="mark">★ Mark moment</button><button data-a="golive" class="${live.streamStart?'on':''}">${live.streamStart?'Live since '+new Date(live.streamStart).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Stream is live now'}</button>
     <button data-a="showcard" class="${live.show==='card'?'on':''}">${live.show==='card'?'Hide scorecard':'Scorecard on stream'}</button>
@@ -4782,7 +4782,7 @@ function rHlAll(){
   const groups=[];L.forEach(h=>{let g=groups.find(x=>x.mid===h.mid);if(!g){g={mid:h.mid,label:h.mlabel,yt:h.yt,items:[]};groups.push(g)}g.items.push(h)});
   const pm=new Map();all.filter(hlPlayerOk).forEach(h=>{const g=pm.get(h.mid)||{label:h.mlabel,n:0};g.n++;pm.set(h.mid,g)});
   const mlist=hlMatches().filter(m=>pm.has(m.id));
-  app.innerHTML=head('<h1 style="color:var(--topt,#fff)">Highlights</h1>')+`<div class="band">${hlPick()}<div class="card"><h2>Player highlights</h2>
+  app.innerHTML=head('<h1 style="color:var(--topt,#fff)">Highlights</h1>')+`<div class="band">${hlPick()}<div class="card"><h2>Player Highlights</h2>
   <p class="sm mute" style="margin-top:0">1. Choose a batter or a bowler. 2. Tick the matches (or leave all). 3. Pick the type.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
    <div><label for="hla_bt" style="margin-top:0">Batter</label><select id="hla_bt"><option value="">Any batter</option>${names('btn').map(([k,n])=>opt(k,n,hlA.bt)).join('')}</select></div>
@@ -4816,7 +4816,7 @@ function rHlOne(){
   const bowlSel=uniq('bw').map(k=>[k,pname(k)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>opt(k,n,hlF.bw)).join('');
   const T=[['','All'],['B','4s & 6s'],['4','4s'],['6','6s'],['W','Wickets'],['MS','50s & 100s'],['MK','Marked']];
   const active=hlF.tm!==''||hlF.bt||hlF.bw||hlF.ty;
-  app.innerHTML=head(liveLine())+`<div class="band">${hlPick()}<div class="card"><h2>Highlights log</h2>
+  app.innerHTML=head(liveLine())+`<div class="band">${hlPick()}<div class="card"><h2>Highlights Log</h2>
   <p class="sm mute">${hlStart()?'Times are from when you tapped “Stream is live now”, so they match the YouTube video.':'Stream start not marked, so times run from the first ball. Tap “Stream is live now” on the score screen next time.'}</p>
   <div class="row" style="margin-bottom:12px;align-items:center"><label for="hllead" style="margin:0">Start each clip</label><input id="hllead" type="number" min="0" max="120" step="5" inputmode="numeric" value="${hlLead}" style="width:90px"><span class="sm">seconds before it was scored</span></div>
   <div class="row" style="margin-bottom:8px;align-items:center"><label for="hlleadpc" style="margin:0">Play-Cricket moments: start</label><input id="hlleadpc" type="number" min="0" max="300" step="5" inputmode="numeric" value="${hlLeadPc}" style="width:90px"><span class="sm">seconds earlier (extra, for the sync delay)</span></div>
@@ -4971,7 +4971,7 @@ function pcardShow(d,kind){
 function cardEditor(){
   const mem=CLUB.members.find(m=>m.id===cardEdit);if(!mem)return '';
   const b=mem.base||{},ph=(CARDS[mem.id]||{}).photo,inp=(k,l,ph2,t)=>`<div><label for="cb_${k}">${l}</label><input id="cb_${k}" data-cb="${k}" ${t?`type="${t}"`:''} value="${esc(b[k]??'')}" placeholder="${esc(ph2||'')}"></div>`;
-  return `<div class="card sheet" style="margin-top:14px" id="cardedit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Player card · ${esc(mem.name)}</h2><button data-a="cardclose">Done</button></div>
+  return `<div class="card sheet" style="margin-top:14px" id="cardedit"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Player Card · ${esc(mem.name)}</h2><button data-a="cardclose">Done</button></div>
   <div class="row" style="align-items:center;gap:14px;margin-top:12px"><img src="${esc(ph||DEF_PHOTO)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:12px">
    <div class="row"><label class="btn" style="cursor:pointer">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-cphoto="${esc(mem.id)}" style="display:none"></label>${ph?`<button data-a="cphotodel" data-v="${esc(mem.id)}">Remove photo</button>`:''}</div></div>
   <p class="sm mute" style="margin:6px 0 0">The same photo is used on the player's profile (if their login is linked to ${esc(mem.name)}). Changing it here or on the profile changes both.</p>
@@ -4979,7 +4979,7 @@ function cardEditor(){
   <p class="sm mute">Head and shoulders works best. It's cropped square and shrunk automatically. It will appear on the public stream.</p>
   <div class="grid2"><div><label for="cm_hand">Batting</label><select id="cm_hand" data-cmx="hand"><option value="">–</option>${['RHB','LHB'].map(x=>`<option ${mem.hand===x?'selected':''}>${x}</option>`).join('')}</select></div>
    <div><label for="cm_bowl">Bowling style</label><input id="cm_bowl" data-cmx="bowl" value="${esc(mem.bowl||'')}" placeholder="e.g. Right-arm medium"></div></div>
-  <h3 style="margin:16px 0 4px">Starting figures (optional, e.g. copied from Play-Cricket)</h3>
+  <h3 style="margin:16px 0 4px">Starting Figures (optional, e.g. copied from Play-Cricket)</h3>
   <p class="sm mute">Totals up to the date below. Matches in this app after that date are added on top. Leave blank to use this app's matches only.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px">
    ${inp('asOf','Figures up to','', 'date')}${inp('m','Matches')}${inp('inn','Innings')}${inp('no','Not outs')}${inp('r','Runs')}${inp('b','Balls faced','for strike rate')}${inp('hs','High score','e.g. 98*')}${inp('f50','50s')}${inp('f100','100s')}${inp('ov','Overs bowled','e.g. 123.4')}${inp('br','Runs conceded')}${inp('bw','Wickets')}${inp('best','Best bowling','e.g. 5/23')}</div>
@@ -5174,7 +5174,7 @@ function anPlayers(d){
   return `<div class="card"><h2 style="margin-top:0">${esc(our)} · league averages ${lbl}</h2>
   <h3>Batting</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Inns</th><th class="r">NO</th><th class="r">Runs</th><th class="r">HS</th><th class="r">Avg</th><th class="r">50s</th><th class="r">100s</th></tr></thead><tbody>${bats.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${b.i}</td><td class="r">${b.no}</td><td class="r"><b>${b.r}</b></td><td class="r">${esc(b.hs)}</td><td class="r">${b.av.toFixed(2)}</td><td class="r">${b.f||''}</td><td class="r">${b.h||''}</td></tr>`).join('')||'<tr><td colspan="8" class="mute">No batting yet.</td></tr>'}</tbody></table></div>
   <h3>Bowling</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Overs</th><th class="r">Wkts</th><th class="r">Avg</th><th class="r">Econ</th><th class="r">Best</th></tr></thead><tbody>${bowls.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${esc(b.o)}</td><td class="r"><b>${b.w}</b></td><td class="r">${b.av?b.av.toFixed(2):'–'}</td><td class="r">${b.ec.toFixed(2)}</td><td class="r">${esc(b.b)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No bowling yet.</td></tr>'}</tbody></table></div>
-  <h3>Milestone watch (career, from player cards)</h3>${ms.length?'<ul>'+ms.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="sm mute">Nobody close to a milestone yet.</p>'}</div>`;
+  <h3>Milestone Watch (career, from player cards)</h3>${ms.length?'<ul>'+ms.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="sm mute">Nobody close to a milestone yet.</p>'}</div>`;
 }
 function anReportText(tk){const t=LG.teams[tk],th=lgThreat(tk),cy=seasYear(LGCFG.season||58),hasC=lgHas(t.cur),which=anSeas||(hasC?'cur':'prev'),s=(which==='cur'?t.cur:t.prev)||{bat:[],bowl:[]},lbl=which==='cur'?String(cy):String(cy-1);const bats=(s.bat||[]).slice().sort((a,b)=>b.r-a.r).slice(0,4),bowls=(s.bowl||[]).slice().sort((a,b)=>b.w-a.w).slice(0,4);
   const strip=h=>h.replace(/<[^>]+>/g,'');
@@ -5191,8 +5191,8 @@ function rAnReport(tk){
   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><div class="sm mute">VERDICT</div><div style="font-size:24px;font-weight:800;color:${lvlCol[th.level]}">${esc(th.label)}</div>${(()=>{const ls=lgLast(tk,dv.name);return `<div style="margin:6px 0"><span class="sm mute">LAST SEASON</span> <b>${ls?esc(ls.txt):'Not found'}</b>${ls&&ls.move&&ls.move!=='Same tier'?` · <b style="color:${ls.move==='Promoted'?'var(--g2)':'var(--red)'}">${ls.move}</b>`:''}</div>`})()}<div class="sm">Threat: <b>${th.level}</b> · strength rank ${th.srank}/${th.n} in the division${th.row&&th.row.P?` · ${ord(th.row.pos)} place, ${th.row.Tot} pts, P${th.row.P} W${th.row.W} L${th.row.L}`:''}</div></div><div>${th.row?formChips(th.row.form):''}</div></div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Guidance <span class="sm mute" style="font-weight:400">(both seasons)</span></h3><ul>${lgGuide(t).map(g=>'<li style="margin:6px 0">'+g+'</li>').join('')}</ul></div>
   <div class="card" style="margin-top:12px"><div class="row" style="gap:6px;margin-bottom:6px"><button data-a="anseas" data-v="prev" class="${which==='prev'?'on':''}">Last season (${cy-1})</button><button data-a="anseas" data-v="cur" class="${which==='cur'?'on':''}">This season (${cy})</button></div>
-  ${which==='cur'&&!hasC?'<p class="sm mute">No games played this season yet.</p>':''}<h3 style="margin-top:6px">Key batters · ${esc(lbl)}</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Inns</th><th class="r">Runs</th><th class="r">HS</th><th class="r">Avg</th><th class="r">50/100</th></tr></thead><tbody>${bats.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${b.i}</td><td class="r"><b>${b.r}</b></td><td class="r">${esc(b.hs)}</td><td class="r">${b.av.toFixed(2)}</td><td class="r">${b.f||0}/${b.h||0}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No figures.</td></tr>'}</tbody></table></div>
-  <h3>Key bowlers · ${esc(lbl)}</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Overs</th><th class="r">Wkts</th><th class="r">Avg</th><th class="r">Econ</th><th class="r">Best</th></tr></thead><tbody>${bowls.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${esc(b.o)}</td><td class="r"><b>${b.w}</b></td><td class="r">${b.av?b.av.toFixed(2):'–'}</td><td class="r">${b.ec.toFixed(2)}</td><td class="r">${esc(b.b)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No figures.</td></tr>'}</tbody></table></div></div>
+  ${which==='cur'&&!hasC?'<p class="sm mute">No games played this season yet.</p>':''}<h3 style="margin-top:6px">Key Batters · ${esc(lbl)}</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Inns</th><th class="r">Runs</th><th class="r">HS</th><th class="r">Avg</th><th class="r">50/100</th></tr></thead><tbody>${bats.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${b.i}</td><td class="r"><b>${b.r}</b></td><td class="r">${esc(b.hs)}</td><td class="r">${b.av.toFixed(2)}</td><td class="r">${b.f||0}/${b.h||0}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No figures.</td></tr>'}</tbody></table></div>
+  <h3>Key Bowlers · ${esc(lbl)}</h3><div class="scroll"><table><thead><tr><th>Player</th><th class="r">Overs</th><th class="r">Wkts</th><th class="r">Avg</th><th class="r">Econ</th><th class="r">Best</th></tr></thead><tbody>${bowls.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${esc(b.o)}</td><td class="r"><b>${b.w}</b></td><td class="r">${b.av?b.av.toFixed(2):'–'}</td><td class="r">${b.ec.toFixed(2)}</td><td class="r">${esc(b.b)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No figures.</td></tr>'}</tbody></table></div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Head-to-head (matches scored in this app)</h3>${h2h.length?'<ul>'+h2h.map(x=>`<li>${esc(x.date)} · ${esc(x.res)} <a href="#past-${esc(x.id)}">open</a></li>`).join('')+'</ul>':'<p class="sm mute">No matches against them scored in the app yet.</p>'}</div>
   <div class="row" style="margin-top:14px"><button class="pri" data-a="ancopy" data-v="${esc(tk)}">Copy report for WhatsApp</button><a class="btn" href="#analysis">Back to Analysis</a></div>
   <p class="sm mute">Source: Cherwell Cricket League website (league matches only). Guidance is generated from the figures, so use it as a starting point for the team talk.</p></div>`;
@@ -5561,8 +5561,8 @@ function wHome(){
     const S2=compute(m);if(S2.done&&Date.now()-(m.created||0)>16*3600e3)return;liveIds.push(m.id);cards+=wCard(m,c===2?'Channel 2':'Channel 1')});
   const res=matches.filter(m=>!liveIds.includes(m.id)).map(m=>({m,S2:compute(m)})).filter(x=>x.S2.inn.length).slice(0,15);
   app.innerHTML=wHead()+`<div class="band" style="max-width:760px">
-    <h3>Live now</h3>${cards||'<div class="card"><p class="mute" style="margin:0">No match is live right now. Check back on match day.</p></div>'}
-    <h3 style="margin-top:22px">Recent results</h3>${res.length?res.map(({m})=>inMatch(m,()=>`<a class="card wres" href="#m-${esc(m.id)}"><div class="sm mute">${esc(mLabel(m))}</div><div style="font-weight:600;margin-top:2px">${S.inn.map(I=>`${esc(tn(I.bat))} ${I.runs}-${I.w}`).join(' · ')}</div><div class="sm">${esc(S.result||'In progress')}</div></a>`)).join(''):'<p class="sm mute">No results yet.</p>'}
+    <h3>Live Now</h3>${cards||'<div class="card"><p class="mute" style="margin:0">No match is live right now. Check back on match day.</p></div>'}
+    <h3 style="margin-top:22px">Recent Results</h3>${res.length?res.map(({m})=>inMatch(m,()=>`<a class="card wres" href="#m-${esc(m.id)}"><div class="sm mute">${esc(mLabel(m))}</div><div style="font-weight:600;margin-top:2px">${S.inn.map(I=>`${esc(tn(I.bat))} ${I.runs}-${I.w}`).join(' · ')}</div><div class="sm">${esc(S.result||'In progress')}</div></a>`)).join(''):'<p class="sm mute">No results yet.</p>'}
     <p class="sm mute" style="margin-top:24px;text-align:center">Pitch Comedians Pavilion · ${esc(clubName())}</p></div>`;
 }
 function wFeedLine(f){
@@ -5681,7 +5681,7 @@ function rColours(){
   const icw=ic?can.filter(k=>thCR(ic,k==='light'?'#ffffff':'#14201b')<3):[];
   const txw=thHex(t.txt)?(thHex(t.tile)?(thCR(t.txt,t.tile)<4.5?['tile']:[]):can.filter(k=>thCR(t.txt,k==='light'?'#ffffff':'#16241e')<4.5)):[];
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App Colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours, the icon colour, and the tile and text colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
-  <div class="card" id="thmodecard"><h3 style="margin-top:0">Light or dark</h3>
+  <div class="card" id="thmodecard"><h3 style="margin-top:0">Light or Dark</h3>
     <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
     <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
     <div class="row" style="margin-top:12px;align-items:center"><button data-a="thnight" class="${night?'pri':''}" style="background:${night?'':'#0e1630'};color:${night?'':'#e0b65a'};border-color:#0e1630">🌙 Pavilion night</button><span class="sm mute">${night?'On. Pick any other colour to leave it.':'Navy and gold, easy on the eyes after dark.'}</span></div></div>
@@ -5689,12 +5689,12 @@ function rColours(){
     <div class="thpre">${[{id:'',n:'App default'}].concat(TH_PRESETS).map(p=>{const on=p.id?['top','tile','icon'].every(k=>t[k]===p[k])&&!thHex(t.bg):!['top','tile','icon','bg','txt'].some(k=>thHex(t[k]));const dl=p.id===TH_DEF.light,dd=p.id===TH_DEF.dark;
       const sw=p.id?`<span class="thpsw"><i style="background:${p.top}"></i><i style="background:${p.tile}"></i><i style="background:${p.icon}"></i></span>`:`<span class="thpsw"><i style="background:${thPre(TH_DEF.light).tile}"></i><i style="background:${thPre(TH_DEF.dark).tile}"></i></span>`;
       return `<button data-a="thpre" data-v="${p.id}" class="${on?'on':''}" aria-pressed="${on}">${sw}<b>${esc(p.n)}</b>${p.id?(dl||dd?`<span class="sm mute">Default ${dl?'light':'dark'}</span>`:''):'<span class="sm mute">Badge Navy and Gold in light, Pavilion Night in dark</span>'}</button>`}).join('')}</div></div>
-  <div class="card" style="margin-top:14px" id="thiconcard"><h3 style="margin-top:0">Icon colour</h3><p class="sm mute" style="margin:0">The selected menu tab, the page icons and, when no tile colour is chosen, the main buttons (like + Add fixture). ${ic?'':thHex(t.tile)?'Now: following the tile colour.':'Now: following the app colours (green).'}</p>
+  <div class="card" style="margin-top:14px" id="thiconcard"><h3 style="margin-top:0">Icon Colour</h3><p class="sm mute" style="margin:0">The selected menu tab, the page icons and, when no tile colour is chosen, the main buttons (like + Add fixture). ${ic?'':thHex(t.tile)?'Now: following the tile colour.':'Now: following the app colours (green).'}</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('icon',TH_ICON)}
     <label for="th_icon" style="margin-top:12px">Any colour</label><input id="th_icon" type="color" data-th="icon" value="${ic||'#1f7a4d'}">
     <div class="row" style="margin-top:10px;align-items:center;gap:10px"><span class="hic" style="margin:0">${ph('chart-bar')}</span><span class="hic" style="margin:0">${ph('cricket')}</span><span class="hic" style="margin:0">${ph('calendar-dots')}</span>${ic?'<button data-a="threset" data-k="icon">Icons: follow app colours</button>':''}</div>
     ${icw.length?`<p class="sm" id="thicwarn" style="color:#c62828;margin:8px 0 0">⚠ This colour is hard to see in ${icw.join(' and ')} mode. It still works, but a ${icw[0]==='light'?'darker':'lighter'} shade will be easier to read.</p>`:''}</div>
-  <div class="card" style="margin-top:14px" id="thtilecard"><h3 style="margin-top:0">Tile colour</h3><p class="sm mute" style="margin:0">Page tiles and page headers in the colour you pick, cards in a light shade of it, and main buttons (like Yes) in the full colour. The writing turns black or white to suit, so it stays easy to read. ${thHex(t.tile)?'':'Now: plain (following the app colours).'}</p>
+  <div class="card" style="margin-top:14px" id="thtilecard"><h3 style="margin-top:0">Tile Colour</h3><p class="sm mute" style="margin:0">Page tiles and page headers in the colour you pick, cards in a light shade of it, and main buttons (like Yes) in the full colour. The writing turns black or white to suit, so it stays easy to read. ${thHex(t.tile)?'':'Now: plain (following the app colours).'}</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('tile',TH_ICON)}
     <label for="th_tile" style="margin-top:12px">Any colour</label><input id="th_tile" type="color" data-th="tile" value="${thHex(t.tile)?t.tile:'#1f7a4d'}">
     <div class="hubg thprev" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="hubt"><span class="hic">${ph('cricket')}</span><b>Score</b><span class="sm mute">How tiles look</span></div><div class="hubt"><span class="hic">${ph('calendar-dots')}</span><b>Fixtures</b><span class="sm mute">The season ahead</span></div></div>
@@ -5707,10 +5707,10 @@ function rColours(){
     <label class="sm" style="margin-top:14px;font-weight:700">Tile effect</label>
     <div class="hseg" role="group" aria-label="Tile effect">${[['rings','Rings'],['glow','Glow'],['plain','Plain']].map(([k,n])=>{const on=(t.fx||'rings')===k;return `<button data-a="thfx" data-v="${k}" class="${on?'on':''}" aria-pressed="${on}">${n}</button>`}).join('')}</div>
     <p class="sm mute" style="margin:6px 0 0">Rings: three circles in the corner, in shades of the tile colour. Glow: a soft light in the corner.</p></div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Top bar</h3><p class="sm mute" style="margin:0">The page headers (as a soft tint), the phone's status bar and the live score.</p>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Top Bar</h3><p class="sm mute" style="margin:0">The page headers (as a soft tint), the phone's status bar and the live score.</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('top',TH_TOP)}
     <label for="th_top" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid, the same as team colours)</span></label><input id="th_top" type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}"></div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Main background</h3><p class="sm mute" style="margin:0">Everything below the top bar. Cards and buttons follow it.</p>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Main Background</h3><p class="sm mute" style="margin:0">Everything below the top bar. Cards and buttons follow it.</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('bg',TH_BG)}
     <label for="th_bg" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid)</span></label><input id="th_bg" type="color" data-th="bg" value="${thHex(t.bg)?t.bg:'#f3f6f3'}">
     <p class="sm mute" style="margin:10px 0 0">${thHex(t.bg)?'':'Now: following the phone\'s light/dark setting.'}</p></div>
@@ -5872,17 +5872,17 @@ function rStream(){ytSub();
   ${ck('st_overs',stCfg.overs,'Also call the score at the end of each over')}
   ${ck('st_rec',stCfg.rec,'<b>Use recorded clips</b> (real voices from the <a href="#sounds">Sound Studio</a>); computer voice fills any gaps')}
   ${ck('st_chat',stCfg.chat,'Chatty: also talk on some dots and singles (“Well bowled. No run.”)')}
-  <h3 style="margin-top:16px">Voices on this device</h3>
+  <h3 style="margin-top:16px">Voices on This Device</h3>
   ${(()=>{const vs=VOICES,a=autoVoice('A'),b=autoVoice('B');const opts=(cur,auto)=>`<option value="">Automatic${auto?' ('+esc(auto.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${cur===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
     const warn=[];if(!vs.some(v=>/AU$/i.test(v.lang.replace('_','-'))))warn.push('No Australian English voice on this device yet.');if(!vs.some(v=>/IN$/i.test(v.lang.replace('_','-'))))warn.push('No Indian English voice on this device yet.');
     return `<label for="st_va">Australian commentator</label><select id="st_va" data-st="1">${opts(stCfg.vA,a)}</select>
     <label for="st_vb">Indian commentator</label><select id="st_vb" data-st="1">${opts(stCfg.vB,b)}</select>
     ${warn.length?`<p class="sm" style="color:var(--red)">${warn.join(' ')} See “Better voices” below.</p>`:''}`})()}
-  <h3 style="margin-top:16px">Where the voice comes from</h3>
+  <h3 style="margin-top:16px">Where the Voice Comes From</h3>
   ${ck('st_dev',stCfg.dev,'<b>This phone/iPad</b> speaks as you score. Most reliable: put it near the streaming phone, or near the mic.')}
   ${ck('st_ov',stCfg.ov,'<b>The overlay</b> speaks inside the stream app (works in OBS; test it in PRISM)')}
   <div class="row" style="margin-top:12px"><button data-a="sttest" data-v="6">▶ Test a SIX</button><button data-a="sttest" data-v="W">▶ Test a catch</button><button data-a="sttest" data-v="4">▶ Test a FOUR</button></div>
-  <h3 style="margin-top:18px">Crowd noise</h3>
+  <h3 style="margin-top:18px">Crowd Noise</h3>
   ${ck('st_crowd',stCfg.crowd,'<b>This phone/iPad</b> plays crowd noise: a background murmur, a roar for 4s, 6s and wickets, applause for milestones')}
   ${ck('st_crowdov',stCfg.crowdOv,'<b>The overlay</b> plays crowd noise (best with OBS on a laptop)')}
   <label for="st_cvol">Crowd volume</label><input id="st_cvol" data-st="1" type="range" min="0.1" max="1" step="0.05" value="${stCfg.cvol}" style="padding:0">
@@ -5893,7 +5893,7 @@ function rStream(){ytSub();
   <p class="sm"><b>iPhone/iPad:</b> Settings → Accessibility → Spoken Content → Voices → English. Download <b>Lee (Australia)</b> and <b>Rishi (India)</b>, choosing <b>Enhanced</b> or <b>Premium</b> if offered. Then come back here, reload, and pick them above.</p>
   <p class="sm"><b>Android:</b> Settings → search “Text-to-speech” → Google engine → Install voice data → English (Australia) and English (India); choose a male voice for each.</p>
   <p class="sm"><b>Windows laptop:</b> open the app in <b>Microsoft Edge</b>. Its online “Natural” voices (William for Australia, Prabhat for India) are the most human-sounding free voices.</p></details></div>
-  <div class="card"><h2>Overlay link</h2>
+  <div class="card"><h2>Overlay Link</h2>
   ${ck('st_cards',stCfg.cards!==false,'<b>Player cards</b>: show '+esc(CLUB.short||'club')+' players\' career stats when they come in to bat or bowl')}
   <label for="st_sz">Score ribbon size</label><select id="st_sz" data-st="1"><option value="1">Normal</option><option value="1.15">Medium</option><option value="1.3">Large</option><option value="1.5">Extra large</option></select>
   <label for="st_bg">Background</label><select id="st_bg" data-st="1"><option value="transparent">Transparent (PRISM, OBS Browser Source)</option><option value="green">Green screen (chroma key)</option></select>
@@ -6243,11 +6243,11 @@ function rSounds(){
     <div class="row">${rec?`<button class="dang" data-a="recstop">■ Stop <span id="rect">0</span>s</button>`:`<button data-a="recstart" data-c="${k}" data-x="${crowd?'1':''}" ${REC.mr?'disabled':''}>● Record</button>`}
     <label class="btn" style="margin:0;font-weight:600">Upload<input type="file" accept="audio/*" data-up="${k}" data-x="${crowd?'1':''}" style="display:none"></label></div></div>`};
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Sound Studio</h1><p style="color:var(--topm,#cfe3d8);margin:0">Real voices and real crowd. Clips are saved to your database and used by the scorer and the overlay.</p>`)+`<div class="band">
-  <div class="card list"><h2>Commentary clips</h2>
+  <div class="card list"><h2>Commentary Clips</h2>
   <p class="sm">Record short calls, 1–6 seconds each, without player names so they fit any match. Get two or three versions of each so it doesn't repeat. Then switch on <b>Use recorded clips</b> on the Stream page.</p>
   <div class="row" style="margin-bottom:6px"><span class="sm" style="font-weight:600">Recording as:</span>${[['A','Australian commentator'],['B','Indian commentator'],['X','Either']].map(([v,t])=>`<button data-a="studiowho" data-v="${v}" class="${studioWho===v?'on':''}" style="min-height:38px">${t}</button>`).join('')}</div>
   ${COM_CATS.map(c=>row(c,false)).join('')}</div>
-  <div class="card list" style="margin-top:14px"><h2>Crowd sounds</h2>
+  <div class="card list" style="margin-top:14px"><h2>Crowd Sounds</h2>
   <p class="sm">Upload real crowd recordings, ideally Indian stadium crowds with horns and drums for an IPL feel. Free libraries such as <a href="https://pixabay.com/sound-effects/search/stadium%20crowd/" target="_blank" rel="noopener">Pixabay</a> and <a href="https://freesound.org/search/?q=cricket+crowd" target="_blank" rel="noopener">Freesound</a> have them. Use clips marked free to use (Pixabay licence or CC0). Broadcast audio from IPL matches is owned by the broadcaster, so don't use recordings taken from TV or YouTube. Empty categories use the app's generated crowd.</p>
   ${CROWD_CATS.map(c=>row(c,true)).join('')}</div>
   <p class="sm mute">Limits: commentary clips up to 10 s, crowd clips up to 2 MB (about 60 s of MP3). Only signed-in scorers can add or delete clips.</p></div>`;
@@ -6466,7 +6466,7 @@ function rNets(){
     <label for="nt_mins">Minutes per batter (optional)</label><input id="nt_mins" type="number" min="0" max="120" placeholder="e.g. 15, or leave blank for no timer">
     <div class="row" style="margin-top:12px"><button class="pri" data-a="ntstart">Start nets session</button><a class="btn" href="#home">Cancel</a></div>
     <p class="sm mute">The stream overlay switches to nets as soon as you start. Starting a new match or tapping Make live switches it back.</p></div>
-    <div class="card list" style="margin-top:14px"><h3>Past nets sessions</h3>${NETLIST?NETLIST.map(n=>`<div class="item"><div><b>${esc(n.title||'Nets')}</b><br><span class="sm mute">${esc(new Date(n.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span></div><a class="btn" href="#netsum-${esc(n.id)}">Summary</a></div>`).join('')||'<p class="mute">None yet.</p>':'<p class="mute">Loading…</p>'}</div></div>`;
+    <div class="card list" style="margin-top:14px"><h3>Past Nets Sessions</h3>${NETLIST?NETLIST.map(n=>`<div class="item"><div><b>${esc(n.title||'Nets')}</b><br><span class="sm mute">${esc(new Date(n.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</span></div><a class="btn" href="#netsum-${esc(n.id)}">Summary</a></div>`).join('')||'<p class="mute">None yet.</p>':'<p class="mute">Loading…</p>'}</div></div>`;
     if(!NETLIST)db.list('nets',a=>{NETLIST=a.filter(n=>n.created).sort((x,y)=>y.created-x.created).slice(0,30);if(view==='nets')render()});return}
   const R=netsCompute(NETS),c=R.cur;
   const dots=(c?c.balls:[]).slice(-6).map(s=>`<span class="${s==='4'?'c4':s==='6'?'c6':s==='W'?'cW':''}" style="display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:17px;margin:2px;font-weight:700;background:${s==='4'?'var(--g2)':s==='6'?'#2e86de':s==='W'?'var(--red)':'light-dark(#e3e8e5,#2a3530)'};color:${/[46W]/.test(s)?'#fff':'inherit'}">${s}</span>`).join('');
