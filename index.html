@@ -225,19 +225,15 @@ body:has(#pvstrip) .appnav{bottom:20px}
 }
 /* Home dashboard (1.32.1-ah21) */
 .dash{padding-top:clamp(14px,3vw,28px)}
-.dhero{position:relative;overflow:hidden;border-radius:22px;min-height:calc(clamp(100px,12vw,170px) + 32px);display:flex;align-items:center;padding:clamp(16px,3vw,26px) clamp(124px,16vw,220px) clamp(16px,3vw,26px) clamp(16px,3vw,26px);background:var(--hdrbg);border:1px solid var(--tline);box-shadow:var(--tsh)}
-html.tiled .dhero{--ink:var(--tink);--mute:var(--tmute);color:var(--tink);border-color:color-mix(in srgb,var(--tink) 12%,transparent)}
-.dhero .dwm{position:absolute;right:clamp(10px,3vw,32px);top:50%;transform:translateY(-50%);height:clamp(100px,12vw,170px);width:auto;opacity:.55;pointer-events:none}html[data-theme=dark] .dhero .dwm{opacity:.5}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .dhero .dwm{opacity:.5}}
-.dhi{position:relative}.dwx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:8px;min-height:24px;color:var(--mute);font-size:14px}.dwx span{white-space:nowrap}.dwx b{color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:20px}.dwx svg.wxi{width:22px;height:22px;fill:currentColor;color:var(--ink)}.wxbtn{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;gap:6px;background:transparent}.wxbtn svg.wxi{width:16px;height:16px}.hello{font-family:var(--head);font-size:clamp(24px,4vw,34px);font-weight:800;margin:0;color:var(--ink)}.hsub{color:var(--mute);margin:4px 0 0}
+.dwx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:24px;color:var(--mute);font-size:14px}.dwx span{white-space:nowrap}.dwx b{color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:20px}.dwx svg.wxi{width:22px;height:22px;fill:currentColor;color:var(--ink)}.wxbtn{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;gap:6px;background:transparent}.wxbtn svg.wxi{width:16px;height:16px}.hello{font-family:var(--head);font-size:clamp(24px,4vw,34px);font-weight:800;margin:0;color:var(--ink)}.hsub{color:var(--mute);margin:4px 0 0}
 .dsh{display:grid;gap:14px;grid-template-columns:1fr;margin-top:14px}
 @media(min-width:768px){.dsh{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.dsh .c8,.dsh .c12{grid-column:span 2}}
 @media(min-width:1100px){.dsh{grid-template-columns:repeat(12,1fr)}.dsh .c8{grid-column:span 8}.dsh .c4{grid-column:span 4}.dsh .c6{grid-column:span 6}}
 .dc{background:var(--card);border:1px solid var(--tline);box-shadow:var(--tsh);border-radius:18px;padding:16px 18px;min-width:0}
-html.tilec .dhero{background:var(--tsc);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);color:var(--ink);border-color:color-mix(in srgb,var(--tile) 22%,var(--card))}html.tilec .dhero .hello{color:light-dark(var(--tile),color-mix(in srgb,var(--tile) 30%,#fff))}   /* greeting in a light shade so the live score stands out; name in the tile colour (Ahsan 22 Dec 00:56) */
-html.tilec .dc:not(.dlive):not(#dres):not(#dglance){background:var(--tsc);border-color:color-mix(in srgb,var(--tile) 22%,var(--card))}   /* Home cards: a light shade of the tile colour (1.32.1-ah21, Ahsan's mock-up 22 Dec) */
-html.tilec .dc:not(.dlive):not(#dres):not(#dglance) .hubt{background:var(--tsi);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);color:var(--ink);box-shadow:none;border-color:transparent}html.tiled .dc:not(.dlive) .hubt:hover{transform:none}
-html.tilec .dc:not(.dlive):not(#dres):not(#dglance) .hubt .hic{background:color-mix(in srgb,var(--tile) 20%,transparent);color:light-dark(color-mix(in srgb,var(--tile) 75%,#000),color-mix(in srgb,var(--tile) 55%,#fff))}
-html.tilec :is(.dlive,#dres,#dglance){background:var(--fx),linear-gradient(135deg,var(--tile),color-mix(in srgb,var(--tile) 78%,#000));color:var(--tink);--ink:var(--tink);--mute:var(--tmute);--line:color-mix(in srgb,var(--tink) 16%,transparent);border-color:transparent}html.tilec :is(.dlive,#dres,#dglance) h3{color:var(--tmute)}html.tilec :is(#dres,#dglance) a{color:var(--tink)}   /* full colour on Home: live score, Recent results, at a glance (Ahsan 22 Dec 01:00) */html.tilec .dlive .dbtn a{background:color-mix(in srgb,var(--tink) 16%,transparent);color:var(--tink)}
+html.tilec .dc:not(.dlive){background:var(--tsc);border-color:color-mix(in srgb,var(--tile) 22%,var(--card))}   /* Home cards: a light shade of the tile colour (1.32.1-ah21, Ahsan's mock-up 22 Dec) */
+html.tilec .dc:not(.dlive) .hubt{background:var(--tsi);--ink:light-dark(#0d1a14,#e8f1ec);--mute:light-dark(#5b6b63,#9fb3a9);color:var(--ink);box-shadow:none;border-color:transparent}html.tiled .dc:not(.dlive) .hubt:hover{transform:none}
+html.tilec .dc:not(.dlive) .hubt .hic{background:color-mix(in srgb,var(--tile) 20%,transparent);color:light-dark(color-mix(in srgb,var(--tile) 75%,#000),color-mix(in srgb,var(--tile) 55%,#fff))}
+html.tilec .dlive{background:var(--fx),linear-gradient(135deg,var(--tile),color-mix(in srgb,var(--tile) 78%,#000));color:var(--tink);--ink:var(--tink);--mute:var(--tmute);--line:color-mix(in srgb,var(--tink) 16%,transparent);border-color:transparent}html.tilec .dlive h3{color:var(--tmute)}   /* full colour on Home: only the main tile, live match or countdown (Ahsan 24 Dec; before that also Recent Results and At a Glance) */html.tilec .dlive .dbtn a{background:color-mix(in srgb,var(--tink) 16%,transparent);color:var(--tink)}
 html.tilec .dc .fv:not(.add){background:var(--tsi);color:light-dark(color-mix(in srgb,var(--tile) 75%,#000),color-mix(in srgb,var(--tile) 55%,#fff))}html.tilec .dc .fv:not(.add) span{color:light-dark(#0d1a14,#e8f1ec)}
 html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:var(--prit,#fff)}
 .dc h3{font-family:var(--head);font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--mute)}.dc h3 svg{width:18px;height:18px;fill:currentColor;flex:none}
@@ -253,6 +249,39 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .dmore{grid-template-columns:repeat(4,1fr)!important;gap:8px}.dmore .hubt{padding:10px 6px;align-items:center;text-align:center;min-height:0}.dmore .hubt b{font-size:13px}
 @media(max-width:420px){.dmore{grid-template-columns:repeat(2,1fr)!important}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+/* Home tiles (1.32.1-ah26, Ahsan 24 Dec): slim greeting; one full-colour tile (live match, else countdown to the next fixture); then the
+   person's own tiles, half or wide. --hac is the main button and ring colour (the icon colour when it shows up on the tile, else white). */
+.dhero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:2px 4px}
+.dhero .dwm{width:56px;height:56px;border-radius:50%;object-fit:cover;grid-row:1/3}.dhero .dhi{align-self:end}.dhero .hello{font-size:clamp(22px,3.4vw,31px);line-height:1.12}.dhero .hsub{font-size:14px;margin:2px 0 0}.dhero .dwx{grid-column:2;align-self:start}
+.dhero .htb{display:none}@media(min-width:768px) and (max-width:899px){.dhero{grid-template-columns:auto minmax(0,1fr) auto}.dhero .htb{display:inline-grid;grid-column:3;grid-row:1}}
+@media(min-width:900px){.dhero{grid-template-columns:auto minmax(0,1fr) auto auto}.dhero .dwm{width:64px;height:64px;grid-row:1}.dhero .dhi{align-self:center}.dhero .dwx{grid-column:3;align-self:center;flex-wrap:nowrap}.dhero .htb{display:inline-grid;grid-column:4}}
+.htb{place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}.htb svg{width:22px;height:22px}@media(max-width:480px){.hcn{display:none}.dhero .dwx{font-size:13px}}.htmore{display:inline-flex;align-items:center;gap:8px}.htmore svg{width:20px;height:20px}
+.hmtop,.hmg{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}.hmside{display:flex;flex-direction:column;gap:14px;min-width:0}.hmside>*{flex:1 1 auto}
+@media(min-width:768px){.hmtop.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.hmg{grid-template-columns:repeat(2,minmax(0,1fr))}.hmg>.full{grid-column:1/-1}}
+.hmt{min-width:0;display:flex}.hmt>*{flex:1;min-width:0;margin-top:0!important}
+.dlive{padding:clamp(18px,2.6vw,28px);border-radius:26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.dlive h3{margin:0;color:inherit;opacity:1}html.tilec .dlive h3{color:var(--tink)}
+.hpill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font:700 13px/1.2 var(--ui);letter-spacing:0;background:rgba(127,127,127,.32);color:inherit;flex:none}.hpill.on{background:#d3222f;color:#fff}.hpill .dot{background:#fff;margin:0}.hpill svg{width:16px;height:16px}
+.hring{display:flex;align-items:center;gap:clamp(14px,2.4vw,28px)}.hring>svg{width:clamp(142px,19vw,200px);flex:none;overflow:visible}.hring .bg{stroke:currentColor;opacity:.17}.hring .fg{stroke:var(--hac,#fff)}.hring text{fill:currentColor}
+.hbig{font:700 clamp(46px,6.4vw,72px)/.9 'Barlow Condensed',sans-serif}.hbig2{font-weight:700;font-size:clamp(15px,1.8vw,18px);line-height:1.3}.hdim{opacity:.82;font-size:14px}
+.hbat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:baseline}.hbat b{font:700 22px/1 'Barlow Condensed',sans-serif;text-align:right}.hbat>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hov{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.hov i{min-width:32px;height:32px;padding:0 6px;border-radius:16px;display:grid;place-items:center;font:700 15px/1 'Barlow Condensed',sans-serif;background:rgba(127,127,127,.32)}.hov .bd{background:var(--hac,#fff);color:var(--hact,#111)}.hov .wk{background:#d3222f;color:#fff}.hov .nx{background:none;border:1.5px dashed currentColor;opacity:.35}
+.dlive .dbtn{margin:0}.dlive .dbtn>*{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 13px;border:0;border-radius:14px;font:600 14.5px var(--ui);text-decoration:none}
+.dlive .dbtn .go,html.tilec .dlive .dbtn .go{background:var(--hac,#fff);color:var(--hact,#111);font-weight:700}.dlive .dbtn svg{width:20px;height:20px}
+.hcd{display:grid;gap:14px 36px;align-items:center}.hcd .n{display:flex;align-items:flex-end;gap:14px}.hcd .n>b{font:700 clamp(84px,14vw,136px)/.82 'Barlow Condensed',sans-serif}.hcd .n>span{font-size:18px;line-height:1.25}.hcd h2{font-size:clamp(21px,2.8vw,27px);line-height:1.15;margin:0}.hcd p{margin:4px 0 0;opacity:.88}
+@media(min-width:768px){.hcd{grid-template-columns:auto minmax(0,1fr);padding:8px 0}}
+.dlive .dav{grid-template-columns:repeat(4,minmax(0,1fr))}.dlive .dav button{background:rgba(127,127,127,.32);color:inherit;border:0;padding:0 4px;font-size:14px}
+.hfx{display:flex;gap:14px;align-items:center}.hcal{flex:none;width:66px;border-radius:14px;overflow:hidden;text-align:center;background:var(--bg)}.hcal u{display:block;text-decoration:none;font-weight:700;font-size:13px;padding:3px;background:var(--hac,var(--pri,var(--g)));color:var(--hact,var(--prit,#fff))}.hcal b{display:block;font:700 34px/1 'Barlow Condensed',sans-serif;padding:7px 0 2px}.hcal span{display:block;font-size:12px;color:var(--mute);padding-bottom:6px}html.tilec .hcal{background:var(--tsi)}
+.hlk{margin-left:auto;font:600 13px var(--ui)}
+.hmt #dnext .dav,#dnext.dc .dav{grid-template-columns:repeat(4,minmax(0,1fr))}#dnext .dav button{padding:0 4px;font-size:13.5px}@media(min-width:768px) and (max-width:899px){.hmside #dnext .dav{grid-template-columns:repeat(2,minmax(0,1fr))}.hmside h3{flex-wrap:wrap}}
+.hrs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}.hrs i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 16px 'Barlow Condensed',sans-serif;color:#fff;background:#5b6675}.hrs i.w{background:#1c7c44}.hrs i.l{background:#b92d40}
+#homefavs .favs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#homefavs .fv span{white-space:normal;line-height:1.2}
+@media(max-width:767px){#homefavs .favs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dlive .dbtn{gap:8px}.dlive .dbtn>*{flex:1 1 auto;padding:0 11px;font-size:14px}}
+.hwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.hwho b{display:block;font:700 32px/1 'Barlow Condensed',sans-serif}.hwho span{font-size:12.5px;color:var(--mute)}
+.hld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}.hld h4{margin:0 0 4px;font-size:14px}.hld div>a{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:14px}
+.htrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.htrow button{min-width:44px;min-height:44px;padding:0 8px}.htrow button svg{width:18px;height:18px;fill:currentColor}.htrow select{min-height:44px;min-width:0;width:100%}
+@media(max-width:520px){.htrow{grid-template-columns:repeat(4,minmax(0,1fr))}.htrow select{grid-column:1/-1}}
+.htadd{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.htadd button{display:flex;justify-content:flex-start;gap:12px;align-items:center;text-align:left;min-height:60px;padding:8px 12px}.htadd button svg{width:24px;height:24px;flex:none;fill:currentColor}.htadd span span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+@media(min-width:768px) and (max-width:1099px){.appnav .it .lb{white-space:normal;text-align:center;line-height:1.15}}
 /* favourites (1.32.1-ah20) */
 .fstar{min-height:40px;min-width:40px;padding:0 10px;display:inline-grid;place-items:center;border-radius:12px;color:var(--mute);background:none}.fstar svg{width:22px;height:22px;fill:currentColor}.fstar.on{color:var(--gold,#e0a800)}
 .tnav .fstar{margin-left:auto;color:var(--topm,#cfe3d8);border-color:transparent}.tnav .fstar.on{color:#f2b705}.tnav{display:flex;align-items:center;gap:8px}
@@ -788,7 +817,7 @@ function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.
 function subMatch(id){
   if(unsubMatch){unsubMatch();unsubMatch=null}
   if(unsubLock){unsubLock();unsubLock=null}LOCK=null;
-  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{LOCK=s.exists?s.data():null;if(view==='score'&&!afBusy())render()},()=>{});
+  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{LOCK=s.exists?s.data():null;if((view==='score'||view==='home')&&!afBusy())render()},()=>{});
   curId=id||null;
   if(!id){match=null;S=null;onData();return}
   unsubMatch=db.doc('matches/'+id).onSnapshot(s=>{
@@ -2811,6 +2840,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah26',t:'<b>A new look for Home</b>: a slimmer greeting, then one big tile: the <b>live match</b> with a score ring, the batters, the bowler and this over, or, with no match on, the <b>days to the next fixture</b> with your availability. If someone else is scoring, scorers see who, and <b>Follow scoring</b> instead of Resume scoring. Tap <b>Add or change tiles</b> to add, remove, swap, reorder or widen the tiles below it. New tiles: Coming Up, Who\'s Available, Club Leaders, My Career, My Form and My Next Milestones.'},
   {v:'1.32.1-ah25',t:'Live match charts: the scorecard now shows a worm, a Manhattan (runs per over with wickets) and a wagon wheel, with a Demo picture until the first ball. Scorers can tap where each scoring shot went, under the scoring buttons. It is optional and Undo removes it with the ball. Wickets by batting position (top order, middle, tail). Innings that Play-Cricket wrongly marked as the opposition innings are now counted as ours, so Form and scorecard figures no longer miss them (load the club history again). Cards on Club Analytics, player pages and Compare now pack together with even gaps and no empty space, and every card title uses capitals (Career Arc, Player Shape). Player pages add Where the Runs Came From (fours, sixes, running), and show How the Wickets Came only for players who bowl. Best partnerships open the match scorecard. By Team has Batting, Bowling and Fielding tabs and a season choice. The career average line shows each value. Club Analytics has Most Ducks (with the most in each era) and its cards pack with no gaps. Badges go to the top 5% of regulars (or the leader); strike rate and boundary badges also need runs. On My Profile, players linked to Play-Cricket can choose which player-page tiles to show (Choose tiles), saved to their account. Player shape and badges now rank only regulars (10 innings for batting, 20 overs for wickets, 10 games for fielding) and show the position, such as 60th/142. Career arc charts have labelled axes and the runs or wickets on each bar. Next milestones bars now show how far along to the milestone (4,657 of 5,000 is 93%). A player who has added a photo in their profile now has it on their player page (juniors only with photo consent from a parent). Player shape (tap to open the figures and ranks) draws the player in green against every other player in the tab (a blue dot each) and the group middle in blue, on their real figures, the score on each point, the middle of the group, and a table with each figure, Top %, rank (such as 4th of 102), the group middle and the best player, on player pages and Compare. Best bowling figures (for example 8/9) from every scorecard on Club Analytics and player pages, with maidens and economy. Partnerships: Record Partnerships by Wicket on Club Analytics, best partnerships and the bowlers who got them out most on player pages (load the club history again to add them). Home\'s Club at a Glance now counts the club\'s whole Play-Cricket history (matches, players, runs, wickets). On player pages and Compare, the last 10 innings are coloured by score: duck, 1–10, 11–24, 25–49, 50–99 and 100+.'},
   {v:'1.32.1-ah24',t:'Menu and page names now use capitals (Match Centre, Club Analytics), Start a new match is now <b>New Match</b>, and the A–Z letters are all the same size and the one you tap shows in the button colour. Charts use richer colours: club green, sky blue, amber, violet and rose, with a soft fill under lines. A grey or black tile colour now gives grey card shades, not green. In light mode cards are white, with inner tiles in a light shade of the tile colour. New <b>Themes</b> on App Colours: ten one-tap looks. The app now starts in <b>Badge Navy and Gold</b> (light) or <b>Pavilion Night</b> (dark), and the badge on Home is clearer in light and dark. Reset my test area works again (the second tap was being lost when Home refreshed). <b>Compare Players</b> now compares any two players from the club\'s history, for their whole career or one season, with charts. <b>Player pages</b> (Analytics → Players): a page for every player in the club\'s history: career figures, a player shape chart against the club, the last 10 innings, career arc, batting positions, how out and how they take wickets, next milestones, best performances and more. Round icons show whether they are a current or ex-player and where they rank (hover or tap for what each means); they show on the player\'s own profile too. Tap <b>Compare with</b> to put two players side by side. Squad members linked to their Play-Cricket player also count the matches scored in the app (each match once).'},
   {v:'1.32.1-ah23',t:'<b>Club Analytics</b> (Analytics → Club Analytics): the club\'s whole Play-Cricket history since 1978. Choose <b>All, Current or Ex-players</b>, and filter by era, season, team, category or game type. See runs, wickets and fielding victims with a season-by-season line, the <b>record book</b> and <b>leaders</b> (runs, wickets, victims, sixes, games, average), <b>charts</b> (results, innings worm, batting positions, how wickets fell, season worm), eras, longest serving, juniors to seniors, grounds and catches. Every chart has <b>Show the numbers</b>. Under-18s show as first name and initial.'},
@@ -2845,7 +2875,8 @@ const HELP_FAQ={
     ['How do I find a player\'s page?','Go to <b>Analytics</b> → <b>Players</b> and type a name, or tap All, Current or Ex-players. Tap a letter in the <b>A–Z</b> bar to jump to the first player whose first name starts with it. Each page shows the player\'s whole Play-Cricket career for the club, plus matches scored in the app once an admin has linked them. Tap <b>Compare with</b> and pick another name to see them side by side.'],
     ['What is Club Analytics?','<b>Analytics</b> → <b>Club Analytics</b> shows the club\'s Play-Cricket history since 1978: totals, the record book, leaders and charts. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, ask an admin to load it.'],
     ['Why do team figures ignore the season I picked?','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
-    ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or latest result, the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites and recent results. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
+    ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or the countdown to the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites, recent results and any tiles you add. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
+    ['Can I change the tiles on Home?','Yes. At the bottom of Home tap <b>Add or change tiles</b> (or the pencil by the greeting on a tablet or computer). Pick another tile from a list to swap it, use the arrows to move it, <b>Half</b> or <b>Wide</b> for its size, the bin to remove it, or tap one under <b>Add a Tile</b>. The big tile at the top always stays. It is saved to your account, so it follows you to any phone or computer.'],
     ['How do I add a favourite?','Tap the <b>star</b> at the top of any page, or the small star on a page tile. Your favourites show on Home (and in the side menu on a computer). Tap <b>Me</b> → <b>Favourites</b> to rename, reorder or remove them, or to change the three menu tabs. They are saved to your account.'],
     ['Can I use the app in dark mode?','Yes. Tap <b>Me</b> → <b>Account Settings</b> → <b>App Colours</b>. Choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>, or tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
     ['Where has the menu gone?','It moved. On a phone the main menu is the <b>bar at the bottom</b>: Home (the logo), Match Centre, Analytics, Media and <b>Me</b>. On a tablet it runs down the left as icons; on a computer it is a side menu that also lists the pages of the section you are in. <b>← Back</b> is still at the top left.'],
@@ -3339,11 +3370,11 @@ function favTitle(h){const v=favView(h);const S=SECS.find(x=>x.id===v);if(S)retu
   const h1=document.querySelector('.top h1');return ((h1&&h1.textContent)||v).trim().slice(0,40)}
 function favDefault(){return can('score')?[{h:'#new'},{h:'#score'},{h:'#fixtures'}]:[{h:'#avail'},{h:'#fixtures'},{h:'#profile'}]}
 function favLoad(){if(FAVLD||!user)return;FAVLD=1;
-  try{const c=JSON.parse(localStorage.getItem(favKey())||'null');if(c){FAVS=c.favs||null;TABS=c.tabs||null;PTILES=c.ptiles||null}}catch(e){}
-  db.get('@prefs/'+user.uid).then(v=>{if(!v)return;try{FAVS=JSON.parse(v.favs||'null');TABS=JSON.parse(v.tabs||'null');PTILES=JSON.parse(v.ptiles||'null')}catch(e){}favCache();if(typeof render==='function'&&ready)render()}).catch(()=>{})}
-function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES}))}catch(e){}}
+  try{const c=JSON.parse(localStorage.getItem(favKey())||'null');if(c){FAVS=c.favs||null;TABS=c.tabs||null;PTILES=c.ptiles||null;HTILES=c.htiles||null}}catch(e){}
+  db.get('@prefs/'+user.uid).then(v=>{if(!v)return;try{FAVS=JSON.parse(v.favs||'null');TABS=JSON.parse(v.tabs||'null');PTILES=JSON.parse(v.ptiles||'null');HTILES=JSON.parse(v.htiles||'null')}catch(e){}favCache();if(typeof render==='function'&&ready)render()}).catch(()=>{})}
+function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
-  db.doc('@prefs/'+user.uid).set(Object.assign({favs:JSON.stringify(FAVS||[]),tabs:JSON.stringify(TABS||TAB_DEF),at:Date.now()},PTILES?{ptiles:JSON.stringify(PTILES).slice(0,400)}:{})).catch(e=>toast('Favourites saved on this phone only: '+((e&&e.message)||e)))}
+  db.doc('@prefs/'+user.uid).set(Object.assign({favs:JSON.stringify(FAVS),tabs:JSON.stringify(TABS||TAB_DEF),at:Date.now()},PTILES?{ptiles:JSON.stringify(PTILES).slice(0,400)}:{},HTILES?{htiles:JSON.stringify(HTILES)}:{})).catch(e=>toast('Favourites saved on this phone only: '+((e&&e.message)||e)))}
 function favList(){favLoad();return (FAVS||favDefault()).filter(f=>f&&favOk(f.h)).map(f=>({h:f.h,t:f.t||favTitle(f.h)}))}
 function favHas(h){return (FAVS||favDefault()).some(f=>f.h===h)}
 function favToggle(h,t){const L=(FAVS||favDefault()).slice();const i=L.findIndex(f=>f.h===h);
@@ -3462,7 +3493,7 @@ const PCLOGO='data:image/webp;base64,UklGRhRRAABXRUJQVlA4WAoAAAAQAAAAZwEAZwEAQUx
 // The menu already lists the sections, so Home shows what matters now: greeting (faint round badge behind it),
 // live or latest match, next fixture with your availability, favourites, recent results, the club in numbers.
 function dGreet(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
-function dResults(n){const out=[];for(const x of matches){if(out.length>=n)break;if(match&&x.id===match.id)continue;try{const c=compute(x);if(c.result)out.push({x,r:c.result})}catch(e){}}return out}
+function dResults(n){const out=[];for(const x of matches){if(out.length>=n)break;if(match&&x.id===match.id&&!(S&&S.done))continue;try{const c=compute(x);if(c.result)out.push({x,r:c.result})}catch(e){}}return out}
 /* weather on the Home greeting (1.32.1-ah21, Ahsan 22 Dec): Open-Meteo (free, no key). The phone's location if allowed
    (rounded to about 1 km, asked once), else the club's first ground postcode (postcodes.io). Kept for 30 minutes on this phone. */
 const WX_T=[[0,'Clear','sun','moon'],[2,'Partly cloudy','cloud-sun','cloud-moon'],[3,'Cloudy','cloud'],[48,'Fog','cloud-fog'],[57,'Drizzle','cloud-rain'],[67,'Rain','cloud-rain'],[77,'Snow','cloud-snow'],[82,'Showers','cloud-rain'],[86,'Snow showers','cloud-snow'],[99,'Thunder','cloud-lightning']];
@@ -3492,43 +3523,98 @@ function wxLoad(ask){
   if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(st=>{if(st.state==='granted')go();else if(st.state==='denied'||localStorage.getItem('pcs_wxask')==='no')ground();else{WXbusy=false;if(localStorage.getItem('pcs_wxask')!=='later'){localStorage.setItem('pcs_wxask','later');go()}else ground()}}).catch(ground);
   else if(localStorage.getItem('pcs_wxask')==='yes')go();else ground();
 }
-function rHome(){
-  afSub();try{cpSub()}catch(e){}setTimeout(()=>wxLoad(false),0);
-  const m=match,inPlay=m&&S&&S.cur&&!S.done&&(S.feed.length>0||S.cur.st!=null);
-  const fresh=m&&S&&S.cur&&!S.done&&!inPlay,sc=can('score');
-  const today=todayISO(),up=FIX.filter(f=>f.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),nx=up[0];
-  const first=(avInfo().nm||'').split(/\s+/)[0];
-  const res=dResults(4),last=res[0];
-  const nets=`<a class="btn" href="#nets">${netsOn()&&NETS&&!NETS.ended?'Resume nets':'Start nets session'}</a>`;
-  let lv;
-  if(inPlay||fresh){const I=S.cur,T=m.teams[I.bat];
-    lv=`<div class="dc dlive c8" id="dlive"><h3>${ph('broadcast')}<span>${inPlay?'<span class="dot"></span>LIVE':'READY TO START'} · ${esc(m.title||'Match')}</span></h3>
-    <div class="dtm"><div><div class="dsm">${esc(tn(0))} v ${esc(tn(1))}</div>${inPlay?`<div class="dsc">${esc(T.short||tn(I.bat))} ${I.runs}/${I.w}</div><div class="dsm">${ovs(I.lb)} of ${I.maxOv} overs · RR ${rr(I.runs,I.lb)}</div>`:''}</div>
-    ${inPlay&&S.target&&S.inn.length===2?`<div class="dsm" style="text-align:right">Target ${S.target}<br>Need ${Math.max(0,S.target-I.runs)} from ${I.maxOv*6-I.lb} balls</div>`:''}</div>
-    <div class="dbtn">${sc?`<a href="#score">${inPlay?'Resume scoring':'Start scoring'}</a>`:''}<a href="#card">Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
-  else lv=`<div class="dc c8" id="dlive"><h3>${ph('trophy')}<span>${last?'Latest Result':'Matches'}</span></h3>
-    ${last?`<b style="font-size:18px">${esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name))}</b><div class="dsm2">${esc(last.r)}</div><div class="row" style="margin-top:10px"><a class="btn" href="#past-${esc(last.x.id)}">Scorecard</a></div>`:'<p class="mute" style="margin:0">No matches scored yet.</p>'}
-    ${sc?`<div class="row" style="margin-top:12px"><a class="btn pri" href="#new">+ New Match</a>${nets}</div>`:''}</div>`;
-  const myv=nx&&MYMID?((AVAIL[nx.id]||{})[MYMID]||{}).v||'':'';
-  const fx=`<div class="dc c4" id="dnext"><h3>${ph('calendar-dots')}<span>Next Fixture</span></h3>
-    ${nx?`<b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(nx)}</b><div class="dsm2">${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</div>
-      ${nx.date===today&&sc?`<div class="row" style="margin-top:10px">${nx.matchId?'<a class="btn pri" href="#score">Go to scoring</a>':`<button class="pri" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`}</div>`:''}
-      ${MYMID?`<div class="dsm2" style="margin-top:10px">Are you available?</div><div class="dav">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(nx.id)}" class="${myv===k?'on':''}" style="${myv===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${myv===k}">${l}</button>`).join('')}</div>`:''}
-      <a class="sm" href="#fixtures" style="display:inline-block;margin-top:10px">All fixtures${up.length>1?' ('+up.length+')':''}</a>`:`<p class="mute" style="margin:0">No fixtures coming up.</p><a class="sm" href="#fixtures">Fixtures</a>`}</div>`;
-  const fav=`<div class="dc c8" id="homefavs"><h3>${ph('star',true)}<span>Favourites</span><a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a></h3>${favChips()}</div>`;
-  const rs=`<div class="dc c4" id="dres"><h3>${ph('list-numbers')}<span>Recent Results</span></h3>${res.length?res.slice(0,3).map(o=>`<a class="drow" href="#past-${esc(o.x.id)}"><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2">${esc(o.r)}</span></a>`).join(''):'<p class="mute" style="margin:0">Results show here after each match.</p>'}</div>`;
-  if(HA.pub===undefined&&db)try{anLoad()}catch(e){}
+/* Home tiles (1.32.1-ah26): each person picks which tiles Home shows, their order and half or wide; saved with their favourites in
+   prefs/<uid>.htiles as ["next:h","favs:f",...]. The main tile (live match, else the countdown) is always first.
+   [id, name, icon, usual size, what it shows] */
+const HT=[['next','Next Fixture','calendar-dots','h','Date and your availability. Shows during a live match; otherwise it is the big tile at the top'],
+  ['favs','Favourites','star','f','Your shortcuts'],['res','Recent Results','list-numbers','h','Shows once a match has a result'],
+  ['glance','Club at a Glance','ranking','h','The club in numbers'],['more','More','caret-right','h','Help, Our Club, Juniors and My Profile'],
+  ['soon','Coming Up','calendar-dots','h','The next four fixtures and your answers'],['who','Who\'s Available','user-check','h','Answers so far for the next fixture'],
+  ['lead','Club Leaders','trophy','h','Current players with the most runs and wickets'],['career','My Career','chart-bar','h','Your Play-Cricket figures'],
+  ['form','My Form','fire','h','Your last 10 innings'],['miles','My Next Milestones','flag-checkered','h','How close your next landmarks are']];
+const HT_DEF=['next:h','favs:f','res:h','glance:h','more:h'],HT_PL={career:'Career',form:'Form: Last 10 Innings',miles:'Next Milestones'};
+let HTILES=null,HTED=false;
+const htName=t=>t[0]==='glance'?(CLUB.short||'Club')+' at a Glance':t[1];
+function htList(){const seen={};return (Array.isArray(HTILES)?HTILES:HT_DEF).map(x=>String(x).split(':')).filter(([k])=>HT.some(t=>t[0]===k)&&!seen[k]&&(seen[k]=1)).map(([k,z])=>({k,z:z==='f'?'f':'h'}))}
+function htSave(L){HTILES=L.map(x=>x.k+':'+x.z);render();favSave()}
+function htEditor(){const L=htList(),off=HT.filter(t=>!L.some(x=>x.k===t[0]));
+  return `<div class="card" id="htedit" style="margin-top:14px;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Your Home Tiles</h3><button class="pri" data-a="hted">Done</button></div>
+    <p class="sm mute" style="margin:6px 0 10px">Swap a tile by picking another from its list. Half tiles sit side by side on a tablet or computer; during a live match your first two half tiles go next to the score. Saved to your account.</p>
+    ${L.map((x,i)=>{const t=HT.find(h=>h[0]===x.k),n=esc(htName(t));return `<div class="htrow"><select data-htswap="${i}" id="htswap${i}" aria-label="Tile ${i+1}">${[t,...off].map(o=>`<option value="${o[0]}"${o[0]===x.k?' selected':''}>${esc(htName(o))}</option>`).join('')}</select>
+      <button data-a="htsz" data-v="${i}" aria-label="${n}: ${x.z==='f'?'wide, change to half':'half, change to wide'}">${x.z==='f'?'Wide':'Half'}</button><button data-a="htmv" data-v="${i}" data-d="-1" aria-label="Move ${n} up"${i?'':' disabled'}>${ph('arrow-up')}</button><button data-a="htmv" data-v="${i}" data-d="1" aria-label="Move ${n} down"${i<L.length-1?'':' disabled'}>${ph('arrow-down')}</button><button data-a="htdel" data-v="${i}" aria-label="Remove ${n}">${ph('trash')}</button></div>`}).join('')||'<p class="mute">No tiles below the main one.</p>'}
+    ${off.length?`<h4 style="margin:14px 0 8px">Add a Tile</h4><div class="htadd">${off.map(t=>`<button data-a="htadd" data-v="${t[0]}">${ph(t[2])}<span><b>${esc(htName(t))}</b><span>${esc(t[4])}</span></span></button>`).join('')}</div>`:''}
+    <div class="row" style="margin-top:12px"><button data-a="htdef">Back to the usual tiles</button></div></div>`}
+/** Yes / No / Yes (H) / Back-up buttons for one fixture. */
+function dAv(f){if(!MYMID)return '';const v=((AVAIL[f.id]||{})[MYMID]||{}).v||'';return `<div class="dav" role="group" aria-label="Are you available?">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(f.id)}" class="${v===k?'on':''}" style="${v===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`}
+/** The live match tile: score in a ring (how much of the target, or of the overs, is done), batters, bowler and this over. */
+function dLive(m,inPlay,sc){
+  const I=S.cur,T=m.teams[I.bat],mine=lockFree(),chase=S.target&&S.inn.length===2,left=I.maxOv*6-I.lb,need=chase?Math.max(0,S.target-I.runs):0;
+  const pc=Math.max(0,Math.min(1,chase?I.runs/S.target:I.lb/Math.max(1,I.maxOv*6))),C=2*Math.PI*88;
+  const bt=(p,x)=>{if(p==null)return '';const b=I.bt[p]||{r:0,b:0};return `<span>${esc(nmm(m,I.bat,p))}${x?' <span class="hdim">batting</span>':''}</span><b>${b.r}*</b><span class="hdim">${b.b} ball${b.b===1?'':'s'}</span>`};
+  const bo=I.bo!=null?I.bo:I.lastBo,w=bo!=null?I.bw[bo]:null,ov=I.over.length?I.over:(I.prevOver||[]),now=I.over.length>0||!ov.length;
+  const ball=x=>`<i class="${/W/.test(x)?'wk':/^[46]$/.test(x)?'bd':''}">${esc(x==='•'?'0':x)}</i>`;
+  return `<div class="dc dlive" id="dlive"><h3>${inPlay?(I.closed?'<span class="hpill">Innings break</span>':'<span class="hpill on"><span class="dot"></span>LIVE</span>'):'<span class="hpill">Ready to start</span>'}<span>${esc(tn(0))} v ${esc(tn(1))}</span></h3>
+    ${inPlay?`<div class="hring"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(T.short||tn(I.bat))} ${I.runs} for ${I.w} after ${ovs(I.lb)} overs"><g fill="none" stroke-width="13"><circle class="bg" cx="100" cy="100" r="88"/>${pc>0?`<circle class="fg" cx="100" cy="100" r="88" stroke-linecap="round" stroke-dasharray="${(pc*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>`:''}</g>
+      <text x="100" y="66" text-anchor="middle" style="font:600 16px Inter,sans-serif">${esc(T.short||tn(I.bat)).slice(0,10)}</text><text x="100" y="118" text-anchor="middle" class="dsc" style="font:700 ${(I.runs+'/'+I.w).length>5?54:60}px 'Barlow Condensed',sans-serif">${I.runs}/${I.w}</text><text x="100" y="144" text-anchor="middle" style="font:600 15px Inter,sans-serif">${ovs(I.lb)} of ${I.maxOv} ov</text></svg>
+      <div>${chase?`<div class="hbig">${need}</div><div class="hbig2">run${need===1?'':'s'} needed<br>from ${left} ball${left===1?'':'s'}</div><div class="hdim" style="margin-top:4px">Target ${S.target} · RR ${rr(I.runs,I.lb)}</div>`:`<div class="hbig">${rr(I.runs,I.lb)}</div><div class="hbig2">runs an over</div><div class="hdim" style="margin-top:4px">${I.closed?'Innings over':left+' balls left'}</div>`}</div></div>
+    ${I.closed?'':`<div class="hbat">${bt(I.st,1)}${bt(I.ns)}${w?`<span>${esc(nmm(m,I.fld,bo))} <span class="hdim">bowling</span></span><b>${w.w}/${w.r}</b><span class="hdim">${ovs(w.b)} ov</span>`:''}</div>
+    <div class="hov"><span class="hdim">${now?'This over':'Last over'}</span>${ov.map(ball).join('')}${now?'<i class="nx"></i>'.repeat(6-I.lb%6):''}</div>`}`:`<div class="hbig2">${esc(m.title||'Match')} · ${I.maxOv} overs</div>`}
+    ${sc&&!mine?`<div class="hdim" id="dlock">Being scored by ${esc((LOCK&&LOCK.name)||'someone')} on another phone</div>`:''}
+    <div class="dbtn">${sc?`<a class="go" href="#score">${!mine?'Follow scoring':inPlay?'Resume scoring':'Start scoring'}</a>`:''}<a href="#card"${sc?'':' class="go"'}>Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
+/** No match on: days to the next fixture with availability, else the latest result. */
+function dCount(nx,up,last,sc){
+  const nets=sc?`<a href="#nets">${netsOn()&&NETS&&!NETS.ended?'Resume nets':'Start nets session'}</a>`:'',nw=c=>sc?`<a${c?' class="go"':''} href="#new">${ph('plus-circle')}New Match</a>`:'';
+  if(nx){const d=Math.round((new Date(nx.date+'T12:00:00')-new Date(todayISO()+'T12:00:00'))/864e5),td=d===0;
+    const st=td&&sc?(nx.matchId?'<a class="go" href="#score">Go to scoring</a>':`<button class="go" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`):'';
+    return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('calendar-dots')}${td?'Match day':'Next match'}</span></h3>
+      <div class="hcd" id="dnext"><div class="n"><b>${td?'Today':d}</b>${td?'':`<span><b>day${d===1?'':'s'}</b><br>to go</span>`}</div>
+      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p>${MYMID?`<p>Are you available?</p>${dAv(nx)}`:''}</div></div>
+      <div class="dbtn">${st}${nw(!st)}${nets}<a href="#fixtures"${sc?'':' class="go"'}>All fixtures${up.length>1?' ('+up.length+')':''}</a></div></div>`}
+  return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('trophy')}${last?'Latest result':'Matches'}</span></h3><div class="hcd" style="display:block" id="dnext"><h2>${last?esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name)):'No matches scored yet'}</h2><p>${last?esc(last.r):'No fixtures coming up.'}</p></div>
+    <div class="dbtn">${nw(true)}${last?`<a href="#past-${esc(last.x.id)}">Scorecard</a>`:''}${nets}<a href="#fixtures">Fixtures</a></div></div>`}
+/** W / L for our own club's matches; anything else (ties, no result, both sides ours) shows a dash. */
+function dWL(o){const T=o.x.teams||[],us=t=>{const n=String((t&&t.name)||'').toLowerCase();return !!CLUB.name&&n.startsWith(CLUB.name.toLowerCase())||!!CLUB.short&&new RegExp('^'+CLUB.short.replace(/[^a-z0-9]/gi,'.')+'\\b','i').test(n)};
+  const a=us(T[0]),b=us(T[1]);if(a===b||!/\bwon\b|\bwin\b/i.test(o.r))return '';const mine=T[a?0:1],oth=T[a?1:0],R=o.r.toLowerCase(),st=t=>[t.name,t.short].some(n=>n&&R.startsWith(String(n).toLowerCase()));
+  return st(mine)&&!st(oth)?'w':st(oth)&&!st(mine)?'l':''}
+/** One of the person's tiles as HTML, or '' when it has nothing to show. c = what Home already worked out. */
+function htTile(k,c){
+  const h=(ic,t,x)=>`<h3>${ph(ic,ic==='star')}<span>${t}</span>${x||''}</h3>`,lk=(v,t)=>`<a class="hlk" href="#${v}">${t}</a>`;
+  if(k==='next'){const f=c.nx;if(!c.live||!f)return '';const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o);
+    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div>${MYMID?'<div class="dsm2" style="margin-top:12px">Are you available?</div>':''}${dAv(f)}</div>`}
+  if(k==='favs')return `<div class="dc" id="homefavs">${h('star','Favourites',`<a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a>`)}${favChips()}</div>`;
+  if(k==='res')return c.res.length?`<div class="dc" id="dres">${h('list-numbers','Recent Results',lk('matches','All'))}${c.res.slice(0,3).map(o=>{const w=dWL(o);return `<a class="drow hrs" href="#past-${esc(o.x.id)}"><i class="${w}" aria-hidden="true">${w?w.toUpperCase():'–'}</i><span><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2" style="margin-top:0">${esc(o.r)}</span></span></a>`}).join('')}</div>`:'';
+  if(k==='glance'){const up=c.up;
   let hk='';if(HA.D){try{const K=HIST.kpis(HA.D,{st:'all'}),R=HIST.results(HA.D,{}),y0=Object.keys(R.by).sort()[0],n=x=>Number(x||0).toLocaleString('en-GB');
     hk=(R.tot.p?`<div><b>${n(R.tot.p+matches.length)}</b><span>matches played${y0?' since '+y0:''}</span></div>`:`<div><b>${n(matches.length)}</b><span>matches in the app</span></div>`)+`<div><b>${n(K.players)}</b><span>players all time</span></div><div><b>${n(K.runs)}</b><span>runs scored</span></div><div><b>${n(K.wkts)}</b><span>wickets taken</span></div>`}catch(e){hk=''}}
-  const kp=`<div class="dc c6" id="dglance"><h3>${ph('ranking')}<span>${esc(CLUB.short||'Club')} at a Glance</span></h3><div class="dkp">
-    ${hk||`<div><b>${matches.length}</b><span>matches in the app</span></div>`}<div><b>${(CLUB.members||[]).length}</b><span>in the squad</span></div><div><b>${up.length}</b><span>fixtures to come</span></div><div><b>${(CLUB.teams||[]).length}</b><span>teams</span></div></div></div>`;
-  const more=`<div class="dc c6"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
+    return `<div class="dc" id="dglance"><h3>${ph('ranking')}<span>${esc(CLUB.short||'Club')} at a Glance</span></h3><div class="dkp">
+    ${hk||`<div><b>${matches.length}</b><span>matches in the app</span></div>`}<div><b>${(CLUB.members||[]).length}</b><span>in the squad</span></div><div><b>${up.length}</b><span>fixtures to come</span></div><div><b>${(CLUB.teams||[]).length}</b><span>teams</span></div></div></div>`}
+  if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
+  if(k==='soon')return c.up.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${c.up.slice(0,4).map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow" href="#avail"><b>${fxLine(f)}</b><span class="dsm2">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}${MYMID?' · '+(o?'You: '+esc(o[1]):'Not answered'):''}</span></a>`}).join('')}</div>`:'';
+  if(k==='who'){if(!c.nx)return '';const A=Object.values(AVAIL[c.nx.id]||{}).filter(x=>x&&x.v);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',lk('availweek','This week'))}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A.filter(x=>x.v===v).length}</b><span>${l}</span></div>`).join('')}</div></div>`}
+  if(k==='lead'){if(!HA.D)return '';try{const F=Object.assign({},ANF_DEF,{st:'cur'}),col=(w,t)=>`<div><h4>${t}</h4>${HIST.leaders(HA.D,F,w,3).rows.map(r=>`<a href="#pl-${esc(r.pid)}"><span>${esc(r.name)}</span><b>${nfmt(r.v)}</b></a>`).join('')}</div>`;return `<div class="dc" id="dlead">${h('trophy','Club Leaders',lk('analytics','Club Analytics'))}<div class="hld">${col('runs','Runs')}${col('wkts','Wickets')}</div></div>`}catch(e){return ''}}
+  if(HT_PL[k]){const pid=ptMine();if(!pid||!HA.D)return '';try{if(!c.pl)c.pl=rPlOne(HA.D,pid,true)||[];return c.pl.find(x=>ptKey(x)===HT_PL[k])||''}catch(e){return ''}}
+  return ''}
+function rHome(){
+  afSub();try{cpSub()}catch(e){}setTimeout(()=>wxLoad(false),0);favLoad();
+  if(HA.pub===undefined&&db)try{anLoad()}catch(e){}
+  const m=match,inPlay=!!(m&&S&&S.cur&&!S.done&&(S.feed.length>0||S.cur.st!=null)),live=!!(m&&S&&S.cur&&!S.done),sc=can('score');
+  const today=todayISO(),up=FIX.filter(f=>f.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),nx=up[0];
+  const first=(avInfo().nm||'').split(/\s+/)[0],res=dResults(4),c={live,up,nx,res};
+  const T=htList().map(x=>({k:x.k,z:x.z,h:htTile(x.k,c)}));
+  // during a live match the first two half tiles sit beside the score; the rest pair up, and a half tile left alone goes wide
+  const side=live?T.filter(x=>x.h&&x.z==='h').slice(0,2):[],rest=T.filter(x=>x.h&&!side.includes(x));
+  const rows=[];for(let i=0;i<rest.length;i++){const x=rest[i];if(x.z==='h'&&rest[i+1]&&rest[i+1].z==='h'){rows.push([x,0],[rest[++i],0])}else rows.push([x,1])}
+  const blank=HTED?[]:T.filter(x=>!x.h&&HT_PL[x.k]&&!ptMine());
   const nv=nav();app.innerHTML=`${nv.replace('<div class="tnav"></div>','')?`<div class="top"><div class="band">${nv}</div></div>`:''}${appNav()}
   <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="max-width:640px;margin:0 0 14px">${taCard()}</div>`:''}
-    <div class="dhero"><img src="${PCLOGO}" alt="" class="dwm"><div class="dhi"><h1 class="hello">${dGreet()}${first?', '+esc(first):''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))} · ${esc(clubName())}</p><div id="dwx" class="dwx">${wxHtml()}</div></div></div>
-    <div class="dsh">${lv}${fx}${fav}${rs}${kp}${more}</div>
+    <div class="dhero"><img src="${PCLOGO}" alt="" class="dwm"><div class="dhi"><h1 class="hello">${dGreet()}${first?', '+esc(first):''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}<span class="hcn"> · ${esc(clubName())}</span></p></div><div id="dwx" class="dwx">${wxHtml()}</div><button class="htb" data-a="hted" aria-label="Change Home tiles" title="Change Home tiles">${edIco()}</button></div>
+    ${HTED?htEditor():''}
+    <div class="hmtop${side.length?' two':''}">${live?dLive(m,inPlay,sc):dCount(nx,up,res[0],sc)}${side.length?`<div class="hmside">${side.map(x=>`<div class="hmt" data-tile="${x.k}">${x.h}</div>`).join('')}</div>`:''}</div>
+    <div class="hmg">${rows.map(([x,f])=>`<div class="hmt${f?' full':''}" data-tile="${x.k}">${x.h}</div>`).join('')}</div>
+    ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once an admin links your squad entry to your Play-Cricket record.</p>':''}
+    ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah25 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah26 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -5665,7 +5751,7 @@ function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
   let t=tt||thDefault(thGet());const R=document.documentElement.style;
   if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
-  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit','--tsc','--tsi'].forEach(v=>R.removeProperty(v));
+  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit','--tsc','--tsi','--hac','--hact'].forEach(v=>R.removeProperty(v));
   if(['glow','plain'].includes(t.fx))document.documentElement.dataset.fx=t.fx;else delete document.documentElement.dataset.fx;   // Tile effect (1.32.1-ah19)
   // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
   const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
@@ -5688,6 +5774,7 @@ function applyTheme(tt){
     if(!thHex(t.bg)){R.setProperty('--bg',`light-dark(hsl(${hh} ${Math.min(ss,22)}% 96%), hsl(${hh} ${sd}% 6%))`);R.setProperty('--card',`light-dark(#ffffff, hsl(${hh} ${sd}% 10%))`)}}   // no Main background chosen: page and cards follow the tile colour's hue too (Ahsan 22 Dec 00:56)
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   else if(thHex(t.tile)){R.setProperty('--navon',`light-dark(${t.tile}, color-mix(in srgb, ${t.tile} 55%, #fff))`);R.setProperty('--navpill',`color-mix(in srgb, ${t.tile} 16%, var(--card))`)}   // no Icon colour: menu and icons follow the tile colour (Ahsan 22 Dec)
+  if(thHex(t.icon)&&thHex(t.tile)&&thCR(t.icon,t.tile)>=2){R.setProperty('--hac',t.icon);R.setProperty('--hact',thCR(t.icon,'#111111')>=thCR(t.icon,'#ffffff')?'#111111':'#ffffff')}   // main button and ring on Home's full-colour tile (1.32.1-ah26)
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
 }
 const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#2e7d32','Grass green'],['#00695c','Teal'],['#00838f','Turquoise'],['#4caf50','Lime green'],
@@ -6593,6 +6680,7 @@ document.addEventListener('change',e=>{
   if(e.target.dataset&&e.target.dataset.lvbat){LV.bat=e.target.value;render();return}
   if(e.target.dataset&&e.target.dataset.plcs){PLS.cs=e.target.value;render();return}
   if(e.target.dataset&&e.target.dataset.plbts){PLS.bts=e.target.value;render();return}
+  if(e.target.dataset&&e.target.dataset.htswap!=null){const L=htList(),i=+e.target.dataset.htswap,t=HT.find(x=>x[0]===e.target.value);if(L[i]&&t){L[i]={k:t[0],z:L[i].z};htSave(L)}return}
   if(e.target.dataset&&e.target.dataset.pt!=null){const k=e.target.dataset.pt,a=(PTILES||PT_DEF).filter(x=>x!==k);if(e.target.checked)a.push(k);ptSave(a);return}
   if(e.target.dataset&&e.target.dataset.anf){anSet({[e.target.dataset.anf]:e.target.value});return}
   if(e.target.dataset&&e.target.dataset.pclink!=null){const v2=e.target.value.trim(),m=/·\s*(\S+)\s*$/.exec(v2);if(v2&&!m){toast('Pick a name from the list');return}if(hiLink(+e.target.dataset.pclink,m?m[1]:'')){clubSave();render()}return}
@@ -6748,6 +6836,12 @@ document.addEventListener('click',async e=>{
     case 'thset':{const t=thGet();t[el.dataset.k]=v;thSave(t);rColours();break}
     case 'threset':{const t=thGet();delete t[el.dataset.k];thSave(t);rColours();break}
     case 'dav':{const cur=((AVAIL[el.dataset.f]||{})[MYMID]||{}).v;avSet(el.dataset.f,MYMID,cur===v?null:v);break}
+    case 'hted':{HTED=!HTED;render();if(HTED){const e=document.getElementById('htedit');if(e)e.scrollIntoView({block:'start'})}break}
+    case 'htadd':{const t=HT.find(x=>x[0]===v);if(t)htSave([...htList(),{k:t[0],z:t[3]}]);break}
+    case 'htdel':{const L=htList();L.splice(+v,1);htSave(L);break}
+    case 'htsz':{const L=htList();if(L[+v])L[+v].z=L[+v].z==='f'?'h':'f';htSave(L);break}
+    case 'htmv':{const L=htList(),i=+v,j=i+(+el.dataset.d);if(L[i]&&L[j]){[L[i],L[j]]=[L[j],L[i]];htSave(L)}break}
+    case 'htdef':{htSave(HT_DEF.map(x=>({k:x.split(':')[0],z:x.split(':')[1]})));break}
     case 'favtog':{favToggle(v,el.dataset.t||favTitle(v));render();break}
     case 'favmove':{const L=favList(),i=+v,j=i+(+el.dataset.d);if(L[j]){[L[i],L[j]]=[L[j],L[i]];FAVS=L.map(f=>f.t!==favTitle(f.h)?{h:f.h,t:f.t}:{h:f.h});favSave();rFavs()}break}
     case 'favdel':{const L=favList();L.splice(+v,1);FAVS=L.map(f=>f.t!==favTitle(f.h)?{h:f.h,t:f.t}:{h:f.h});favSave();rFavs();break}

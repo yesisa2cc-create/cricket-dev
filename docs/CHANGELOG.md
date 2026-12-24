@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah26 – 24 Dec (Ahsan, Home tiles)**
+- Home layout: slim greeting line (`.dhero`, no longer a tile; badge at full strength), then one full-colour tile `#dlive`: `dLive()` in a live match (score ring, batters, bowler, this over), else `dCount()` (days to the next fixture with availability, or the latest result). Recent Results and At a Glance go back to the light card shade.
+- Home tiles: `HT` (catalogue), `HTILES`, `htList`, `htTile`, `htEditor`. Each person adds, removes, swaps, reorders and sizes (half/wide) their tiles; saved as `prefs/<uid>.htiles`, a JSON string like `["next:h","favs:f"]`. New tiles: Coming Up, Who's Available, Club Leaders, My Career, My Form, My Next Milestones. Tiles with nothing to show are hidden.
+- The live tile follows the scorer lock: if another phone is scoring it names the scorer and says Follow scoring (opens the existing locked page with Take over). Home repaints when the lock changes.
+- Fixes: saving any preference no longer empties favourites the person never changed (`favs` is saved as `null`, meaning "use the suggestions"); a match that has just finished now shows in Recent Results; Favourites and tablet menu labels wrap instead of being cut off.
+- Theme: `--hac`/`--hact`, the main button and ring colour on the full-colour tile (icon colour when its contrast on the tile is 2:1 or more, else white).
+- **Rules change**: `prefs/<uid>` may also hold `htiles` (string, 400 characters at most). New test `tests/test_home_tiles.py`; `test_dashboard.py`, `test_themes.py` and `rulecheck.js` updated.
+
 **v1.32.1-ah25 – 22 Dec (Ahsan, Live ball-by-ball: Analytics upgrade Phase 4)**
 - Scoring feed items now carry the over (`ov`), the batter's runs (`r`) and an optional shot direction (`d`: fl, sq, mw, lo, lf, cv, pt, tm). The direction is saved as a `{k:'fix', i, d}` event, so the ball itself is never rewritten; Undo removes a ball and its direction together.
 - Score screen: optional "Where did the shot go?" row (8 zones) under the pad after a scoring shot.

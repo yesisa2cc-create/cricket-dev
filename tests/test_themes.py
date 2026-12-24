@@ -20,7 +20,7 @@ async def main():
       op=await pg.evaluate("+getComputedStyle(document.querySelector('.dhero .dwm')).opacity")
       chk(f'{scheme}: Home badge is clear (opacity >= .5)',op>=.5,op)
       if scheme=='light':
-        bg=await pg.evaluate("getComputedStyle(document.querySelector('.dhero')).backgroundColor")
+        bg=await pg.evaluate("getComputedStyle(document.querySelector('#homefavs')).backgroundColor")
         chk('light: cards are white',bg in ('rgb(255, 255, 255)',),bg)
       await pg.close()
     pg=await b.new_page(viewport={'width':400,'height':860});pg.on('pageerror',lambda e:errs.append(str(e)))
