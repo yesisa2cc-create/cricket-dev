@@ -69,6 +69,20 @@ Object.assign(H.RK_MIN,{inns:10,overs:20,games:10});
 eq('player: junior with no Standard figures',[H.player(D,'106').std,H.player(D,'106').seasons],[false,0]);
 eq('player: unknown id',H.player(D,'999'),null);
 eq('Play-Cricket date',H.pcDate('19 JULY 2025'),Date.UTC(2025,6,19));
+// Game type follows every figure (1.32.1-ah26): leaders come from the scorecards of that game type, not from the season tables
+{const L=(D,f)=>H.leaders(D,f,'runs',5).rows.map(x=>x.name+' '+x.v);
+ eq('League 2025 leaders use League matches only',L(D,{sea:'2025',gt:'league'}),['Alan Brook 55','Dev E 12']);
+ eq('Friendly 2025 leaders use friendlies only',L(D,{sea:'2025',gt:'friendly'}).includes('Alan Brook 55'),false);
+ eq('League headline figures match the leaders',H.kpis(D,{sea:'2025',gt:'league'}).runs,67);
+ eq('no game type: season tables as before',H.kpis(D,{sea:'2025'}).src,'season');
+ // balls read as runs, a batter with only an initial, and a pairs match
+ const row=(m,o,pid,n,runs,balls,sr,comp)=>`2025,${m},1,MKCC,${o},${o},${pid},${n},,unknown,,,${runs},${balls},0,0,${sr},24 MAY 2025,${comp},`;
+ const X=F.map(f=>/^scorecard-batting\.csv$/.test(f.name)?{name:f.name,text:f.text.trimEnd()+'\n'+[row(9101,1,'','A Brook                 28',49,67,'57.14','Division 3'),row(9101,2,102,'Someone Else',5,9,'55.56','Division 3'),row(9110,1,101,'Alan Brook',40,30,'133.33','U11 North')].join('\n')+'\n'}:f);
+ X.push({name:'scorecard-innings.csv',text:'season,match_id,innings,date,competition,venue,result,batting_side,batter_rows,mkcc_index_batters,extras,total,rule_type_id,source_file\n2025,9101,1,24 MAY 2025,Division 3,,,MKCC,2,2,,,1,\n2025,9110,1,24 MAY 2025,U11 North,,,MKCC,1,1,,,1,\n'});
+ eq('pairs competitions',['U11 North','Bucks u10 D2N','U12 North','Bucks u12 Div2N','U15 North','Division 3'].map(H.isPairs),[true,true,true,false,false,false]);
+ const Y=H.build(X,{at:1,by:'u'}),q=Y.D.sc.rows.find(r=>r[1]===9101&&r[4]===1);
+ eq('runs in the name cell are put back, and the batter is linked by initial',[q[5],q[8],q[9]],['101',28,49]);
+ eq('pairs matches stay out of League figures',L(Y.D,{sea:'2025',gt:'league'})[0],'Alan Brook 83');}
 // real MKCC files (local only)
 if(process.env.HIST_DIR){
   const t=Date.now(),m=H.build(read(process.env.HIST_DIR),{at:1,by:'u'}),M=m.report,MD=m.D;
@@ -79,7 +93,7 @@ if(process.env.HIST_DIR){
   eq('MKCC ex',[H.career(MD,'bat',null,H.isEx(MD)),H.career(MD,'bowl',null,H.isEx(MD)),H.career(MD,'field',null,H.isEx(MD))],[71037,3780,1705]);
   eq('MKCC categories',H.byCat(MD,'bat'),{senior:81474,social:18740,junior:3236});
   const bt=H.byTeam(MD,'bat');eq('MKCC 1st XI runs / wickets',[bt['22471'],H.byTeam(MD,'bowl')['22471']],[42206,2247]);
-  eq('MKCC scorecard runs by game type',H.scRunsByGt(MD),{friendly:22940,league:80751,other:190,cup:904});
+  eq('MKCC scorecard runs by game type',H.scRunsByGt(MD),{friendly:22815,league:80624,other:190,cup:904});
   eq('MKCC scorecard wickets by game type',H.scWktsByGt(MD),{friendly:1256,league:4610,cup:81,other:8});
   eq('MKCC scorecard: matches, unsure, unmatched, names to review',[M.totals.matches,M.unsure,M.unres,M.reviewNames],[1212,616,165,82]);
   const A=(f)=>{const k=H.kpis(MD,f);return[k.runs,k.wkts,k.vic,k.players]};
@@ -92,8 +106,11 @@ if(process.env.HIST_DIR){
    eq('MKCC player list',H.playerList(MD).length,654);}
   {const pp=H.playerParts(MD,'6573751'),mc=H.matchCard(MD,pp[0].mid),bt=mc.inns.find(i=>i.ours).bat;
    eq('MKCC partnership scorecard found (236* with Hassan Kayani, 9 May 2026)',[pp[0].runs,pp[0].mid,bt.filter(x=>x.pid==='6573751'||x.pid==='6568682').map(x=>x.runs)],[236,7364182,[98,101]]);
-   eq('MKCC partnerships matched to a scorecard',MD.part.rows.filter(r=>H.partMatch(MD,r)).length,507);
+   eq('MKCC partnerships matched to a scorecard',MD.part.rows.filter(r=>H.partMatch(MD,r)).length,516);
    eq('MKCC by team has bowling and fielding',H.playerTeams(MD,'930598',0).some(t=>t.bowl.w>0&&t.field.vic>0),true);}
+  eq('MKCC 2026 League top 10 batters (checked by hand 25 Dec 2026)',H.leaders(MD,{sea:'2026',gt:'league'},'runs',10).rows.map(x=>x.v),[632,526,416,336,233,211,197,193,166,151]);
+  {const G=['league','friendly','cup','other'].map(g=>H.scopeRows(MD,{sea:'2026',gt:g}).rows.bat),T=H.scopeRows(MD,{sea:'2026'}).rows.bat,run=(r)=>+H.cv('bat',r,'runs')||0;
+   eq('MKCC 2026: game types add up to the season table for the top 10 run scorers',H.leaders(MD,{sea:'2026'},'runs',10).rows.map(x=>G.reduce((a,g)=>a+run(g[x.pid]),0)-run(T[x.pid])),[0,-7,0,0,0,0,0,0,0,-12]);}
   eq('MKCC every check passes',M.checks.filter(c=>!c.ok).map(c=>c.t),[]);
 }else console.log('(set HIST_DIR to also check the real MKCC files)');
 console.log('FAILED: '+(bad.length?bad.join('; '):'none'));process.exit(bad.length?1:0);
