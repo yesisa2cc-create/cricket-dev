@@ -1,4 +1,4 @@
-/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ah26 */
+/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ah27 */
 {
   "rules": {
     ".read": "auth != null && auth.token.email == 'your.email@example.com'",
