@@ -86,7 +86,7 @@ async def main():
         if sel=='[data-a=wk]':chk('8 wicket types, words only',len({x['t'] for x in B if x['a']=='wh'})==8 and not any(x['svg'] for x in B if x['a']=='wh') and 'LBW' in [x['t'] for x in B])
         await g.locator('.sheet [data-a=cancel]').click();await g.wait_for_timeout(80)
       chk('Right / Left are 3D',await g.evaluate("[...document.querySelectorAll('[data-a=dhand]')].every(e=>/ 5px 0px/.test(getComputedStyle(e).boxShadow))"))
-      # one style: same face shading and same rim on every key, nothing drawn round the chosen one, which has a tick instead
+      # one style: same face shading and same rim on every key, nothing drawn round the chosen one
       ST=await g.evaluate("[...document.querySelectorAll('.pad button,.k3d')].filter(e=>e.offsetWidth).map(e=>{const s=getComputedStyle(e);return [e.innerText.trim(),s.backgroundImage,s.boxShadow.replace(/(rgba?|color)\\([^)]*\\) 0px 5px 0px 0px/,'EDGE'),s.outlineStyle,s.borderTopWidth].concat([])})")
       chk('all keys drawn the same way',len(ST)>25 and len({tuple(x[1:]) for x in ST})==1 and 'EDGE' in ST[0][2] and ST[0][3]=='none',{tuple(x[1:]):x[0] for x in ST})
       chk('chosen keys are a darker shade of the theme colour',all(KN[k][0]>=1 and KN[k][0]==KN[k][1] for k in ('page','wk','nb','hand')),KN)
