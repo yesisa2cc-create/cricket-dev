@@ -70,18 +70,25 @@ async def main():
       chk('distance fits the ring',E['i',1]<E['i',3]<.62<E['o',1]<E['o',3]<1 and abs(E['i',4]-1)<.01 and abs(E['o',4]-1)<.01,E)
       chk('ball is red, not pink',await g.evaluate("[...document.querySelectorAll('#dwbl stop')].every(s=>{const c=s.getAttribute('stop-color').slice(1).match(/../g).map(x=>parseInt(x,16));return c[0]>c[1]*2&&c[0]>c[2]*2})"))
       # pop-ups: every button a 3D key, labels fit and start with a capital, a symbol on every wicket type
+      KC="q=>{const k=[...document.querySelectorAll(q+' .kon')];return [k.length,k.filter(e=>e.querySelector('.kck')).length]}";KN={'page':await g.evaluate(KC,'.l-ctrl .card:first-child')}
+      await g.click('.pad [data-a=run][data-v="1"]');await g.wait_for_timeout(120);KN['hand']=await g.evaluate(KC,'.dhb2');await g.click('.pad [data-a=undo]');await g.wait_for_timeout(120)
       SH=r"()=>[...document.querySelectorAll('.sheet button')].map(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const k=q.getBoundingClientRect(),s=getComputedStyle(e);return {t:e.innerText.trim(),a:e.dataset.a,ok:/ 5px 0px/.test(s.boxShadow)&&parseFloat(s.borderRadius)>=10&&s.outlineStyle==='none'&&k.left>=r.left+2&&k.right<=r.right-2&&k.top>=r.top&&k.bottom<=r.bottom&&r.left>=0&&r.right<=innerWidth,svg:!!e.querySelector('svg path')}})"
       for sel in ('[data-a=wk]','[data-a=x][data-v=wd]','[data-a=x][data-v=nb]','[data-a=x][data-v=b]','[data-a=x][data-v=lb]','[data-a=end]','.l-ctrl [data-a=endm]'):
         await g.locator(sel).first.click();await g.wait_for_timeout(100);B=[]
         for how in ((None,'caught','run out','stumped') if sel=='[data-a=wk]' else (None,)):
           if how:await g.click(f'[data-a=wh][data-v="{how}"]');await g.wait_for_timeout(80)
           B+=await g.evaluate(SH)
+        KN['wk' if 'wk' in sel else sel[-3:-1]]=await g.evaluate(KC,'.sheet')
         chk('pop-up buttons are 3D and fit '+sel,len(B)>=2 and all(x['ok'] for x in B),[x for x in B if not x['ok']][:3])
         chk('pop-up capitals '+sel,all(w[0].isupper() for x in B if x['a']!='wf' for w in x['t'].replace('(','').split() if w[0].isalpha() and w not in ('the','from')),[x['t'] for x in B])
         if sel=='[data-a=wk]':chk('8 wicket types, each with a symbol',len({x['t'] for x in B if x['a']=='wh'})==8 and all(x['svg'] for x in B if x['a']=='wh') and 'LBW' in [x['t'] for x in B])
         await g.locator('.sheet [data-a=cancel]').click();await g.wait_for_timeout(80)
       chk('Right / Left are 3D',await g.evaluate("[...document.querySelectorAll('[data-a=dhand]')].every(e=>/ 5px 0px/.test(getComputedStyle(e).boxShadow))"))
-      chk('chosen button has no square outline',await g.evaluate("[...document.querySelectorAll('.kon')].every(e=>getComputedStyle(e).outlineStyle==='none')"))
+      # one style: same face shading and same rim on every key, nothing drawn round the chosen one, which has a tick instead
+      ST=await g.evaluate("[...document.querySelectorAll('.pad button,.k3d')].filter(e=>e.offsetWidth).map(e=>{const s=getComputedStyle(e);return [e.innerText.trim(),s.backgroundImage,s.boxShadow.replace(/(rgba?|color)\\([^)]*\\) 0px 5px 0px 0px/,'EDGE'),s.outlineStyle,s.borderTopWidth].concat([])})")
+      chk('all keys drawn the same way',len(ST)>25 and len({tuple(x[1:]) for x in ST})==1 and 'EDGE' in ST[0][2] and ST[0][3]=='none',{tuple(x[1:]):x[0] for x in ST})
+      chk('chosen keys have a tick',KN['page']==[1,1] and KN['wk'][0]>=1 and KN['wk'][0]==KN['wk'][1] and KN['nb']==[1,1] and KN['hand']==[1,1],KN)
+      chk('names on the field are white and readable',await g.evaluate("[...document.querySelectorAll('g.dz text')].every(t=>getComputedStyle(t).fill==='rgb(255, 255, 255)')"))
       for r in (1,2,3,4,5,6):
         await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(120)
         if await g.locator('g.dz').count()==0:chk(f'field shown after a {r}',False);continue
