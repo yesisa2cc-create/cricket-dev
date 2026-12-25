@@ -48,6 +48,16 @@ async def main():
       n=await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")
       await g.click('.pad [data-a=undo]');await g.wait_for_timeout(200)
       chk('Undo takes the ball off',await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")==n-1)
+      D={}
+      for r in (1,2,3,4,5,6):
+        await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(120)
+        if await g.locator('g.dz').count()==0:chk(f'field shown after a {r}',False);continue
+        await g.locator('g.dz[data-v=cv]').dispatch_event('click');await g.wait_for_timeout(1300)
+        D[r]=await g.evaluate("(()=>{const q=document.querySelector('.dhit circle'),x=q.getAttribute('cx')-150,y=q.getAttribute('cy')-150;return Math.hypot(x,y)/141})()")
+        chk(f'only a 6 flies ({r})',(await g.locator('.dhit.fly').count()==1)==(r==6))
+        if r==6:chk('ball clear of the side labels',await g.evaluate("(()=>{const b=document.querySelector('.dhit circle').getBoundingClientRect();return [...document.querySelectorAll('.dfld>span')].every(s=>{const k=s.getBoundingClientRect();return b.right<=k.left||b.left>=k.right||b.bottom<=k.top||b.top>=k.bottom})&&b.left>=0&&b.right<=innerWidth})()"))
+        await g.click('.pad [data-a=undo]');await g.wait_for_timeout(120)
+      chk('ball stops short for 1, 2, 3, reaches the rope for 4, clears it for 6',D[1]<D[2]<D[3]<.8 and abs(D[4]-1)<.01 and D[5]<1 and D[6]>1.05,D)
       # the batting hand on the career card turns the field by itself, for the batter who hit the ball even after a single
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;delete M.hands;for(const T of M.teams)for(const n of T.players){const x=d.club.main.members.find(y=>y.name===n);if(x)x.hand='RHB';else d.club.main.members.push({id:'z'+n,name:n,hand:'RHB'})}localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_timeout(500)
       await g.click('.pad [data-a=run][data-v="1"]');await g.wait_for_timeout(200);who=(await g.locator('.dhnd>span').inner_text()).replace(' bats','');onst=await g.evaluate("[...document.querySelectorAll('td')].map(t=>t.innerText.trim()).find(t=>/ \\*$/.test(t))")
