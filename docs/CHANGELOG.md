@@ -12,6 +12,8 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New tests, sharing `tests/applib.py` (one seeded club, the list of every page, the checks run inside each page): `test_app_layout.py` opens every page at 12 size/colour combinations, including the iPadOS 15 colour fallback, and checks for sideways scrolling, cut-off words, overlaps, tap size, contrast and broken figures; `test_app_figures.py` counts the Play-Cricket files separately in Python and compares with what Club Analytics, player pages and Home show (`HIST_DIR=<folder>` checks the real files, every player); `test_app_scoring.py` plays random matches, keeps its own book, and compares scorecards and App Match Insights (`MATCHES`, `SEED`). Test plan: `docs/TEST-PLAN.md`.
 - Fixes they found: past-match buttons were white on white in light mode; Users scrolled sideways with a long email; team names, partnerships and the 320 px menu label were cut off; red, green and amber writing was too dark in dark mode (`--redt`, `--grnt`, `--ambt`, `--g2t` for writing; the old colours stay for backgrounds); selected menu label contrast; WhatsApp and Back up and clear button writing; small links and "Show the numbers" are taller.
 - App Match Insights: a bowler whose spell had no legal ball (say, a wide that won the match) now has those runs counted.
+- From Ahsan's checks on the preview: the live score page had an empty header after Exit scoring mode (`rScore` now names the teams); the By Team table squeezed team names to one letter a line in a narrow tile (each team now has a line of its own above its figures, `.bytm`). The same squeeze is fixed in the match scorecards on player pages (now as wide as the tile, `.mcl`), on section tiles at 320 px and in the live score team names. "Show the numbers" tables scroll inside their tile and write seasons as 2026, not 2,026.
+- `test_app_layout.py` now also checks for split words (LAY-08) and an empty header (LAY-09), with the live score out of scoring mode, every By Team table and all tap-to-open parts.
 - Rules: same as ah26, only the version in the first line is new.
 
 **v1.32.1-ah26 – 24 Dec (Ahsan, Home tiles)**
@@ -351,7 +353,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - The pre-match card on the overlay (from setting up the match until the first ball) now shows both club badges as **spinning 3D coins** with a gold rim and a gleam, the **home side on the left** with **HOME / AWAY** labels when the match was started from a fixture, the **match type** (the fixture's competition, e.g. Cherwell League Division 2, plus the match title), the **date and time**, and a **countdown** ("STARTS IN 1:23:45") that turns into "LIVE SHORTLY" at the start time. Without a fixture it shows the teams in match order and "LIVE SHORTLY".
 - The card shrinks to fit short, wide screens. New `ovFixture()` (reads the public fixture), `pmStart()`, `pmCountdown()`, `pmFit()`.
 - New test `tests/test_prematch_3d.py`.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai12 – 18 Dec (Aamir, small pop-ups and milestone banners)**
 - On the stream overlay, **FOUR / SIX / WICKET** is now a small badge just above the middle of the score strip, with the batter's score beside it, instead of a big block in the middle of the picture that covered the batter. The scoring app's own pop-up is unchanged.
@@ -361,13 +363,13 @@ Every PR gets its own number: the plain version it is built on, plus the author'
   - waits for the pop-up, player card or out card to finish, so they never overlap; nets milestones (50, 100) get it too
 - The pop-up no longer says "FIFTY!"; the banner does that. New `msFromFeed()`, `msShow()`, `msPump()`.
 - New test `tests/test_popups_milestones.py`.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai11 – 18 Dec (Aamir, Channel 2 by default)**
 - Phones now start on **Channel 2** (`DEFCH=2`). A phone where someone already picked a channel keeps it; switch on the New match form, the nets screen or Stream and overlay.
 - The nets warning now shows when the phone is not on the default channel, with a button to switch to Channel 2.
 - Tests: `test_channels.py` checks the new default; `test_channel_safety.py` updated.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai10 – 18 Dec (Aamir, overlay: logo when idle, full-screen summary)**
 - The stream overlay shows the **Pitch Comedians logo** in the middle when there's nothing live: no match on the channel, a match that finished more than 2 hours ago, a set-up match that never started and is more than 18 hours old, or nets with no batter in yet. Before, it kept showing the last match. New `ovIdleWhy()`, `ovIdle()`, `OV_OLD`, `OV_OLDPRE`.
@@ -375,7 +377,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Boards (match summary, innings break, scorecard) now **shrink to fit the screen**, so they're never cut off at the top or bottom on a wide phone screen, and refit when the screen turns. New `ovFit()`.
 - While a match is live, only the bottom bar shows, plus the boards you ask for (scorecard, drinks) and the innings break.
 - New test `tests/test_overlay_idle.py`.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai9 – 18 Dec (Aamir, membership)**
 - New **Admin → Membership** page (`#membership`, `rMemb()`): pick a season, set membership types and fees (Full playing, Junior, Student, Social by default; add, rename, remove), and record for each squad member their type, what they owe (filled in from the type's fee), what they've paid, how (bank, cash, card, other), the date and a note, or mark them exempt. Status is worked out: **Paid**, **Part paid**, **Not paid**, **Exempt**. Totals for members, paid, part paid, not paid, collected and still owed; filter chips and name search; **✓ Paid in full today**; Clear (tap twice); Copy for WhatsApp (who still has to pay) and CSV download.
@@ -386,7 +388,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 **v1.32.1-ai8 – 18 Dec (Aamir, fines buttons at the end of a match)**
 - Once a match has a result, a **💷 Add fines** button (for people with fines access) shows on the scoring screen's result box, on the scorecard and on the past match's page (All matches → match). It opens that match's fines with the playing XI, and shows how many fines and the total once some are added. Not shown on the supporters' page. New `finesBtn()`.
 - New test `tests/test_fines_buttons.py`.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ah11 – 18 Dec (Ahsan, junior sign-ups via parents and guardians)**
 - Players under 18 have **no login of their own**. A parent or legal guardian signs up (with the club code as usual) and adds each child on the new **My juniors** page (`#myjuniors`, Home → Juniors, and a link on My profile): first and last name, date of birth, optional gender, the guardian's name, relationship (parent, legal guardian, other carer with parental responsibility) and phone, plus a declaration tick. No photo, postcode, email or medical details are kept for juniors.
@@ -431,13 +433,13 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Home is tidier: the start match / nets buttons and the live match card stay, the row of text links is replaced by section tiles and My profile.
 - Overlay **Preview** (Stream page) now opens in the app with a Back / Home bar (link has `pv=1`). The PRISM / OBS links are unchanged and never show the bar.
 - New test `tests/test_menus.py`. `CLAUDE.md`: how to add a page to the menus.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai5 – 18 Dec (Aamir, profile career totals)**
 - Player profile (Overview and Statistics) now shows **career totals**: the imported starting figures (Play-Cricket, set on the career card under Club) plus app matches after their "Figures up to" date. Same sums as the overlay career card (`careerOf`), so the two always agree. New `pfCareer()` and `pfCareerNote()`.
 - Statistics gets a bold **Career** column next to **App** and the formats; rows the imported figures don't carry (ducks, 30s, 4s, 6s, dots, maidens and so on) show –. Fielding, recent form, yearly overview, best against teams and the match list stay app-only. Players with no starting figures see the app figures as before.
 - New test `tests/test_profile_career.py`.
-- Rules: same as ah26, only the version in the first line is new.
+- No rules change.
 
 **v1.32.1-ai4 – 18 Dec (Aamir, PR check and Release to Live button)**
 - New `.github/workflows/pr-check.yml`: every PR into `main` is checked for files that must not change (`config.js`, `live/index.html`), its version number (title, footer, rules header, changelog, not used before), the rules checks and every test. New `tests/check_pr.py` and `tests/ci_check.py` (runs each test, fails on page errors, retries a timing-flaky test once).

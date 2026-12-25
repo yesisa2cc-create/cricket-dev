@@ -72,6 +72,10 @@ CHECK=r"""(opt)=>{
  // RES-01 tap targets
  const T=V.filter(e=>e.matches('button,select,input:not([type=hidden]),summary,a[href]')&&!(e.tagName==='A'&&st(e).display==='inline'));
  for(const e of T){let r=e.getBoundingClientRect();if(e.matches('input[type=checkbox],input[type=radio],input[type=file]')){const l=e.closest('label');if(l)r=l.getBoundingClientRect()}if(r.height<opt.tap||r.width<opt.tap)out.push(['RES-01',name(e)+' is '+Math.round(r.width)+'x'+Math.round(r.height)+' px'])}
+ // LAY-08 a word split over two lines (a squeezed column puts one letter on each line). Email addresses may split.
+ for(const e of V){if(!own(e)||e.matches('.uem,textarea,select'))continue;for(const n of e.childNodes){if(n.nodeType!==3)continue;const re=/[\p{L}\p{N}]{2,}/gu;let m,bad='';while(!bad&&(m=re.exec(n.textContent))){const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const L=new Set([...g.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top)));if(L.size>1)bad=m[0]}if(bad){out.push(['LAY-08',name(e)+' splits the word "'+bad+'"']);break}}}
+ // LAY-09 the header is never an empty bar
+ const hd=document.querySelector('#app>.top');if(hd&&vis(hd)&&![...hd.querySelectorAll('*')].some(e=>vis(e)&&own(e)&&!e.closest('.fstar,[data-a=navback]')))out.push(['LAY-09','header has nothing written in it']);
  // LAY-04 buttons on top of each other (fixed bars are checked separately)
  const fx=e=>{for(let p=e;p&&p!==document.body;p=p.parentElement)if(/fixed|sticky/.test(st(p).position))return true;return false};
  const TT=T.filter(e=>!fx(e)&&!scroller(e,'x')).map(e=>[e,e.getBoundingClientRect()]);

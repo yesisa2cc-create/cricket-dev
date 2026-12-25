@@ -29,6 +29,8 @@ Sizes: 320, 360, 390 and 430 px phones, iPad Air 2 both ways up (768 x 1024 and 
 | LAY-05 | Layout | Nothing is stuck behind the bottom bar | test_app_layout |
 | LAY-06 | Layout | Every picture loads | test_app_layout |
 | LAY-07 | Look | Tiles on a section page are all one size | test_tile_sizes |
+| LAY-08 | Layout | No word is split over two lines by a squeezed column | test_app_layout |
+| LAY-09 | Layout | The header always says something, also after leaving scoring mode | test_app_layout |
 | RES-01 | Responsive | Buttons and links are at least 24 px each way (A to Z letters excepted) | test_app_layout |
 | RES-02 | Responsive | Bottom bar on phones, side rail on tablets, side menu on computers | test_nav_layout |
 | LOK-01 | Look | Writing meets WCAG AA contrast (writing over a photo isn't measured) | test_app_layout |
@@ -57,7 +59,7 @@ These need a real device: the automatic tests use Chrome, not Safari.
 | HAND-03 | All three | Analytics: 2026 and League only | Hassan Kayani leads with 632 runs |
 | HAND-04 | iPad Air 2 | Open Home, each section page, Analytics and a player page | Cards and tiles have colours; no red error bar |
 | HAND-05 | iPad Air 2 | Player page | Consistency is two across; Last 10 Innings and Batting Positions are shaded |
-| HAND-06 | iPad Air 2 | Turn it round on Home, Analytics and Match Centre | Page re-arranges with nothing cut off |
+| HAND-06 | iPad Air 2 | Turn it round on Home, Analytics, a player page and Match Centre | Page re-arranges with nothing cut off |
 | HAND-07 | Phone | Switch Light, Dark, Follow phone | All writing stays readable |
 | HAND-08 | Phone | Open a past match in light mode | Back, Highlights and Match Report can be read |
 | HAND-09 | Phone | Score two overs with a wide, a wicket and an Undo | Score, scorecard and Home's live tile agree |
