@@ -25,7 +25,7 @@ async def main():
       await pg.evaluate("localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid',%s);sessionStorage.setItem('mockemail',%s)"%(json.dumps(json.dumps(d)),json.dumps(uid),json.dumps(email)))
       await pg.goto(U+h);await pg.reload();await pg.wait_for_timeout(900)
     body=lambda: pg.evaluate("document.body.innerText")
-    # 1. parent opens My juniors from Home
+    # 1. parent opens My Juniors from Home
     await boot(base,h='#home')
     print('home has Juniors tile',await pg.evaluate("!!document.querySelector('a.hubt[href=\"#myjuniors\"]')"))
     await pg.goto(U+'#myjuniors');await pg.wait_for_timeout(400)
@@ -52,7 +52,7 @@ async def main():
     print('captain blocked',('Not part of your role' in await body()))
     # 3. admin sees the junior, guardian contact and consents; links squad name
     await boot(d,uid='ua',email='adm@test.com',h='#juniors');await pg.wait_for_timeout(500)
-    t=await body();print('admin list',all(x in t for x in ['Sam Khan','Pat Khan','07700 900123','pat@test.com','Juniors and safeguarding']))
+    t=await body();print('admin list',all(x in t for x in ['Sam Khan','Pat Khan','07700 900123','pat@test.com','Juniors and Safeguarding']))
     print('admin menu has Juniors',await pg.evaluate("[...document.querySelectorAll('.subnav a')].some(a=>a.getAttribute('href')==='#juniors')"))
     await pg.select_option('[data-jrmid="%s"]'%jid,'m3');await pg.wait_for_timeout(500)
     d=await dbv();print('linked',d['jflags'][jid])
@@ -83,9 +83,9 @@ async def main():
     await pg.click('[data-a=jredit][data-v="%s"]'%jid);await pg.wait_for_timeout(200);await pg.click('[data-a=jrdel]');await pg.wait_for_timeout(200)
     print('asks again',await pg.inner_text('[data-a=jrdel]'));await pg.click('[data-a=jrdel]');await pg.wait_for_timeout(600)
     d=await dbv();print('deleted',not d.get('juniors',{}).get('u1',{}).get(jid),not d.get('jflags',{}).get(jid),not d.get('pids',{}).get(j.get('pid')))
-    # 7. privacy notice: linked from sign-in, sign-up, Home and My juniors; covers juniors, rights and the ICO
+    # 7. privacy notice: linked from sign-in, sign-up, Home and My Juniors; covers juniors, rights and the ICO
     await pg.goto(U+'#privacy');await pg.wait_for_timeout(400);t=await body()
-    print('privacy page',all(x in t for x in ['Privacy notice','Players under 18','off until the parent or guardian','Your rights','ico.org.uk','For young players','Google Firebase']))
+    print('privacy page',all(x in t for x in ['Privacy Notice','Players under 18','off until the parent or guardian','Your rights','ico.org.uk','For young players','Google Firebase']))
     await pg.screenshot(path='privacy.png',full_page=True)
     d=await dbv();d.setdefault('profile',{})['pub']={'email':'hello@mkcc.test'};await boot(d,h='#privacy');await pg.wait_for_timeout(400)
     print('privacy shows club email',await pg.evaluate("!!document.querySelector('#privacy a[href=\"mailto:hello@mkcc.test\"]')"))

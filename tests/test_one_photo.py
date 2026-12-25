@@ -46,7 +46,7 @@ async def main():
     d=await dbv();print('card changed',card(d)!=None and card(d)!=prof(adm),'| profile follows the card',prof(d)==card(d))
     # 3. the player sees the new photo on their profile straight away
     await boot(d)
-    src=await pg.evaluate("(document.querySelector('.card img')||{}).src||''")
+    src=await pg.evaluate("(document.querySelector('.ph img')||{}).src||''")
     print('player profile shows the card photo',src==card(d))
     # 4. removing on the card removes both
     await boot(d,r='x',uid='ua',email='adm@test.com',h='#users');await pg.goto(U+'#club');await pg.wait_for_timeout(600)
