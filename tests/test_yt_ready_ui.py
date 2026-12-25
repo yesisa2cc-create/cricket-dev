@@ -1,4 +1,4 @@
-"""The YouTube box (1.32.1-ai29) on Media -> Scheduled streams and on the Stream page: what is
+"""The YouTube box (1.32.1-ai29) on Media -> Scheduled Streams and on the Stream page: what is
 waiting on the MKCC 2s key, live, a problem, GitHub slow, not checked yet; it updates by itself on the
 Stream page; PRISM wording says stream key, not YouTube sign-in;
 new FAQs and the What's new line."""

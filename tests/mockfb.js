@@ -14,7 +14,7 @@ function snapOf(v,key){return{exists:()=>v!==undefined&&v!==null,val:()=>v===und
 function fire(){listeners.forEach(l=>l.emit())}
 addEventListener('storage',e=>{if(e.key===KEY){data=load();fire()}});
 function ref(p){const r={
-  set:v=>{setp(p,v);return Promise.resolve()},
+  set:v=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});setp(p,v);return Promise.resolve()},   // mockdenywrite: a regex of paths the fake database refuses (tests only)
   orderByChild:()=>r,limitToLast:n=>{r._n=n;return r},
   once:ev=>{const rl=localStorage.getItem('mockrole');if(rl&&rl!=='master'&&(MAP(p)==='users'||p==='settings/master'||(CLUBS()&&/^clubs\/[^/]+\/users$/.test(p))))return Promise.reject({code:'PERMISSION_DENIED'});return Promise.resolve(snapOf(get(p),p.split('/').at(-1)))},
   on:(ev,cb)=>{const l={cb,emit:()=>{let v=get(p);if(r._n&&v){const ks=Object.keys(v).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},

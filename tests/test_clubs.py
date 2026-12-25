@@ -73,7 +73,7 @@ async def main():
     await M.goto(U+'#home');await M.evaluate("localStorage.setItem('mockrole','master');localStorage.setItem('pcs_club','mkcc');sessionStorage.setItem('mockuid','uM');sessionStorage.setItem('mockemail','your.email@example.com')")
     await M.goto(U+'#users');await M.reload();await M.wait_for_timeout(1200)
     t=await M.evaluate("document.body.innerText")
-    check('Master sees all clubs and copy button','All clubs (1)' in t and 'Bletchley Town CC' in t and await M.evaluate("!!document.querySelector('[data-a=clubmig]')"))
+    check('Master sees all clubs and copy button','All Clubs (1)' in t and 'Bletchley Town CC' in t and await M.evaluate("!!document.querySelector('[data-a=clubmig]')"))
     await M.click('[data-a=clubstat][data-s=active]');await M.wait_for_timeout(500);d=await db()
     check('Master approves club',d['clubIndex']['btcc']['status']=='active')
     await M.click('[data-a=clubmig]');await M.wait_for_timeout(200);await M.click('[data-a=clubmig]');await M.wait_for_timeout(2500);d=await db()
