@@ -24,6 +24,10 @@ Do them in this order:
      - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
      - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
+   - (ah20) **Rules change**: adds `prefs/<uid>` (each person's favourites and menu tabs; only they can read or write it). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah22) **Rules change**: adds `clubs/<c>/hist` (club history: public part for approved club users, admin part for the History permission). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah25) **Rules change**: `prefs/<uid>` may also hold `ptiles` (the tiles a player picks for My Profile). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah26) **Rules change**: `prefs/<uid>` may also hold `htiles` (the tiles a person picks for Home). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
 2. **Press Release to Live** for the new plain version. No extra files are needed: the 16 icon files are already on Live.
@@ -38,6 +42,7 @@ Do them in this order:
    - **Club profile** to 100% (ah10)
    - give a treasurer role the **Membership** permission (ai9)
    - give a safeguarding officer the **Juniors** permission (ah11)
+   - (ah22) **Roles**: tick the new **Club history** permission for Admin (roles saved before ah22 don't have it), then Admin → **Club history**: choose all the MKCC Play-Cricket CSV files (in Drive) and Save. It should show 103,450 runs, 5,455 wickets, 2,544 fielding victims and 654 players, with every check ticked.
 6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11).
 7. **Check Live from a phone:** scorer, supporters' page (`/cricket/live`), an overlay preview, and that old matches show under All matches.
 

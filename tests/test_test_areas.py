@@ -114,10 +114,31 @@ async def main():
         await go('pv_ai.html', 'home'); await pg.wait_for_timeout(500)
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300)
         chk('reset asks for a second tap', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
+        await pg.evaluate("render()"); await pg.wait_for_timeout(200)   # Home redraws (live score, weather) must not lose the first tap
+        chk('...and still asks after Home redraws', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
         d = await D()
         chk('reset: test area nets and live cleared, Dev data copied again', not d['clubs']['test-ai'].get('nets') and not d['clubs']['test-ai'].get('live') and d['clubs']['test-ai']['club'] == MK['club'])
         chk('...Dev club still exactly as it was', d['clubs']['mkcc'] == before)
+        # ---- one part refused by the database: the rest is still copied and the message names the part
+        await pg.evaluate("localStorage.setItem('mockdenywrite','^clubs/test-ai/sponsors$')")
+        await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
+        t = await pg.evaluate("document.body.innerText")
+        d = await D()
+        chk('refused part named, rest still copied', 'copy sponsors (PERMISSION_DENIED)' in t and d['clubs']['test-ai'].get('roles') == MK.get('roles'))
+        await pg.evaluate("localStorage.removeItem('mockdenywrite')")
+        # ---- an area with a club ID keeps it on reset (the rules refuse an index entry that drops its cid)
+        # the earlier reset may still be saving on a slow machine and would write over the change: set the ID, reload, and check it stuck
+        for _ in range(5):
+            await pg.wait_for_timeout(1500)
+            await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.clubIndex['test-ai'].cid='cl-tst001';localStorage.setItem('mockdb',JSON.stringify(d))})()")
+            await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+            if (await D())['clubIndex']['test-ai'].get('cid') == 'cl-tst001': break
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]')
+        await pg.wait_for_timeout(3000)
+        d = await D()
+        chk('reset keeps the area club ID', d['clubIndex']['test-ai'].get('cid') == 'cl-tst001')
 
         # ---- test areas never appear in club lists; the Master's list marks them
         await go('index.html', 'home')

@@ -5,7 +5,7 @@ const fs=require('fs');
 const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
 class Snap{constructor(v){this.v=v===undefined?null:v}
   child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
-  val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
+  hasChildren(k){const o=this.v;return !!o&&typeof o==='object'&&(k||[]).every(x=>o[x]!==undefined&&o[x]!==null)}val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
 String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
 function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:null;if(v===undefined)return null}return v===undefined?null:v}
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
@@ -33,7 +33,7 @@ function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);
 module.exports={canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
-  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false},o);
+  const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false,history:false},o);
   const db0={roles:{admin:{name:'Admin',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true,users:true,clear:true})},
       captain:{name:'Captain',p:P({score:true,stream:true,squad:true,fixtures:true,media:true,settings:true,finesSee:true,finesEdit:true,availAll:true})},
       player:{name:'Player',p:P({score:true,stream:true,finesSee:true})},
@@ -207,6 +207,24 @@ if(require.main===module){
   const db3=JSON.parse(JSON.stringify(db));db3.clubIndex.newcc={name:'New CC',status:'pending',by:'uY'};
   const Y3=[['Y','w','clubs/newcc/roles',{player:{name:'P',p:P({})}},true],['Y','w','clubs/newcc/users/uY',{email:'y@x',r:'admin',owner:true},true],['BA','w','clubs/newcc/users/uBA',{email:'ba@x',r:'admin'},false],['Y','w','clubs/newcc/club/main',{name:'New CC'},true],['Y','w','clubs/bcc/roles',{x:{name:'X',p:P({})}},false]];
   let bad=bad4;for(const [w,op,p,v,exp] of Y3){const got=op==='r'?canRead(db3,A[w],p):canWrite(db3,A[w],p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  // Favourites and menu tabs (1.32.1-ah20): prefs/<uid>, only the person themselves, JSON strings with size limits
+  const FV=(o)=>Object.assign({favs:'[{"h":"#fixtures"}]',tabs:'["mc","stats","media"]',at:1},o||{});
+  T.push(['P','w','prefs/uP',FV(),true],['P','r','prefs/uP',null,true],['P','w','prefs/uP',null,true],['P','w','prefs/uA',FV(),false],['P','r','prefs/uA',null,false],
+    ['A','r','prefs/uP',null,false],['A','w','prefs/uP',FV(),false],['M','r','prefs/uP',null,true],['anon','r','prefs/uP',null,false],['anon','w','prefs/uP',FV(),false],
+    ['P','w','prefs/uP',FV({favs:'x'.repeat(4001)}),false],['P','w','prefs/uP',FV({tabs:'x'.repeat(201)}),false],['P','w','prefs/uP',FV({favs:[1]}),false],['P','w','prefs/uP',{favs:'[]',at:1},false],['P','w','prefs/uP',FV({at:'now'}),false]);
+  // My Profile tiles (1.32.1-ah25): prefs/<uid>.ptiles, a short JSON string, only the person themselves
+  T.push(['P','w','prefs/uP',FV({ptiles:'["form","shape"]'}),true],['P','w','prefs/uP',FV({ptiles:'x'.repeat(401)}),false],['P','w','prefs/uP',FV({ptiles:3}),false],['A','w','prefs/uP',FV({ptiles:'[]'}),false]);
+  // Home tiles (1.32.1-ah26): prefs/<uid>.htiles, the same way
+  T.push(['P','w','prefs/uP',FV({favs:'null',htiles:'["next:h","favs:f"]'}),true],['P','w','prefs/uP',FV({htiles:'x'.repeat(401)}),false],['P','w','prefs/uP',FV({htiles:3}),false],['A','w','prefs/uP',FV({htiles:'[]'}),false]);
+  // Club history (1.32.1-ah22): approved club users read hist/pub; History (or Users) permission reads hist/club; only History saves.
+  db.clubs.mkcc.roles.admin.p.history=true;
+  const HP=(o)=>Object.assign({meta:{hash:'ddb79a8a',at:1,by:'uA'},d:{players:'{}',bat:'{}'}},o||{});
+  T.push(['A','w','clubs/mkcc/hist/pub',HP(),true],['M','w','clubs/mkcc/hist/pub',HP(),true],['C','w','clubs/mkcc/hist/pub',HP(),false],['P','w','clubs/mkcc/hist/pub',HP(),false],['BA','w','clubs/mkcc/hist/pub',HP(),false],
+    ['A','w','clubs/mkcc/hist/club',{full:'{}',review:'[]',meta:{hash:'x',at:1}},true],['C','w','clubs/mkcc/hist/club',{full:'{}'},false],
+    ['P','r','clubs/mkcc/hist/pub',null,true],['L','r','clubs/mkcc/hist/pub',null,true],['N','r','clubs/mkcc/hist/pub',null,false],['anon','r','clubs/mkcc/hist/pub',null,false],['BA','r','clubs/mkcc/hist/pub',null,false],
+    ['A','r','clubs/mkcc/hist/club',null,true],['P','r','clubs/mkcc/hist/club',null,false],['C','r','clubs/mkcc/hist/club',null,false],['BA','r','clubs/mkcc/hist/club',null,false],
+    ['A','w','clubs/mkcc/hist/pub',{meta:{hash:'x',at:1}},false],['A','w','clubs/mkcc/hist/pub',HP({meta:{at:1}}),false],['A','w','clubs/mkcc/hist',null,false],
+    ['A','w','clubs/mkcc/roles/rnew4',{name:'Historian',p:P({history:true})},true]);
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
