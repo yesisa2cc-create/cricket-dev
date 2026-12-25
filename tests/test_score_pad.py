@@ -33,6 +33,8 @@ async def main():
         q=g.locator(f'g.dz[data-v={z}] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120)
         e=await g.evaluate(LAST);chk(f'wedge {z} saves {z}',e.get('k')=='fix' and e.get('d')==z,e);chk(f'wedge {z} lit',await g.get_attribute(f'g.dz[data-v={z}]','aria-pressed')=='true')
       await g.focus('g.dz[data-v=cv]');await g.keyboard.press('Enter');await g.wait_for_timeout(120);chk('Enter key picks a wedge',(await g.evaluate(LAST)).get('d')=='cv')
+      chk('field 220 px or less, words 12 px or more',await g.evaluate("(()=>{const e=document.querySelector('.dwh'),k=e.getBoundingClientRect().width;return k<=221&&17*k/300>=12})()"))
+      chk('words stay inside their wedge',await g.evaluate("[...document.querySelectorAll('g.dz')].every(z=>{const p=z.querySelector('path'),m=p.getScreenCTM().inverse();return [...z.querySelectorAll('text')].every(t=>{const r=t.getBoundingClientRect();return [[r.left+1,r.top+5],[r.right-1,r.top+5],[r.left+1,r.bottom-4],[r.right-1,r.bottom-4]].every(([x,y])=>p.isPointInFill(new DOMPoint(x,y).matrixTransform(m)))})})"))
       n=await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")
       await g.click('.pad [data-a=undo]');await g.wait_for_timeout(200)
       chk('Undo takes the ball off',await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")==n-1)
