@@ -9,8 +9,9 @@ PAD=r"""()=>{const rgb=c=>c.match(/[\d.]+/g).map(Number),lum=c=>{const f=c.slice
   return {k:e.dataset.a+(e.dataset.v||''),t:e.innerText.trim(),font:s.fontSize+s.fontFamily+s.fontWeight,bg:s.backgroundColor,w:Math.round(r.width),h:Math.round(r.height),fits:q.left>=r.left-.5&&q.right<=r.right+.5&&q.top>=r.top-.5&&q.bottom<=r.bottom+.5,con:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),edge:/ 5px 0px/.test(s.boxShadow)}})}"""
 GREEN=r"""()=>[...document.querySelectorAll('#app button.on,#app .kon,#app .minibar,#app .ts')].filter(e=>e.offsetWidth).filter(e=>{const s=getComputedStyle(e);return ['backgroundColor','color','borderBottomColor'].some(k=>{const c=(s[k].match(/[\d.]+/g)||[]).map(Number);return !(c.length>3&&c[3]<.2)&&c[1]>45&&c[1]>c[0]+14&&c[1]>c[2]+8})}).map(e=>e.innerText.slice(0,20))"""
 LAST="()=>{const d=JSON.parse(localStorage.mockdb).matches.ml.ev;return d[d.length-1]}"
-NAME=dict(fl='Fine leg',sq='Square leg',mw='Midwicket',lo='Long on',lf='Long off',cv='Cover',pt='Point',tm='Third man')
-POS="(()=>{const w=document.querySelector('.dwh').getBoundingClientRect(),X=w.x+w.width/2,Y=w.y+w.width/2,o={};document.querySelectorAll('g.dz').forEach(z=>{const t=[...z.querySelectorAll('text')].map(t=>t.getBoundingClientRect());o[z.dataset.v]=[t.reduce((a,r)=>a+r.x+r.width/2,0)/t.length-X,t.reduce((a,r)=>a+r.y+r.height/2,0)/t.length-Y]});return o})()"
+NAME=dict(o=dict(fl='Fine leg',sq='Deep square leg',mw='Deep midwicket',lo='Long on',lf='Long off',cv='Deep cover',pt='Deep point',tm='Third man'),
+          i=dict(fl='Short fine leg',sq='Square leg',mw='Midwicket',lo='Mid on',lf='Mid off',cv='Cover',pt='Point',tm='Slips'))
+POS="(()=>{const w=document.querySelector('.dwh').getBoundingClientRect(),X=w.x+w.width/2,Y=w.y+w.width/2,o={};document.querySelectorAll('g.dz.out').forEach(z=>{const t=[...z.querySelectorAll('text')].map(t=>t.getBoundingClientRect());o[z.dataset.v]=[t.reduce((a,r)=>a+r.x+r.width/2,0)/t.length-X,t.reduce((a,r)=>a+r.y+r.height/2,0)/t.length-Y]});return o})()"
 async def main():
   errs=[];bad=[]
   async with async_playwright() as p:
@@ -39,35 +40,57 @@ async def main():
       if w in (768,1024):   # iPad: batting hand, whole field and keys on one screen (on its side: from the top of the page)
         await g.set_viewport_size({'width':w,'height':954 if w==768 else 698});await g.evaluate("w=>scrollTo(0,w===1024?0:document.querySelector('.pad').getBoundingClientRect().top+scrollY-12)",w);await g.wait_for_timeout(150)
         V=await g.evaluate("['.pad','.dhnd','.dwh'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),innerHeight]})");chk('iPad: keys, field and Right / Left on one screen',all(t>=0 and b<=i for t,b,i in V),V)
-      for z in ('fl','sq','mw','lo','lf','cv','pt','tm'):   # tap where the words are
-        q=g.locator(f'g.dz[data-v={z}] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120)
-        e=await g.evaluate(LAST);chk(f'wedge {z} saves {z}',e.get('k')=='fix' and e.get('d')==z,e);chk(f'wedge {z} lit',await g.get_attribute(f'g.dz[data-v={z}]','aria-pressed')=='true')
-        chk(f'{z} shows its name',await g.locator('.dok').inner_text()==NAME[z]);chk(f'{z} ball shown',await g.locator('.dhit.new').count()==1)
+      for ring,z in [(q,z) for q in 'io' for z in ('fl','sq','mw','lo','lf','cv','pt','tm')]:   # tap where the words are: 8 positions inside the circle, 8 in the deep
+        q=g.locator(f'g.dz[data-v={z}][data-r={ring}] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120)
+        e=await g.evaluate(LAST);chk(f'{ring} {z} saves itself',e.get('k')=='fix' and e.get('d')==z and e.get('dr')==ring,e);chk(f'only {ring} {z} lit',await g.evaluate("[...document.querySelectorAll('g.dz[aria-pressed=true]')].map(e=>e.dataset.r+e.dataset.v).join()")==ring+z)
+        chk(f'{z} shows its name',await g.locator('.dok').inner_text()==NAME[ring][z]);chk(f'{z} ball shown',await g.locator('.dhit.new').count()==1)
       P0=await g.get_attribute('[data-a=dhand][data-v=R]','aria-pressed');P=await g.evaluate(POS)
       chk('batter at the top, off side on the left',all(P[z][0]<0 for z in ('lf','cv','pt','tm')) and all(P[z][0]>0 for z in ('lo','mw','sq','fl')) and P['tm'][1]<0 and P['fl'][1]<0 and P['lf'][1]>0 and P['lo'][1]>0 and P['cv'][1]>P['pt'][1] and P['mw'][1]>P['sq'][1],P)
       chk('right-hander unless told otherwise',P0=='true')
       await g.click('[data-a=dhand][data-v=L]');await g.wait_for_timeout(150)
       Q=await g.evaluate(POS);chk('left-hander is the mirror image',all(abs(P[z][0]+Q[z][0])<2 and abs(P[z][1]-Q[z][1])<2 for z in P),(P,Q));chk('side labels swap',(await g.locator('.dfld>span').first.inner_text()).split()[0]=='Leg')
       chk('hand saved with the match',list((await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.hands")).values())==['L']);chk('hand choice is not an event',(await g.evaluate(LAST)).get('d')=='tm')
-      q=g.locator('g.dz[data-v=cv] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120);chk('left-hander cover saves cover',(await g.evaluate(LAST)).get('d')=='cv')
-      await g.focus('g.dz[data-v=cv]');await g.keyboard.press('Enter');await g.wait_for_timeout(120);chk('Enter key picks a wedge',(await g.evaluate(LAST)).get('d')=='cv')
-      chk('field 220 px or less, words 12 px or more',await g.evaluate("(()=>{const e=document.querySelector('.dwh'),k=e.getBoundingClientRect().width;return k<=221&&17*k/300>=12})()"))
-      chk('words stay inside their wedge',await g.evaluate("[...document.querySelectorAll('g.dz')].every(z=>{const p=z.querySelector('path'),m=p.getScreenCTM().inverse();return [...z.querySelectorAll('text')].every(t=>{const r=t.getBoundingClientRect();return [[r.left+1,r.top+5],[r.right-1,r.top+5],[r.left+1,r.bottom-4],[r.right-1,r.bottom-4]].every(([x,y])=>p.isPointInFill(new DOMPoint(x,y).matrixTransform(m)))})})"))
+      q=g.locator('g.dz.out[data-v=cv] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120);chk('left-hander cover saves cover',(await g.evaluate(LAST)).get('d')=='cv')
+      await g.focus('g.dz.out[data-v=cv]');await g.keyboard.press('Enter');await g.wait_for_timeout(120);chk('Enter key picks a wedge',(await g.evaluate(LAST)).get('d')=='cv')
+      chk('field 291 px or less, words 10.4 px or more',await g.evaluate("(()=>{const e=document.querySelector('.dwh'),k=e.getBoundingClientRect().width;return k<=291&&12*k/300>=10.4})()"),await g.evaluate("document.querySelector('.dwh').getBoundingClientRect().width"))
+      O=await g.evaluate("[...document.querySelectorAll('g.dz')].filter(z=>!(()=>{const p=z.querySelector('path'),m=p.getScreenCTM().inverse();return [...z.querySelectorAll('text')].every(t=>{const r=t.getBoundingClientRect();return [[r.left+1,r.top+5],[r.right-1,r.top+5],[r.left+1,r.bottom-4],[r.right-1,r.bottom-4]].every(([x,y])=>p.isPointInFill(new DOMPoint(x,y).matrixTransform(m)))})})()).map(z=>z.dataset.r+z.dataset.v)");chk('words stay inside their wedge',O==[],O)
       n=await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")
       await g.click('.pad [data-a=undo]');await g.wait_for_timeout(200)
       chk('Undo takes the ball off',await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")==n-1)
-      B=await g.evaluate("[...document.querySelectorAll('.k3g .k3d')].map(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const k=q.getBoundingClientRect();return {t:e.innerText.trim(),h:Math.round(r.height),fits:k.left>=r.left+2&&k.right<=r.right-2&&k.top>=r.top&&k.bottom<=r.bottom,edge:/ 5px 0px/.test(getComputedStyle(e).boxShadow),svg:!!e.querySelector('svg')}})")
+      B=await g.evaluate("[...document.querySelectorAll('.l-ctrl .k3g .k3d')].map(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const k=q.getBoundingClientRect();return {t:e.innerText.trim(),h:Math.round(r.height),fits:k.left>=r.left+2&&k.right<=r.right-2&&k.top>=r.top&&k.bottom<=r.bottom,edge:/ 5px 0px/.test(getComputedStyle(e).boxShadow),svg:!!e.querySelector('svg')}})")
       chk('innings and match buttons are 3D, one height, labels fit',len(B)>=5 and len({x['h'] for x in B})==1 and all(x['fits'] and x['edge'] for x in B),B);chk('End Match has the power symbol',[x['svg'] for x in B if x['t']=='End Match']==[True],B)
       D={}
+      # inside the circle the ball stays inside it for 1, 2 and 3; in the deep it goes past it; a 4 reaches the rope from either
+      E={}
+      for r in (1,3,4):
+        await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(100)
+        for ring in 'io':
+          await g.locator(f'g.dz.{"in" if ring=="i" else "out"}[data-v=lf]').dispatch_event('click');await g.wait_for_timeout(100);E[ring,r]=float(await g.get_attribute('.dhit','data-d'))
+        await g.click('.pad [data-a=undo]');await g.wait_for_timeout(100)
+      chk('distance fits the ring',E['i',1]<E['i',3]<.62<E['o',1]<E['o',3]<1 and abs(E['i',4]-1)<.01 and abs(E['o',4]-1)<.01,E)
+      chk('ball is red, not pink',await g.evaluate("[...document.querySelectorAll('#dwbl stop')].every(s=>{const c=s.getAttribute('stop-color').slice(1).match(/../g).map(x=>parseInt(x,16));return c[0]>c[1]*2&&c[0]>c[2]*2})"))
+      # pop-ups: every button a 3D key, labels fit and start with a capital, a symbol on every wicket type
+      SH=r"()=>[...document.querySelectorAll('.sheet button')].map(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const k=q.getBoundingClientRect(),s=getComputedStyle(e);return {t:e.innerText.trim(),a:e.dataset.a,ok:/ 5px 0px/.test(s.boxShadow)&&parseFloat(s.borderRadius)>=10&&s.outlineStyle==='none'&&k.left>=r.left+2&&k.right<=r.right-2&&k.top>=r.top&&k.bottom<=r.bottom&&r.left>=0&&r.right<=innerWidth,svg:!!e.querySelector('svg path')}})"
+      for sel in ('[data-a=wk]','[data-a=x][data-v=wd]','[data-a=x][data-v=nb]','[data-a=x][data-v=b]','[data-a=x][data-v=lb]','[data-a=end]','.l-ctrl [data-a=endm]'):
+        await g.locator(sel).first.click();await g.wait_for_timeout(100);B=[]
+        for how in ((None,'caught','run out','stumped') if sel=='[data-a=wk]' else (None,)):
+          if how:await g.click(f'[data-a=wh][data-v="{how}"]');await g.wait_for_timeout(80)
+          B+=await g.evaluate(SH)
+        chk('pop-up buttons are 3D and fit '+sel,len(B)>=2 and all(x['ok'] for x in B),[x for x in B if not x['ok']][:3])
+        chk('pop-up capitals '+sel,all(w[0].isupper() for x in B if x['a']!='wf' for w in x['t'].replace('(','').split() if w[0].isalpha() and w not in ('the','from')),[x['t'] for x in B])
+        if sel=='[data-a=wk]':chk('8 wicket types, each with a symbol',len({x['t'] for x in B if x['a']=='wh'})==8 and all(x['svg'] for x in B if x['a']=='wh') and 'LBW' in [x['t'] for x in B])
+        await g.locator('.sheet [data-a=cancel]').click();await g.wait_for_timeout(80)
+      chk('Right / Left are 3D',await g.evaluate("[...document.querySelectorAll('[data-a=dhand]')].every(e=>/ 5px 0px/.test(getComputedStyle(e).boxShadow))"))
+      chk('chosen button has no square outline',await g.evaluate("[...document.querySelectorAll('.kon')].every(e=>getComputedStyle(e).outlineStyle==='none')"))
       for r in (1,2,3,4,5,6):
         await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(120)
         if await g.locator('g.dz').count()==0:chk(f'field shown after a {r}',False);continue
-        await g.locator('g.dz[data-v=cv]').dispatch_event('click');await g.wait_for_timeout(1300)
+        await g.locator('g.dz.out[data-v=cv]').dispatch_event('click');await g.wait_for_timeout(1300)
         D[r]=await g.evaluate("+document.querySelector('.dhit').dataset.d")
         chk(f'only a 6 flies and leaves a curve ({r})',(await g.locator('.dhit.fly').count()==1)==(r==6) and ('Q' in await g.get_attribute('.dhl','d'))==(r==6));chk(f'ball says {r}',await g.locator('.dhit text').text_content()==str(r))
         if r==6:chk('ball clear of the side labels',await g.evaluate("(()=>{const b=document.querySelector('.dhit circle').getBoundingClientRect();return [...document.querySelectorAll('.dfld>span')].every(s=>{const k=s.getBoundingClientRect();return b.right<=k.left||b.left>=k.right||b.bottom<=k.top||b.top>=k.bottom})&&b.left>=0&&b.right<=innerWidth})()"))
         await g.click('.pad [data-a=undo]');await g.wait_for_timeout(120)
-      chk('ball stops short for 1, 2, 3, reaches the rope for 4, clears it for 6',D[1]<D[2]<D[3]<.85 and abs(D[4]-1)<.01 and D[5]<1 and D[6]>1.05,D)
+      chk('ball stops short for 1, 2, 3, reaches the rope for 4, clears it for 6',D[1]<D[2]<D[3]<.9 and abs(D[4]-1)<.01 and D[5]<1 and D[6]>1.05,D)
       # the batting hand on the career card turns the field by itself, for the batter who hit the ball even after a single
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;delete M.hands;for(const T of M.teams)for(const n of T.players){const x=d.club.main.members.find(y=>y.name===n);if(x)x.hand='RHB';else d.club.main.members.push({id:'z'+n,name:n,hand:'RHB'})}localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_timeout(500)
       await g.click('.pad [data-a=run][data-v="1"]');await g.wait_for_timeout(200);who=(await g.locator('.dhnd>span').inner_text()).replace(' bats','');onst=await g.evaluate("[...document.querySelectorAll('td')].map(t=>t.innerText.trim()).find(t=>/ \\*$/.test(t))")
