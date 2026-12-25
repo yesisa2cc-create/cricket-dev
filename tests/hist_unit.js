@@ -108,7 +108,7 @@ if(process.env.HIST_DIR){
    eq('MKCC player list',H.playerList(MD).length,654);}
   {const pp=H.playerParts(MD,'6573751'),mc=H.matchCard(MD,pp[0].mid),bt=mc.inns.find(i=>i.ours).bat;
    eq('MKCC partnership scorecard found (236* with Hassan Kayani, 9 May 2026)',[pp[0].runs,pp[0].mid,bt.filter(x=>x.pid==='6573751'||x.pid==='6568682').map(x=>x.runs)],[236,7364182,[98,101]]);
-   eq('MKCC partnerships matched to a scorecard',MD.part.rows.filter(r=>H.partMatch(MD,r)).length,516);
+   eq('MKCC partnerships matched to a scorecard',MD.part.rows.filter(r=>H.partMatch(MD,r)).length,521);
    eq('MKCC by team has bowling and fielding',H.playerTeams(MD,'930598',0).some(t=>t.bowl.w>0&&t.field.vic>0),true);}
   eq('MKCC 2026 League top 10 batters (checked by hand 25 Dec 2026)',H.leaders(MD,{sea:'2026',gt:'league'},'runs',10).rows.map(x=>x.v),[632,526,416,336,233,211,197,193,166,151]);
   {const G=['league','friendly','cup','other'].map(g=>H.scopeRows(MD,{sea:'2026',gt:g}).rows.bat),T=H.scopeRows(MD,{sea:'2026'}).rows.bat,run=(r)=>+H.cv('bat',r,'runs')||0;
