@@ -75,6 +75,8 @@ eq('Play-Cricket date',H.pcDate('19 JULY 2025'),Date.UTC(2025,6,19));
  eq('Friendly 2025 leaders use friendlies only',L(D,{sea:'2025',gt:'friendly'}).includes('Alan Brook 55'),false);
  eq('League headline figures match the leaders',H.kpis(D,{sea:'2025',gt:'league'}).runs,67);
  eq('no game type: season tables as before',H.kpis(D,{sea:'2025'}).src,'season');
+ // team with a season: placed from the team tables; a stand or innings can't be in two teams
+ {const t=H.choices(D).teams.map(x=>H.kpis(D,{sea:'2025',team:x.id}).runs).reduce((a,b)=>a+b,0);eq('teams in one season never add up to more than the season',t<=H.kpis(D,{sea:'2025',gt:'league'}).runs+H.kpis(D,{sea:'2025',gt:'friendly'}).runs,true);}
  // balls read as runs, a batter with only an initial, and a pairs match
  const row=(m,o,pid,n,runs,balls,sr,comp)=>`2025,${m},1,MKCC,${o},${o},${pid},${n},,unknown,,,${runs},${balls},0,0,${sr},24 MAY 2025,${comp},`;
  const X=F.map(f=>/^scorecard-batting\.csv$/.test(f.name)?{name:f.name,text:f.text.trimEnd()+'\n'+[row(9101,1,'','A Brook                 28',49,67,'57.14','Division 3'),row(9101,2,102,'Someone Else',5,9,'55.56','Division 3'),row(9110,1,101,'Alan Brook',40,30,'133.33','U11 North')].join('\n')+'\n'}:f);
@@ -93,9 +95,9 @@ if(process.env.HIST_DIR){
   eq('MKCC ex',[H.career(MD,'bat',null,H.isEx(MD)),H.career(MD,'bowl',null,H.isEx(MD)),H.career(MD,'field',null,H.isEx(MD))],[71037,3780,1705]);
   eq('MKCC categories',H.byCat(MD,'bat'),{senior:81474,social:18740,junior:3236});
   const bt=H.byTeam(MD,'bat');eq('MKCC 1st XI runs / wickets',[bt['22471'],H.byTeam(MD,'bowl')['22471']],[42206,2247]);
-  eq('MKCC scorecard runs by game type',H.scRunsByGt(MD),{friendly:22815,league:80624,other:190,cup:904});
-  eq('MKCC scorecard wickets by game type',H.scWktsByGt(MD),{friendly:1256,league:4610,cup:81,other:8});
-  eq('MKCC scorecard: matches, unsure, unmatched, names to review',[M.totals.matches,M.unsure,M.unres,M.reviewNames],[1212,616,165,82]);
+  eq('MKCC scorecard runs by game type',H.scRunsByGt(MD),{friendly:22815,league:80911,other:190,cup:904});
+  eq('MKCC scorecard wickets by game type',H.scWktsByGt(MD),{friendly:1256,league:4596,cup:81,other:8});
+  eq('MKCC scorecard: matches, unsure, unmatched, names to review',[M.totals.matches,M.unsure,M.unres,M.reviewNames],[1212,616,151,71]);
   const A=(f)=>{const k=H.kpis(MD,f);return[k.runs,k.wkts,k.vic,k.players]};
   eq('MKCC analytics all / current / 1st XI / current 1st XI',[A({}),A({st:'cur'}),A({team:'1st XI'}),A({st:'cur',team:'1st XI'})],[[103450,5455,2544,654],[32413,1675,839,102],[42206,2247,1141,302],[7212,427,204,38]]);
   eq('MKCC analytics longest serving',H.servants(MD,{},1).map(x=>[x.name,x.seasons]),[['Keith Brady',23]]);
@@ -111,6 +113,15 @@ if(process.env.HIST_DIR){
   eq('MKCC 2026 League top 10 batters (checked by hand 25 Dec 2026)',H.leaders(MD,{sea:'2026',gt:'league'},'runs',10).rows.map(x=>x.v),[632,526,416,336,233,211,197,193,166,151]);
   {const G=['league','friendly','cup','other'].map(g=>H.scopeRows(MD,{sea:'2026',gt:g}).rows.bat),T=H.scopeRows(MD,{sea:'2026'}).rows.bat,run=(r)=>+H.cv('bat',r,'runs')||0;
    eq('MKCC 2026: game types add up to the season table for the top 10 run scorers',H.leaders(MD,{sea:'2026'},'runs',10).rows.map(x=>G.reduce((a,g)=>a+run(g[x.pid]),0)-run(T[x.pid])),[0,-7,0,0,0,0,0,0,0,-12]);}
+  // every filter combines (1.32.1-ah26): the team of each match is worked out, and the parts add up to the whole
+  {const K=f=>{const k=H.kpis(MD,f);return [k.runs,k.wkts,k.vic,k.games]},add=l=>l.reduce((a,b)=>a.map((x,i)=>x+b[i])),C=H.choices(MD),bad=[];
+   for(const st of ['all','cur','ex'])for(const sea of ['2016','2021','2023','2024','2025','2026']){const g=add(C.gts.map(gt=>K({st,sea,gt}))),c=add(C.cats.map(cat=>K({st,sea,cat}))),t=add(C.teams.map(x=>K({st,sea,team:x.id})));if(''+g!==''+c||''+c!==''+t)bad.push([st,sea,g,c,t])}
+   eq('MKCC categories, teams and game types each add up to the same season',bad,[]);
+   eq('MKCC 2026 Senior teams, top 5 run scorers',H.leaders(MD,{sea:'2026',cat:'senior'},'runs',5).rows.map(x=>x.v),[837,671,512,345,294]);
+   const T=H.teamOf(MD),n={};for(const [k,t] of Object.entries(T))if(H.matchInfo(MD)[k.split('|')[0]].season===2026)n[t]=(n[t]||0)+1;
+   eq('MKCC 2026 matches per team, as in Play-Cricket team summaries',[n['1st XI'],n['2nd XI'],n['Friendly XI'],n['MKCC Outlaws']],[20,20,22,6]);
+   const near=['1st XI','2nd XI','Friendly XI','Sunday 1st XI','MKCC Outlaws'].filter(t=>{const a=add(H.ERAS.filter(e=>e[0]).map(e=>K({era:e[0],team:t})))[0],b=K({team:t})[0];return Math.abs(a-b)>b*.015});
+   eq('MKCC every senior and social team is within 1.5% of its Play-Cricket table',near,[]);}
   eq('MKCC every check passes',M.checks.filter(c=>!c.ok).map(c=>c.t),[]);
 }else console.log('(set HIST_DIR to also check the real MKCC files)');
 console.log('FAILED: '+(bad.length?bad.join('; '):'none'));process.exit(bad.length?1:0);
