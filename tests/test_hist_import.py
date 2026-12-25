@@ -42,6 +42,7 @@ async def main():
     check('every check passes',await pg.evaluate("document.querySelectorAll('.hichk li.bad').length===0&&document.querySelectorAll('.hichk li.ok').length===13"))
     check('unsure and unmatched bowlers explained','1 wicket is down as "Unsure"' in t)
     check('nothing saved before Save',hist(await dbv()) is None)
+    check('says Not saved yet, with Save at the top of the report','Not saved yet.' in t and await pg.query_selector('#hiuns [data-a=histsave]') is not None)
     await pg.screenshot(path='hist_import_report.png',full_page=True)
     # 3. save
     await pg.click('[data-a=histsave]');await pg.wait_for_timeout(700)
@@ -50,6 +51,14 @@ async def main():
     check('saved: admin part holds the full junior names',bool(h1 and json.loads(h1['club']['full']).get('104')=='Dev Evans'))
     check('public player list shows juniors as first name and initial',bool(h1 and json.loads(h1['pub']['d']['players'])['104'][0]=='Dev E'))
     check('page says Saved','Saved.' in await body())
+    # 3b. figures saved by an older version of the app: the page says so, and saving again clears it (1.32.1-ah26)
+    check('saved with this version: no out-of-date warning',await pg.query_selector('#hiold') is None)
+    await pg.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),w=o=>{for(const k in o){if(o[k]&&typeof o[k]==='object'){if(o[k].hash&&o[k].fix)delete o[k].fix;w(o[k])}}};w(d);localStorage.mockdb=JSON.stringify(d)}")
+    await pg.goto(U+'#histimport');await pg.reload();await pg.wait_for_timeout(900)
+    check('older version: says the figures are out of date',await pg.query_selector('#hiold') is not None)
+    await choose(FILES);check('older version: Save is offered again','exactly what is loaded already' not in await body() and await pg.query_selector('#hiuns') is not None)
+    await pg.click('[data-a=histsave]');await pg.wait_for_timeout(700)
+    check('older version: gone after Save',await pg.query_selector('#hiold') is None and 'Not saved yet' not in await body())
     # 4. same files again: same check code, nothing changes
     await pg.goto(U+'#home');await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
     check('loaded now shows the totals','1,169' in await body())
