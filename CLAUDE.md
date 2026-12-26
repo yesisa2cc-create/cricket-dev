@@ -120,7 +120,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 - **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
 - **Errors:** uncaught errors show in a red bar (`showErr`). Leave it on; it is how testers report bugs.
 - **Text:** plain, short UK English. The users are club cricketers on phones.
-- **Phone first:** design for a 400 px wide screen, big tap targets.
+- **Phone first:** design for a 400 px wide screen, big tap targets. Then make it fill an iPad and a computer (since 1.32.1-ah31): give the page `class="band fc"` (cards in two columns from 1,000 px) or `"band wf"` (one full-width column), never a fixed `max-width`. `tests/test_wide_screens.py` checks every page.
 
 ## Data model (Firebase Realtime Database)
 

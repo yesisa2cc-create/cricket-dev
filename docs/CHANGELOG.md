@@ -15,6 +15,8 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Match buttons in the panel are 50 px high: the main one full width on a phone with two equal ones under it, three equal on wide screens. They dip slightly when pressed; hover styles only apply with a mouse. No opening animation, because Home is opened many times a day.
 - `waitCard()`: inline style moved to the CSS. `wxHtml()`: "at the ground" is hidden where there is no room.
 - Tile order, the tile editor, saved choices and data are unchanged. Home looks right with no club history loaded.
+- **Every page fills the screen** (Ahsan, 26 Dec: "the webapp has to be responsive according to where its being accessed from"): 27 pages stopped at a fixed 560 to 960 px column. The fixed widths are gone. `.band` now goes up to 1,680 px; `.band.fc` puts cards in two columns from 1,000 px, packed by `packAll()` (`.cw` = a card that goes right across); `.wf` is one full-width column; `.wl` a list two across; the worm, Manhattan and wagon wheel sit side by side (`.lvg`). Phones and upright tablets keep one column. New pages: use `.fc` or `.wf`, never a fixed `max-width`.
+- New `test_wide_screens.py`: every page at five sizes fills at least 85% of the space beside the menu (from 768 px up), with no overlapping cards and no sideways scroll.
 - Tests: `test_dashboard.py` checks the panel, badge and even buttons at three widths; `test_home_tiles.py` looks for the full colour on the panel. Rules: same as ah28, only the version in the first line is new.
 
 **v1.32.1-ah30 – 26 Dec (Ahsan, fixes from the review of ah18 to ah27)**
