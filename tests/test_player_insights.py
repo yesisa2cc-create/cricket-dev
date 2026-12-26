@@ -30,7 +30,7 @@ async def one(pg,opp,first):
         await pg.click(f'[data-a=wh][data-v="{how}"]')
         if how in('caught','run out'):
           fs=await pg.query_selector_all('[data-a=wf]')
-          if fs: await fs[random.randrange(max(1,len(fs)-1))].click()
+          if fs: await pg.click('[data-a=wf][data-v="%d"]'%random.randrange(max(1,len(fs)-1)))  # by selector, for the same reason
         await pg.click('[data-a=wok]')
       elif r<0.10:
         await pg.click('[data-a=x][data-v=wd]');await pg.click('[data-a=xr][data-v="0"]')

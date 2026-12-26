@@ -16,7 +16,7 @@ for ln in lines:
     s = ln.strip()
     if 'gstatic.com/firebasejs' in s or s == '<script src="config.js"></script>':
         if swapped == 0:
-            keep.append('<script src="mockfb.js"></script><script>FIREBASE_CONFIG={apiKey:"test"}</script>')
+            keep.append('<script src="mockfb.js"></script><script>FIREBASE_CONFIG={apiKey:"test"};window.HIST_ON=localStorage.getItem("mocknohist")?false:true</script>')
         swapped += 1
         continue
     keep.append(ln)

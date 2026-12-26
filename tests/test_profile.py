@@ -25,7 +25,7 @@ async def main():
     # 1. player opens their profile
     await boot(base)
     txt=await pg.evaluate("document.body.innerText")
-    print('nav has the picture menu with My profile',await pg.evaluate("!!document.querySelector('nav details.avw a[href=\"#profile\"]')"))
+    print('nav has the picture menu with My Profile',await pg.evaluate("!!document.querySelector('nav details.avw a[href=\"#profile\"]')"))
     d=await dbv();P=d.get('profiles',{}).get('u1',{});pid=P.get('pid','')
     print('existing player gets an id on sign-in',pid,bool(re.fullmatch(r'pc-ali\d{3}',pid)),'| from squad name',P.get('first'),P.get('last'),'| reserved',d.get('pids',{}).get(pid,{}))
     print('opens on overview',await pg.evaluate("document.querySelector('[data-a=pftab].on').dataset.v"),'| header',await pg.inner_text('#pf_pid'))
@@ -70,15 +70,12 @@ async def main():
     # another player can't open someone else's profile
     await pg.goto(U+'#profile-u1');await pg.wait_for_timeout(400)
     print('player blocked from others',await pg.evaluate("document.body.innerText.includes('Not part of your role')"))
-    # 2. new sign-up with a club code: names typed at sign-up give the id straight away
-    d=await dbv();d['codes']={'MKCCTEST1234':{'c':'mkcc'}};d.setdefault('settings',{})['join']={'code':'MKCCTEST1234'};d.setdefault('clubIndex',{})['mkcc']={'name':'Milton Keynes CC','status':'active','by':'ua'}
-    await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
-    await pg.evaluate("localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','u9');sessionStorage.setItem('mockemail','zara@test.com');sessionStorage.setItem('pcs_su',JSON.stringify({code:'MKCCTEST1234',em:'zara@test.com',nm:'Zara Patel'}))"%json.dumps(json.dumps(d)))
-    await pg.reload();await pg.wait_for_timeout(2500)
+    # 2. a new login, approved by an admin: the name given at sign-up gives the id straight away
+    d=await dbv();d['users']['u9']={'email':'zara@test.com','r':'player','name':'Zara Patel'};await boot(d,uid='u9',email='zara@test.com');await pg.wait_for_timeout(1200)
     d=await dbv();print('signed up as',d['users'].get('u9',{}).get('r'),d['users'].get('u9',{}).get('name'),'| profile',{k:d.get('profiles',{}).get('u9',{}).get(k) for k in ['first','last','pid']})
     # sign-up form asks for first and last name; first name needed
-    await pg.evaluate("rLogin()");await pg.fill('#le','new@test.com');await pg.fill('#lp','secret99');await pg.evaluate("document.querySelector('details').open=true");await pg.click('[data-a=signup]');await pg.wait_for_timeout(200)
-    print('sign-up form names',await pg.evaluate("!!document.querySelector('#lfn')&&!!document.querySelector('#lln')"),'|',await pg.inner_text('#lmsg'))
+    await pg.evaluate("sessionStorage.setItem('mockout','1')");await pg.goto('about:blank');await pg.goto(U+'#signup-join');await pg.wait_for_selector('#sf');await pg.fill('#le','new@test.com');await pg.fill('#lp','secret99');await pg.click('#sf button[type=submit]');await pg.wait_for_timeout(300)
+    print('sign-up form names',await pg.evaluate("!!document.querySelector('#lfn')&&!!document.querySelector('#lln')"),'|',await pg.inner_text('#lfn_e'));await pg.evaluate("sessionStorage.removeItem('mockout')")
     # 3. admin sees ids on Users and can open and edit a profile
     d=await dbv();d['users']['u3']={'email':'cal@test.com','r':'player','mid':'m2'};d['users']['u4']={'email':'dee@test.com','r':'captain','name':'Dee Jay'};d['users']['u5']={'email':'pend@test.com','req':True}
     await boot(d,uid='ua',email='adm@test.com',h='#users')

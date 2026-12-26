@@ -1,5 +1,5 @@
 """YouTube scheduling in the app (1.32.1-ai17): the fixture form's "Schedule on YouTube" choice, the
-fixture row badge and the Scheduled streams page (FIFA removed in 1.32.1-ai26)."""
+fixture row badge and the Scheduled Streams page (FIFA removed in 1.32.1-ai26)."""
 import asyncio,json,os,pathlib,time
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -42,13 +42,13 @@ async def main():
     d=json.loads(await pg.evaluate("localStorage.getItem('mockdb')"))
     F=(d['clubs']['mkcc'] if 'clubs' in d else d)['fixtures']
     chk("Don't schedule removes ytAuto",'ytAuto' not in F['f1'] and F['f1'].get('yt')=='https://youtube.com/live/abc')
-    # Scheduled streams page
+    # Scheduled Streams page
     await pg.goto(U+'#ytstreams');await pg.wait_for_timeout(500)
     t=await pg.evaluate("document.querySelector('#app').innerText")
     chk('streams page lists cricket, never FIFA','ATCC' in t and 'FIFA Night' not in t and 'Last checked' in t)
     await pg.screenshot(path='yt_streams.png',full_page=True)
     await pg.goto(U+'#media');await pg.wait_for_timeout(400)
-    chk('in the Media menu','Scheduled streams' in await pg.evaluate("document.querySelector('#app').innerText"))
+    chk('in the Media menu','Scheduled Streams' in await pg.evaluate("document.querySelector('#app').innerText"))
     # a player with stream permission: sees cricket, not FIFA
     await pg.evaluate("localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','u9');sessionStorage.setItem('mockemail','pl@test.com')")
     await pg.goto(U+'#ytstreams');await pg.reload();await pg.wait_for_timeout(1000)
