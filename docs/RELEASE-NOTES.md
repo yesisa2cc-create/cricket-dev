@@ -36,7 +36,7 @@ Do them in this order:
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
 2. **Press Release to Live** for the new plain version. The 16 icon files are already on Live.
-   - (ah37) **Extra files needed**: list `signin-pitch.webp signin-grass.webp signin-ball.webp signin-badge.webp` in the extra files box (and `intro-logo.webp` if it isn't on Live yet). Without them signing in still works, but the picture beside it is missing.
+   - (ah37) **Extra files needed**: list `signin-pitch.webp signin-grass.webp signin-ball.webp signin-badge.webp` in the extra files box. Without them signing in still works, but the picture beside it is missing.
 3. **Straight away, sign in to the Live app as the Master:**
    - this first sign-in creates the starting roles (v1.31)
    - **Users → "Copy MKCC data into its club space" (one time, ah7). Do this at once.** Until it's done, Live matches, squad, fixtures and cards stay at the old top-level paths and won't show in the new app. The old copy stays in Firebase until deleted by hand later.

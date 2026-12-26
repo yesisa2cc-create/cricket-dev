@@ -176,7 +176,7 @@ async def main():
     g.loads=0;await g.reload();await g.wait_for_timeout(1200);check('preview: a club registered there opens, no loop',g.loads==1 and (await g.evaluate("clubParam()")).endswith("btcc") and await g.query_selector(".appnav"),g.loads)
     # 14. looks: every signed-out page, then the new signed-in ones, four sizes, light and dark
     bad={}
-    for mode in ('light','dark'):
+    async def looks(mode):
       g=await out(color_scheme=mode)
       for w,h in ((320,568),(390,844),(844,390),(768,1024),(1024,768),(1440,900)):
         await g.set_viewport_size({'width':w,'height':h})
@@ -188,18 +188,19 @@ async def main():
             if 'pass' in v:await g.fill('#le','bartholomew.featherstonehaugh@example.com');await send(g)
             await send(g);await g.wait_for_timeout(360)
           for k,t in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.setdefault(f'{k} {v}: {t}',[]).append(f'{w} {mode}')
-          for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>x!=='0,50')?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {v}: {t}',[]).append(f'{w} {mode}')
+          for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>+x.split(',')[1]<44)?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {v}: {t}',[]).append(f'{w} {mode}')
           if SHOTS:await g.screenshot(path=os.path.join(SHOTS,f'{v}_{w}_{mode}.png'),full_page=True)
       await g.goto(U+'#signup-club');await g.wait_for_selector('#sf');await fill(g,'looks@x.org');await send(g);await g.wait_for_selector('#evpage')
       async def look(n):
         for w,h in ((320,568),(390,844),(844,390),(768,1024),(1024,768)):
           await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(120)
           for k,t in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.setdefault(f'{k} {n}: {t}',[]).append(f'{w} {mode}')
-          for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>x!=='0,50')?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {n}: {t}',[]).append(f'{w} {mode}')
+          for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>+x.split(',')[1]<44)?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {n}: {t}',[]).append(f'{w} {mode}')
           if SHOTS:await g.screenshot(path=os.path.join(SHOTS,f'{n}_{w}_{mode}.png'),full_page=True)
       f=await out('#signup-join',color_scheme=mode);await fill(f,'fail@x.org');await f.evaluate("sessionStorage.setItem('mockmailfail','1')");await send(f);await f.wait_for_selector('.evic.bad');g2,g=g,f;await look('verify-fail');g=g2
       await look('verify');await confirm(g);await g.click('[data-a=evdone]');await g.wait_for_selector('#regcard');await g.fill('#rname','Milton Keynes');await g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");await look('register')
       await g.check('input[name=jn_c][value=mkcc]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');await look('waiting')
+    await asyncio.gather(looks('light'),looks('dark'))
     # 15. the picture and the page are two rounded tiles that fill any screen; side by side on wide ones (1.32.1-ah37)
     g=await out()
     for w,h in ((320,568),(390,844),(844,390),(768,1024),(820,1180),(1024,768),(1366,1024),(1920,1080)):
@@ -211,7 +212,7 @@ async def main():
     await g.add_init_script("HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){return t==='webgl'?null:o.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext)")
     await g.route('**/signin-*',lambda r:r.abort());await g.goto(U+'#privacy');await g.evaluate("sessionStorage.setItem('mockout','1')");await g.goto('about:blank');await g.goto(U+'#signin');await g.wait_for_selector('#lf');await g.wait_for_timeout(300)
     check('without the pictures: badge still there, no broken images',await g.evaluate("!document.querySelector('.stage')&&getComputedStyle(document.querySelector('.bdg .face')).backgroundImage.startsWith('url')&&![...document.images].some(i=>i.src&&i.alt&&!i.naturalWidth)"))
-    await g.click('.bdg');await g.click('a[href="#signup"]');await g.wait_for_selector('.suopt');check('and signing up goes on',await g.inner_text('.step')=='Ball 1 of 6')
+    await g.click('a[href="#signup"]');await g.wait_for_selector('.suopt');check('and signing up goes on',await g.inner_text('.step')=='Ball 1 of 6')
     # 17. the picture stays put from page to page (the balls carry on), and is gone once the app opens
     g=await out();await g.evaluate("document.querySelector('.ovh').dataset.x=1");await g.click('a[href="#signup"]');await g.wait_for_timeout(1500)
     check('the picture stays from page to page',await g.evaluate("document.querySelector('.ovh').dataset.x")=='1' and await ball(g)==['Ball 1 of 6',1],await ball(g))

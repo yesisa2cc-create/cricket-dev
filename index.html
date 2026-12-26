@@ -278,7 +278,8 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .hrs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}.hrs i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 16px 'Barlow Condensed',sans-serif;color:#fff;background:#5b6675}.hrs i.w{background:#1c7c44}.hrs i.l{background:#b92d40}
 #homefavs .favs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#homefavs .fv span{white-space:normal;line-height:1.2}
 @media(max-width:767px){#homefavs .favs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dlive .dbtn{gap:8px}.dlive .dbtn>*{flex:1 1 auto;padding:0 11px;font-size:14px}}
-.davn svg{width:20px;height:20px;flex:none}.davn{display:flex;align-items:center;gap:12px;min-height:52px;margin:12px 0 4px;padding:6px 14px;border:1px solid;border-color:rgba(128,128,128,.45);border-radius:14px;color:inherit;text-decoration:none}.davn b{font:700 38px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.davn span{flex:1;min-width:0;line-height:1.25}.davn strong,.davn small{display:block}.davn small{font-size:13.5px;opacity:.88}.hst .davn{border-color:transparent;background:var(--hsa)}
+#dnext .davn{display:flex;min-height:44px;margin-top:8px}.davn b{font-size:1.2em;font-variant-numeric:tabular-nums}
+.hst .dlive .dbtn .davn{gap:6px}.hmtop .hst .dlive .dbtn.n4.n4{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}.hmtop .hst .dlive .dbtn.n4.n4>*,.hmtop .hst .dlive .dbtn.n4.n4>.go:first-child~:last-child:nth-child(even){grid-column:auto}@media(min-width:1100px){.hmtop:not(.two) .hst .dlive .dbtn.n4.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.hwho b{display:block;font:700 32px/1 'Barlow Condensed',sans-serif}.hwho span{font-size:12.5px;color:var(--mute)}
 .hld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}.hld h4{margin:0 0 4px;font-size:14px}.hld div>a{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:14px}
 .htrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.htrow button{min-width:44px;min-height:44px;padding:0 8px}.htrow button svg{width:18px;height:18px;fill:currentColor}.htrow select{min-height:44px;min-width:0;width:100%}
@@ -552,20 +553,18 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 input[aria-invalid=true]{border:2px solid var(--redt)}
 .evic{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--navpill);color:var(--navon);flex:none}.evic .ico{width:32px;height:32px}.evic.bad{color:var(--redt)}
 /* the pages themselves, 1.32.1-ah37: two rounded tiles, the picture (.ovh: ground at dusk, badge, one ball for each step) and the page (.ovb) */
-.ov{min-height:100vh;padding:10px;background:var(--bg);box-sizing:border-box}.ov *{box-sizing:border-box}
+.ov{display:flex;flex-direction:column;gap:10px;min-height:var(--suh,100vh);padding:10px;background:var(--bg);box-sizing:border-box}.ov *{box-sizing:border-box}
 .ovh,.ovb{border-radius:24px;box-shadow:var(--tsh);overflow:hidden;overflow:clip}
-.ovh{position:relative;isolation:isolate;background:linear-gradient(#04122b 55%,#2b4a1c);height:238px;--b:132px;--t:20px;transition:height .5s var(--ease)}.ov.hi .ovh{height:310px;--b:200px;--t:24px}
+.ovh{position:relative;isolation:isolate;background:linear-gradient(#04122b 55%,#2b4a1c);flex:none;height:238px;--b:132px;--t:20px}.ov.go .ovh{transition:height .5s var(--ease)}
 .stage{position:absolute;left:50%;bottom:0;width:1300px;height:1700px;margin-left:-650px;transform-origin:50% 100%}.stage>img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .bl{position:absolute;left:0;bottom:56px;width:180px;height:180px;margin-left:-90px;will-change:transform;visibility:hidden}.bl::before,.bl::after{content:'';position:absolute;inset:0;border-radius:50%}
 .bl::before{background:url(signin-ball.webp) var(--p,0) 0/200% 100%;transform:rotate(var(--r,0deg));will-change:transform}.bl::after{background:radial-gradient(circle at 40% 24%,rgba(255,240,215,.26),transparent 34%),radial-gradient(circle at 42% 30%,transparent 42%,rgba(8,4,0,.42) 74%,rgba(4,8,0,.78) 100%)}
 .bsh{position:absolute;left:0;bottom:36px;width:250px;height:60px;margin-left:-125px;background:radial-gradient(closest-side,rgba(0,10,0,.85),rgba(0,10,0,.45) 55%,transparent);will-change:transform;visibility:hidden}
-.ovh .bk{position:absolute;left:14px;top:14px;z-index:3;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(4,16,38,.72);color:#fff}.ovh .bk[hidden]{display:none}.ovh .bk .ico{width:24px;height:24px}.ovh :is(.bk,.bdg):focus-visible{box-shadow:0 0 0 3px var(--gold)}
-.bdg{position:absolute;left:50%;top:var(--t);width:var(--b);height:var(--b);min-height:0;margin:0 0 0 calc(var(--b)/-2);border:0;padding:0;background:none;box-shadow:none;border-radius:50%;cursor:pointer;transition:top .5s var(--ease),width .5s var(--ease),height .5s var(--ease),margin .5s var(--ease)}
-.bdg .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55);background:center/cover;transition:opacity .35s}.bdg .face img{width:100%;height:100%;display:block}
-.bdg .face::after{content:'';position:absolute;inset:-10% 0;width:46%;background:linear-gradient(90deg,transparent,rgba(255,244,220,.1) 30%,rgba(255,250,238,.42) 50%,rgba(255,244,220,.1) 70%,transparent);transform:translateX(-160%) rotate(18deg);animation:bdgsh 9s 1.5s infinite}@keyframes bdgsh{0%{transform:translateX(-160%) rotate(18deg)}16%,100%{transform:translateX(330%) rotate(18deg)}}
-.bdg .fly{position:absolute;left:-12.76%;top:-45.86%;width:124.14%;max-width:none;opacity:0;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
-.bdg.play .fly{opacity:1}.bdg.play .face,.bdg.play .stm{opacity:0}.stm{position:absolute;left:8.6%;top:-41%;width:100%;height:97%;pointer-events:none;transition:opacity 1.2s}
-.ovb{margin-top:10px;padding:24px 20px 20px;background:var(--card);border:1px solid var(--tline)}.ovb>*{max-width:560px;margin-inline:auto}
+.ovh .bk{position:absolute;left:14px;top:14px;z-index:3;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(4,16,38,.72);color:#fff}.ovh .bk[hidden]{display:none}.ovh .bk .ico{width:24px;height:24px}.ovh .bk:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.bdg{position:absolute;left:50%;top:var(--t);width:var(--b);height:var(--b);min-height:0;margin:0 0 0 calc(var(--b)/-2);border-radius:50%}.ov.go .bdg{transition:top .5s var(--ease),width .5s var(--ease),height .5s var(--ease),margin .5s var(--ease)}
+.bdg .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55);background:center/cover}.bdg .face img{width:100%;height:100%;display:block}
+.stm{position:absolute;left:8.6%;top:-41%;width:100%;height:97%;pointer-events:none}
+.ovb{flex:1 0 auto;padding:24px 20px 20px;background:var(--card);border:1px solid var(--tline)}.ovb>*{max-width:560px;margin-inline:auto}
 .step{font-weight:700;font-size:15px;color:var(--ambt);margin-block:0 8px}.step:empty{display:none}
 .ovb h1{font-size:clamp(28px,8.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin-block:0;overflow-wrap:break-word;text-wrap:balance}.ovb h1:focus{outline:none}.ovb .sub b{color:var(--ink)}.ovb .sub{color:var(--mute);font-size:17px;line-height:1.45;margin-block:10px 0;text-wrap:pretty}.sub:empty{display:none}
 .ovb.in>*{animation:suin .32s var(--ease)}@keyframes suin{from{transform:translateX(22px)}}
@@ -576,12 +575,14 @@ input[aria-invalid=true]{border:2px solid var(--redt)}
 .supg .suopt{min-height:88px;margin:0;padding:16px 2px;border-top:1px solid var(--line);gap:16px}.supg .suopt:last-of-type{border-bottom:1px solid var(--line)}.supg .suopt b{font:700 20px/1.25 var(--head)}.supg .suopt .sm{display:block;margin-top:3px;line-height:1.45}
 .supg .sulk{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:10px 0 0}.supg #lmsg{margin:8px 0 0}.supg #lmsg:empty{display:none}
 .sufoot{border-top:1px solid var(--line);margin-top:20px;padding-top:8px;font-size:14px;color:var(--mute)}.sufoot p{margin:0;display:flex;flex-wrap:wrap;gap:0 18px}.sufoot a{color:inherit;padding:8px 0}.sufoot .crd{display:block;font-size:12.5px;line-height:26px}.sufoot .crd a{padding:5px 0}
-@media(max-height:640px) and (max-width:599px){.ovh{height:190px;--b:104px;--t:16px}.ov.hi .ovh{height:230px;--b:150px;--t:18px}}
-@media(min-width:600px){.ov{padding:14px}.ovh{height:400px;--b:186px;--t:42px}.ov.hi .ovh{height:470px;--b:300px;--t:30px}.ovb{margin-top:14px;padding:36px 32px 28px}}
+@media(min-width:600px){.ov{padding:14px;gap:14px}.ovb{padding:36px 32px 28px}}
 /* iPad sideways, computers and a phone on its side: the picture stays put on the left, the page scrolls beside it */
-@media(min-width:900px),(min-width:640px) and (max-height:520px){.ov{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:14px}.ovh,.ov.hi .ovh{position:sticky;top:14px;height:calc(100vh - 28px);--b:min(26vw,46vh);--t:15vh}.ovb{margin:0;padding:40px 48px;display:flex;flex-direction:column;justify-content:center}.ovb>*{width:100%}}
-@media(min-width:640px) and (max-height:520px){.ovb{padding:24px 28px}.ovb h1{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.ovh,.bdg,.ovb.in>*,.bdg .face::after{animation:none;transition:none}}
+@media(min-width:900px),(min-width:640px) and (max-height:520px){.ov{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:14px}.ovh{position:sticky;top:14px;height:calc(100vh - 28px);--b:min(26vw,46vh);--t:15vh}.ovb{padding:40px 48px;display:flex;flex-direction:column;justify-content:center}.ovb>*{width:100%}}
+/* less room: SUV.lay() goes through data-c 1, 2, 3 (c1 = any of them, c2 = 2 or 3) until the page fits the screen without scrolling */
+.ov.c1 .ovb{padding-block:20px 12px}.ov.c1 .ovb>.supg{margin-top:10px}.ov.c1 .ovb h1{font-size:28px}.ov.c1 .evbt{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:14px}.ov.c1 .evbt :is(button,.btn){padding-inline:6px}.ov.c1 .supg .sulk{margin-top:4px}.ov.c1 .sufoot{margin-top:8px;padding-top:2px}.ov.c1 .supg .suopt{min-height:72px;padding-block:9px}
+.ov.c2 .ovb{padding:12px 16px 6px}.ov.c2 .ovb h1{font-size:23px}.ov.c2 .ovb .sub{font-size:15px;margin-top:4px}.ov.c2 .step{margin-bottom:3px}.ov.c2 .supg label{margin-top:8px!important}.ov.c2 .supg input:not([type=checkbox],[type=radio],[type=file]),.ov.c2 #sf input:not([type=checkbox]){height:46px;min-height:46px}.ov.c2 .evbt{margin-top:10px}.ov.c2 .evbt :is(button,.btn){min-height:46px;padding-inline:8px}.ov.c2 .supg .suopt{min-height:60px;padding-block:5px}.ov.c2 .supg .suopt b{font-size:18px}.ov.c2 .supg .suopt .sm,.ov.c2 #lp_h{font-size:13px;line-height:1.3;margin-top:1px!important}.ov.c2 .ovb>.supg{margin-top:4px}.ov.c2 .supg .sulk{margin-top:0}.ov.c2 #sf .sus>p{margin-top:5px!important}.ov.c2 .sufoot{margin-top:2px;padding-top:0}.ov.c2 .sufoot a{padding-block:5px}.ov.c2 .sufoot .crd{font-size:12px;line-height:20px}.ov.c2 .ovh .bk{left:8px;top:8px}
+@media(min-width:640px) and (max-height:520px){.ov.c2 #lf{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ov.c2 #lf>*{grid-column:1/-1}.ov.c2 #lf>label[for=le]{grid-area:1/1}.ov.c2 #lf>label[for=lp]{grid-area:1/2}.ov.c2 #lf>#le{grid-area:2/1}.ov.c2 #lf>.pwr{grid-area:2/2}.ov[data-c="3"] .ovb{position:relative;padding-block:6px 2px;justify-content:flex-start}.ov[data-c="3"] .step{position:absolute;right:20px;top:9px;width:auto;margin:0}.ov[data-c="3"] h1{font-size:21px}.ov[data-c="3"] .supg input:not([type=checkbox],[type=radio],[type=file]),.ov[data-c="3"] #sf input:not([type=checkbox]){height:42px;min-height:42px}.ov[data-c="3"] .evbt :is(button,.btn){min-height:44px}.ov[data-c="3"] .suopt{min-height:46px;padding-block:2px}.ov[data-c="3"] .suopt .sm,.ov[data-c="3"] label #lkeep+span .sm,.ov[data-c="3"] #sf~.sulk{display:none!important}}
+@media(prefers-reduced-motion:reduce){.ov.go .ovh,.ov.go .bdg,.ovb.in>*{animation:none;transition:none}}
 .suc .evic{margin:0 0 14px}.suc p{margin:10px 0 0;font-size:17px;line-height:1.5;color:var(--mute)}.suc p b{color:var(--ink)}
 .evbt button,.evbt .btn{width:100%;min-height:50px;border-radius:14px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .16s cubic-bezier(.23,1,.32,1)}.supg .evbt :is(button,.btn):active{transform:scale(.97)}@media(prefers-reduced-motion:reduce){.evbt button,.evbt .btn{transition:none}.supg .evbt :is(button,.btn):active{transform:none}}
 .btn.wab{background:#25d366;border-color:#25d366;color:#0b2e1a}.wab .ico{width:24px;height:24px;flex:none}
@@ -3524,8 +3525,8 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. Tap the badge to see it form. The gold ring round the badge is whole again everywhere in the app.'},
-  {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Tap it to see the names.'},
+  {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. Every step fits your screen, so there is nothing to scroll. The gold ring round the badge is whole again everywhere in the app.'},
+  {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Each fixture under <b>Coming Up</b> has its own number. Tap the button to open Availability.'},
   {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
   {v:'1.32.1-ai38',t:'New <b>🔄 Check YouTube now</b> button (Media → Scheduled streams, and on the Nets on YouTube card and the YouTube box when a change is waiting). It opens the YouTube scheduler in the GitHub app: tap <b>Run workflow</b> and a new nets stream or a Public/Unlisted change goes through in about a minute, instead of waiting up to an hour.'},
   {v:'1.32.1-ah36',t:'For developers: a preview\'s test area can be filled with <b>made-up matches</b> (Home → Test area → Add Made-up Matches), three seasons of senior and junior games with invented players, to check scorecards, charts and leaders without scoring them. One tap takes them out again.'},
@@ -3587,7 +3588,7 @@ const HELP_FAQ={
     ["I'm waiting for approval. What now?",'Your club admin approves new logins in Admin → Users. Tap <b>Nudge the admin on WhatsApp</b> on the waiting screen to send them a message. Picked the wrong club? Tap <b>Cancel this request</b> and ask again.'],
     ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one. Signed in already? <b>Me</b> → Account Settings → <b>Email me a password link</b>.'],
     ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time. Home asks you about the next fixture too.'],
-    ['How many players are available for the next match?','Home shows it on the next fixture: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups and players who said No are listed beside it but not counted. Tap it to see the names.'],
+    ['How many players are available for the next match?','Home shows it on the next fixture and on each fixture under Coming Up: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups are not counted. Tap the button to open Availability, then <b>This week</b> for the names.'],
     ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. The menu has <b>My Profile</b> (details, photo, styles and figures), <b>Account Settings</b> (password link, app colours), My Juniors, Help and <b>Sign out</b>. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
     ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. It is on your profile, and you can hide it.'],
@@ -4272,9 +4273,10 @@ function htEditor(){const L=htList(),off=htAll().filter(t=>!L.some(x=>x.k===t[0]
 function dAv(f){
   if(!MYMID)return isMaster()?`<div style="margin-top:8px"><select data-umid="__me" id="davme" aria-label="Your name in the club squad">${memOpts('','Pick your name to answer…')}</select></div>`:can('users')?'<div style="margin-top:8px"><a class="davl" href="#users">Link your squad name to answer</a></div>':'<div class="dsm2">Ask a club admin to link your login to your squad name, then you can answer here.</div>';
   const v=((AVAIL[f.id]||{})[MYMID]||{}).v||'';return `<div class="dav" role="group" aria-label="Are you available?">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(f.id)}" class="${v===k?'on':''}" style="${v===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`}
-/** How many players are available for a fixture (1.32.1-ah38). Changes by itself as people answer; opens This Week at that fixture. */
-function dAvN(f){if(!AVOK)return '';const n=avCount(f.id),x=[[n.backup,'back-up'],[n.no,'not available']].filter(a=>a[0]).map(a=>a[0]+' '+a[1]).join(' · ');
-  return `<a class="davn" href="#availweek" data-a="avgo" data-v="${esc(f.date)}"><b>${n.can}</b><span><strong>player${n.can===1?'':'s'} available</strong>${x?`<small>${x}</small>`:''}</span>${ph('caret-right')}</a>`}
+/** How many players are available for a fixture (1.32.1-ah38). Changes by itself as people answer. The button opens Availability,
+    with This Week already on that fixture's week. */
+const avTxt=(f,b)=>{const n=avCount(f.id).can;return b?`<b>${n}</b> player${n===1?'':'s'} available`:n+' available'};
+function dAvN(f,c){return AVOK?`<a class="davn${c?' '+c:''}" href="#avail" data-a="avgo" data-v="${esc(f.date)}"><span>${avTxt(f,1)}</span></a>`:''}
 /** The live match tile: score in a ring (how much of the target, or of the overs, is done), batters, bowler and this over. */
 function dLive(m,inPlay,sc){
   const I=S.cur,T=m.teams[I.bat],mine=lockFree(),chase=S.target&&S.inn.length===2,left=I.maxOv*6-I.lb,need=chase?Math.max(0,S.target-I.runs):0;
@@ -4297,8 +4299,8 @@ function dCount(nx,up,last,sc){
     const st=td&&sc?(nx.matchId?'<a class="go" href="#score">Go to scoring</a>':`<button class="go" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`):'';
     return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('calendar-dots')}${td?'Match day':'Next match'}</span></h3>
       <div class="hcd" id="dnext"><div class="n"><b>${td?'Today':d}</b>${td?'':`<span><b>day${d===1?'':'s'}</b><br>to go</span>`}</div>
-      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p>${dAvN(nx)}<p>Are you available?</p>${dAv(nx)}</div></div>
-      <div class="dbtn">${st}${nw(!st)}${nets}<a href="#fixtures"${sc?'':' class="go"'}>All fixtures${up.length>1?' ('+up.length+')':''}</a></div></div>`}
+      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p><p>Are you available?</p>${dAv(nx)}</div></div>
+      <div class="dbtn${sc&&AVOK&&!st?' n4':''}">${sc?st+nw(!st)+dAvN(nx)+nets:''}<a href="#fixtures"${sc?'':' class="go"'}>All fixtures${up.length>1?' ('+up.length+')':''}</a>${sc?'':dAvN(nx)}</div></div>`}
   return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('trophy')}${last?'Latest result':'Matches'}</span></h3><div class="hcd" style="display:block" id="dnext"><h2>${last?esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name)):'No matches scored yet'}</h2><p>${last?esc(last.r):'No fixtures coming up.'}</p></div>
     <div class="dbtn">${nw(true)}${last?`<a href="#past-${esc(last.x.id)}">Scorecard</a>`:''}${nets}<a href="#fixtures">Fixtures</a></div></div>`}
 /** W / L for our own club's matches; anything else (ties, no result, both sides ours) shows a dash. */
@@ -4309,7 +4311,7 @@ function dWL(o){const T=o.x.teams||[],us=t=>{const n=String((t&&t.name)||'').toL
 function htTile(k,c){
   const h=(ic,t,x)=>`<h3>${ph(ic,ic==='star')}<span>${t}</span>${x||''}</h3>`,lk=(v,t)=>`<a class="hlk" href="#${v}">${t}</a>`;
   if(k==='next'){const f=c.nx;if(!c.live||!f)return '';const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o);
-    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div>${dAvN(f)}<div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}</div>`}
+    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div><div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}${dAvN(f,'btn')}</div>`}
   if(k==='favs')return `<div class="dc" id="homefavs">${h('star','Favourites',`<a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a>`)}${favChips()}</div>`;
   if(k==='res')return c.res.length?`<div class="dc" id="dres">${h('list-numbers','Recent Results',lk('matches','All'))}${c.res.slice(0,3).map(o=>{const w=dWL(o);return `<a class="drow hrs" href="#past-${esc(o.x.id)}"><i class="${w}" aria-hidden="true">${w?w.toUpperCase():'–'}</i><span><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2" style="margin-top:0">${esc(o.r)}</span></span></a>`}).join('')}</div>`:'';
   if(k==='glance'){const up=c.up;
@@ -4317,7 +4319,7 @@ function htTile(k,c){
     const K=HA.meta;if(K&&K.tot&&K.n)hk=box(K.tot.runs,'runs scored')+box(K.tot.wkts,'wickets taken')+box(K.n.all,'players all time')+box(K.n.cur,'current players');
     return `<div class="dc" id="dglance">${h('ranking',esc(CLUB.short||'Club')+' at a Glance')}<div class="dkp">${hk||box(matches.length,'matches in the app')+box((CLUB.members||[]).length,'in the squad')+box(up.length,'fixtures to come')+box((CLUB.teams||[]).length,'teams')}</div></div>`}
   if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
-  if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span></span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
+  if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span>${AVOK?`<span class="dsm2 davs" style="margin-top:0">${avTxt(f)}</span>`:''}</span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
   if(k==='who'){if(!c.nx)return '';const A=avCount(c.nx.id);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',`<a class="hlk" href="#availweek" data-a="avgo" data-v="${esc(c.nx.date)}">See names</a>`)}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A[v]}</b><span>${l}</span></div>`).join('')}</div></div>`}
   if(k==='lead'){if(!HA.D)return '';try{const F=Object.assign({},ANF_DEF,{st:'cur'}),col=(w,t)=>`<div><h4>${t}</h4>${HIST.leaders(HA.D,F,w,3).rows.map(r=>`<a href="#pl-${esc(r.pid)}"><span>${esc(r.name)}</span><b>${nfmt(r.v)}</b></a>`).join('')}</div>`;return `<div class="dc" id="dlead">${h('trophy','Club Leaders',lk('analytics','Club Analytics'))}<div class="hld">${col('runs','Runs')}${col('wkts','Wickets')}</div></div>`}catch(e){return ''}}
   if(HT_PL[k]){const pid=ptMine();if(!pid||!HA.D)return '';try{if(!c.pl)c.pl=rPlOne(HA.D,pid,true)||[];return c.pl.find(x=>ptKey(x)===HT_PL[k])||''}catch(e){return ''}}
@@ -6805,11 +6807,11 @@ const SU_WAYS={
   junior:{i:'hand-heart',t:'Add My Child',d:'For parents and guardians of players under 18.'}};
 const suWay=()=>{const w=view.split('-')[1];return SU_WAYS[w]?w:''};
 const SU_ST=['name','email','password'],SU_AT={lfn:'name',lln:'name',ladult:'name',le:'email',lp:'password'};
-/** The picture beside every signed-out page and the steps after signing up. Balls are a real photo, badge animation is intro-logo.webp, steam is drawn live. */
+/** The picture beside every signed-out page and the steps after signing up. Balls are a real photo, steam is drawn live. */
 const SUV=(()=>{
-  const still=matchMedia('(prefers-reduced-motion:reduce)'),REST=[62,8,96,-34,40,20],SLOT=i=>155+i*198,OFF=1460,X=Array(6).fill(OFF);let rid=0,fly=null,flyT=0;
+  const still=matchMedia('(prefers-reduced-motion:reduce)'),REST=[62,8,96,-34,40,20],SLOT=i=>155+i*198,OFF=1460,X=Array(6).fill(OFF);let rid=0,top=Infinity;
   const html=()=>`<div class="ov"><header class="ovh"><div class="stage"><img src="signin-pitch.webp" alt="" onerror="this.parentNode.remove()">${'<i class="bsh"></i>'.repeat(6)}${'<i class="bl"></i>'.repeat(6)}<img src="signin-grass.webp" alt=""></div>
-    <button type="button" class="bdg" data-a="subadge" aria-label="Pitch Comedians Pavilion. Play the badge animation"><span class="face" style="background-image:url(${PCLOGO})"><img src="signin-badge.webp" alt="" onerror="this.remove()"></span><img class="fly" alt=""><canvas class="stm"></canvas></button><a class="bk" href="#signin" aria-label="Back" hidden>${ph('arrow-left',false,'ico')}</a></header><section class="ovb"></section></div>`;
+    <div class="bdg" role="img" aria-label="Pitch Comedians Pavilion"><span class="face" style="background-image:url(${PCLOGO})"><img src="signin-badge.webp" alt="" onerror="this.remove()"></span><canvas class="stm"></canvas></div><a class="bk" href="#signin" aria-label="Back" hidden>${ph('arrow-left',false,'ico')}</a></header><section class="ovb"></section></div>`;
   // a ball crossing the screen turns about the line of sight, so turning the photo is what a real roll looks like; the light on ::after stays put
   const put=i=>{const x=X[i],b=document.querySelectorAll('.bl')[i],h=document.querySelectorAll('.bsh')[i];if(!b)return;
     b.style.transform=h.style.transform=`translateX(${x}px)`;b.style.setProperty('--r',(REST[i]+(x-SLOT(i))/90*57.3).toFixed(1)+'deg');b.style.setProperty('--p',i%2?'100%':'0');b.style.visibility=h.style.visibility=x>1420?'hidden':'visible'};
@@ -6818,10 +6820,22 @@ const SUV=(()=>{
     const go=now=>{if(id!==rid)return;const p=jump||still.matches?1:Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-p,2.6);to.forEach((t,i)=>{X[i]=from[i]+(t-from[i])*e;put(i)});if(p<1&&$('.ov'))requestAnimationFrame(go)};go(t0)}
   const size=()=>{const h=$('.ovh'),s=$('.stage');if(h&&s)s.style.transform=`scale(${Math.max(h.clientWidth/1300,h.clientHeight/1700)})`};
   const fit=window.ResizeObserver?new ResizeObserver(size):null;if(!fit)addEventListener('resize',size);
-  async function badge(auto){const b=$('.bdg');if(!b||still.matches||(auto&&navigator.connection&&navigator.connection.saveData))return;
-    try{if(!fly){const r=await fetch('intro-logo.webp');if(!r.ok)return;fly=await r.blob()}}catch(e){return}
-    if(!b.isConnected)return;const im=b.querySelector('.fly');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(fly);try{await im.decode()}catch(e){return}
-    b.classList.add('play');clearTimeout(flyT);flyT=setTimeout(()=>b.classList.remove('play'),2880)}
+  /** Make the page fit the screen that is left under the DEV strip and above the PREVIEW strip: the page tile gets tighter in three steps (data-c),
+      the picture takes the rest. A page too long even then scrolls. grow = false: the words on the page changed, so the picture may only shrink. */
+  function lay(grow){const v=$('.ov'),h=$('.ovh'),B=$('.ovb');if(!v||!B.lastElementChild)return;if(grow!==false)top=Infinity;
+    const strip=$('#pvstrip'),H=Math.floor(innerHeight-v.getBoundingClientRect().top-scrollY-(strip?strip.offsetHeight:0)),cs=getComputedStyle(v),wide=cs.display==='grid',pad=2*parseFloat(cs.paddingTop),gap=parseFloat(cs.rowGap)||0;
+    v.style.setProperty('--suh',H+'px');v.style.paddingBottom='';B.style.justifyContent='flex-start';
+    let room=0,c=0,over=0;const lv=n=>{v.dataset.c=c=n;v.classList.toggle('c1',n>0);v.classList.toggle('c2',n>1)},MIN=[210,150,112,76];for(;;c++){lv(c);const b=getComputedStyle(B),need=B.lastElementChild.getBoundingClientRect().bottom-B.getBoundingClientRect().top+parseFloat(b.paddingBottom)+1;
+      room=H-pad-(wide?need:need+gap);over=(wide?0:MIN[c])-room;if(over<=0||c>2)break}
+    if(over>H*.4)lv(0);// a long page, such as registering a club: it scrolls anyway, so leave it roomy
+    B.style.justifyContent='';if(strip)v.style.paddingBottom=(pad/2+(over>0?strip.offsetHeight:0))+'px';
+    const hi=v.classList.contains('hi'),w=h.clientWidth,ph=top=Math.min(top,Math.round(wide?H-pad:Math.max(MIN[c],Math.min(room,H*(hi?.5:.4))))),
+      balls=hi?0:236*Math.max(w/1300,ph/1700),b=Math.round(wide?Math.min(w*.6,ph*.46):Math.min(w*.56,hi?ph*.7:Math.max(ph-balls*.8-20,ph*.52),320));
+    // growing glides, shrinking is at once, so the page never spills over the screen on the way
+    const go=v.classList.contains('go')&&ph<h.clientHeight;if(go)v.classList.remove('go');
+    h.style.height=ph+'px';h.style.setProperty('--b',b+'px');h.style.setProperty('--t',Math.round(wide?ph*.15:Math.max(8,(ph-balls*.8-b)*.55))+'px');
+    if(go){void h.offsetHeight;v.classList.add('go')}}
+  const words=window.ResizeObserver?new ResizeObserver(()=>lay(false)):null;addEventListener('resize',()=>lay());
   const FS=`precision highp float;uniform vec2 r;uniform float t;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -6842,7 +6856,7 @@ void main(){vec2 u=vec2(gl_FragCoord.x/r.x-.5,gl_FragCoord.y/r.x);
     const step=now=>{if(!c.isConnected){if(see)see.disconnect();const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return}requestAnimationFrame(step);if(!seen||document.hidden||now-last<30||(still.matches&&last))return;last=now;
       const w=Math.min(460,Math.round(c.clientWidth*Math.min(2,window.devicePixelRatio||1))),h=Math.round(w*c.clientHeight/(c.clientWidth||1));if(!w)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.viewport(0,0,w,h);g.uniform2f(R,w,h);g.uniform1f(T,still.matches?9:now/1000+4);g.drawArrays(g.TRIANGLES,0,3)};requestAnimationFrame(step)}
   function open(){app.innerHTML=html();X.fill(OFF);if(fit){fit.disconnect();fit.observe($('.ovh'))}size();steam()}
-  return {open,roll,badge}})();
+  return {open,roll,lay,watch(){if(words){words.disconnect();words.observe($('.ovb').lastElementChild)}}}})();
 /** Every signed-out page and the steps after signing up. k = which page, n = balls lined up (0 = none, 7 = over finished), h = title, s = line under it, b = the rest (left out = keep it), back = address.
     The picture stays put between pages, so the balls and steam carry on. */
 function suPage(o){
@@ -6851,12 +6865,12 @@ function suPage(o){
   v.classList.toggle('hi',!o.n);bk.hidden=!o.back;if(o.back)bk.setAttribute('href',o.back);
   const head=`<p class="step">${step}</p>${o.h?`<h1 tabindex="-1">${o.h}</h1><p class="sub">${o.s||''}</p>`:''}`;
   if(o.b!=null)B.innerHTML=head+o.b;else{B.querySelector('.step').textContent=step;B.querySelector('h1').innerHTML=o.h;B.querySelector('.sub').innerHTML=o.s||''}
-  B.dataset.k=o.k;if(was===o.k)return;
-  SUV.roll(o.n,fresh);if(fresh){if(!o.n)SUV.badge(true);return}
+  B.dataset.k=o.k;SUV.lay(was!==o.k);SUV.watch();if(was===o.k)return;
+  SUV.roll(o.n,fresh);if(fresh){requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('go')));return}
   B.classList.remove('in');void B.offsetWidth;B.classList.add('in');scrollTo(0,0);const h=B.querySelector('h1');if(h)h.focus({preventScroll:true})}
 const suFoot=w=>`<div class="sufoot"><p>${w?`<a href="${esc(wLink())}">Watch the live score</a>`:''}<a href="#help">Help</a><a href="#privacy">Privacy Notice</a></p><p class="crd">Ball photo: <a href="https://www.flickr.com/photos/meesterdickey/432953804" target="_blank" rel="noopener">Ryan Dickey</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, edited</p></div>`;
 const pwBox=(ac,x)=>`<div class="pwr"><input id="lp" type="password" autocomplete="${ac}" autocapitalize="none" spellcheck="false" ${x||''}><button type="button" data-a="pwshow" aria-controls="lp" aria-label="Show password">Show</button></div>`;
-const keepBox=()=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:24px;min-height:24px;flex:none"> <span>Keep me signed in on this device<span class="sm mute" style="display:block">Leave it off on a shared phone: you'll be signed out when the app is closed.</span></span></label>`;
+const keepBox=()=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:24px;min-height:24px;flex:none"> <span>Keep me signed in on this device<span class="sm mute" style="display:block">Leave it off on a shared phone.</span></span></label>`;
 function rLogin(){
   if($('.ov')&&$('#lf'))return;// a late club update must not clear what is being typed
   suPage({k:'signin',n:0,h:'Welcome back',b:`<div class="supg"><form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
@@ -6890,6 +6904,7 @@ function rSignup(){
   <div class="evbt"><button class="pri" type="submit"></button></div>
   <p id="lmsg" class="ferr" role="alert"></p></form>${suHave}${suFoot()}</div>`}));
   const f=$('#sf');f.dataset.st=st;f.querySelectorAll('.sus').forEach(x=>{x.hidden=x.dataset.st!==st});if(!f.dataset.busy)f.querySelector('[type=submit]').textContent=i<2?'Next':'Create account';
+  SUV.lay();// again, now that only this step's boxes show
 }
 /** Go to a step of the sign-up form at once (not after a hashchange), so phones open the keyboard for the box that gets the focus */
 function suGo(st){const f=$('#sf');if(!f||f.dataset.st===st)return;const h='signup-'+f.dataset.w+(st==='name'?'':'-'+st);try{history.pushState(null,'',location.pathname+location.search+'#'+h)}catch(e){}view=h;rSignup()}
@@ -8034,7 +8049,6 @@ document.addEventListener('click',async e=>{
     case 'pphotodel':{const T=profTarget(),mid=T.u&&T.u.mid;const o=Object.assign({},T.p);delete o.photo;try{await profWrite(v,o);if(mid)await cardPhotoSet(mid,null).catch(()=>{});toast('Photo removed');render()}catch(x){toast('Could not remove the photo')}break}
     case 'forgotpw':{const m=$('#lmsg'),em=$('#le').value.trim();if(!em){m.textContent='Type your email in the box above, then tap Forgot password? again.';$('#le').focus();break}
       m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
-    case 'subadge':SUV.badge();break;
     case 'pwshow':{const p=$('#lp');if(!p)break;const on=p.type==='password';p.type=on?'text':'password';el.textContent=on?'Hide':'Show';el.setAttribute('aria-label',on?'Hide password':'Show password');break}
     case 'clubask':{const m=$('#nmsg'),c=(($('input[name=jn_c]:checked')||{}).value)||'';if(!c){if(m)m.textContent='Pick your club first.';break}
       el.disabled=true;if(m)m.textContent='';if(await joinAsk(c,JN.want)){jcKeep(null);if(JN.want==='parent')try{history.replaceState(null,'',location.pathname+location.search+'#myjuniors')}catch(x){}scrollTo(0,0);clubSwitch(CLUB_ID)}else{el.disabled=false;if(m)m.textContent='Could not send it. Check your connection and try again.'}break}
