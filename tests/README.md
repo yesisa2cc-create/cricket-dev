@@ -20,6 +20,7 @@ bash tests/run_all.sh
 | test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
 | test_clubs.py | Clubs: register a club, set and reset the club code, join by code, wrong code, Master approves, MKCC one-time copy, `?club=` links |
 | test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, icon per address |
+| test_account_data.py | Favourites kept for each person (sign-out, slow signal, pages a role can't open); the club history is read once, kept on the phone and removed at sign-out |
 | test_signup_page.py | Sign-in and sign-up pages, email confirmation, asking to join, registering a club, approving, join links |
 | test_app_layout.py | Every page at 12 size/colour combinations: sideways scrolling, cut-off words, overlaps, tap size, contrast, broken figures, script errors. `SHOTS=<folder>` saves pictures |
 | test_app_figures.py | Club Analytics, player pages and Home against a separate count of the Play-Cricket files. `HIST_DIR=<folder>` checks the real files |

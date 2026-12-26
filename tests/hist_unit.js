@@ -53,6 +53,19 @@ eq('analytics: longest serving',H.servants(D,{},1).map(x=>[x.name,x.seasons,x.fi
 eq('analytics: Pairs cricketers',H.pathway(D,{}).pairs,1);
 eq('analytics: batting position 1',H.byPosition(D,{})[0],{pos:1,runs:103,outs:3,fours:11,sixes:1,inns:3,avg:103/3,bound:12});
 eq('analytics: how batters were out',H.dismissals(D,{}),{bowled:2,caught:2});
+// Opposition names and matches scored in the app (1.32.1-ah30)
+{const bi=D.scw.cols.indexOf('batter');eq('opposition batters kept as first name and initial',D.scw.rows.map(r=>r[bi]),['Opp O','Opp T#2','Opp T']);
+ eq('no full opposition batter name anywhere in the shared part',['Opp One','Opp Two','Opp Three'].filter(n=>JSON.stringify(r1.pub).includes(n)),[]);
+ eq('the "#2" that keeps two people apart is not shown',H.player(D,'102').victims.map(x=>/#/.test(x.name)),H.player(D,'102').victims.map(()=>false));
+ const DD={players:{},inn:{cols:['season','match','inn','date','comp','venue','result','side','extras','total','gt'],rows:[[2025,1,1,'3 MAY 2025','','','','c','','180 ( 40 Overs )',''],[2025,1,2,'3 MAY 2025','','','','o','','150 ( 38 Overs )',''],[2025,2,1,'4 MAY 2025','','','','c','','','']]},
+  sc:{cols:D.sc.cols,rows:[[2025,1,1,'c',1,'101',null,'bowled',30,20,1,0,'league']]},scw:{cols:D.scw.cols,rows:[]},sbw:{rows:[[2025,1,2,'105',30,0,20,1,0,0,0]]}};
+ const day=Date.UTC(2025,4,3),day2=Date.UTC(2025,4,4),same=(p,x)=>H.sameMatch(DD,p,x);
+ eq('same match: the player is on the card that day (batting or bowling)',[same('101',{day,our:90,opp:91}),same('105',{day,our:90,opp:91})],[true,true]);
+ eq('same match: same scores, player not on the card',same('103',{day,our:178,opp:155}),true);
+ eq('another club team played that day: a different match',same('103',{day,our:90,opp:91}),false);
+ eq('a day with no Play-Cricket match',same('101',{day:Date.UTC(2025,4,10),our:180,opp:150}),false);
+ eq('a card with no totals counts as the same match',same('103',{day:day2,our:90,opp:91}),true);
+ eq('the Play-Cricket match id settles it',[same('101',{day,pc:'1'}),same('101',{day,pc:'99999'})],[true,false])}
 // Player pages (1.32.1-ah24)
 eq('player list (current, has Standard figures)',H.playerList(D).map(p=>[p.pid,p.cur,p.std]),[['101',true,true],['102',true,true],['103',false,true],['104',true,true],['105',false,true],['106',true,false]]);
 {const P=H.player(D,'101');eq('player: career',[P.car.games,P.car.runs,P.car.hs,P.car.wkts,P.car.bb,P.car.vic],[5,730,243,6,'3/20',8]);
@@ -103,8 +116,8 @@ if(process.env.HIST_DIR){
   eq('MKCC analytics longest serving',H.servants(MD,{},1).map(x=>[x.name,x.seasons]),[['Keith Brady',23]]);
   eq('MKCC analytics Pairs to Standard',[H.pathway(MD,{}).pairs,H.pathway(MD,{}).on.length,H.pathway(MD,{}).on.some(x=>x.pid==='6573751')],[84,21,false]);
   eq('MKCC analytics 1st XI results',H.results(MD,{team:'1st XI'}).tot,{p:456,w:184,d:44,l:202,t:4,nr:22});
-  {const P=H.player(MD,'930598');eq('MKCC player Nimesh Chavda',[P.car.runs,P.car.wkts,P.car.hs,P.car.bb,P.seasons,P.first,P.last],[4024,246,144,'6/36',16,2004,2019]);
-   eq('MKCC player Nimesh Chavda badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 3','wkts 3']);
+  {const P=H.player(MD,'930598');eq('MKCC player 930598',[P.car.runs,P.car.wkts,P.car.hs,P.car.bb,P.seasons,P.first,P.last],[4024,246,144,'6/36',16,2004,2019]);
+   eq('MKCC player 930598 badges',H.badges(MD,'930598','all').map(b=>b.k+' '+b.top),['runs 3','wkts 3']);
    eq('MKCC player list',H.playerList(MD).length,654);}
   {const pp=H.playerParts(MD,'6573751'),mc=H.matchCard(MD,pp[0].mid),bt=mc.inns.find(i=>i.ours).bat;
    eq('MKCC partnership scorecard found (236* with Hassan Kayani, 9 May 2026)',[pp[0].runs,pp[0].mid,bt.filter(x=>x.pid==='6573751'||x.pid==='6568682').map(x=>x.runs)],[236,7364182,[98,101]]);
