@@ -86,6 +86,9 @@ async def main():
     await g.click('[data-a=askcancel]');check('cancel asks twice','Tap again' in await g.inner_text('[data-a=askcancel]'));await g.click('[data-a=askcancel]');await g.wait_for_selector('#jncard');d=await db(g)
     check('request cancelled',not d['clubs']['mkcc']['users'].get('u9') and not d['members'].get('u9'))
     await g.check('input[name=jn_c][value=mkcc]');await g.check('input[name=jn_w][value=helper]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]')
+    # the signal dropped between the two saves of a request: asking again finishes it (1.32.1-ah35; the rules refuse saving the first one twice)
+    await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb);delete d.members.u9;localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_selector('#jncard');at=(await db(g))['clubs']['mkcc']['users']['u9']['at']
+    await g.check('input[name=jn_c][value=mkcc]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');d=await db(g);check('a half-sent request can be finished',d['members']['u9']['c']=='mkcc' and d['clubs']['mkcc']['users']['u9']['at']==at)
     # 7. the admin sees and approves it
     await g.evaluate("sessionStorage.setItem('mockuid','uO');sessionStorage.setItem('mockemail','o@x.org');localStorage.removeItem('mockrole')")
     await g.goto('about:blank');await g.goto(U+'#home');await g.wait_for_selector('#waitcard');check('admin sees who is waiting on Home','1 person is waiting to join' in await g.inner_text('#waitcard'))
@@ -108,6 +111,8 @@ async def main():
     g=await out('#signup-club');await fill(g,'sec@btcc.org');await send(g);await g.wait_for_selector('#evpage');await confirm(g)
     await g.evaluate("document.dispatchEvent(new Event('visibilitychange'))");await g.wait_for_selector('#regcard');check('coming back from the email carries on by itself',await g.is_visible('#rname') and not await g.is_visible('#jn_q'))
     await g.fill('#rname','Milton Keynes Cricket Club');check('similar club pointed out','Milton Keynes CC is already here' in await g.inner_text('#rlike'))
+    await g.fill('#rname','MKCC');check('its initials point it out too','Milton Keynes CC is already here' in await g.inner_text('#rlike'))
+    await g.fill('#rname','Somewhere Else');none_=await g.inner_text('#rlike');await g.fill('#rshort','mkcc');check('and so does its short name',none_=='' and 'Milton Keynes CC is already here' in await g.inner_text('#rlike'));await g.fill('#rshort','');await g.fill('#rname','Milton Keynes Cricket Club')
     for i,v in (('rshort','btcc'),('rgname','Manor Fields'),('rgpost','mk22hb')):await g.fill('#'+i,v)
     await g.click('[data-a=clubreg]');await g.wait_for_timeout(200);check('permission needed','permission' in await g.inner_text('#rmsg'))
     await g.check('#rauth');await g.click('[data-a=clubreg]');await g.wait_for_timeout(200);check('position needed','position' in await g.inner_text('#rmsg'))

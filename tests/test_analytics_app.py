@@ -92,6 +92,13 @@ async def main():
     chk('a junior without consent is first name and last initial',(R['p1'] or [''])[0]=='Bo B',(R['p1'],R['ids']));chk('someone not in the squad still counts',R['g'][0]=='Guest Player',R['g'])
     chk('club-v-club: one win and one defeat',R['res']['p']==5 and R['res']['w']+R['res']['l']+2*0+R['res']['t']==5,R['res'])
     await g.select_option('[data-anf=team]','2nd XI');await g.wait_for_timeout(300);k=await g.evaluate(kpi);chk('team filter on the page',num(k['Runs'])==s(2,0),k)
+    # juniors: in a junior match, or in the squad for a junior team, a name is shortened unless a guardian agreed to the full one (1.32.1-ah35)
+    Y=[copy.deepcopy(ms[i]) for i in range(2)];Y[0]['teams'][0]['name']='MKCC U13';Y[0]['teams'][0]['players'][3]='Guest Player';Y[0]['teams'][0]['pids'][3]=''
+    d=db(Y,jflags={'j1':{'g':'u9','mid':'p1','name':True},'j2':{'g':'u9','mid':'p2','name':False}});j=await start(d,frm=0,mocknohist='1');Q=await j.evaluate("anD().players");sh=lambda n:n.split()[0]+' '+n.split()[-1][0]
+    chk('junior match: no guardian record means a short name, in senior matches too',Q['p0'][0]==sh(T.OWN[0]) and Q['p2'][0]==sh(T.OWN[2]) and Q['x~guest-player'][0]=='Guest P',Q)
+    chk('a guardian who agreed keeps the full name',Q['p1'][0]==T.OWN[1],Q['p1']);t=await j.inner_text('#app');chk('no full name on the page',T.OWN[0] not in t and 'Guest Player' not in t)
+    d=db([copy.deepcopy(ms[1])]);d['club']['main']['teams']=['1st XI','Under 15s'];d['club']['main']['members']=[dict(m,team='1' if m['id']=='p4' else '0') for m in mem];j=await start(d,frm=0,mocknohist='1');Q=await j.evaluate("anD().players")
+    chk('a junior-team squad member playing for the 1st XI is short, adults are not',Q['p4'][0]==sh(T.OWN[4]) and Q['p5'][0]==T.OWN[5],(Q['p4'],Q['p5']))
     # 4. filters left over from other figures don't empty the page
     await g.evaluate("sessionStorage.setItem('pcs_anf',JSON.stringify({st:'ex',era:'1978-1999',sea:'1985',team:'Old XI',cat:'',gt:''}))");await g.reload();await g.wait_for_timeout(1500);k=await g.evaluate(kpi);chk('old filters are ignored',num(k['Runs'])==R['all'],k)
     # 5. Ahsan's preview: a Master can switch between the old statistics and the app

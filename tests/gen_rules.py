@@ -125,7 +125,7 @@ club={
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
  # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial); club = full junior names, the
- # bowler review list and the names taken out. Old statistics from another platform (GDPR), so only two places can hold any:
+ # bowler review list. Old statistics from another platform (GDPR), so only two places can hold any:
  # the test area test-ah, Master only (1.32.1-ah32), and a club a Master has opened after its six checks, oldstats/<club> (1.32.1-ah34).
  # .validate stops the Master too. Once open, approved users read pub; the owner and user managers read club and load files.
  # Closing it stops all reading at once; the owner and user managers can still delete the whole of hist.
@@ -198,11 +198,13 @@ rules={"rules":{
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
  # the six checks before a club may load old statistics (1.32.1-ah34). ask = the club's five answers: its owner or user managers, club active,
- # not while the import is open, and every change carries a later time, so ticks can't pass to answers the Master hasn't seen. ok = the Master's ticks for exactly those answers and the sixth check, open: Master only (the rule at the
+ # not while the import is open. Every change carries a later time and the answers can't be deleted (then sent again with the old time), so ticks can't
+ # pass to answers the Master hasn't seen. gone = ids of players whose names were taken out: only ever added to, so it outlives deleting hist. ok = the Master's ticks for exactly those answers and the sixth check, open: Master only (the rule at the
  # top), and never true unless all five are ticked. Everyone approved in the club can read ok/open, so the app knows what to show.
  "oldstats":{"$club":{
-   "ask":{".read":CPRD,".write":f"({CPRW}) && {ACTIVE} && !({HOPEN}) && (!newData.exists() || !data.exists() || newData.child('at').val() > data.child('at').val())",".validate":OSASK,**OSNODE(['country','src','at','by']+OSK)},
+   "ask":{".read":CPRD,".write":f"({CPRW}) && {ACTIVE} && !({HOPEN}) && newData.exists() && (!data.exists() || newData.child('at').val() > data.child('at').val())",".validate":OSASK,**OSNODE(['country','src','at','by']+OSK)},
    "ok":{".read":CPRD,"open":{".read":APP,".validate":OSOPEN},".validate":OSOK,**{k:{".validate":True} for k in ['ask','who','note','at','by']+OSK},"$other":{".validate":False}},
+   "gone":{".read":CPRD,"$pid":{".write":f"({CPRW}) && newData.val() === true",".validate":"newData.val() === true"}},
    "$other":{".validate":False}}},
  # each person's own choices (1.32.1-ah20, ah25, ah26)
  "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},

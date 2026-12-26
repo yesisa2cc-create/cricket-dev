@@ -1,5 +1,5 @@
 """Club profile and registration (1.32.1-ah10): 2-step club registration (basics, then teams), club ID cl-<3 letters><3 digits>,
-profile completeness checklist, public vs admin-only contacts, players see the club on their profile, sign-up link with the club code."""
+profile completeness checklist, public vs admin-only contacts, players see the club on their profile, join link with the club picked."""
 import asyncio,json,os,pathlib,re,base64
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -104,7 +104,7 @@ async def main():
     await pg.evaluate("navigator.clipboard.writeText=t=>{window.__clip=t;return Promise.resolve()}");await pg.click('[data-a=joinshare]');await pg.wait_for_timeout(300)
     lk=await pg.evaluate("window.__clip||''");check('join link carries the club','?join=mkcc' in lk,lk)
     # opening the link signed out opens the sign-up page with the club picked
-    await pg.goto(U+'?join=mkcc#home');await pg.wait_for_timeout(700);await pg.evaluate("window.__authcb&&window.__authcb(null)");await pg.wait_for_timeout(400)
+    await pg.goto(U+'?join=mkcc#home');await pg.wait_for_timeout(700);await pg.evaluate("sessionStorage.setItem('mockout','1');window.__authcb&&window.__authcb(null)");await pg.wait_for_timeout(400)
     check('join link names the club','Milton Keynes CC' in await pg.inner_text('#jcnote') and await pg.evaluate("location.hash")=='#signup-join')
     # 6. Captain (settings, no users): can edit the public page but not the contacts
     mk['clubs']['mkcc']['users']['uc']={'email':'cap@test.com','r':'captain'};mk['members']['uc']={'c':'mkcc'}

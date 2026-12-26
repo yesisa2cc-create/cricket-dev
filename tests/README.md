@@ -18,7 +18,7 @@ bash tests/run_all.sh
 | test_player_insights.py | Simulates 2 full matches, then the insights list, player picker, player page and compare |
 | test_availability_fines.py | Player sets own availability, captain sets others, This week view, XI picker order, fines, paid, report, CSV |
 | test_roles.py | Every role's allowed and blocked pages, Roles page ticks, new/rename/delete role, Admin limits |
-| test_clubs.py | Clubs: register a club, set and reset the club code, join by code, wrong code, Master approves, MKCC one-time copy, `?club=` links |
+| test_clubs.py | Clubs: register a club, no club codes, ask to join, Master approves, MKCC one-time copy, `?club=` links |
 | test_scorer_lock_signup_icons.py | Two phones: scorer lock and Take over, channel in use warning, icon per address |
 | test_analytics_app.py | Club Analytics built from matches scored in the app, against a separate scorebook of the same matches: totals, leaders, records, results, filters, soft-ball matches left out, junior names, the first season that counts, and the switch on Ahsan's preview |
 | test_old_stats.py | Old Statistics: a club answers five checks, a Master ticks them and opens the import, players see the figures, a name is taken out, and closing hides everything |

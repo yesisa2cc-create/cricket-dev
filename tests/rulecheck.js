@@ -251,6 +251,13 @@ if(require.main===module){
   os(none,['M','w','oldstats/mkcc/ok',OK(),false]);os(sent,['M','w','oldstats/mkcc/ok/open',true,false]);os(open,['M','w','oldstats/mkcc/ok/open',false,true]);
   for(const [w,a,k,o] of [['M',true,true,true],['A',true,true,true],['C',false,false,true],['P',false,false,true],['N',false,false,false],['BA',false,false,false],['anon',false,false,false]])
     {os(open,[w,'r','oldstats/mkcc/ask',null,a]);os(open,[w,'r','oldstats/mkcc/ok',null,k]);os(open,[w,'r','oldstats/mkcc/ok/open',null,o])}
+  // answers can't be deleted and sent again with the old time (1.32.1-ah35)
+  for(const w of ['A','P'])for(const d of [sent,shut])os(d,[w,'w','oldstats/mkcc/ask',null,false]);
+  // names taken out: ids only, admins add, nobody but them reads, nobody takes one off, and it works whether the import is open or not
+  for(const d of [none,sent,open,shut])os(d,['A','w','oldstats/mkcc/gone/101',true,true]);
+  {const g=with_({mkcc:{gone:{101:true}}});os(g,['A','r','oldstats/mkcc/gone',null,true]);for(const w of ['C','P','N','BA','anon'])os(g,[w,'r','oldstats/mkcc/gone',null,false]);
+    for(const w of ['A','P'])os(g,[w,'w','oldstats/mkcc/gone/101',null,false]);os(g,['A','w','oldstats/mkcc/gone',null,false]);os(g,['A','w','oldstats/mkcc/gone/102','Alan',false])}
+  for(const w of ['C','P','N','BA','anon'])os(open,[w,'w','oldstats/mkcc/gone/101',true,false]);
   for(const w of ['A','P','anon'])os(open,[w,'r','oldstats',null,false]);os(open,['M','r','oldstats',null,true]);
   // open: everyone approved reads pub; only admins read club, load and delete. Another club stays shut.
   for(const [w,p,c,wr] of [['M',true,true,true],['A',true,true,true],['C',true,false,false],['P',true,false,false],['N',false,false,false],['BA',false,false,false],['anon',false,false,false]]){

@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah35 – 26 Dec (Ahsan, fixes from the review of ah28 to ah34)**
+- Built on ah34 (PR #67). Why: a review of PRs #61 to #67 found faults in privacy and consent to put right before they go into Dev.
+- **Juniors in Club Analytics**: `aaBuild()` shortened a name only when a guardian's record was linked. Now everyone listed for our side in a junior match or team, or in the squad for a junior team, is first name and last initial in every match, unless their guardian has agreed to the full name. An adult who fills in for a junior team is shortened too.
+- **Names taken out of old statistics** are kept in `oldstats/<club>/gone` (player ids only), not in `hist`, so they stay out after **Delete old statistics** and loading the files again. A list saved by ah34 is carried over.
+- **Shared phones**: signing out, or someone else signing in, now loads the page afresh. Before, a half-filled registration form (phone, email) and the last person's profile stayed in memory, and Old Statistics said "Not asked yet" for an open club.
+- **Removed members**: the copy of the old statistics on their phone is cleared the next time the app checks their account.
+- **Asking to join** can be tried again after the signal drops between its two saves. Registering warns when the name or short name typed is another club's short name ("MKCC").
+- **Rules change**: a club can no longer delete `oldstats/<club>/ask`, so new answers can't be sent with the old time and pick up earlier ticks. New `oldstats/<club>/gone/<player id>`: the club's owner and admins add, nobody but the Master removes.
+- Old Statistics' button pairs are equal in size (`.row.eq`), the "No club history yet" page fills wide screens, and out-of-date Help, notes and comments are corrected.
+- Tests: more checks in `test_analytics_app.py`, `test_old_stats.py`, `test_signup_page.py`, `test_account_data.py` and `rulecheck.js`.
+
 **v1.32.1-ah34 – 26 Dec (Ahsan, six checks before a club loads old statistics)**
 - Built on ah33 (PR #66). Why: Ahsan wants the import built, but shut for every club until it meets the legal conditions.
 - **Admin → Old Statistics** (`#oldstats`, club owner and Users permission): the club answers five checks: written permission, players told, under-18s protected, an agreement with Pitch Comedians, local law checked. A Master ticks each one, adds their initials and opens the import, the sixth check. A changed answer clears the ticks. Home tells the Master when a club is waiting.
@@ -50,7 +61,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Less data on Home**: At a Glance reads only `hist/pub/meta`. The whole history (about 2.6 MB for MKCC) is read only for pages and tiles that show it, then kept on the phone (IndexedDB `pcs_hist`) until its check code or save time changes. The copy is removed at sign-out. Privacy notice updated.
 - **Player career**: a match scored in the app was left out if any club team had a Play-Cricket match that day. `HIST.sameMatch()` now uses the Play-Cricket match id if known, else whether the player is on a card that day or a club match that day has the same scores (within 10 runs). The files don't name the opposition, so it can't be used. On MKCC's files: all 1,212 matches recognise themselves, and 394 of 408 comparisons between different matches on the same day are told apart.
 - **Club history is for Dev only** (Ahsan, 26 Dec: GDPR and privacy). `HIST_ON` is true only when `config.js` says Dev. Elsewhere Club History, Club Analytics, player pages, My Analytics, the history permission, their Home tiles and Help are gone, and nothing is read from or saved to `hist`; At a Glance shows the app's own figures and Compare Players uses matches scored in the app. The loading steps are out of Waiting for Live. New `tests/test_history_off.py`; tests switch it off with `mocknohist`.
-- Roles: the overview has labels for Membership and Club History. `CLAUDE.md` covers `hist`, `members[].pc`, `match.meta`, the `history` permission and the new menus; Waiting for Live has the squad link step. Real players' names taken out of the changelog, a test and a comment.
+- Roles: the overview has labels for Membership and Club History. `CLAUDE.md` covers `hist`, `members[].pc`, `match.meta`, the `history` permission and the new menus. Real players' names taken out of the changelog, a test and a comment.
 - New `tests/test_account_data.py`; more checks in `tests/hist_unit.js`. Rules: same as ah28, only the version in the first line is new.
 
 **v1.32.1-ah28 – 26 Dec (Ahsan, separate sign-up page)**
