@@ -10,7 +10,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 
 **v1.32.1-ah38 – 26 Dec (Ahsan, players available on Home)**
 - Built on ah36 (PR #70) with `main` up to Aamir's 1.32.1-ai39 merged in. 1.32.1-ah37 is the new sign-in design, built separately.
-- Home, next fixture (the big tile, or the Next Fixture tile during a live match): `dAvN()` shows how many players are available, with back-ups and No beside it. It counts Yes and Yes (H), as **This week** does, and repaints when anyone's answer changes (the existing `avail` listener). Nothing shows until the answers have loaded. Tapping it opens **This week** at that fixture's week (`weekOff()`).
+- Home, next fixture: `dAvN()` is a button, the same size as the others on the tile, with how many players are available (on the big tile, or the Next Fixture tile during a live match). It opens Availability, with **This week** already on that fixture's week (`weekOff()`). Each fixture under Coming Up shows its own number. The count is Yes and Yes (H), as **This week** does, and repaints when anyone's answer changes (the existing `avail` listener). Nothing shows until the answers have loaded.
 - `avCount()` is the one place that counts, used by Home, the Who's Available tile and This week. Answers from people no longer in the squad are left out; Who's Available used to count them.
 - An answer the database refuses goes back to what it was, so it isn't counted.
 - Nothing new is saved and the rules are the same as ah36; only the version in the first line changes.

@@ -1,5 +1,6 @@
 """Players available for the next fixture, on Home (1.32.1-ah38): counts Yes and Yes (H), goes up and down when you or anyone else
-answers, leaves out people no longer in the squad and refused answers, and opens This Week at the right week."""
+answers, leaves out people no longer in the squad and refused answers. The button is the size of the others on the tile and opens
+Availability, with This Week on the right week. Each fixture under Coming Up has its own number."""
 import asyncio,datetime,json,os,pathlib
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -34,30 +35,38 @@ async def main():
     async def mine(v):
       await pg.click('#dnext [data-a=dav][data-v=%s]'%v);await pg.wait_for_timeout(400);return await txt()
     await start(db())
-    t=await txt();chk('a player sees Yes and Yes (H) counted, someone who left the squad is not',t=='2 players available 1 back-up · 1 not available',t)
+    t=await txt();chk('a player sees Yes and Yes (H) counted, someone who left the squad is not',t=='2 players available',t)
     t=await mine('yes');chk('my Yes adds one',t.startswith('3 players available'),t)
-    t=await mine('no');chk('changing to No takes it off',t=='2 players available 1 back-up · 2 not available',t)
+    t=await mine('no');chk('changing to No takes it off',t=='2 players available',t)
     t=await mine('yesh');chk('Yes (H) counts',t.startswith('3 '),t)
-    t=await mine('backup');chk('Back-up does not',t=='2 players available 2 back-up · 1 not available',t)
-    await mine('yes');t=await mine('yes');chk('clearing my answer takes it off',t=='2 players available 1 back-up · 1 not available',t)
+    t=await mine('backup');chk('Back-up does not',t=='2 players available',t)
+    await mine('yes');t=await mine('yes');chk('clearing my answer takes it off',t=='2 players available',t)
     await someone('m7','yes');t=await txt();chk('goes up by itself when someone else says Yes',t.startswith('3 '),t)
     await someone('m7','no');t=await txt();chk('goes down by itself when they change to No',t.startswith('2 '),t)
-    await someone('m2',None);t=await txt();chk('one player: singular',t.startswith('1 player available'),t)
+    await someone('m2',None);t=await txt();chk('one player: singular',t=='1 player available',t)
     await pg.evaluate("localStorage.setItem('mockdenywrite','avail/')");t=await mine('yes');chk('an answer the database refuses is not counted',t.startswith('1 player '),t)
     await pg.evaluate("localStorage.removeItem('mockdenywrite')")
     for n in (0,1,6,7,17,120):
       await start(db(n));await pg.click('.davn');await pg.wait_for_timeout(400)
-      t=await pg.evaluate("document.querySelector('#app').innerText");chk('fixture in %d days: opens This Week on its week'%n,'Bicester' in t and '2/11 available' in t and 'Player B' in t)
+      chk('fixture in %d days: the button opens Availability'%n,await pg.evaluate("location.hash")=='#avail' and 'My availability' in await pg.evaluate("document.querySelector('#app').innerText"))
+      await pg.click('a[href="#availweek"]');await pg.wait_for_timeout(300)
+      t=await pg.evaluate("document.querySelector('#app').innerText");chk('fixture in %d days: This Week is on its week'%n,'Bicester' in t and '2/11 available' in t and 'Player B' in t)
     d=db();d['prefs']={'u1':{'htiles':json.dumps(['who:h'])}};await start(d)
     t=await pg.evaluate("[...document.querySelectorAll('#dwho .hwho b')].map(x=>x.textContent).join()");chk("Who's Available tile shows the same figures",t=='1,1,1,1',t)
+    await start(db());t=await pg.evaluate("[...document.querySelectorAll('#dsoon .davs')].map(x=>x.textContent).join()");chk('Coming Up: its own number',t=='1 available',t)
     d=db();d['avail']={};await start(d);t=await txt();chk('nobody has answered: 0',t=='0 players available',t)
     d=db();d['fixtures']={};await start(d);chk('no fixture: no count',not await txt())
-    await start(db())
-    for w,h in [(320,640),(400,860),(820,1180),(1366,900)]:
-      await pg.set_viewport_size({'width':w,'height':h});await pg.wait_for_timeout(300)
-      r=await pg.evaluate("(()=>{const e=document.querySelector('.davn'),r=e.getBoundingClientRect();return {h:r.height,cut:e.scrollWidth>e.clientWidth+1,side:document.documentElement.scrollWidth-innerWidth}})()")
-      chk('%d px: big enough to tap, nothing cut off, no sideways scroll'%w,r['h']>=44 and not r['cut'] and r['side']<=0,r)
-      await pg.screenshot(path='availcount_%d.png'%w)
+    SZ="(()=>{const B=[...document.querySelectorAll('.dlive .dbtn>*')].map(e=>{const r=e.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),y:Math.round(r.top),me:e.classList.contains('davn'),cut:e.scrollWidth>e.clientWidth+1}});return {B,svg:!!document.querySelector('.davn svg'),side:document.documentElement.scrollWidth-innerWidth}})()"
+    for who in ('x','master'):
+      await start(db(),who)
+      for w,h in [(320,640),(400,860),(820,1180),(1366,900)]:
+        await pg.set_viewport_size({'width':w,'height':h});await pg.wait_for_timeout(300)
+        r=await pg.evaluate(SZ);B=r['B'];me=[x for x in B if x['me']][0];n=(who,w)
+        oth=[x for x in B if not x['me']]
+        chk('%s %d px: same size as the other buttons, no arrow, nothing cut off'%n,oth and all(abs(x['w']-me['w'])<=1 and abs(x['h']-me['h'])<=1 for x in oth) and not any(x['cut'] for x in B) and not r['svg'] and r['side']<=0,r)
+        rows=[sum(x['y']==y for x in B) for y in sorted({x['y'] for x in B})]
+        chk('%s %d px: buttons in even rows'%n,len(set(rows))==1,rows)
+        await pg.screenshot(path='availcount_%s_%d.png'%n)
     print('FAILED:',', '.join(fails) or 'none')
     print('page errors',errs)
     await b.close()
