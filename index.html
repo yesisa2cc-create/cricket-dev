@@ -278,6 +278,7 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .hrs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}.hrs i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 16px 'Barlow Condensed',sans-serif;color:#fff;background:#5b6675}.hrs i.w{background:#1c7c44}.hrs i.l{background:#b92d40}
 #homefavs .favs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#homefavs .fv span{white-space:normal;line-height:1.2}
 @media(max-width:767px){#homefavs .favs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dlive .dbtn{gap:8px}.dlive .dbtn>*{flex:1 1 auto;padding:0 11px;font-size:14px}}
+.davn svg{width:20px;height:20px;flex:none}.davn{display:flex;align-items:center;gap:12px;min-height:52px;margin:12px 0 4px;padding:6px 14px;border:1px solid;border-color:rgba(128,128,128,.45);border-radius:14px;color:inherit;text-decoration:none}.davn b{font:700 38px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.davn span{flex:1;min-width:0;line-height:1.25}.davn strong,.davn small{display:block}.davn small{font-size:13.5px;opacity:.88}.hst .davn{border-color:transparent;background:var(--hsa)}
 .hwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.hwho b{display:block;font:700 32px/1 'Barlow Condensed',sans-serif}.hwho span{font-size:12.5px;color:var(--mute)}
 .hld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}.hld h4{margin:0 0 4px;font-size:14px}.hld div>a{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:14px}
 .htrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.htrow button{min-width:44px;min-height:44px;padding:0 8px}.htrow button svg{width:18px;height:18px;fill:currentColor}.htrow select{min-height:44px;min-width:0;width:100%}
@@ -2959,7 +2960,7 @@ function privSub(){// needs sign-in: squads, club members, relay address
 function onData(){if(view==='tournaments'||view.startsWith('tour')||TQ)return;if(/^pl(-|$)/.test(view)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){render();return}if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
 
 /* ---------- availability + fines (v1.29) ---------- */
-let MYMID=null,AVAIL={},FINES=[],afOn=false;
+let MYMID=null,AVAIL={},AVOK=false,FINES=[],afOn=false;
 const AV={who:null,wk:0},FN={season:'',other:''};
 const isClubUser=()=>approved();
 const canEdit=()=>can('availAll');
@@ -2970,9 +2971,13 @@ const avCol=v=>(AV_OPTS.find(o=>o[0]===v)||[,,'var(--mute)'])[2];
 const gbp=n=>'£'+(+n||0).toFixed(2);
 function afSub(){
   if(afOn||!db)return;afOn=true;
-  db.doc('avail').onSnapshot(s=>{AVAIL=(s.exists&&s.data())||{};if(['avail','availweek','new','home'].includes(view)&&!afBusy())render()},()=>{});
+  db.doc('avail').onSnapshot(s=>{AVAIL=(s.exists&&s.data())||{};AVOK=true;if(['avail','availweek','new','home'].includes(view)&&!afBusy())render()},()=>{});
   db.list('fines',a=>{FINES=a;if((view==='fines'||view.startsWith('fines-'))&&!afBusy())render()},()=>{});
 }
+/** Answers for one fixture, counted once per squad member (the same people This Week lists). can = Yes + Yes (H). */
+function avCount(fx){const n={yes:0,no:0,yesh:0,backup:0},M=CLUB.members||[];Object.entries(AVAIL[fx]||{}).forEach(([id,x])=>{if(x&&n[x.v]!=null&&(!M.length||memName(id)))n[x.v]++});n.can=n.yes+n.yesh;return n}
+/** How many weeks from this one a date is, for the This Week page. */
+function weekOff(date){return Math.floor(Math.round((new Date(date+'T12:00:00')-new Date(weekRange(0)[0]+'T12:00:00'))/864e5)/7)}
 function memOpts(cur,ph){
   const T=CLUB.teams||[],M=(CLUB.members||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)),used=new Set();
   const o=m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}</option>`;
@@ -3013,7 +3018,7 @@ function rAvailWeek(){
     const pool=(CLUB.members||[]).filter(m=>ti<0||m.team==='both'||String(m.team)===String(ti));
     const noRep=pool.filter(m=>!(A[m.id]&&A[m.id].v)).map(m=>m.name);
     const grp=(k,l,c,ns)=>`<div style="margin-top:10px"><div class="sm" style="font-weight:800;color:${c}">${l} (${ns.length})</div><div style="margin-top:2px">${ns.length?ns.sort().map(esc).join(', '):'<span class="sm mute">–</span>'}</div></div>`;
-    const avail=by.yes.length+by.yesh.length;
+    const avail=avCount(f.id).can;
     return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')}<div>${fxLine(f)}</div></div><div class="sm" style="font-weight:800;color:${avail>=11?'var(--grnt)':'var(--ambt)'}">${avail}/11 available</div></div>
       ${AV_OPTS.filter(o=>o[0]!=='no').map(([k,l,c])=>grp(k,l,c,by[k])).join('')}${grp('no','No','#c62828',by.no)}${grp('','No reply yet','var(--mute)',noRep)}</div>`}).join('');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who's available this week (read only)</p>`)+`<div class="band fc">${afTabs('availweek')}
@@ -3023,8 +3028,8 @@ function rAvailWeek(){
 }
 async function avSet(fx,who,v){
   if(!who){toast('Choose a player first');return}
-  AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:user&&user.email||''};else delete AVAIL[fx][who];
-  try{await db.doc('avail/'+fx+'/'+who).set(v?AVAIL[fx][who]:null);toast(v?'Saved: '+avLab(v):'Cleared')}catch(e){toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'You can only set your own availability':'Not saved. Check your connection')}
+  const was=(AVAIL[fx]||{})[who];AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:user&&user.email||''};else delete AVAIL[fx][who];
+  try{await db.doc('avail/'+fx+'/'+who).set(v?AVAIL[fx][who]:null);toast(v?'Saved: '+avLab(v):'Cleared')}catch(e){AVAIL[fx]=AVAIL[fx]||{};if(was)AVAIL[fx][who]=was;else delete AVAIL[fx][who];/* not saved, so don't count it */toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'You can only set your own availability':'Not saved. Check your connection')}
   render();
 }
 /* fines */
@@ -3520,6 +3525,7 @@ function rJuniors(){
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
   {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. Tap the badge to see it form. The gold ring round the badge is whole again everywhere in the app.'},
+  {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Tap it to see the names.'},
   {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
   {v:'1.32.1-ai38',t:'New <b>🔄 Check YouTube now</b> button (Media → Scheduled streams, and on the Nets on YouTube card and the YouTube box when a change is waiting). It opens the YouTube scheduler in the GitHub app: tap <b>Run workflow</b> and a new nets stream or a Public/Unlisted change goes through in about a minute, instead of waiting up to an hour.'},
   {v:'1.32.1-ah36',t:'For developers: a preview\'s test area can be filled with <b>made-up matches</b> (Home → Test area → Add Made-up Matches), three seasons of senior and junior games with invented players, to check scorecards, charts and leaders without scoring them. One tap takes them out again.'},
@@ -3580,7 +3586,8 @@ const HELP_FAQ={
     ['How do I register a new club?','On the sign-in page tap <b>Create an account</b>, then <b>Register a New Club</b>. Make your own account and confirm your email, then give the club\'s name, home ground, your position and its teams. You can set up squads and fixtures straight away; people can ask to join once the Pavilion team approves the club. Each login belongs to one club, so use a different email if yours is already with another club.'],
     ["I'm waiting for approval. What now?",'Your club admin approves new logins in Admin → Users. Tap <b>Nudge the admin on WhatsApp</b> on the waiting screen to send them a message. Picked the wrong club? Tap <b>Cancel this request</b> and ask again.'],
     ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one. Signed in already? <b>Me</b> → Account Settings → <b>Email me a password link</b>.'],
-    ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time.'],
+    ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time. Home asks you about the next fixture too.'],
+    ['How many players are available for the next match?','Home shows it on the next fixture: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups and players who said No are listed beside it but not counted. Tap it to see the names.'],
     ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. The menu has <b>My Profile</b> (details, photo, styles and figures), <b>Account Settings</b> (password link, app colours), My Juniors, Help and <b>Sign out</b>. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
     ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. It is on your profile, and you can hide it.'],
@@ -4265,6 +4272,9 @@ function htEditor(){const L=htList(),off=htAll().filter(t=>!L.some(x=>x.k===t[0]
 function dAv(f){
   if(!MYMID)return isMaster()?`<div style="margin-top:8px"><select data-umid="__me" id="davme" aria-label="Your name in the club squad">${memOpts('','Pick your name to answer…')}</select></div>`:can('users')?'<div style="margin-top:8px"><a class="davl" href="#users">Link your squad name to answer</a></div>':'<div class="dsm2">Ask a club admin to link your login to your squad name, then you can answer here.</div>';
   const v=((AVAIL[f.id]||{})[MYMID]||{}).v||'';return `<div class="dav" role="group" aria-label="Are you available?">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(f.id)}" class="${v===k?'on':''}" style="${v===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`}
+/** How many players are available for a fixture (1.32.1-ah38). Changes by itself as people answer; opens This Week at that fixture. */
+function dAvN(f){if(!AVOK)return '';const n=avCount(f.id),x=[[n.backup,'back-up'],[n.no,'not available']].filter(a=>a[0]).map(a=>a[0]+' '+a[1]).join(' · ');
+  return `<a class="davn" href="#availweek" data-a="avgo" data-v="${esc(f.date)}"><b>${n.can}</b><span><strong>player${n.can===1?'':'s'} available</strong>${x?`<small>${x}</small>`:''}</span>${ph('caret-right')}</a>`}
 /** The live match tile: score in a ring (how much of the target, or of the overs, is done), batters, bowler and this over. */
 function dLive(m,inPlay,sc){
   const I=S.cur,T=m.teams[I.bat],mine=lockFree(),chase=S.target&&S.inn.length===2,left=I.maxOv*6-I.lb,need=chase?Math.max(0,S.target-I.runs):0;
@@ -4287,7 +4297,7 @@ function dCount(nx,up,last,sc){
     const st=td&&sc?(nx.matchId?'<a class="go" href="#score">Go to scoring</a>':`<button class="go" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`):'';
     return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('calendar-dots')}${td?'Match day':'Next match'}</span></h3>
       <div class="hcd" id="dnext"><div class="n"><b>${td?'Today':d}</b>${td?'':`<span><b>day${d===1?'':'s'}</b><br>to go</span>`}</div>
-      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p><p>Are you available?</p>${dAv(nx)}</div></div>
+      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p>${dAvN(nx)}<p>Are you available?</p>${dAv(nx)}</div></div>
       <div class="dbtn">${st}${nw(!st)}${nets}<a href="#fixtures"${sc?'':' class="go"'}>All fixtures${up.length>1?' ('+up.length+')':''}</a></div></div>`}
   return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('trophy')}${last?'Latest result':'Matches'}</span></h3><div class="hcd" style="display:block" id="dnext"><h2>${last?esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name)):'No matches scored yet'}</h2><p>${last?esc(last.r):'No fixtures coming up.'}</p></div>
     <div class="dbtn">${nw(true)}${last?`<a href="#past-${esc(last.x.id)}">Scorecard</a>`:''}${nets}<a href="#fixtures">Fixtures</a></div></div>`}
@@ -4299,7 +4309,7 @@ function dWL(o){const T=o.x.teams||[],us=t=>{const n=String((t&&t.name)||'').toL
 function htTile(k,c){
   const h=(ic,t,x)=>`<h3>${ph(ic,ic==='star')}<span>${t}</span>${x||''}</h3>`,lk=(v,t)=>`<a class="hlk" href="#${v}">${t}</a>`;
   if(k==='next'){const f=c.nx;if(!c.live||!f)return '';const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o);
-    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div><div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}</div>`}
+    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div>${dAvN(f)}<div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}</div>`}
   if(k==='favs')return `<div class="dc" id="homefavs">${h('star','Favourites',`<a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a>`)}${favChips()}</div>`;
   if(k==='res')return c.res.length?`<div class="dc" id="dres">${h('list-numbers','Recent Results',lk('matches','All'))}${c.res.slice(0,3).map(o=>{const w=dWL(o);return `<a class="drow hrs" href="#past-${esc(o.x.id)}"><i class="${w}" aria-hidden="true">${w?w.toUpperCase():'–'}</i><span><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2" style="margin-top:0">${esc(o.r)}</span></span></a>`}).join('')}</div>`:'';
   if(k==='glance'){const up=c.up;
@@ -4308,7 +4318,7 @@ function htTile(k,c){
     return `<div class="dc" id="dglance">${h('ranking',esc(CLUB.short||'Club')+' at a Glance')}<div class="dkp">${hk||box(matches.length,'matches in the app')+box((CLUB.members||[]).length,'in the squad')+box(up.length,'fixtures to come')+box((CLUB.teams||[]).length,'teams')}</div></div>`}
   if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
   if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span></span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
-  if(k==='who'){if(!c.nx)return '';const A=Object.values(AVAIL[c.nx.id]||{}).filter(x=>x&&x.v);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',lk('availweek','This week'))}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A.filter(x=>x.v===v).length}</b><span>${l}</span></div>`).join('')}</div></div>`}
+  if(k==='who'){if(!c.nx)return '';const A=avCount(c.nx.id);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',`<a class="hlk" href="#availweek" data-a="avgo" data-v="${esc(c.nx.date)}">See names</a>`)}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A[v]}</b><span>${l}</span></div>`).join('')}</div></div>`}
   if(k==='lead'){if(!HA.D)return '';try{const F=Object.assign({},ANF_DEF,{st:'cur'}),col=(w,t)=>`<div><h4>${t}</h4>${HIST.leaders(HA.D,F,w,3).rows.map(r=>`<a href="#pl-${esc(r.pid)}"><span>${esc(r.name)}</span><b>${nfmt(r.v)}</b></a>`).join('')}</div>`;return `<div class="dc" id="dlead">${h('trophy','Club Leaders',lk('analytics','Club Analytics'))}<div class="hld">${col('runs','Runs')}${col('wkts','Wickets')}</div></div>`}catch(e){return ''}}
   if(HT_PL[k]){const pid=ptMine();if(!pid||!HA.D)return '';try{if(!c.pl)c.pl=rPlOne(HA.D,pid,true)||[];return c.pl.find(x=>ptKey(x)===HT_PL[k])||''}catch(e){return ''}}
   return ''}
@@ -8050,6 +8060,7 @@ document.addEventListener('click',async e=>{
     case 'clubgo':if(isMaster()&&clubIdOk(v))clubSwitch(v);break;
     case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=Object.assign({},x);delete o.id;o.status=el.dataset.s;try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
     case 'clubmig':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to copy MKCC data';break}el.disabled=true;try{const r=await clubMigrate(k=>{el.textContent='Copying '+k+'…'});toast('Done: '+r.keys+' sections, '+r.users+' users');clubSwitch(DEF_CLUB)}catch(e){el.disabled=false;el.textContent='Copy failed – try again';toast('Copy failed: '+(e&&e.message||e))}break}
+    case 'avgo':AV.wk=weekOff(v);break;// the link itself opens the page
     case 'avwk':AV.wk=+v?AV.wk+(+v):0;render();break;
     case 'finesave':await fineSave(v);break;
     case 'finepaid':{const f=FINES.find(x=>x.id===v);if(!f)break;const o=Object.assign({},f);delete o.id;o.paid=!f.paid;if(o.paid)o.paidAt=Date.now();else delete o.paidAt;try{await db.doc('fines/'+v).set(o);toast(o.paid?'Marked paid':'Marked owed')}catch(x){toast('Could not update')}break}

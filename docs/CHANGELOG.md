@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
-- Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
+- Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
 - **Signing up is an over**: one short question for each ball: what brings you here, name (with 18 or over), email, password, confirm the email, your club. A ball rolls in for each. Then "That's the over. All done from you" while the club's admin decides. The rules are the same as ah28: everyone confirms their email, no club codes, the admin approves everyone.
 - `suPage()` draws every signed-out page and the steps after signing up (`rLogin`, `rSignup`, `rVerify`, `rNoClub`, `rPending`) as two rounded tiles, the picture (`.ovh`) and the page (`.ovb`): one above the other on a phone and an upright iPad, side by side from 900 px and on a phone on its side. The picture stays put between pages, so the balls and steam carry on. It replaces `suTop()` and `.suhd`.
 - `rSignup()` is still one form (`#sf`), showing one part at a time, so password managers see the email and password together. The steps have their own addresses (`#signup-join`, `-email`, `-password`), so the phone's Back goes one ball back with nothing lost. `suGo()`, `suNext()`.
@@ -18,6 +18,14 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New files beside `index.html`: `signin-pitch.webp`, `signin-grass.webp`, `signin-ball.webp`, `signin-badge.webp` (about 215 KB together). They must be uploaded with the release: see Waiting for Live. To change the ball, replace `signin-ball.webp` (two balls side by side, 360 px each, clear background).
 - Ball photo: "Untitled" by Ryan Dickey, https://www.flickr.com/photos/meesterdickey/432953804, CC BY 2.0, cut out, recoloured and shaded. The credit on the pages (`suFoot()`) must stay as long as the photo does.
 - Tests: `test_signup_page.py` follows the new steps, Back, late updates, missing pictures and the tiles at eight sizes. Rules: same as ah36, only the version in the first line is new.
+
+**v1.32.1-ah38 – 26 Dec (Ahsan, players available on Home)**
+- Built on ah36 (PR #70) with `main` up to Aamir's 1.32.1-ai39 merged in. 1.32.1-ah37 is the new sign-in design, built separately.
+- Home, next fixture (the big tile, or the Next Fixture tile during a live match): `dAvN()` shows how many players are available, with back-ups and No beside it. It counts Yes and Yes (H), as **This week** does, and repaints when anyone's answer changes (the existing `avail` listener). Nothing shows until the answers have loaded. Tapping it opens **This week** at that fixture's week (`weekOff()`).
+- `avCount()` is the one place that counts, used by Home, the Who's Available tile and This week. Answers from people no longer in the squad are left out; Who's Available used to count them.
+- An answer the database refuses goes back to what it was, so it isn't counted.
+- Nothing new is saved and the rules are the same as ah36; only the version in the first line changes.
+- New file: `tests/test_available_count.py`.
 
 **v1.32.1-ai39 – 26 Dec (Aamir, Clear test data: remove old statistics too)**
 - Clear test data has a tick box, **Also remove old statistics imported from Play-Cricket** (off to start with). Ticked, after the usual backup and clear it also: removes `base` (Play-Cricket starting figures) from every kept club member; sets `cards/<id>/m` (the published career-card figures) to null for every card, keeping `photo` and the card style; and, for the Master only, removes `hist` and `oldstats` (old statistics loaded for Analytics, Ahsan's PRs), reporting any refusal. The Done message lists what went and reminds that the downloaded backup still has a copy. Unticked, nothing changes from before. Data shapes unchanged; no rules change. New test `tests/test_clear_old_stats.py`.
