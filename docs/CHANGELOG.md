@@ -17,6 +17,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Registering a club also asks for your position (saved with the private contacts) and the club's permission, warns about similar names and refuses the same name twice.
 - Admins: Home shows how many people (and, for the Master, clubs) are waiting; Users lists them first, by name, with what they do.
 - **Rules change**: asking to join and registering a club need `auth.token.email_verified` and the record must carry that same email; self-joining with a code is gone; people can delete their own unanswered request. Rules header ah28. `tests/gen_rules.py` had fallen behind the published rules (`prefs`, `settings/ytsb`); it now makes the same file again.
+- Previews: a new account can only ask to join that preview's own test area, so testing sign-up never writes to the Dev club; an account that belongs to another club is told so. Before this, such an account reloaded a preview for ever.
 - New `tests/test_signup_page.py`; `mockfb.js` can start signed out (`mockout`) and with an unconfirmed email (`mockunver`). Club code checks removed from `test_clubs.py`, `test_profile.py`, `test_club_profile.py` and `test_scorer_lock_signup_icons.py`; 11 rule checks added, 3 changed.
 
 **v1.32.1-ah27 – 25 Dec (Ahsan, whole-app tests)**

@@ -121,7 +121,24 @@ async def main():
     g=await out('#fixtures');await g.click('a[href="#signup"]');await g.click('a[href="#signin"]');await g.wait_for_selector('#lf')
     await g.evaluate("sessionStorage.setItem('mockuid','uO')");await g.fill('#le','o@x.org');await g.fill('#lp','secret');await g.click('#lf button[type=submit]');await g.wait_for_timeout(500)
     check('sign in returns to the page asked for',await hsh(g)=='#fixtures',await hsh(g))
-    # 13. looks: every signed-out page, then the new signed-in ones, four sizes, light and dark
+    # 13. on a developer's preview: only the test area can be joined, the Dev club is never written, no endless reload
+    src=open('index.html').read();open('pv_signup.html','w').write(src.replace('<head>','<head><script>window.PREVIEW_CLUB="test-ah";window.PREVIEW_WHO="Ahsan"</script>',1))
+    PV=U.replace('index.html','pv_signup.html');assert PV!=U and 'PREVIEW_CLUB="test-ah"' in open('pv_signup.html').read()
+    async def pv():
+      g=await out();g.loads=0
+      await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb);d.clubIndex['test-ah']={name:'Test area Ahsan',short:'MKCC',by:'uM',status:'active',test:true,at:1};d.clubs['test-ah']={roles:d.clubs.mkcc.roles,club:d.clubs.mkcc.club};localStorage.mockdb=JSON.stringify(d)}")
+      def n(_):g.loads+=1
+      await g.goto('about:blank')
+      g.on('load',n);return g
+    g=await pv();await g.goto(PV+'?join=mkcc#signup-join');await g.wait_for_selector('#sf');await fill(g,'t@x.org');await send(g);await g.wait_for_selector('#evpage');await confirm(g);await g.click('[data-a=evdone]');await g.wait_for_selector('#jncard')
+    check('preview offers only its test area',await g.evaluate("[...document.querySelectorAll('input[name=jn_c]')].map(x=>x.value+x.checked).join()")=='test-ahtrue')
+    await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');d=await db(g);check('preview request stays in the test area',d['members']['u9']['c']=='test-ah' and 'u9' in d['clubs']['test-ah']['users'] and 'u9' not in d['clubs']['mkcc']['users'])
+    g.loads=0;await g.reload();await g.wait_for_timeout(1200);check('preview: still waiting after a reload, no loop',g.loads==1 and await g.query_selector('[data-a=rolerecheck]'),g.loads)
+    await g.evaluate("(()=>{const d=JSON.parse(localStorage.mockdb);d.members.u9={c:'mkcc'};d.clubs.mkcc.users.u9={email:'t@x.org',r:'player'};localStorage.mockdb=JSON.stringify(d)})()")
+    g.loads=0;await g.reload();await g.wait_for_timeout(1200);check('preview: a Dev club member is told, no loop',g.loads==1 and await g.query_selector('#pvother'),g.loads)
+    await g.evaluate("(()=>{const d=JSON.parse(localStorage.mockdb);d.members.u9={c:'btcc'};d.clubIndex.btcc={name:'Bletchley Town CC',short:'BTCC',by:'u9',status:'pending',at:1};d.clubs.btcc={roles:d.clubs.mkcc.roles,users:{u9:{email:'t@x.org',r:'admin',owner:true}},club:{main:{name:'Bletchley Town CC',short:'BTCC',teams:['1st XI'],members:[]}}};localStorage.mockdb=JSON.stringify(d)})()")
+    g.loads=0;await g.reload();await g.wait_for_timeout(1200);check('preview: a club registered there opens, no loop',g.loads==1 and (await g.evaluate("clubParam()")).endswith("btcc") and await g.query_selector(".appnav"),g.loads)
+    # 14. looks: every signed-out page, then the new signed-in ones, four sizes, light and dark
     bad={}
     for mode in ('light','dark'):
       g=await out(color_scheme=mode)

@@ -1018,7 +1018,8 @@ async function evSend(u){u=u||user;
 async function evCheck(){if(!evNo())return true;try{await user.reload()}catch(e){}if(evNo())return false;await evFresh();return true}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&evNo()&&($('#evpage')||$('#evcard'))&&await evCheck()){toast('Email confirmed');render()}});
 // Ask to join a club: waits for that club's admin. want = player, parent or helper
-async function joinAsk(c,want){if(!clubIdOk(c))return false;await evFresh();
+async function joinAsk(c,want){if(TEST_AREA)c=TEST_AREA;// a preview never writes to the Dev club
+  if(!clubIdOk(c))return false;await evFresh();
   try{await db.doc('@clubs/'+c+'/users/'+user.uid).set({email:user.email||'',name:SUNAME||user.displayName||'',at:Date.now(),req:true,want:want||'player'});
     await db.doc('members/'+user.uid).set({c,at:Date.now()});try{localStorage.setItem('pcs_club',c)}catch(e){}CLUB_ID=c;return true}catch(e){return false}}
 // Take back a request that has not been answered, to ask another club
@@ -1066,6 +1067,7 @@ async function clubMigrate(prog){
   const code=J&&J.code||'';
   if(code)await db.doc('codes/'+code).set({c:DEF_CLUB,at:Date.now()});// links shared with the old club code still find the club
   out.code=code;return out}
+let PVOTHER=false;// on a preview, signed in with an account that belongs to another club
 async function roleCheck(){
   if(!user||!db)return;
   roleBusy=true;try{
@@ -1073,6 +1075,10 @@ async function roleCheck(){
   let mem=null;try{mem=await db.get('members/'+user.uid)}catch(x){}
   MYCLUB=mem&&mem.c||null;
   // Signed-in people always see their own club (the Master picks any club in Users)
+  // A preview stays in its test area, so it can't switch club: that would reload for ever. A club someone registered on the preview opens in place.
+  PVOTHER=false;
+  if(TEST_AREA&&!master&&MYCLUB&&MYCLUB!==CLUB_ID){let ci=null;try{ci=await db.get('clubIndex/'+MYCLUB)}catch(x){}
+    if(ci&&ci.by===user.uid&&MYCLUB!==DEF_CLUB)CLUB_ID=MYCLUB;else{PVOTHER=true;role='pending';return}}
   if(!master&&MYCLUB&&MYCLUB!==CLUB_ID){clubSwitch(MYCLUB);return}
   clubInfoSub();
   let me=null,meErr=false;try{me=await db.get('users/'+user.uid)}catch(x){meErr=true}
@@ -1149,7 +1155,7 @@ const evCard=()=>evNo()?`<div class="card" id="evcard" style="max-width:640px;ma
 const WANTS={player:'Player',parent:'Parent or guardian',helper:'Scorer or helper'};
 const JN={q:'',want:'',reg:{}};
 function jnList(){
-  const L=clubsReal(CLUBS).filter(c=>c.status==='active').sort((a,b)=>String(a.name).localeCompare(b.name)),q=JN.q.trim().toLowerCase(),c=jcGet();
+  const L=(TEST_AREA?(CLUBS||[]).filter(c=>c.id===TEST_AREA):clubsReal(CLUBS)).filter(c=>c.status==='active').sort((a,b)=>String(a.name).localeCompare(b.name)),q=TEST_AREA?'':JN.q.trim().toLowerCase(),c=TEST_AREA?{id:TEST_AREA}:jcGet();// a preview offers only its own test area
   if(CLUBS===null)return '<p class="sm mute">Loading clubs…</p>';
   const M=q?L.filter(x=>(x.name+' '+(x.short||'')+' '+(x.cid||'')).toLowerCase().includes(q)):L.length<=6?L:L.filter(x=>c&&x.id===c.id);
   return M.slice(0,8).map(x=>`<label class="jnc"><input type="radio" name="jn_c" value="${esc(x.id)}" ${c&&c.id===x.id?'checked':''}><span><b>${esc(x.name)}</b>${x.cid?`<span class="sm mute">${esc(x.cid)}</span>`:''}</span></label>`).join('')+(M.length>8?'<p class="sm mute">Keep typing to narrow it down.</p>':'')
@@ -1196,6 +1202,7 @@ function usersSub(){profsSub();if(usersOn||!db)return;usersOn=true;db.list('user
 const nudgeLink=()=>'https://wa.me/?text='+encodeURIComponent(`Hi, I've asked to join ${clubName()} on Pitch Comedians Pavilion as ${(MYREC&&MYREC.name)||(user&&user.email)||'a new member'}. Please could you approve me? ${location.origin+location.pathname}#users`);
 function rPending(){
   const rm=role==='removed';
+  if(PVOTHER){app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1></div></div><div class="band" style="max-width:560px"><div class="card" id="pvother"><h3 style="margin-top:0">This is a preview</h3><p><b>${esc(user.email||'')}</b> already belongs to a club, so it can't be used here. Use the main site, or create a new account to test signing up.</p><div class="row"><button data-a="signout">Sign out</button></div></div></div>`;return}
   app.innerHTML=`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Pitch Comedians Pavilion</h1></div></div><div class="band" style="max-width:560px"><div class="card">
   <h3 style="margin-top:0">${rm?'Access removed':'Waiting for approval'}</h3>
   <p>${rm?'Your access has been removed. Speak to the club admin if this is a mistake.':`Your request to join <b>${esc(clubName())}</b> as <b>${esc(user.email||'')}</b> has been sent. The club's admin needs to approve it before you can use the app.`}</p>
