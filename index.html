@@ -549,13 +549,23 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .jnc:has(input:checked){border-color:var(--navon);background:var(--navpill)}.jnw{border:0;padding:0;margin:14px 0 0}.jnw legend{font-weight:600;font-size:14px;padding:0}
 input[aria-invalid=true]{border:2px solid var(--redt)}
 .evic{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--navpill);color:var(--navon);flex:none}.evic .ico{width:32px;height:32px}.evic.bad{color:var(--redt)}
-.suhd{text-align:center;padding:30px 20px 28px;border-radius:0 0 30px 30px;color:#fff;--sm:rgba(255,255,255,.8);--sr:radial-gradient(circle at 50% 80px,rgba(255,255,255,.12) 0 78px,rgba(255,255,255,.055) 78.5px 116px,transparent 116.5px);background:var(--sr),linear-gradient(160deg,#1f7a4d,#0f3d2b);box-shadow:0 1px 2px var(--tshc),0 18px 40px var(--tshc)}   /* the same panel as the top of Home */
-html.tilec .suhd{color:var(--tink);--sm:var(--tmute);--sr:radial-gradient(circle at 50% 80px,color-mix(in srgb,var(--tink) 11%,transparent) 0 78px,color-mix(in srgb,var(--tink) 5%,transparent) 78.5px 116px,transparent 116.5px);background:var(--sr),linear-gradient(165deg,color-mix(in srgb,var(--tile) 90%,#fff),var(--tile) 38%,color-mix(in srgb,var(--tile) 72%,#000))}
+.suhd{text-align:center;padding:30px 20px 28px;border-radius:0 0 30px 30px;color:#fff;--sm:rgba(255,255,255,.8);--sr:radial-gradient(circle at 50% var(--sy,80px),rgba(255,255,255,.12) 0 78px,rgba(255,255,255,.055) 78.5px 116px,transparent 116.5px);background:var(--sr),linear-gradient(160deg,#1f7a4d,#0f3d2b);box-shadow:0 1px 2px var(--tshc),0 18px 40px var(--tshc)}   /* the same panel as the top of Home */
+html.tilec .suhd{color:var(--tink);--sm:var(--tmute);--sr:radial-gradient(circle at 50% var(--sy,80px),color-mix(in srgb,var(--tink) 11%,transparent) 0 78px,color-mix(in srgb,var(--tink) 5%,transparent) 78.5px 116px,transparent 116.5px);background:var(--sr),linear-gradient(165deg,color-mix(in srgb,var(--tile) 90%,#fff),var(--tile) 38%,color-mix(in srgb,var(--tile) 72%,#000))}
 .suhd img{width:100px;height:100px;border-radius:50%;display:block;margin:0 auto 26px;box-shadow:0 0 0 1px rgba(214,178,112,.5),0 10px 26px rgba(0,0,0,.45)}.suhd h1{margin:0;font-size:clamp(23px,6.6vw,30px);line-height:1.15;color:inherit}.suhd p{margin:6px 0 0;color:var(--sm);text-wrap:balance}
-@media(min-width:768px){.suhd{max-width:416px;margin:24px auto 0;border-radius:28px}.supg{padding-inline:32px}}
+/* the wider layouts are at the end of this block, after .supg */
 .supg{max-width:480px}.supg>.card,.supg details>.card{background:var(--card);border-color:var(--tline);border-radius:18px;box-shadow:var(--tsh);padding:20px;margin-top:14px}.supg>p{text-align:center;margin:16px 0 0}.supg input:not([type=checkbox],[type=radio]),.supg select{min-height:50px;border-radius:12px}
 .supg .sulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;margin:10px 0 0;text-align:center}.supg #lmsg{margin:6px 0 0;text-align:center}.supg #lmsg:empty{display:none}
-.suc{text-align:center}.suc .evic{margin:8px 0 0}.suc h2{margin:14px 0 6px;font-size:22px}.suc h2:first-child{margin-top:0}.suc p{margin:0;line-height:1.5}
+/* iPad upright: bigger badge and title, wider cards */
+@media(min-width:700px){.suhd{--sy:98px;padding:40px 32px 36px;border-radius:0 0 36px 36px}.suhd img{width:116px;height:116px;margin-bottom:30px}.suhd h1{font-size:38px}.suhd p{font-size:18px;margin-top:8px}.supg{max-width:584px;padding-inline:32px}.supg>.card,.supg details>.card{padding:28px}}
+/* iPad sideways, computers and a phone on its side: badge beside the title so the form sits higher */
+@media(min-width:1000px),(min-width:560px) and (max-height:520px){.suhd{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:44px;text-align:left;padding:32px;overflow:hidden;--sr:linear-gradient(transparent,transparent)}html.tilec .suhd{--sr:linear-gradient(transparent,transparent)}
+ .suhd img{grid-row:1/3;margin:0;box-shadow:0 0 0 1px rgba(214,178,112,.5),0 0 0 22px rgba(255,255,255,.1),0 0 0 58px rgba(255,255,255,.05)}html.tilec .suhd img{box-shadow:0 0 0 1px rgba(214,178,112,.5),0 0 0 22px color-mix(in srgb,var(--tink) 11%,transparent),0 0 0 58px color-mix(in srgb,var(--tink) 5%,transparent)}
+ .suhd h1{align-self:end;grid-column:2}.suhd h1:last-child{grid-row:1/3;align-self:center}.suhd p{align-self:start}}
+@media(min-width:560px) and (max-height:520px){.suhd{padding:18px 24px;column-gap:34px}.suhd img{width:72px;height:72px}.suhd h1{font-size:26px}.suhd p{font-size:16px;margin-top:4px}}
+/* room for cards side by side: sign in beside New here, and the three choices in a row */
+@media(min-width:1000px){.supg{max-width:644px}.supg.su2,.supg.su3{display:grid;gap:20px;max-width:1024px;padding-top:36px}.supg.su2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.su2>.suc{display:flex;flex-direction:column;justify-content:center}.supg.su3{grid-template-columns:repeat(3,minmax(0,1fr))}.su2>.card,.su3>.card{margin:0}.su2>p,.su3>p{grid-column:1/-1;margin:0}
+ .su3>.suopt{flex-direction:column;align-items:flex-start;gap:16px;min-height:210px}.su3>.suopt>i{align-self:flex-end;line-height:1}.su3>.suopt .ico{width:36px;height:36px}}
+.suc{text-align:center}.suc .evic{margin:8px 0 0}.suc h2{margin:14px 0 6px;font-size:22px}.suc h2:first-child{margin-top:0}.suc p{margin:0;line-height:1.5;text-wrap:balance}
 .evbt button,.evbt .btn{width:100%;min-height:50px;border-radius:14px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .16s cubic-bezier(.23,1,.32,1)}.supg .evbt :is(button,.btn):active{transform:scale(.97)}@media(prefers-reduced-motion:reduce){.evbt button,.evbt .btn{transition:none}.supg .evbt :is(button,.btn):active{transform:none}}
 .btn.wab{background:#25d366;border-color:#25d366;color:#0b2e1a}.wab .ico{width:24px;height:24px;flex:none}
 .evbt{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:20px}.evbt button:disabled{opacity:1;color:var(--mute);background:transparent;border-color:var(--line)}
@@ -650,6 +660,15 @@ html.tilec[data-fx=glow] .hst{--hsr:radial-gradient(circle at calc(100% - var(--
 @media(min-width:768px){.dash{padding:12px 12px 32px 0}.dash>.hmtop:first-child{margin-top:0}.hst .dhero .dwm{width:116px;height:116px}.hst{--bx:82px;--by:80px}.hst #dnext.hcd{padding:0}}
 @media(min-width:1100px){.dash>.hmtop,.hmg{gap:18px}.hst{padding:28px 32px 30px;--bx:98px;--by:94px}.hst .dhero .dwm{width:132px;height:132px}.hst .dlive .dbtn{grid-template-columns:repeat(3,minmax(0,1fr))}.hst .dlive .dbtn>*,.hst .dlive .dbtn>.go,.hst .dlive .dbtn>.go:first-child~:last-child:nth-child(even){grid-column:auto}}
 @media(min-width:768px) and (max-width:1099px){.hmtop.two .htb,.hmtop.two .wxg{display:none}.hmtop:not(.two) .hst .dlive .dbtn{grid-template-columns:repeat(3,minmax(0,1fr))}.hmtop:not(.two) .hst .dlive .dbtn>*,.hmtop:not(.two) .hst .dlive .dbtn>.go,.hmtop:not(.two) .hst .dlive .dbtn>.go:first-child~:last-child:nth-child(even){grid-column:auto}}
+/* every page fills the screen it is opened on (1.32.1-ah31). .fc = cards in two columns from 1000 px, packed by packAll();
+   anything that isn't a card, and .cw, goes right across. .wf = one full-width column. .wl = a list of cards, two across. */
+@media(min-width:1280px){.band,.anband{max-width:1680px;padding-inline:max(2.6vw,14px)}}
+@media(min-width:1000px){.band.fc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:2px;column-gap:14px;align-items:start}.band.fc>*{grid-column:1/-1;margin:0!important}.band.fc>.card:not(.cw){grid-column:auto}.band.fc.one>.card{grid-column:1/-1}
+.wl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start}.wl>*{margin:0!important}.wl>:not(.card){grid-column:1/-1}
+.hfq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+.lvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;align-items:end}.lvg>:last-child{align-self:start}}
+@media(min-width:1280px){.pad button{height:74px}}@media(min-width:1700px){.pad button{height:88px;font-size:30px}}   /* wider screen, wider keys: keep them in proportion */
+@media(min-width:1500px){.lvg{grid-template-columns:repeat(3,minmax(0,1fr))}}.lviz{margin-top:14px}
 </style>
 <script>/* 1.32.1-ah25: older Safari (iPadOS/iOS 15 to 17.4) can't read light-dark() or color-mix(), so cards, tiles and backgrounds lost their colours.
    On those browsers only, this turns them into plain colours for the current light or dark mode, and again when the mode or theme changes. */
@@ -932,10 +951,10 @@ function liveVizHtml(){if(!match||!S)return '';let D=lvData(S),demo=false;
   const labels=Array.from({length:Math.max(...D.map(I=>I.cum.length))},(_,i)=>String(i+1));
   const sw=D.length>1?`<div class="hseg" role="group" aria-label="Innings">${D.map((x,j)=>`<button data-a="lvinn" data-v="${j}" class="${j===ii?'on':''}" aria-pressed="${j===ii}">${tnm(x.team)}</button>`).join('')}</div>`:'';
   return `<div class="card lviz" id="lviz"><h3 style="margin-top:0">${ph('chart-line-up',0,'ico')} Match charts${demo?' <span class="demo">Demo</span>':''}</h3>${demo?'<p class="sm mute" style="margin:0 0 8px">These are made-up pictures to show what you will get. Real charts appear after the first ball.</p>':''}
-    <h4>Worm</h4>${chLines(D.map((x,j)=>({n:tnm(x.team),k:j+1,pts:x.cum})),labels,{aria:'Runs after each over'})}<ul class="dnl row">${D.map((x,j)=>`<li><i class="k${j+1}"></i>${tnm(x.team)}</li>`).join('')}</ul>
-    ${sw}<h4>Manhattan: ${tnm(I.team)}</h4>${chMan(I,ii+1)}<ul class="dnl row"><li><i class="k${ii+1}"></i>Runs in the over</li><li><i class="k6"></i>Wicket</li></ul>
-    <h4>Wagon Wheel: ${tnm(I.team)}</h4>${!demo&&bats.length>1?`<select data-lvbat="1" aria-label="Batter"><option value="">All batters</option>${bats.map(b=>`<option value="${b}"${LV.bat===String(b)?' selected':''}>${esc(nm(I.team,b))}</option>`).join('')}</select>`:''}
-    ${sh.length?chWagon(sh,!demo&&sh.every(x=>batHand(I.team,x.bat)==='L'))+'<ul class="dnl row wgk"><li><i class="w1"></i>1 to 3</li><li><i class="w4"></i>Four</li><li><i class="w6"></i>Six</li></ul>':`<p class="sm mute">No shot directions yet. The scorer can tap where each scoring shot went, under the scoring buttons (it's optional).</p>`}
+    <div class="lvg"><div><h4>Worm</h4>${chLines(D.map((x,j)=>({n:tnm(x.team),k:j+1,pts:x.cum})),labels,{aria:'Runs after each over'})}<ul class="dnl row">${D.map((x,j)=>`<li><i class="k${j+1}"></i>${tnm(x.team)}</li>`).join('')}</ul></div>
+    <div>${sw}<h4>Manhattan: ${tnm(I.team)}</h4>${chMan(I,ii+1)}<ul class="dnl row"><li><i class="k${ii+1}"></i>Runs in the over</li><li><i class="k6"></i>Wicket</li></ul></div>
+    <div><h4>Wagon Wheel: ${tnm(I.team)}</h4>${!demo&&bats.length>1?`<select data-lvbat="1" aria-label="Batter"><option value="">All batters</option>${bats.map(b=>`<option value="${b}"${LV.bat===String(b)?' selected':''}>${esc(nm(I.team,b))}</option>`).join('')}</select>`:''}
+    ${sh.length?chWagon(sh,!demo&&sh.every(x=>batHand(I.team,x.bat)==='L'))+'<ul class="dnl row wgk"><li><i class="w1"></i>1 to 3</li><li><i class="w4"></i>Four</li><li><i class="w6"></i>Six</li></ul>':`<p class="sm mute">No shot directions yet. The scorer can tap where each scoring shot went, under the scoring buttons (it's optional).</p>`}</div></div>
     ${chNums(['Over',...D.map(x=>tnm(x.team)+' runs'),...D.map(x=>tnm(x.team)+' wickets')],labels.map((l,k)=>[l,...D.map(x=>x.ov[k]??''),...D.map(x=>x.wk[k]??'')]))}</div>`}
 /** Made-up innings for the demo picture. */
 function LV_DEMO(){const mk=(team,ov,wk,seed)=>{const shots=[];let s=seed;const z=DIRZ.map(x=>x[0]);for(let j=0;j<24;j++){s=(s*9301+49297)%233280;shots.push({d:z[s%8],r:[1,1,2,1,4,1,6,2,3,4][s%10],bat:0,i:j})}let c=0;return {team,ov,wk,shots,cum:ov.map(v=>c+=v)}};
@@ -1223,7 +1242,7 @@ function evBody(){const st=evState(),em=`<b class="uem">${esc(user.email||'')}</
   ${sent?`<div class="evhp"><b>Not in your inbox?</b> It often lands in the spam or junk folder. Look for an email from <span class="uem">${esc(evFrom())}</span>.</div>`:''}`}
 const evFrom=()=>{const d=(window.FIREBASE_CONFIG||{}).authDomain;return d?'noreply@'+d:'Pitch Comedians Pavilion'};
 function evDraw(){const b=$('#evbody');if(b)b.innerHTML=evBody();const m=$('#evcard #evmsg');if(m&&EVMSG)m.textContent=EVMSG}
-function rVerify(){
+function rVerify(){if(!$('#evpage'))scrollTo(0,0);
   app.innerHTML=suTop('Confirm Your Email','One quick step before you carry on')+`<div class="band supg" id="evpage"><div class="card suc" id="evbody">${evBody()}</div>
   <p class="sulk">Wrong email address? <button data-a="signout" class="lnkt">Start again</button></p>${suFoot}</div>`;
 }
@@ -1318,8 +1337,8 @@ function rUsers(){
   const by=k=>others.filter(u=>userRole(u)===k);
   const sec=(t,k,none)=>{const L=by(k);return `<h3>${esc(t)} (${L.length})</h3>${L.map(row).join('')||`<p class="sm mute">${none}</p>`}`};
   const orphans=others.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!UROLES[r]});
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Users</h1><p style="color:var(--topm,#cfe3d8);margin:0">Approve logins, set roles, link them to the squad</p>`)+`<div class="band" style="max-width:720px">
-  ${by('pending').length?`<div style="margin-bottom:18px">${sec('Waiting for approval','pending','')}</div>`:''}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Users</h1><p style="color:var(--topm,#cfe3d8);margin:0">Approve logins, set roles, link them to the squad</p>`)+`<div class="band fc">
+  ${by('pending').length?`<div class="wl" style="margin-bottom:18px">${sec('Waiting for approval','pending','')}</div>`:''}
   ${rClubCard()}
   <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>Roles</b><div class="sm mute">${RL.map(x=>esc(x.name)).join(' · ')}</div></div><a class="btn pri" href="#roles">Roles and Permissions</a></div>
   <p class="sm" style="margin:8px 0 0">New people tap <b>Create an account</b> on the sign-in screen and appear under Waiting for approval. Choose their role, approve, then link the login to the right <b>squad name</b> so their availability goes against the right player.</p></div>
@@ -1344,7 +1363,7 @@ function rRoles(){
   const box=k=>{const on=!!(x.p&&x.p[k]);const lock=(x.id==='admin'&&k==='users')||!ed||(!M&&k==='users')||(!M&&!mine[k]);const [_,l,d]=PERMS.find(p=>p[0]===k);
     return `<label class="item" style="align-items:center;gap:12px;cursor:${lock?'default':'pointer'};${lock?'opacity:.6':''}"><input type="checkbox" data-rperm="${esc(x.id)}" data-k="${k}" ${on?'checked':''} ${lock?'disabled':''} style="width:24px;height:24px;flex:none"><span style="flex:1;min-width:0"><b>${esc(l)}</b><span class="sm mute" style="display:block">${esc(d)}</span></span></label>`};
   const ov=`<div class="scroll"><table class="lt" style="font-size:13px"><thead><tr><th></th>${RL.map(r=>`<th style="text-align:center">${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k])=>`<tr><td>${esc(PSHORT[k])}</td>${RL.map(r=>`<td style="text-align:center;color:${r.p&&r.p[k]?'var(--grnt)':'var(--mute)'}">${r.p&&r.p[k]?'✓':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Roles and Permissions</h1><p style="color:var(--topm,#cfe3d8);margin:0">Tick what each role can do</p>`)+`<div class="band" style="max-width:760px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Roles and Permissions</h1><p style="color:var(--topm,#cfe3d8);margin:0">Tick what each role can do</p>`)+`<div class="band fc">
   <p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>
   <div class="row" style="gap:8px">${RL.map(r=>`<button data-a="rolesel" data-v="${esc(r.id)}" class="${r.id===x.id?'pri':''}" style="min-height:40px">${esc(r.name)}</button>`).join('')}</div>
   <div class="card list" style="margin-top:12px">
@@ -1390,7 +1409,7 @@ function rClear(){
       <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed.</p></div>
     <div class="card" style="margin-top:12px"><p style="margin-top:0">A backup file is downloaded to this device first. Type <b>CLEAR</b> to confirm.</p><input id="clr_ok" placeholder="Type CLEAR" autocomplete="off">
       <div class="row" style="margin-top:10px"><button class="pri" data-a="clrgo" style="background:#c62828;border-color:#c62828;color:#fff">Back up and clear</button><a class="btn" href="#home">Cancel</a></div></div>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band" style="max-width:720px">${body}</div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band wf">${body}</div>`;
 }
 async function clrGo(){
   if((($('#clr_ok')||{}).value||'').trim().toUpperCase()!=='CLEAR'){toast('Type CLEAR to confirm');return}
@@ -2078,7 +2097,7 @@ function rHistImport(){
       ${sg.length?`<div class="row"><button data-a="pclinkall">Link all ${sg.length} suggestion${sg.length===1?'':'s'}</button></div>`:''}
       <datalist id="hilist">${L.map(p=>`<option value="${esc(p.name)} · ${esc(p.pid)}">`).join('')}</datalist>
       <div class="hilk">${ms.map(m=>{const s2=sg.find(x=>x.i===m.i);return `<div class="hilr"><b>${esc(m.name)}</b><input list="hilist" data-pclink="${m.i}" value="${esc(m.pc?lab(m.pc)||m.pc:'')}" placeholder="Not linked: type a name" aria-label="Play-Cricket player for ${esc(m.name)}">${s2?`<button data-a="pclink" data-v="${m.i}" data-p="${esc(s2.pid)}">Link ${esc(lab(s2.pid))}</button>`:m.pc?`<a class="sm" href="#pl-${esc(m.pc)}">Page</a>`:''}</div>`}).join('')}</div></div>`}
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club History</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load your club's Play-Cricket statistics</p>`)+`<div class="band" style="max-width:760px">${body}</div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club History</h1><p style="color:var(--topm,#cfe3d8);margin:0">Load your club's Play-Cricket statistics</p>`)+`<div class="band fc">${body}</div>`;
 }
 /* ---------- end club history import page ---------- */
 /* ---------- charts (inline SVG, no library) ---------- */
@@ -2405,7 +2424,7 @@ const plL=n=>(String(n).replace(/^[^A-Za-z]+/,'').charAt(0)||'#').toUpperCase();
 function rPlFind(D){const L=HIST.playerList(D).filter(p=>PLS.st==='all'||(PLS.st==='cur')===p.cur),C=HIST.choices(D).n;
   const meta=p=>{const b=D.bat.car[p.pid],w=D.bowl.car[p.pid];const r=+HIST.cv('bat',b,'runs')||0,k=+HIST.cv('bowl',w,'wickets')||0;return p.std?`${nfmt(r)} runs · ${nfmt(k)} wkts`:'Juniors (Pairs) only'};
   const linked=new Set(((CLUB&&CLUB.members)||[]).filter(m=>m.pc).map(m=>m.id)),appM=((CLUB&&CLUB.members)||[]).filter(m=>!linked.has(m.id)&&INS.data&&INS.data[m.id]);
-  app.innerHTML=plTop('Players','Every player in the club\'s history. Tap a name for their page.')+`<div class="band" style="max-width:860px">
+  app.innerHTML=plTop('Players','Every player in the club\'s history. Tap a name for their page.')+`<div class="band wf">
     <div class="card"><div class="hseg anst" role="group" aria-label="Players">${[['all','All',C.all],['cur','Current',C.cur],['ex','Ex-players',C.ex]].map(([v,t,n])=>`<button data-a="plst" data-v="${v}" class="${PLS.st===v?'on':''}" aria-pressed="${PLS.st===v}">${t} <span class="ann">${nfmt(n)}</span></button>`).join('')}</div>
     <nav class="plaz" aria-label="Jump to a letter">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>L.some(p=>plL(p.name)===l)?`<button data-a="plaz" data-v="${l}" class="${PLS.az===l?'on':''}" aria-pressed="${PLS.az===l}" aria-label="First names starting with ${l}">${l}</button>`:`<span aria-hidden="true">${l}</span>`).join('')}</nav>
     <input data-plq type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(PLS.q)}" style="width:100%;min-height:44px;font-size:16px"></div>
@@ -2506,7 +2525,7 @@ function ptSection(){if(!histOk())return '';const pid=ptMine();if(!pid)return `<
 function ptSave(k){if(favWait()){render();return}PTILES=k;render();favSave()}
 /** Compare Players menu with the club history loaded: pick any two players (1.32.1-ah24). */
 function rPlCmpPick(D){const L=HIST.playerList(D).filter(p=>p.std);
-  app.innerHTML=plTop('Compare Players')+`<div class="band anband" style="max-width:760px"><div class="card"><h3 style="margin-top:0">${ph('scales',0,'ico')} Pick Two Players</h3>
+  app.innerHTML=plTop('Compare Players')+`<div class="band anband wf"><div class="card"><h3 style="margin-top:0">${ph('scales',0,'ico')} Pick Two Players</h3>
     <p class="sm mute" style="margin:0 0 8px">Any two players from the club's history, all seasons or one season. Current players also count their matches scored in the app.</p>
     <label for="cmpa">First player</label><input id="cmpa" list="cmplist" placeholder="Start typing a name" autocomplete="off">
     <label for="cmpb" style="margin-top:8px">Second player</label><input id="cmpb" list="cmplist" placeholder="Start typing a name" autocomplete="off">
@@ -2657,7 +2676,7 @@ function rIns(){
   if(view==='compare'||view==='compareapp')return rInsCompare();
   if(view.startsWith('player-'))return rInsPlayer(view.slice(7));
   const rows=Object.values(INS.data).map(x=>({x,A:insAgg(insRecs(x))})).filter(o=>o.A.m).sort((a,b)=>b.A.r-a.A.r||b.A.bw-a.A.bw);
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App Match Insights</h1><p style="color:var(--topm,#cfe3d8);margin:0">From matches scored in the app (nets and excluded matches don't count)</p>`)+`<div class="band" style="max-width:960px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App Match Insights</h1><p style="color:var(--topm,#cfe3d8);margin:0">From matches scored in the app (nets and excluded matches don't count)</p>`)+`<div class="band wf">
     <div class="row" style="justify-content:space-between;align-items:center"><a href="#analysis" class="sm">← Analysis</a><a class="btn pri" href="#compare">Compare two players</a></div>
     ${insPicker('')}
     ${insFilters()}
@@ -2680,7 +2699,7 @@ function rInsPlayer(id){
   const formB=A.formBat.slice(-10).map(f=>({lab:f.lab.split(/\s+/)[0].slice(0,6)||'?',v:f.v,vl:f.v+(f.no?'*':''),tip:`${f.v}${f.no?'*':''} v ${f.lab} (${new Date(f.d).toLocaleDateString('en-GB')})`}));
   const formW=A.formBowl.slice(-10).map(f=>({lab:f.lab.split(/\s+/)[0].slice(0,6)||'?',v:f.v,vl:f.v+'-'+f.r,col:'#c76a1a',tip:`${f.v}-${f.r} v ${f.lab} (${new Date(f.d).toLocaleDateString('en-GB')})`}));
   const sec=(t,b)=>`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">${t}</h3>${b}</div>`;
-  app.innerHTML=head(`<div style="display:flex;gap:14px;align-items:center">${insPhoto(mem,64)}<div><h1 style="color:var(--topt,#fff);margin:0">${esc(mem.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:4px 0 0">${esc(mem.role||'')} · ${A.m} match${A.m===1?'':'es'} · ${fl.t}</p></div></div>`)+`<div class="band" style="max-width:960px">
+  app.innerHTML=head(`<div style="display:flex;gap:14px;align-items:center">${insPhoto(mem,64)}<div><h1 style="color:var(--topt,#fff);margin:0">${esc(mem.name)}</h1><p style="color:var(--topm,#cfe3d8);margin:4px 0 0">${esc(mem.role||'')} · ${A.m} match${A.m===1?'':'es'} · ${fl.t}</p></div></div>`)+`<div class="band fc">
     <div class="row" style="justify-content:space-between;align-items:center"><a href="#players" class="sm">← All players</a>${histOk()&&mem.pc?`<a class="sm" href="#pl-${esc(mem.pc)}">Whole career (Play-Cricket) →</a>`:''}<a class="btn" href="#compare" data-a="inscmp" data-v="${esc(id)}">Compare with…</a></div>
     ${insPicker(id)}
     ${insFilters()}
@@ -2710,7 +2729,7 @@ function rInsCompare(){
       ${rows.map(([l,va,vb,dir,d=0])=>{const ok=va!=null&&vb!=null&&isFinite(va)&&isFinite(vb);const win=ok&&va!==vb?((va>vb)===(dir>0)?'a':'b'):'';const mx=Math.max(Math.abs(va||0),Math.abs(vb||0),1e-9);
         return `<div class="cmp-r"><div class="cmp-l">${l}</div><div class="cmp-b"><span class="cmp-v ${win==='a'?'win':''}">${iN(va,d)}</span><span class="cmp-bar a"><i style="width:${ok||va!=null?Math.min(100,Math.abs(va||0)/mx*100):0}%"></i></span><span class="cmp-bar b"><i style="width:${ok||vb!=null?Math.min(100,Math.abs(vb||0)/mx*100):0}%"></i></span><span class="cmp-v ${win==='b'?'win':''}">${iN(vb,d)}</span></div></div>`}).join('')}
       <p class="sm mute" style="margin:8px 0 0">Bold = better on that measure (lower is better for economy, averages against and dot balls when batting).</p></div>`}
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Compare Players</h1>`)+`<div class="band" style="max-width:860px"><a href="#players" class="sm">← All players</a>${insFilters()}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Compare Players</h1>`)+`<div class="band wf"><a href="#players" class="sm">← All players</a>${insFilters()}
     <div class="row" style="gap:10px;margin:10px 0"><select data-ins="a" style="flex:1">${opt(INS.a)}</select><select data-ins="b" style="flex:1">${opt(INS.b)}</select></div>${body}</div>`;
 }
 
@@ -2768,7 +2787,7 @@ function rAvail(){
       <select data-av="${esc(f.id)}" style="width:auto;min-width:130px;min-height:44px;border:2px solid ${v?avCol(v):'var(--line)'};font-weight:${v?700:400}"><option value="">Not set</option>${AV_OPTS.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}</div>`:'<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No upcoming fixtures yet. They appear here once the club admin adds them on the Fixtures page.</p></div>';
     body=pick+list;
   }
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Yes · No · Yes (H) · Back-up, for every fixture</p>`)+`<div class="band" style="max-width:720px">${afTabs('avail')}${body}${afFoot()}</div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Yes · No · Yes (H) · Back-up, for every fixture</p>`)+`<div class="band fc">${afTabs('avail')}${body}${afFoot()}</div>`;
 }
 function rAvailWeek(){
   const [s,e]=weekRange(AV.wk),fx=FIX.filter(f=>f.date>=s&&f.date<=e);
@@ -2783,7 +2802,7 @@ function rAvailWeek(){
     const avail=by.yes.length+by.yesh.length;
     return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')}<div>${fxLine(f)}</div></div><div class="sm" style="font-weight:800;color:${avail>=11?'var(--grnt)':'var(--ambt)'}">${avail}/11 available</div></div>
       ${AV_OPTS.filter(o=>o[0]!=='no').map(([k,l,c])=>grp(k,l,c,by[k])).join('')}${grp('no','No','#c62828',by.no)}${grp('','No reply yet','var(--mute)',noRep)}</div>`}).join('');
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who's available this week (read only)</p>`)+`<div class="band" style="max-width:720px">${afTabs('availweek')}
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who's available this week (read only)</p>`)+`<div class="band fc">${afTabs('availweek')}
     <div class="row" style="justify-content:space-between;align-items:center"><button data-a="avwk" data-v="-1" style="min-height:40px">← Previous</button><b>${lab(s)} – ${lab(e)}</b><button data-a="avwk" data-v="1" style="min-height:40px">Next →</button></div>
     ${cards||'<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No fixtures this week.</p></div>'}
     ${AV.wk?'<p style="text-align:center"><button data-a="avwk" data-v="0" style="min-height:36px">Back to this week</button></p>':''}${afFoot()}</div>`;
@@ -2815,7 +2834,7 @@ function rFinesMatch(id){
     <div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:12px;align-items:center"><select data-fother="1" style="flex:1.2;min-width:0;min-height:42px">${memOpts(FN.other,'Other club member…')}</select><input data-famt="__o" type="number" inputmode="decimal" min="0" step="0.5" placeholder="£" style="width:72px;min-height:42px"><input data-fwhy="__o" list="fn_why" placeholder="Reason" style="flex:1.5;min-width:0;min-height:42px"></div>
     <div class="row" style="margin-top:12px"><button class="pri" data-a="finesave" data-v="${esc(id)}">Save fines</button></div><p class="sm mute" style="margin:6px 0 0">Leave the £ box empty for anyone not fined. You can add more later.</p></div>`:'';
   const rows=list.map(f=>fineRow(f,ed,false)).join('');
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Fines</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(mTitle(m))} · ${esc(fmtDate(mDateISO(m)))}</p>`)+`<div class="band" style="max-width:720px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Fines</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(mTitle(m))} · ${esc(fmtDate(mDateISO(m)))}</p>`)+`<div class="band wf">
     <div class="row" style="justify-content:space-between;margin-bottom:10px"><a href="#fines" class="sm">← Club fines</a></div>${grid}
     <div class="card list" style="margin-top:12px"><h3 style="margin-top:0">Fines This Match ${list.length?'· '+gbp(tot):''}</h3>${rows||'<p class="mute" style="margin:0">No fines yet.</p>'}</div>${afFoot()}</div>`;
 }
@@ -2867,7 +2886,7 @@ function rMemb(){
       <div style="text-align:right;flex:none"><b style="color:${sc}">${sl}</b><div class="sm mute">${r&&!r.ex&&(+r.due||+r.paid)?gbp(r.paid)+' of '+gbp(r.due):''}</div></div>
       <button data-a="mbedit" data-v="${esc(m.id)}" class="${MB.edit===m.id?'':'ibtn'}" style="min-height:36px;flex:none" aria-label="${MB.edit===m.id?'Close':'Edit'}" title="${MB.edit===m.id?'Close':'Edit'}">${MB.edit===m.id?'Close':edIco()}</button></div>
       ${MB.edit===m.id?mbEditor(m,r):''}</div>`};
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Membership</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who has paid for the ${esc(MB.season)} season</p>`)+`<div class="band" style="max-width:760px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Membership</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who has paid for the ${esc(MB.season)} season</p>`)+`<div class="band wf">
     <div class="row" style="gap:8px"><select data-mbseason="1" style="width:auto">${seasons.map(y=>`<option value="${y}" ${MB.season===y?'selected':''}>${y} season</option>`).join('')}</select><button data-a="mbcopy">Copy for WhatsApp</button><button data-a="mbcsv">Download CSV</button></div>
     ${MB.data===null?'<p class="mute">Loading…</p>':`<div class="itiles" style="margin-top:12px">${tile('Members',T.n)}${tile('Paid',T.paid,'var(--grnt)')}${tile('Part paid',T.part,T.part?'var(--ambt)':'')}${tile('Not paid',T.unpaid,T.unpaid?'var(--redt)':'')}${tile('Collected',gbp(T.got),'var(--grnt)')}${tile('Still owed',gbp(T.owed),T.owed>0?'var(--redt)':'')}</div>
     <details class="card" style="margin-top:12px"><summary style="font-weight:700;cursor:pointer">Membership fees (${mbFees().map(f=>esc(f.n)+' '+gbp(f.a)).join(' · ')})</summary>
@@ -2876,7 +2895,7 @@ function rMemb(){
       <div class="row" style="gap:8px"><button data-a="mbfeeadd">+ Add a type</button><button class="pri" data-a="mbfeesave">Save fees</button></div></details>
     <div class="row" style="gap:6px;margin-top:12px">${chip('','All',T.n)}${chip('unpaid','Not paid',T.unpaid)}${chip('part','Part paid',T.part)}${chip('paid','Paid',T.paid)}${chip('ex','Exempt',T.ex)}</div>
     <input data-mbq="1" value="${esc(MB.q)}" placeholder="Search names" style="margin-top:8px">
-    <div style="margin-top:10px">${L.length?L.map(row).join(''):`<p class="mute">${(CLUB.members||[]).length?'Nobody matches.':'Add players to the club squad first (Admin → Club Squad and Career Cards).'}</p>`}</div>`}
+    <div class="wl" style="margin-top:10px">${L.length?L.map(row).join(''):`<p class="mute">${(CLUB.members||[]).length?'Nobody matches.':'Add players to the club squad first (Admin → Club Squad and Career Cards).'}</p>`}</div>`}
     ${MB.err?`<p class="sm" style="color:var(--redt)">Couldn't load membership: ${esc(MB.err)}. The Firebase rules may need updating.</p>`:''}
     <p class="sm mute" style="margin-top:14px">Players can see their own membership on their profile. Only admins and people with the Membership permission see this page.</p></div>`;
 }
@@ -2934,7 +2953,7 @@ function rFines(){
   const L=finesFiltered().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0)),{rows,T}=finesSummary(L);
   const tile=(l,v,c)=>`<div class="itile"><div class="sm mute">${l}</div><div class="iv" style="${c?'color:'+c:''}">${v}</div></div>`;
   const addBox=ed?`<div class="card" style="margin-top:12px"><label for="fn_m">Add fines for a match</label><div class="row" style="gap:8px;flex-wrap:nowrap"><select id="fn_m" style="flex:1;min-width:0">${matches.map(m=>`<option value="${esc(m.id)}">${esc(fmtDate(mDateISO(m)))} · ${esc(mTitle(m))}</option>`).join('')||'<option value="">No matches yet</option>'}</select><button class="pri" data-a="fineopen">Open</button></div><p class="sm mute" style="margin:6px 0 0">Also on each match report: tap <b>Fines</b>.</p></div>`:'';
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club Fines</h1><p style="color:var(--topm,#cfe3d8);margin:0">Running totals across matches</p>`)+`<div class="band" style="max-width:860px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club Fines</h1><p style="color:var(--topm,#cfe3d8);margin:0">Running totals across matches</p>`)+`<div class="band wf">
     <div class="row" style="gap:8px"><select data-fnseason="1" style="width:auto">${[['','All seasons'],...yrs.map(y=>[y,y+' season'])].map(([v,l])=>`<option value="${v}" ${FN.season===v?'selected':''}>${l}</option>`).join('')}</select><button data-a="finecopy">Copy report for WhatsApp</button><button data-a="finecsv">Download spreadsheet (CSV)</button></div>
     <div class="itiles" style="margin-top:12px">${tile('Total fined',gbp(T.fined))}${tile('Paid',gbp(T.paid),'var(--grnt)')}${tile('Still owed',gbp(T.owed),T.owed>0?'var(--redt)':'')}${tile('Fines',L.length)}</div>
     ${addBox}
@@ -3031,7 +3050,7 @@ function rProfile(){
   else if(!u.mid)body=`<div class="card" style="margin-top:12px"><p style="margin:0">${T.self?'Your':'This'} login isn't linked to a squad name yet, so there are no stats to show. ${T.self?'Ask your club admin to link you on the Users page.':'Link it on the Users page.'}</p></div>`;
   else if(!INS.data)body=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working out the stats from the scored matches…</p></div>`;
   else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):(T.self?myMembHtml(u.mid)+ptSection():'')+pfOverview(L,C)}
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My Profile':'Player Profile'}</h1>`)+`<div class="band" style="max-width:${T.self&&tab==='ov'&&ptMine()?1000:600}px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My Profile':'Player Profile'}</h1>`)+`<div class="band fc">
   ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
   ${pfHero(T,p,u,nm,sq,ini,tab)}
   ${T.self?'<p class="sm" style="margin:10px 0 0;text-align:center"><a href="#myjuniors">Parent or guardian of an under-18 player? My Juniors →</a></p>':''}
@@ -3225,7 +3244,7 @@ function rMyJuniors(){
     <div class="row" style="margin-top:8px;gap:8px"><button class="pri" data-a="jrsave" data-v="${esc(E)}" style="min-height:52px;padding:0 24px">Save</button><button data-a="jrcancel">Cancel</button>
     ${E!=='new'?`<button data-a="jrdel" data-v="${esc(E)}" style="margin-left:auto;${JR.del===E?'background:#c62828;color:#fff;border-color:#c62828':''}">${JR.del===E?'Tap again to delete':'Delete this junior'}</button>`:''}</div>
     ${E!=='new'&&JR.del===E?'<p class="sm" style="margin:6px 0 0">This removes their details and consents from the app. Their scores in past matches stay.</p>':''}</div>`}
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">My Juniors</h1><p style="color:var(--topm,#cfe3d8);margin:0">For parents and guardians of players under 18</p>`)+`<div class="band" style="max-width:600px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">My Juniors</h1><p style="color:var(--topm,#cfe3d8);margin:0">For parents and guardians of players under 18</p>`)+`<div class="band fc">
   <div class="card"><p style="margin:0">Players under 18 don't have their own login. You add them here, choose what you're happy with, and the club contacts you about them.</p>
   <p class="sm mute" style="margin:6px 0 0">This follows ECB safeguarding guidance for junior cricket. Read the <a href="#privacy">privacy notice</a>. Questions? Speak to the club's safeguarding officer.</p></div>
   ${form}${L.map(card).join('')}
@@ -3276,8 +3295,8 @@ function rJuniors(){
       <div class="sm" style="margin-top:4px">Full name in public ${ck(j,'name')} · Live stream ${ck(j,'stream')} · Card photo ${ck(j,'photo')}${j.cat?` <span class="mute">(set ${esc(new Date(j.cat).toLocaleDateString('en-GB'))})</span>`:''}</div>
       <div style="margin-top:8px"><label class="sm" for="jm_${esc(j.id)}" style="margin:0 0 2px">Squad name (for picking, scoring and stats)</label><select id="jm_${esc(j.id)}" data-jrmid="${esc(j.id)}" data-g="${esc(j.g)}" style="min-height:40px">${memOpts(f.mid||'','Not linked')}</select></div>
       <div class="row" style="margin-top:8px"><button data-a="jrdeladm" data-v="${esc(j.id)}" data-g="${esc(j.g)}" style="min-height:38px;${JR.del===j.id?'background:#c62828;color:#fff;border-color:#c62828':''}">${JR.del===j.id?'Tap again to delete':'Delete record'}</button></div></div>`};
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Juniors and Safeguarding</h1><p style="color:var(--topm,#cfe3d8);margin:0">Players under 18, their parents or guardians, and consents</p>`)+`<div class="band" style="max-width:720px">
-  <div class="card"><p style="margin:0">Parents and guardians add their under-18s from <b>My Juniors</b> (Home → Juniors). Juniors have no login of their own: contact the parent or guardian, never the child (ECB guidance).</p>
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Juniors and Safeguarding</h1><p style="color:var(--topm,#cfe3d8);margin:0">Players under 18, their parents or guardians, and consents</p>`)+`<div class="band fc">
+  <div class="card cw"><p style="margin:0">Parents and guardians add their under-18s from <b>My Juniors</b> (Home → Juniors). Juniors have no login of their own: contact the parent or guardian, never the child (ECB guidance).</p>
   <p class="sm" style="margin:6px 0 0">To pick a junior in a match, add them to the squad on the <a href="#club">Club</a> page, then link them below. Without full name consent the match shows them as first name and last initial. The Score and Stream pages warn if a junior without stream consent is playing. These details are only for people with the Juniors or Users permission; keep them in the app, don't copy them elsewhere.</p></div>
   ${JR.all==null?'<p class="mute">Loading…</p>':L.length?`<h3>${L.length} junior${L.length===1?'':'s'}</h3>${L.map(row).join('')}`:'<p class="mute" style="margin-top:12px">No juniors added yet.</p>'}</div>`;
 }
@@ -3288,7 +3307,7 @@ function rJuniors(){
 const HELP_NEW=[
   {v:'1.32.1-ah33',t:'<b>Club Analytics</b> (Analytics → Club Analytics) is for everyone in the club and adds itself up from matches scored in the app, starting with the 2027 season: totals, the record book, leaders, results and charts, with filters for season, team, category and game type.'},
   {v:'1.32.1-ah32',t:'{{<b>Club History, Club Analytics and the player pages are for Masters only</b>, and only on Ahsan\'s preview. The Dev site and every other club no longer have them, or any Home tile that uses them, and old statistics can\'t be loaded there.}}'},
-  {v:'1.32.1-ah31',t:'<b>Home has a new look</b>: one panel at the top in your button colour, with your greeting, a bigger Pitch Comedians badge, the date and weather, and the live match or the days to your next fixture. The buttons are bigger, line up and dip when you press them, and cards have softer corners. Your tiles, their order and what they do haven\'t changed.'},
+  {v:'1.32.1-ah31',t:'<b>Home has a new look</b>: one panel at the top in your button colour, with your greeting, a bigger Pitch Comedians badge, the date and weather, and the live match or the days to your next fixture. The buttons are bigger, line up and dip when you press them, and cards have softer corners. Your tiles, their order and what they do haven\'t changed. <b>Every page now fills the screen it is opened on</b>: on an iPad held sideways or a computer, cards sit side by side instead of in one narrow column, and match charts sit next to each other.'},
   {v:'1.32.1-ah30',t:'<b>Favourites are safer</b>: they stay with your own account when two people use the same phone, and pages your role can\'t open are kept when you change the others.{{ <b>Home opens with much less data</b>: the club\'s history stays on your phone until it changes. Opposition players show as first name and last initial, and a match scored in the app is no longer left out of your career because another club team played that day.}} Admins can read what each role may do in Roles, with every permission named.'},
   {v:'1.32.1-ah28',t:'<b>Creating an account has its own page</b>, separate from signing in. Choose <b>Join My Club</b>, <b>Register a New Club</b> or <b>Add My Child</b>, then confirm your email from the link we send. To join, find your club and send a request: <b>the club\'s admin approves everyone</b>, so club sign-up codes have gone. Admins see how many people are waiting on Home, and can share a join link from Users. The waiting screen can nudge the admin on WhatsApp or cancel the request. Already a member? Nothing stops working, but Home will ask you to confirm your email.'},
   {v:'1.32.1-ah27',t:'<b>Easier to read, on every screen</b>: the buttons on a past match (Back, Highlights, Match Report) show their words again in light mode, long email addresses no longer push the Users page sideways, long team names and partnerships show in full, red and green figures are clearer in dark mode, and small links are easier to tap. The scoring page now shows the <b>match title</b> at the top with Team v Team under it, in and out of scoring mode. The <b>scoring buttons</b> are 3D and the runs all match, in a cleaner font; Undo is orange, Swap Ends blue and End Innings grey, and you tap a small round field (batter at the top, bowler at the bottom) to say where a shot went, and it shows what was recorded: a ball that stops short for 1, 2 or 3, reaches the rope for 4 and flies over it in a curve for 6. The field has <b>positions close in and in the deep</b> (Cover and Deep cover, Mid off and Long off). End Match, Score Here, Follow Play-Cricket, the Stream buttons and every pop-up button are 3D too, WICKET has a broken wicket, a new <b>Bowling Card</b> button shows the bowling figures on the stream for 5 seconds, and on an iPad the field and the Right / Left choice sit beside each other with no scrolling needed. It turns round for left-handers, from the batting hand on their career card or the Right / Left buttons under it. The wagon wheel chart is the same way up.{{ On a player page <b>By Team</b> and the match scorecards no longer squeeze names to a letter a line on a phone or an upright iPad.}} Every page is now checked at phone, iPad and computer sizes{{, and the figures are checked against a separate count}}.'},
@@ -3417,7 +3436,7 @@ function rHelp(){
   const secs=seg('helpsec',helpSec,[['faq','FAQs'],['map','App map'],['new',"What's new"]]);
   let body='';
   if(helpSec==='faq'){
-    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from Admins':'Questions from players'}</h2>${HELP_FAQ[helpTab].map(x=>x.map(histTxt)).filter(x=>x[0]).map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
+    body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">${isAd?'Questions from Admins':'Questions from players'}</h2><div class="hfq">${HELP_FAQ[helpTab].map(x=>x.map(histTxt)).filter(x=>x[0]).map(([q,a])=>`<details class="hfaq"><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</div>
       <p class="sm mute" style="margin:10px 0 0">Want to see where everything is? Open the <button class="lnk" data-a="helpsec" data-v="map">App map</button>.</p></div>`;
   }else if(helpSec==='map'){
     const map=sel?helpSpider(sel.t,sel.items.map(it=>[it[0],it[1],it[0][0]==='@'?'info':helpCanOpen(it)?'pg':'off']),sel.t+': its pages')
@@ -3436,7 +3455,7 @@ function rHelp(){
   }
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">FAQs, a map of the app and what's new</p>`)
     :`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Help</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
-  app.innerHTML=top+`<div class="band" style="max-width:720px" id="help">${tabs}${secs}${body}
+  app.innerHTML=top+`<div class="band wf" id="help">${tabs}${secs}${body}
   <p class="sm mute" style="margin:12px 4px 0">Still stuck? Ask a club admin${user&&approved()?'':', or <a href="#signin">sign in</a>'}. See the <a href="#privacy">Privacy Notice</a> for how we use your details.</p></div>`;
 }
 /* ---------- privacy notice (1.32.1-ah11): open to everyone, signed in or not ---------- */
@@ -3446,7 +3465,7 @@ function rPrivacy(){
   const sec=(t,b)=>`<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">${t}</h2>${b}</div>`;
   const ul=L=>`<ul style="margin:4px 0 0;padding-left:20px">${L.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Privacy Notice</h1>`):`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Privacy Notice</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
-  app.innerHTML=top+`<div class="band" style="max-width:680px" id="privacy">
+  app.innerHTML=top+`<div class="band fc" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
   <p class="sm mute" style="margin:6px 0 0">Last updated 18 December 2026 (version 1.32.1-ah11).</p></div>
   ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
@@ -3604,7 +3623,7 @@ function rClubSetup(){
   if(!cpEd()){location.hash='#clubprofile';return}
   if(!cpReady()){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Set Up Your Club</h1>`)+`<div class="band" style="max-width:600px"><div class="card"><p class="mute" style="margin:0">Loading…</p></div></div>`;cpSub();cpPrivSub();return}
   if(CPF.d&&document.querySelector('[data-cp]'))cpCollect();cpStart();
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Set up ${esc(clubName())}</h1><p style="color:var(--topm,#cfe3d8);margin:0">Step 2 of 2: your teams</p>`)+`<div class="band" style="max-width:600px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Set up ${esc(clubName())}</h1><p style="color:var(--topm,#cfe3d8);margin:0">Step 2 of 2: your teams</p>`)+`<div class="band fc">
   <div class="card"><p style="margin:0">Add the teams you run, so you can start scoring straight away. You can add the rest of the club profile (officials, links, sponsors, more grounds) later.</p></div>
   ${cpTeamsEditor(CPF.d.pub)}
   <p id="cp_msg" class="sm" style="color:var(--redt);margin:10px 0 0"></p>
@@ -3626,8 +3645,8 @@ function rClubProfile(){
   else if(tab==='tm')body=cpTeamsEditor(P);
   else if(tab==='af')body=cpAffil(P);
   const save=tab==='ov'?'':`<p id="cp_msg" class="sm" style="color:var(--redt);margin:10px 0 0"></p><div class="row" style="margin-top:8px"><button class="pri" data-a="cpsave" style="min-height:52px;padding:0 28px">Save club profile</button>${editing?'<button data-a="cpdiscard">Discard changes</button>':''}</div>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club Profile</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(clubName())}</p>`)+`<div class="band" style="max-width:640px">
-  <div class="card" style="text-align:center">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Club Profile</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(clubName())}</p>`)+`<div class="band fc">
+  <div class="card cw" style="text-align:center">
     <div>${crestTag(P.crest,clubName(),96)}</div>
     <div style="font-size:24px;font-weight:800;margin-top:6px">${esc(CPF.d?CPF.d.idx.name||clubName():clubName())}</div>
     <div class="mute">${esc((CLUBINFO&&CLUBINFO.short)||CLUB.short||'')}${st&&st!=='active'?' · '+esc(CLUBST[st]||st):''}</div>
@@ -3789,7 +3808,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.avw[ope
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.avw[open]').forEach(d=>d.removeAttribute('open'))});
 function rAccount(){
   const a=avInfo();
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Account Settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your sign-in on Pitch Comedians Pavilion</p>`)+`<div class="band" style="max-width:560px" id="account">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Account Settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your sign-in on Pitch Comedians Pavilion</p>`)+`<div class="band fc" id="account">
   <div class="card"><div class="avh" style="border:0;padding:0">${avPic(a,56)}<div style="min-width:0"><b style="font-size:18px">${esc(a.nm)}</b><div class="sm mute avem">${esc(a.em)}</div><div class="sm mute">${esc(roleName(role))} · ${esc(clubName())}</div></div></div>
     <a class="btn" href="#profile" style="margin-top:12px">${ico('user')} Edit my details and photo</a></div>
   <div class="card" style="margin-top:12px"><b>Password</b><p class="sm mute" style="margin:4px 0 8px">We email you a link to set a new password.</p><button data-a="acpw">${ico('key')} Email me a password link</button><p id="acmsg" class="sm mute" style="margin:8px 0 0"></p></div>
@@ -3848,7 +3867,7 @@ function favChips(){const L=favList();return `<div class="favs">${L.map(f=>`<a c
 function rFavs(){
   const L=favList(),T=favTabs();
   const opts=[...SECS.filter(S=>S.id!=='admin'&&secItems(S).length).map(S=>[S.id,S.t]),...L.map(f=>[favView(f.h),f.t])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${ph('star',false,'h1ic')}Favourites</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your shortcuts and menu tabs. Saved to your account, so they follow you to any phone or computer.</p>`)+`<div class="band" style="max-width:640px" id="favpage">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${ph('star',false,'h1ic')}Favourites</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your shortcuts and menu tabs. Saved to your account, so they follow you to any phone or computer.</p>`)+`<div class="band fc" id="favpage">
   <div class="card"><h3 style="margin-top:0">Shortcuts</h3><p class="sm mute" style="margin:0 0 8px">Tap the ${ph('star',false,'ico')} on any page, or on a page tile, to add it here. They show on Home${innerWidth>=1100?' and in the side menu':''}.</p>
   ${L.length?L.map((f,i)=>`<div class="item favrow"><span class="hic" style="margin:0;width:38px;height:38px">${ph(favIcon(f.h))}</span><input data-favname="${i}" value="${esc(f.t)}" aria-label="Name for ${esc(f.t)}" maxlength="30" style="flex:1;min-width:0">
     <button data-a="favmove" data-v="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">${ph('arrow-up')}</button><button data-a="favmove" data-v="${i}" data-d="1" ${i<L.length-1?'':'disabled'} aria-label="Move down">${ph('arrow-down')}</button><button data-a="favdel" data-v="${i}" aria-label="Remove ${esc(f.t)}">${ph('trash')}</button></div>`).join(''):'<p class="mute">No favourites yet.</p>'}
@@ -3888,7 +3907,7 @@ function rHub(id){
 const PACK_RO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es)packOne(e.target)}):null;
 function packOne(c){const g=c.parentElement;if(!g||getComputedStyle(g).gridAutoRows!=='2px'){c.style.gridRowEnd='';return}
   c.style.gridRowEnd='span '+Math.max(1,Math.ceil((c.getBoundingClientRect().height+14)/2))}
-function packAll(){document.querySelectorAll('.dsh.angrid>.card,.dsh.dpack>.card').forEach(c=>{if(!c._pk){c._pk=1;if(PACK_RO)PACK_RO.observe(c)}packOne(c)})}
+function packAll(){document.querySelectorAll('.band.fc').forEach(b=>b.classList.toggle('one',[...b.children].filter(c=>c.matches('.card:not(.cw)')).length===1));document.querySelectorAll('.dsh.angrid>.card,.dsh.dpack>.card,.band.fc>*').forEach(c=>{if(!c._pk){c._pk=1;if(PACK_RO)PACK_RO.observe(c)}packOne(c)})}
 if(typeof MutationObserver==='function'){const ap=document.getElementById('app');if(ap)new MutationObserver(packAll).observe(ap,{childList:true,subtree:true})}
 addEventListener('resize',packAll);
 function render(){
@@ -4208,7 +4227,7 @@ function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now',
   return `<div class="item"><div><b>${esc(r.title||'')}</b><div class="sm">${r.start?esc(ytWhen(r.start))+' · ':''}${r.priv==='public'?'Public':'Unlisted'} · <span style="color:${st[1]};font-weight:700">${st[0]}</span>${r.err&&r.st==='error'?' · '+esc(r.err):''}</div></div>${r.url?`<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>`}
 function rYtStreams(){ytSub();
   const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled Streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band" style="max-width:760px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled Streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band fc">
   ${ytReady(2)}${ytReady(1)}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming Up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
@@ -4711,7 +4730,7 @@ function parseTab(txt){
   return tab;
 }
 function rDls(){
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">DLS Table</h1>`)+`<div class="band" style="max-width:820px"><div class="card">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">DLS Table</h1>`)+`<div class="band wf"><div class="card">
   <p>Paste the Standard Edition table of resource percentages for <b>whole overs</b> (overs left 50 down to 0, wickets lost 0 to 9) from your league handbook or the ECB DLS document. It's saved once and fills in DLS lookups between overs automatically. Mid-over stoppages still need the per-ball sheet, typed in by hand.</p>
   <p class="sm mute">Each line: overs left followed by 10 percentages, e.g. <code>20 56.6 …</code>. Lines with just the 10 percentages also work if all 51 rows are there.</p>
   <label for="tabtxt">Table</label><textarea id="tabtxt" style="min-height:260px;font-family:ui-monospace,monospace;font-size:14px"></textarea>
@@ -5262,7 +5281,7 @@ function rScore(){
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 Being scored on another phone by ${esc(LOCK.name||'someone')}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.</p>`:''}</div>`;
-    app.innerHTML=scHead()+`<div class="band" style="max-width:760px">${ban}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
+    app.innerHTML=scHead()+`<div class="band wf">${ban}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
   if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band"><a class="btn pri" href="#new">+ New Match</a></div>`;return}
   const tabs=`<div class="sctabs">${[['live','Live Score'],['card','Scorecard'],['hl','Highlights']].map(([k,t])=>`<button data-a="sctab" data-v="${k}" class="${scTab===k?'on':''}">${t}</button>`).join('')}</div>`;
   const hd=scHead();
@@ -6102,11 +6121,11 @@ function repFill(force){
 function rReport(){
   if(!match||!S||!S.inn.length){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Report</h1>`)+`<div class="band"><p class="mute">No match to report on yet.</p></div>`;return}
   const r=match.rep||{},ppl=[0,1].flatMap(i=>match.teams[i].players.map((_,p)=>nm(i,p)));
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Report</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(tn(0))} v ${esc(tn(1))}${S.result?' · '+esc(S.result):''}</p>`)+`<div class="band" style="max-width:760px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Match Report</h1><p style="color:var(--topm,#cfe3d8);margin:0">${esc(tn(0))} v ${esc(tn(1))}${S.result?' · '+esc(S.result):''}</p>`)+`<div class="band fc">
   ${can('finesSee')||can('finesEdit')?`<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>💷 Fines</b><div class="sm mute">${(()=>{const L=FINES.filter(f=>f.matchId===match.id);return L.length?L.length+' fine'+(L.length===1?'':'s')+' · '+gbp(L.reduce((t,f)=>t+(+f.amt||0),0)):'None added yet'})()}</div></div><a class="btn ${can('finesEdit')?'pri':''}" href="#fines-${esc(match.id)}">${can('finesEdit')?'Add fines':'View fines'}</a></div></div>
   <div class="card"><div class="grid2"><div><label for="rep_potm">Player of the match</label><input id="rep_potm" data-m="${esc(match.id)}" list="rep_ppl" value="${esc(r.potm||'')}" placeholder="Pick or type a name"><datalist id="rep_ppl">${ppl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
   <div><label for="rep_notes">Captain's notes (optional)</label><textarea id="rep_notes" style="min-height:80px" placeholder="Thanks to the umpires, great fielding effort…">${esc(r.notes||'')}</textarea></div></div></div>`:''}
-  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><label for="rep_txt" style="margin:0">Report (you can edit it before sharing)</label><label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="rep_card" checked style="width:20px;min-height:20px"> Include scorecard</label></div><textarea id="rep_txt" style="min-height:420px;font-size:15px"></textarea>
+  <div class="card cw" style="margin-top:14px"><div class="row" style="justify-content:space-between"><label for="rep_txt" style="margin:0">Report (you can edit it before sharing)</label><label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="rep_card" checked style="width:20px;min-height:20px"> Include scorecard</label></div><textarea id="rep_txt" style="min-height:420px;font-size:15px"></textarea>
   <div class="row" style="margin-top:12px"><a id="rep_wa" class="btn pri" target="_blank" rel="noopener" style="background:#25d366;border-color:#25d366;color:#0b2e1a">Share on WhatsApp</a><button data-a="repcopy">Copy text</button><button data-a="repshare">Share…</button><button data-a="represet">↻ Reword</button></div>
   <p class="sm mute" style="margin-bottom:0">Share on WhatsApp opens WhatsApp with the report ready to send to a chat or group. The story is written from the ball-by-ball record. Tap Reword for a different version. Changing the player of the match or notes rebuilds the text.</p></div></div>`;
   repFill();
@@ -6156,7 +6175,7 @@ function wHome(){
   [1,2].forEach(c=>{const L=W.live[c];if(L.mode==='nets'||!L.matchId)return;const m=W.m[L.matchId];if(!m)return;
     const S2=compute(m);if(S2.done&&Date.now()-(m.created||0)>16*3600e3)return;liveIds.push(m.id);cards+=wCard(m,c===2?'Channel 2':'Channel 1')});
   const res=matches.filter(m=>!liveIds.includes(m.id)).map(m=>({m,S2:compute(m)})).filter(x=>x.S2.inn.length).slice(0,15);
-  app.innerHTML=wHead()+`<div class="band" style="max-width:760px">
+  app.innerHTML=wHead()+`<div class="band wf">
     <h3>Live Now</h3>${cards||'<div class="card"><p class="mute" style="margin:0">No match is live right now. Check back on match day.</p></div>'}
     <h3 style="margin-top:22px">Recent Results</h3>${res.length?res.map(({m})=>inMatch(m,()=>`<a class="card wres" href="#m-${esc(m.id)}"><div class="sm mute">${esc(mLabel(m))}</div><div style="font-weight:600;margin-top:2px">${S.inn.map(I=>`${esc(tn(I.bat))} ${I.runs}-${I.w}`).join(' · ')}</div><div class="sm">${esc(S.result||'In progress')}</div></a>`)).join(''):'<p class="sm mute">No results yet.</p>'}
     <p class="sm mute" style="margin-top:24px;text-align:center">Pitch Comedians Pavilion · ${esc(clubName())}</p></div>`;
@@ -6187,7 +6206,7 @@ function wMatchPage(id){
         <div class="card" style="margin-top:12px"><h3 style="margin-top:0">${S.done?'Last 60 balls':'Ball by ball'}</h3>${feed.length?feed.map(wFeedLine).join(''):'<p class="sm mute">No balls bowled yet.</p>'}</div>`;
     }
     else body=hlListHtml();
-    app.innerHTML=wHead(esc([m.title,mDate(m)].filter(Boolean).join(' · ')))+`<div class="band" style="max-width:860px"><a href="#home" class="sm">← All matches</a>
+    app.innerHTML=wHead(esc([m.title,mDate(m)].filter(Boolean).join(' · ')))+`<div class="band wf"><a href="#home" class="sm">← All matches</a>
       ${wCard(m,'')}
       <div class="row sctabs" style="margin:14px 0 10px">${T('live','Live')}${T('card','Scorecard')}${T('summary','Summary')}${T('hl','Highlights')}</div>
       <div id="wbody">${body}</div></div>`;
@@ -6277,7 +6296,7 @@ function rColours(){
   const can=thHex(t.bg)?[thLum(t.bg)>165?'light':'dark']:md==='auto'?['light','dark']:[md];
   const icw=ic?can.filter(k=>thCR(ic,k==='light'?'#ffffff':'#14201b')<3):[];
   const txw=thHex(t.txt)?(thHex(t.tile)?(thCR(t.txt,t.tile)<4.5?['tile']:[]):can.filter(k=>thCR(t.txt,k==='light'?'#ffffff':'#16241e')<4.5)):[];
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App Colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours, the icon colour, and the tile and text colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band" style="max-width:640px">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">App Colours</h1><p style="color:var(--topm,#cfe3d8);margin:0">Light or dark, the two main colours, the icon colour, and the tile and text colours. Text turns black on light colours and white on dark ones.</p>`)+`<div class="band fc">
   <div class="card" id="thmodecard"><h3 style="margin-top:0">Light or Dark</h3>
     <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
     <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
@@ -6531,7 +6550,7 @@ const keepBox=()=>`<label style="display:flex;gap:10px;align-items:center;font-w
   <p class="sm mute" style="margin:4px 0 0">Leave unticked on shared or borrowed phones: you'll be signed out when the app is closed.</p>`;
 function rLogin(){
   app.innerHTML=suTop('Pitch Comedians Pavilion','Sign in to your account')+`
-  <div class="band supg"><form id="lf" class="card"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
+  <div class="band supg su2"><form id="lf" class="card"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
   <label for="lp">Password</label>${pwBox('current-password','minlength="6"')}
   ${keepBox()}
   <div class="evbt"><button class="pri" type="submit">Sign in</button></div>
@@ -6543,7 +6562,7 @@ function rLogin(){
 const suHave='<p>Already have an account? <a href="#signin"><b>Sign in</b></a></p>';
 function rSignup(){
   const w=suWay(),W=SU_WAYS[w];
-  if(!W){app.innerHTML=suTop('Create an Account','What would you like to do?')+`<div class="band supg" id="signup">
+  if(!W){app.innerHTML=suTop('Create an Account','What would you like to do?')+`<div class="band supg su3" id="signup">
     ${Object.entries(SU_WAYS).map(([k,x])=>`<a class="card suopt" href="#signup-${k}">${ph(x.i,false,'ico')}<span><b>${x.t}</b><span class="sm mute">${x.d}</span></span><i aria-hidden="true">›</i></a>`).join('')}
     ${suHave}<p class="sm">Just watching? <a href="${esc(wLink())}">See the live score</a>, no account needed.</p>${suFoot}</div>`;return}
   const f0=$('#sf');if(f0&&f0.dataset.w===w)return;// a late club update must not clear what is being typed
@@ -7680,10 +7699,10 @@ document.addEventListener('click',async e=>{
       m.textContent='Sending…';try{await firebase.auth().sendPasswordResetEmail(em);m.textContent='If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder, then sign in with the new password.'}catch(x){const c=String(x&&x.code||'');m.textContent=/user-not-found/.test(c)?'If '+em+' has an account, we have emailed it a link to set a new password. Check your inbox and spam folder.':/invalid-email|missing-email/.test(c)?'That email address doesn\'t look right. Check it and try again.':/too-many/.test(c)?'Too many tries. Wait a few minutes and try again.':/network/.test(c)?'No connection. Try again.':'Could not send the reset email ('+c+').'}break}
     case 'pwshow':{const p=$('#lp');if(!p)break;const on=p.type==='password';p.type=on?'text':'password';el.textContent=on?'Hide':'Show';el.setAttribute('aria-label',on?'Hide password':'Show password');break}
     case 'clubask':{const m=$('#nmsg'),c=(($('input[name=jn_c]:checked')||{}).value)||'';if(!c){if(m)m.textContent='Pick your club first.';break}
-      el.disabled=true;if(m)m.textContent='';if(await joinAsk(c,JN.want)){jcKeep(null);if(JN.want==='parent')try{history.replaceState(null,'',location.pathname+location.search+'#myjuniors')}catch(x){}clubSwitch(CLUB_ID)}else{el.disabled=false;if(m)m.textContent='Could not send it. Check your connection and try again.'}break}
+      el.disabled=true;if(m)m.textContent='';if(await joinAsk(c,JN.want)){jcKeep(null);if(JN.want==='parent')try{history.replaceState(null,'',location.pathname+location.search+'#myjuniors')}catch(x){}scrollTo(0,0);clubSwitch(CLUB_ID)}else{el.disabled=false;if(m)m.textContent='Could not send it. Check your connection and try again.'}break}
     case 'askcancel':if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to cancel it';break}if(await joinCancel()){ASKGONE=false;try{sessionStorage.removeItem('pcs_go')}catch(x){}clubSwitch(CLUB_ID)}else toast('Not allowed or no connection');break;
     case 'evsend':{el.disabled=true;const ok=await evSend(),m=$('#evcard #evmsg');if(ok&&m)m.textContent='Sent to '+user.email+'. If it doesn\'t arrive, look in your spam folder for '+evFrom()+'.';if(m)setTimeout(()=>{el.disabled=false},evWait()*1000);break}
-    case 'evdone':{const m=$('#evmsg');if(m)m.textContent='Checking…';if(await evCheck()){EVMSG=EVST='';toast('Email confirmed');render()}else{EVMSG='Not confirmed yet. Open the link in the email first.';const n=$('#evmsg');if(n)n.textContent=EVMSG}break}
+    case 'evdone':{const m=$('#evmsg');if(m)m.textContent='Checking…';if(await evCheck()){EVMSG=EVST='';toast('Email confirmed');scrollTo(0,0);render()}else{EVMSG='Not confirmed yet. Open the link in the email first.';const n=$('#evmsg');if(n)n.textContent=EVMSG}break}
     case 'clubreg':{const m=$('#rmsg'),g=id=>(($(id)||{}).value||'');if(!($('#rauth')||{}).checked){if(m)m.textContent='Tick the box to confirm you have the club\'s permission.';break}el.disabled=true;if(m)m.textContent='Registering…';
       const e=await clubRegister(g('#rname'),g('#rshort'),{crest:REGCREST,gname:g('#rgname'),gpost:g('#rgpost'),email:g('#remail'),phone:g('#rphone'),pos:g('#rpos')});
       if(e){el.disabled=false;if(m)m.textContent=e;break}REGCREST='';try{history.replaceState(null,'',location.pathname+location.search+'#clubsetup')}catch(x){}clubSwitch(CLUB_ID);break}

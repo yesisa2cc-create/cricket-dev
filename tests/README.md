@@ -25,6 +25,7 @@ bash tests/run_all.sh
 | test_account_data.py | Favourites kept for each person (sign-out, slow signal, pages a role can't open); the club history is read once, kept on the phone and removed at sign-out |
 | test_signup_page.py | Sign-in and sign-up pages, email confirmation, asking to join, registering a club, approving, join links |
 | test_app_layout.py | Every page at 12 size/colour combinations: sideways scrolling, cut-off words, overlaps, tap size, contrast, broken figures, script errors. `SHOTS=<folder>` saves pictures |
+| test_wide_screens.py | Every page fills a phone, iPad (both ways), laptop and big monitor: no narrow column, no overlapping cards |
 | test_app_figures.py | Club Analytics, player pages and Home against a separate count of the Play-Cricket files. `HIST_DIR=<folder>` checks the real files |
 | test_app_scoring.py | Random matches against a separately kept book: scorecards and App Match Insights. `MATCHES=25 SEED=7` for a different set (the app loads 30 matches at most) |
 | test_stumped_keeper.py | Stumped fills in the Playing XI wicketkeeper, Change picks another, the new keeper is remembered, no WK = picker as before |
