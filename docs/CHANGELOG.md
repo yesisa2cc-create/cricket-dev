@@ -15,7 +15,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Less data on Home**: At a Glance reads only `hist/pub/meta`. The whole history (about 2.6 MB for MKCC) is read only for pages and tiles that show it, then kept on the phone (IndexedDB `pcs_hist`) until its check code or save time changes. The copy is removed at sign-out. Privacy notice updated.
 - **Player career**: a match scored in the app was left out if any club team had a Play-Cricket match that day. `HIST.sameMatch()` now uses the Play-Cricket match id if known, else whether the player is on a card that day or a club match that day has the same scores (within 10 runs). The files don't name the opposition, so it can't be used. On MKCC's files: all 1,212 matches recognise themselves, and 394 of 408 comparisons between different matches on the same day are told apart.
 - Roles: the overview has labels for Membership and Club History. `CLAUDE.md` covers `hist`, `members[].pc`, `match.meta`, the `history` permission and the new menus; Waiting for Live has the squad link step. Real players' names taken out of the changelog, a test and a comment.
-- New `tests/test_account_data.py`; more checks in `tests/hist_unit.js`. No rules change.
+- New `tests/test_account_data.py`; more checks in `tests/hist_unit.js`. Rules: same as ah28, only the version in the first line is new.
 
 **v1.32.1-ah28 – 26 Dec (Ahsan, separate sign-up page)**
 - Built on ah27 (PR #60). Why: Ahsan wants sign-up apart from sign-in, every email confirmed and every join approved by the club's admin, after comparing Play-Cricket, Pitchero, CricHeroes and Stumps.
