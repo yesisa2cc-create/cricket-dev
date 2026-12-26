@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah33 – 26 Dec (Ahsan, Club Analytics from matches scored in the app)**
+- Built on ah32. Why: with the old Play-Cricket statistics kept off Dev and Live, Ahsan wants Club Analytics built from the season ahead.
+- **Club Analytics** is now for everyone approved in the club. `aaBuild()` replays each match (`compute`) into the same tables the Play-Cricket import makes, so the totals, record book, leaders, charts and filters are the same code. It counts leather-ball matches from season `AN_FROM` (2027) that count for statistics. Previews' test areas count every season, so it can be tried now. Nothing new is saved in the database.
+- It waits for the squad and the junior consents, and adds up again when they change. Under-18s without full-name consent and all opposition players show as first name and last initial. Squad members link to App Match Insights.
+- On Ahsan's preview a Master can switch between **Old statistics (test only)** and **Matches scored in the app**.
+- The rules are the same as ah32; only the version in the first line changes.
+- New file: `tests/test_analytics_app.py`. `test_app_scoring.py` can now be imported.
+
 **v1.32.1-ah32 – 26 Dec (Ahsan, old statistics only on Ahsan's preview)**
 - Built on ah30 (PR #63). Why: statistics loaded from Play-Cricket hold real people's names and figures, juniors included. Ahsan wants them kept off the Dev site until the ECB and the Cherwell Cricket League have agreed to their use, and no club loading old statistics before its legal checks are done.
 - **Where**: `HIST_ON` is now true only on the preview with the test area `test-ah`, and `histOk()` also needs a Master. Everywhere else (Dev site, other previews, other clubs, Live) and for everyone else, Club History, Club Analytics, player pages, My Analytics, their Home tiles, Help and app map entries are hidden, old links go to Analytics, and nothing is read from or saved to `hist`.

@@ -19,7 +19,7 @@ DB={'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'],
  'hist':{'pub':{'meta':{'hash':'x','at':1,'tot':{'runs':987654,'wkts':4321},'n':{'all':654,'cur':102}},'d':{'players':'{"101":["Alan Brook","c",0,1]}'}}}}
 SPY="""(()=>{let v;window.__reads=[];Object.defineProperty(window,'firebase',{configurable:true,get:()=>v,set(x){const D=x.database;
  x.database=()=>{const o=D();return{ref:p=>{window.__reads.push(p);return o.ref(p)}}};v=x}})})()"""
-WORDS=re.compile(r'Club Analytics|Club History|Club Leaders|My Analytics|My Next Milestones|ex-player|\{\{|\}\}',re.I)
+WORDS=re.compile(r'Club History|Club Leaders|My Analytics|My Next Milestones|ex-player|\{\{|\}\}',re.I)
 async def main():
   src=(HERE.parent/'index.html').read_text(encoding='utf-8')
   chk('one switch, set nowhere else',src.count('window.HIST_ON')==3 and len(re.findall(r'const HIST_ON=',src))==1)
@@ -38,12 +38,13 @@ async def main():
         await pg.goto(U+h);await pg.reload();await pg.wait_for_timeout(ms);seen.extend(await pg.evaluate("window.__reads"));return await pg.inner_text('body')
       t=await page('#home',1200);g=await pg.inner_text('#dglance')
       chk('Home: no history tiles, At a Glance uses the app\'s own figures',not WORDS.search(t) and '987,654' not in t and 'in the squad' in g,WORDS.findall(t) or g.replace('\n',' '))
-      chk('saved favourites for history pages are hidden',await pg.evaluate("[...document.querySelectorAll('#homefavs .fv:not(.add) span')].map(x=>x.textContent).join(',')")=='Fixtures')
-      chk('no link to a history page anywhere on Home',await pg.evaluate("document.querySelectorAll('a[href=\"#analytics\"],a[href^=\"#pl-\"],a[href=\"#pl\"],a[href=\"#histimport\"]').length")==0)
+      chk('saved favourites for history pages are hidden',await pg.evaluate("[...document.querySelectorAll('#homefavs .fv:not(.add) span')].map(x=>x.textContent).join(',')")=='Club Analytics,Fixtures',await pg.evaluate("[...document.querySelectorAll('#homefavs .fv:not(.add) span')].map(x=>x.textContent).join(',')"))
+      chk('no link to a history page anywhere on Home',await pg.evaluate("document.querySelectorAll('a[href^=\"#pl-\"],a[href=\"#pl\"],a[href=\"#histimport\"]').length")==0)
       await pg.click('[data-a=hted]');await pg.wait_for_timeout(300);t=await pg.inner_text('#htedit')
       chk('the tile editor does not offer them',not re.search('Club Leaders|My Career|My Form|Milestones',t+await pg.evaluate("[...document.querySelectorAll('#htedit option')].map(o=>o.textContent).join()")))
       t=await page('#stats');chk('Analytics section still has the other pages','App Match Insights' in t and 'Compare Players' in t and not WORDS.search(t),WORDS.findall(t))
-      for h in ['#analytics','#pl','#pl-101','#pl-101~102','#histimport']:
+      t=await page('#analytics',1200);chk('Club Analytics opens on matches scored in the app',await pg.evaluate("location.hash")=='#analytics' and not WORDS.search(t) and 'Old statistics' not in t and '987,654' not in t and 'Loading' not in t,t[-500:])
+      for h in ['#pl','#pl-101','#pl-101~102','#histimport']:
         t=await page(h);chk(h+' goes to the Analytics section',await pg.evaluate("location.hash")=='#stats' and not WORDS.search(t),await pg.evaluate("location.hash"))
       for h in ['#admin','#roles','#compare','#players','#player-m1','#profile','#profile-u2','#favs','#privacy','#account','#club']:
         t=await page(h);chk(h+' has nothing about the history',not WORDS.search(t) and "club's cricket history" not in t and await pg.evaluate("document.querySelectorAll('a[href^=\"#pl-\"]').length")==0,WORDS.findall(t))
@@ -60,7 +61,7 @@ async def main():
       chk('nothing is ever read from hist',not [r for r in seen if re.search(r'(^|/)hist(/|$)',r)],[r for r in seen if 'hist' in r])
     # and on again: a Master on Ahsan's preview
     await pg.evaluate("localStorage.removeItem('mocknohist');localStorage.removeItem('mockrole');sessionStorage.clear()");t=await page('#stats')
-    chk('a Master on the preview has the pages','Club Analytics' in t)
+    chk('a Master on the preview has the pages','Club History' in await page('#admin'))
     await page('#help');await pg.click('[data-a=helpsec][data-v=new]');t=await pg.inner_text('body');chk('and Help covers them, with no markers left',"Club Analytics" in t and '{{' not in t)
     await b.close()
     print('FAILED:',fails or 'none');print(errs)

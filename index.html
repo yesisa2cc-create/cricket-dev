@@ -947,7 +947,7 @@ let privOn=false;
 // To open this to a club, its written permissions and legal checks come first (CLAUDE.md, hard rule 10).
 const HIST_ON=window.HIST_ON!==undefined?!!window.HIST_ON:window.APP_ENV==='dev'&&window.PREVIEW_CLUB==='test-ah';   // tests set window.HIST_ON
 const histOk=()=>HIST_ON&&role==='master';
-const HIST_VIEW=v=>v==='analytics'||v==='histimport'||v==='pl'||String(v).startsWith('pl-');
+const HIST_VIEW=v=>v==='histimport'||v==='pl'||String(v).startsWith('pl-');
 /** Help text: {{…}} marks the parts about the club history, left out for anyone who can't see it. */
 const histTxt=t=>histOk()?String(t).replace(/\{\{|\}\}/g,''):String(t).replace(/\{\{[\s\S]*?\}\}/g,'').trim();
 const PERMS=[
@@ -1709,6 +1709,7 @@ async function clrGo(){
     const teamIds=f.team?Object.keys(D.teams||{}).filter(t=>(D.teams[t]||{}).n===f.team):f.cat?Object.keys(D.teams||{}).filter(t=>tcat(D.teams[t])===f.cat):null;
     let src='career';
     // Game type, or a team/category with a season or era (1.32.1-ah26): Play-Cricket has no table for it, so the figures are added up from the scorecards
+    if(D.app)return{rows:cardRows(D,f,okSt).rows,notes,src:'cards'};// built from matches scored in the app: every figure comes from its scorecards (1.32.1-ah33)
     if(byCards(f)){const G=cardRows(D,f,okSt);notes.push('Added up from the scorecards: '+G.n.toLocaleString('en-GB')+' match'+(G.n===1?'':'es')+'. A few old or unread scorecards are missing, so totals can be slightly low'+(G.unk?', and '+G.unk+' innings with no dismissal recorded count as out in averages':''));
       if(f.team||f.cat){const tm=teamOf(D),g=inScope(D,Object.assign({},f,{team:'',cat:''})),c=D.sc.cols,x=k=>c.indexOf(k),q=new Set(D.sc.rows.filter(r=>r[x('side')]==='c'&&r[x('pid')]&&g(r[x('match')])&&!tm[sideKey(D,r[x('match')],r[x('inn')])]).map(r=>r[x('match')])).size;
         notes.push('Scorecards don\'t name the team, so it is worked out from Play-Cricket\'s partnership and team tables'+(q?'. '+q+' match'+(q===1?'':'es')+' couldn\'t be placed and '+(q===1?'is':'are')+' left out':''))}
@@ -1737,12 +1738,12 @@ async function clrGo(){
     return ss.map(s=>[s,sumPart(D[k],c||MAIN[k],D[k].sea[s],okSt)])}
   /** Leaderboard: top n players for a figure. avg = batting average (runs / outs) with a minimum number of innings. */
   function leaders(D,f,what,n){n=n||10;const s=scopeRows(D,f),R=s.rows;let k,val,extra=()=>'';
-    const minInn=f.sea?5:(f.era||f.team||f.cat)?10:20;
-    if(what==='sr'){k='bat';const mi=f.sea?5:RK_MIN.inns;val=v=>{const i=+cv(k,v,'innings')||0,r=+cv(k,v,'strike_rate')||0;return i>=mi&&r>0?r:null};extra=v=>(+cv(k,v,'runs')||0).toLocaleString('en-GB')+' runs · '+(cv(k,v,'innings')||0)+' inns'}
+    const minInn=f.sea||D.app?5:(f.era||f.team||f.cat)?10:20;
+    if(what==='sr'){k='bat';const mi=f.sea||D.app?5:RK_MIN.inns;val=v=>{const i=+cv(k,v,'innings')||0,r=+cv(k,v,'strike_rate')||0;return i>=mi&&r>0?r:null};extra=v=>(+cv(k,v,'runs')||0).toLocaleString('en-GB')+' runs · '+(cv(k,v,'innings')||0)+' inns'}
     else if(what==='avg'){k='bat';val=v=>{const i=+cv(k,v,'innings')||0,no=+cv(k,v,'not_outs')||0,r=+cv(k,v,'runs')||0;return i>=minInn&&i-no>0?r/(i-no):null};extra=v=>(cv(k,v,'innings')||0)+' inns'}
     else{const m={runs:['bat','runs'],wkts:['bowl','wickets'],vic:['field','total_victims'],sixes:['bat','sixes'],games:['bat','games'],fours:['bat','fours'],ducks:['bat','ducks'],hundreds:['bat','hundreds'],fifties:['bat','fifties']}[what];k=m[0];val=v=>+cv(k,v,m[1])||0}
     const out=[];for(const [pid,v] of Object.entries(R[k])){const x=val(v);if(x==null||x<=0)continue;out.push({pid,name:nameOf(D,pid),v:x,extra:extra(v)})}
-    out.sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));return{rows:out.slice(0,n),minInn:what==='avg'?minInn:what==='sr'?(f.sea?5:RK_MIN.inns):0,notes:s.notes}}
+    out.sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));return{rows:out.slice(0,n),minInn:what==='avg'?minInn:what==='sr'?(f.sea||D.app?5:RK_MIN.inns):0,notes:s.notes}}
   /** Display name for a player id (under-18s already first name + initial). */
   function nameOf(D,pid){const p=D.players[pid];if(p)return p[0];if(/^n-/.test(pid))return pid.slice(2).split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');return (D.pairsNames||{})[pid]||'Player '+pid}
   /** Record book for a scope: most runs, wickets, games, victims, highest score, best bowling. */
@@ -1970,7 +1971,7 @@ async function clrGo(){
     const b=mine.reduce((a,r)=>a+r[4],0),runs=mine.reduce((a,r)=>a+r[6],0);
     return {n:mine.length,maidens:mine.reduce((a,r)=>a+r[5],0),econ:b?runs/b*6:null,extras:mine.reduce((a,r)=>a+r[8]+r[9],0),
       best:mine.filter(r=>r[7]>0).sort((a,b)=>b[7]-a[7]||a[6]-b[6]).slice(0,5).map(r=>({w:r[7],r:r[6],ov:Math.floor(r[4]/6)+(r[4]%6?'.'+r[4]%6:''),d:(mi[r[1]]||{}).d||'',comp:(mi[r[1]]||{}).comp||''}))}}
-  G.HIST={FIX_V,isPairs,teamOf,ownGames,sideKey,inScope,byCards,tcat,tsKey,RK_MIN,BADGE,playerTeams,matchCard,partMatch,sameMatch,wktsByPos,playerWktPos,bowlFigs,playerFigs,partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
+  G.HIST={cardRows,FIX_V,isPairs,teamOf,ownGames,sideKey,inScope,byCards,tcat,tsKey,RK_MIN,BADGE,playerTeams,matchCard,partMatch,sameMatch,wktsByPos,playerWktPos,bowlFigs,playerFigs,partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
 })(typeof window!=='undefined'?window:globalThis);
 /* ---------- end club history data layer ---------- */
 /* ---------- club history import page ---------- */
@@ -2083,7 +2084,7 @@ const ANF_DEF={st:'all',era:'',sea:'',team:'',cat:'',gt:''};
 function anF(){try{return Object.assign({},ANF_DEF,JSON.parse(sessionStorage.getItem('pcs_anf')||'{}'))}catch(e){return Object.assign({},ANF_DEF)}}
 function anSet(o){const d=document.querySelector('.anfd');if(d)HA.fo=d.open;const f=Object.assign(anF(),o);
   // every filter combines with every other (1.32.1-ah26); one is cleared only when the two contradict each other: a season outside the era, or a team outside the category
-  const T=f.team&&f.cat&&HA.D?HIST.choices(HA.D).teams.find(t=>t.id===f.team):null;
+  const T=f.team&&f.cat&&anD()?HIST.choices(anD()).teams.find(t=>t.id===f.team):null;
   if(f.sea&&f.era){const [a,b]=f.era.split('-').map(Number);if(+f.sea<a||+f.sea>b){if(o.sea){f.era='';toast(f.sea+' is outside the era you had, so Era is back to All time')}else{f.sea='';toast('That era doesn\'t include the season you had, so Season is back to All seasons')}}}
   if(T&&T.c!==f.cat){if(o.team){f.cat='';toast(f.team+' isn\'t in the category you had, so Category is back to All')}else{f.team='';toast('That category doesn\'t include the team you had, so Team is back to All teams')}}
   sessionStorage.setItem('pcs_anf',JSON.stringify(f));render()}
@@ -2097,13 +2098,83 @@ async function anLoad(){if(!histOk()){HA.pub=HA.meta=false;return}const g=HA.gen
 /** Only the summary (totals and player counts), for At a Glance on Home. */
 function anMeta(){if(!histOk()){HA.meta=false;return}const g=HA.gen;HA.meta=null;db.get('hist/pub/meta').then(m=>{if(g!==HA.gen||HA.pub)return;HA.meta=m||false;if(view==='home')render()},()=>{if(g===HA.gen)HA.meta=false})}
 /** Forget the history in memory; anything still loading is ignored when it arrives. */
-function anReset(){HA.gen++;HA.pub=HA.meta=undefined;HA.D=null;HA.err=''}
+function anReset(){HA.gen++;AA={D:null,at:0,busy:false,club:'',err:''};HA.pub=HA.meta=undefined;HA.D=null;HA.err=''}
 // The copy on this phone (IndexedDB, too big for localStorage), one per site address and club. Removed at sign-out. Any failure just means loading it again.
 const hcKey=club=>location.pathname+'|'+club;
 function hcDo(mode,fn){return new Promise(res=>{const T=setTimeout(()=>res(null),2000),end=v=>{clearTimeout(T);res(v===undefined?null:v)};
   try{const o=indexedDB.open('pcs_hist',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>end(null);
     o.onsuccess=()=>{const d=o.result;try{const tx=d.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=()=>{d.close();end(q&&q.result)};tx.onerror=tx.onabort=()=>{d.close();end(null)}}catch(e){d.close();end(null)}}}catch(e){end(null)}})}
 const hcGet=club=>hcDo('readonly',s=>s.get(hcKey(club))),hcPut=(club,p)=>hcDo('readwrite',s=>s.put(p,hcKey(club))),hcClear=()=>hcDo('readwrite',s=>s.clear());
+/* ---------- club analytics from matches scored in the app (1.32.1-ah33) ---------- */
+// The same tables Play-Cricket's files give, made from the app's own matches, so every Club Analytics card works from either.
+// Nothing is stored: they are worked out on the phone from matches/<id>. Leather-ball matches only, like App Match Insights.
+let AA={D:null,at:0,busy:false,club:'',err:''};
+/** First season that counts (Ahsan, 26 Dec 2026: "from the season ahead"). A preview's test area counts older matches too, so the page can be tried. */
+const AN_FROM=window.AN_FROM!==undefined?+window.AN_FROM:TEST_AREA?0:2027;   // tests set window.AN_FROM
+/** Is Club Analytics showing the app's own matches? Always, except for a Master on Ahsan's preview who hasn't switched away from the old statistics. */
+const anApp=()=>!histOk()||sessionStorage.getItem('pcs_ansrc')==='app';
+const anD=()=>anApp()?AA.D:HA.D;
+/** One name for each of our teams: the club profile's name for it, else what is left without the club's name ("MKCC 1st XI" and "Milton Keynes CC 1st XI" are both "1st XI"). */
+function aaTeam(name){const rx=s=>new RegExp('\\b'+String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\w)','i'),n=String(name||'').trim();
+  const p=((CPUB&&CPUB.teams)||[]).find(t=>t&&t.n&&rx(t.n).test(n));if(p)return p.n;
+  let s=n;for(const c of [CLUB.name,CLUB.short])if(c)s=s.replace(rx(c),'');return s.replace(/^[\s\-–:]+|[\s\-–:]+$/g,'')||n||'Club'}
+/** How a finished match ended for one of its teams: 'won', 'drawn', 'lost', 'tied' or 'nr'. */
+function aaResult(m,S,ti){const x=S.res,s=String(S.result||'');
+  if(x&&x.code!=='TEXT')return x.code==='WDRAW'?'drawn':x.code==='TIE'?'tied':x.winner==null?'nr':x.winner===ti?'won':'lost';
+  if(/\btied?\b/i.test(s))return 'tied';if(/draw/i.test(s))return 'drawn';
+  const w=m.teams.findIndex(t=>s.startsWith(t.name+' won'));return w<0?'nr':w===ti?'won':'lost'}
+/** Build the tables from a list of matches. */
+function aaBuild(ML){
+  const D={app:true,players:{},pairsNames:{},teams:{},pbat:{car:{},sea:{},team:{}},
+    sc:{cols:['season','match','inn','side','pos','pid','name','how','runs','balls','fours','sixes','gt'],rows:[]},
+    scw:{cols:['season','match','inn','pos','how','bowler','fielder','batter','gt'],rows:[]},
+    inn:{cols:['season','match','inn','date','comp','venue','result','side','extras','total','gt'],rows:[]},
+    sbw:{cols:['season','match','inn','who','balls','maidens','runs','wkts','wd','nb','jr'],rows:[]},
+    tsum:{cols:['season','team','played','won','drawn','lost','tied','nr'],rows:[]}},TM={},TS={};
+  const MONS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  // squad members by their id; anyone else by name. A junior without full-name consent is always first name and last initial
+  const who=(m,t,p)=>{const mem=insMemOf(m,t,p),fl=mem&&jrFlagOf(mem.id),n=mem?(fl&&fl.name!==true?jrPubName(mem.name):mem.name):String((t.players||[])[p]||'Player '+(p+1)).trim(),id=mem?mem.id:'x~'+insNorm(n).replace(/[^a-z0-9]+/g,'-');
+    D.players[id]=[n,mem?'c':'x',fl?1:0,1];return id};
+  for(const m of ML){
+    if(!m||m.noStats||(m.ball||'leather')!=='leather'||!(m.ev||[]).some(e=>e.k==='ball'))continue;
+    const X=matchMeta(m),sea=+X.season||0;if(!sea||sea<AN_FROM)continue;
+    const ours=[0,1].filter(i=>clubTeam(m.teams[i]));if(!ours.length)continue;
+    let S;try{S=compute(m)}catch(e){continue}
+    const id=String(m.id),gt=X.game_type||'other',dt=new Date(m.created||0),date=dt.getUTCDate()+' '+MONS[dt.getUTCMonth()]+' '+dt.getUTCFullYear(),fx=m.fixtureId?FIX.find(f=>f.id===m.fixtureId):null;
+    const tn=ours.map(i=>{const n=aaTeam(m.teams[i].name);D.teams[n]={n,c:X.team_category||'senior'};return n});
+    TM[id]=tn[0];S.inn.forEach((I,k)=>{TM[id+'|'+(k+1)]=tn[ours.indexOf(I.bat)]||tn[0]});
+    if(S.done)ours.forEach((ti,j)=>{const x=TS[sea+'|'+tn[j]]=TS[sea+'|'+tn[j]]||{sea,n:tn[j],p:0,won:0,drawn:0,lost:0,tied:0,nr:0};x.p++;x[aaResult(m,S,ti)]++});
+    S.inn.forEach((I,k)=>{const inn=k+1,bat=m.teams[I.bat],fld=m.teams[I.fld],oB=ours.includes(I.bat),oF=ours.includes(I.fld),W={};
+      S.feed.forEach(f=>{if(f.inn===k&&f.type==='W')W[f.out]=f});
+      const cb=f=>f.how==='caught'&&insNorm(f.fn)===insNorm(fld.players[f.bowl]);
+      D.inn.rows.push([sea,id,inn,date,X.competition||'',(fx&&fx.venue)||'',S.result||'',oB?'c':'o',String(I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb),I.runs+'-'+I.w,gt]);
+      I.ba_ord.forEach((p,i)=>{const b=I.bt[p],f=W[p],how=!b.out?(b.how==='retired hurt'?'retired hurt':'not out'):f&&f.how!=='retired hurt'?(cb(f)?'caught and bowled':f.how):'other';
+        D.sc.rows.push([sea,id,inn,oB?'c':'o',i+1,oB?who(m,bat,p):null,oB?null:HIST.short(bat.players[p]),how,b.r,b.b,b.f,b.s,gt])});
+      if(oB)(bat.players||[]).forEach((n,p)=>{if(!I.bt[p])D.sc.rows.push([sea,id,inn,'c',null,who(m,bat,p),null,'did not bat',0,0,0,0,gt])});
+      if(!oF)return;
+      I.bo_ord.forEach(p=>{const w=I.bw[p];if(w.b||w.r||w.w)D.sbw.rows.push([sea,id,inn,who(m,fld,p),w.b,w.m,w.r,w.w,w.wd,w.nb,X.team_category==='junior'?1:0])});
+      Object.values(W).forEach(f=>{if(/^retired/.test(f.how))return;const q=f.fn?(fld.players||[]).findIndex(n=>insNorm(n)===insNorm(f.fn)):-1;
+        D.scw.rows.push([sea,id,inn,I.ba_ord.indexOf(f.out)+1,cb(f)?'caught and bowled':f.how,OUTNB.includes(f.how)?'-':who(m,fld,f.bowl),q>=0?who(m,fld,q):null,HIST.short(bat.players[f.out]),gt])});
+      // our side in the field: anyone listed played, even if they did nothing in this innings
+      if(S.inn.length<2)(fld.players||[]).forEach((n,p)=>D.sc.rows.push([sea,id,inn+1,'c',null,who(m,fld,p),null,'did not bat',0,0,0,0,gt]))})}
+  D.tsum.rows=Object.values(TS).map(x=>[String(x.sea),x.n,x.p,x.won,x.drawn,x.lost,x.tied,x.nr]);
+  Object.defineProperty(D,'_tm',{value:TM,enumerable:false});
+  // the career and season tables, added up from the same scorecards
+  const seas=[...new Set(D.inn.rows.map(r=>r[0]))].sort(),all=HIST.cardRows(D,{}).rows;
+  for(const k of ['bat','bowl','field'])D[k]={cols:HIST.COLS[k],car:all[k],sea:{},team:{}};
+  for(const s of seas){const y=HIST.cardRows(D,{sea:s}).rows;for(const k of ['bat','bowl','field'])D[k].sea[s]=y[k]}
+  for(const n of Object.keys(D.teams))D.bat.team[n]={};
+  D.matches=new Set(D.inn.rows.map(r=>r[1])).size;return D}
+/** What the figures lean on besides the matches: the squad, fixtures, juniors' name consents and the club profile. Any of them arriving or changing means adding up again. */
+const aaSig=()=>[CLUB.members,FIX,JR.flags,CPUB],aaSame=s=>!!s&&aaSig().every((x,i)=>x===s[i]);
+const aaPoke=()=>{if(view==='analytics'&&anApp())aaLoad()};
+// waits for the squad and the consents, so nobody is shown under the wrong name; their arrival calls aaPoke()
+async function aaLoad(){if(AA.busy||!CLUB_OK||!JR.ok)return;const A=AA,club=CLUB_ID,sig=A.sig=aaSig();A.busy=true;
+  try{const D=aaBuild(await statMatches());if(A!==AA||club!==CLUB_ID)return;A.D=D;A.err=''}catch(e){A.D=null;A.err=String(e&&e.message||e)}
+  A.busy=false;A.at=Date.now();A.club=club;if(view==='analytics')render()}// render() adds up again if something changed meanwhile
+/** A player's name on Club Analytics, linked to their page when they have one. */
+const anLink=(D,pid,name)=>D.app?(/^x~/.test(pid)?esc(name):`<a href="#player-${esc(pid)}">${esc(name)}</a>`):`<a href="#pl-${esc(pid)}">${esc(name)}</a>`;
+/* ---------- end club analytics from the app ---------- */
 const CATN={senior:'Senior teams',social:'Social',junior:'Junior teams',indoor:'Indoor'};
 const GTN={league:'League',cup:'Cup',friendly:'Friendly',other:'Other'};
 /** Words for the chosen filters, e.g. "Current players · Senior teams · 2020–26". */
@@ -2115,28 +2186,33 @@ function anScope(f){const a=[f.st==='cur'?'Current players':f.st==='ex'?'Ex-play
 function spark(ser){if(!ser||ser.length<2)return '';const w=120,h=32,mx=Math.max(...ser.map(x=>x[1]),1),s0=ser[0][0],s1=ser[ser.length-1][0]||s0+1;
   const pts=ser.map(([s,n])=>[((s-s0)/((s1-s0)||1))*w,h-2-(n/mx)*(h-4)]);
   return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/></svg>`}
-function anFilters(f,C){
+function anFilters(f,C,own){
   const sel=(k,opts,cur,lab)=>`<label class="anfl"><span>${lab}</span><select data-anf="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const chips=[];if(f.era)chips.push(['era',(HIST.ERAS.find(e=>e[0]===f.era)||['',f.era])[1]]);if(f.sea)chips.push(['sea',f.sea]);if(f.team)chips.push(['team',f.team]);if(f.cat)chips.push(['cat',CATN[f.cat]||f.cat]);if(f.gt)chips.push(['gt',GTN[f.gt]||f.gt]);
   const wide=HA.fo!==undefined?HA.fo:window.innerWidth>=768;
-  return `<div class="card anbar"><div class="hseg anst" role="group" aria-label="Players">${[['all','All',C.n.all],['cur','Current',C.n.cur],['ex','Ex-players',C.n.ex]].map(([v,t,n])=>`<button data-a="anst" data-v="${v}" class="${f.st===v?'on':''}" aria-pressed="${f.st===v}">${t} <span class="ann">${nfmt(n)}</span></button>`).join('')}</div>
-    <details class="anfd"${wide?' open':''}><summary><b>Filters</b>${chips.length?chips.map(([k,t])=>`<span class="anchip">${esc(t)}</span>`).join(''):'<span class="sm mute"> Era, season, team, category, game type</span>'}</summary>
-    <div class="anfg">${sel('era',HIST.ERAS,f.era,'Era')}${sel('sea',[['','All seasons'],...C.seasons.map(s=>[s,s])],f.sea,'Season')}
+  return `<div class="card anbar">${own?'':`<div class="hseg anst" role="group" aria-label="Players">${[['all','All',C.n.all],['cur','Current',C.n.cur],['ex','Ex-players',C.n.ex]].map(([v,t,n])=>`<button data-a="anst" data-v="${v}" class="${f.st===v?'on':''}" aria-pressed="${f.st===v}">${t} <span class="ann">${nfmt(n)}</span></button>`).join('')}</div>`}
+    <details class="anfd"${wide?' open':''}><summary><b>Filters</b>${chips.length?chips.map(([k,t])=>`<span class="anchip">${esc(t)}</span>`).join(''):'<span class="sm mute"> '+(own?'Season,':'Era, season,')+' team, category, game type</span>'}</summary>
+    <div class="anfg">${own?'':sel('era',HIST.ERAS,f.era,'Era')}${sel('sea',[['','All seasons'],...C.seasons.map(s=>[s,s])],f.sea,'Season')}
       ${sel('team',[['','All teams'],...C.teams.map(t=>[t.id,t.n])],f.team,'Team')}${sel('cat',[['','All'],...C.cats.map(c=>[c,CATN[c]||c])],f.cat,'Category')}
       ${sel('gt',[['','All game types'],...C.gts.map(g=>[g,GTN[g]||g])],f.gt,'Game type')}</div></details>
     ${chips.length?`<button class="anclr" data-a="anclr">Clear all filters</button>`:''}</div>`}
 function rAnalytics(){
-  if(HA.pub===undefined)anLoad();
-  const top=head(`<h1 style="color:var(--topt,#fff)">Club Analytics</h1><p style="color:var(--topm,#cfe3d8);margin:0">Records, leaders and trends from the club's history</p>`);
-  if(HA.pub===undefined||HA.pub===null){app.innerHTML=top+`<div class="band"><div class="card"><p class="mute" style="margin:0">Loading the club's history…</p></div></div>`;return}
-  if(!HA.D){app.innerHTML=top+`<div class="band" style="max-width:760px"><div class="card"><h3 style="margin-top:0">No club history yet</h3><p style="margin:0">${HA.err?'It could not be read: '+esc(HA.err):'The club\'s Play-Cricket history hasn\'t been loaded.'} Load it in <a href="#histimport">Admin → Club History</a>.</p></div></div>`;return}
-  const D=HA.D,f=anF(),C=HIST.choices(D),k=HIST.kpis(D,f),R=HIST.records(D,f),LB=HIST.leaders(D,f,HA.lb,10);
-  const notes=[...new Set(k.notes)],src=HIST.byCards(f)?'the scorecards'+(f.gt?' ('+(GTN[f.gt]||f.gt)+' only)':''):f.team||f.cat?'Play-Cricket\'s team tables (all seasons and game types)':'Play-Cricket\'s season tables (all game types)';
-  if(HA.pub.meta&&(HA.pub.meta.fix||0)<HIST.FIX_V)notes.push('The import now reads some 2025 and 2026 scorecards better and shortens opposition names. Choose the same Play-Cricket files again on Admin → Club History and press Save to bring these figures up to date.');
+  const app_=anApp(),stale=!AA.at||AA.club!==CLUB_ID||!aaSame(AA.sig)||Date.now()-AA.at>120000;if(app_){if(stale)aaLoad()}else if(HA.pub===undefined)anLoad();
+  // Ahsan's preview only: old statistics or the app's own matches
+  const sw=histOk()?`<div class="hseg" role="group" aria-label="Where the figures come from" style="margin-bottom:12px">${[['hist','Old statistics (test only)'],['app','Matches scored in the app']].map(([v,t])=>`<button data-a="ansrc" data-v="${v}" class="${(v==='app')===app_?'on':''}" aria-pressed="${(v==='app')===app_}">${t}</button>`).join('')}</div>`:'';
+  const top=head(`<h1 style="color:var(--topt,#fff)">Club Analytics</h1><p style="color:var(--topm,#cfe3d8);margin:0">Records, leaders and trends from ${app_?'matches scored in the app':'the club\'s history'}</p>`);
+  if(app_&&!(AA.D&&AA.club===CLUB_ID&&AA.D.matches)){app.innerHTML=top+`<div class="band" style="max-width:760px">${sw}<div class="card" id="anempty">${!AA.at||AA.club!==CLUB_ID?'<p class="mute" style="margin:0">Adding up the matches…</p>':AA.err?`<p style="margin:0">The matches could not be read: ${esc(AA.err)}</p>`:`<h3 style="margin-top:0">${AN_FROM>new Date().getFullYear()?'Starts with the '+AN_FROM+' season':'No matches yet'}</h3><p style="margin:0">Score a match in the app and its figures appear here: runs, wickets, records, leaders and charts for the whole club. Leather-ball matches count${AN_FROM?', from the '+AN_FROM+' season on':''}.</p>`}</div></div>`;return}
+  if(!app_&&(HA.pub===undefined||HA.pub===null)){app.innerHTML=top+`<div class="band">${sw}<div class="card"><p class="mute" style="margin:0">Loading the club's history…</p></div></div>`;return}
+  if(!app_&&!HA.D){app.innerHTML=top+`<div class="band" style="max-width:760px">${sw}<div class="card"><h3 style="margin-top:0">No club history yet</h3><p style="margin:0">${HA.err?'It could not be read: '+esc(HA.err):'The club\'s Play-Cricket history hasn\'t been loaded.'} Load it in <a href="#histimport">Admin → Club History</a>.</p></div></div>`;return}
+  const D=anD(),C=HIST.choices(D),f=anF();if(D.app){f.st='all';f.era='';for(const [k,L] of [['sea',C.seasons.map(String)],['team',C.teams.map(x=>x.id)],['cat',C.cats],['gt',C.gts]])if(f[k]&&!L.includes(String(f[k])))f[k]=''}// a choice kept from other figures that these don't have
+  const k=HIST.kpis(D,f),R=HIST.records(D,f),LB=HIST.leaders(D,f,HA.lb,10);
+  const notes=[...new Set(k.notes)],src=D.app?'matches scored in the app':HIST.byCards(f)?'the scorecards'+(f.gt?' ('+(GTN[f.gt]||f.gt)+' only)':''):f.team||f.cat?'Play-Cricket\'s team tables (all seasons and game types)':'Play-Cricket\'s season tables (all game types)';
+  if(!D.app&&HA.pub.meta&&(HA.pub.meta.fix||0)<HIST.FIX_V)notes.push('The import now reads some 2025 and 2026 scorecards better and shortens opposition names. Choose the same Play-Cricket files again on Admin → Club History and press Save to bring these figures up to date.');
   const card=(lab,n,ser,ic)=>`<div class="ankpi">${ph(ic,0,'ico')}<b>${nfmt(n)}</b><span>${lab}</span>${spark(ser)}</div>`;
   const rec=(lab,x,fmt)=>`<div class="anrec"><span class="sm mute">${lab}</span>${x?`<b>${esc(fmt?fmt(x):nfmt(x.v))}</b><span>${esc(x.name)}</span>`:'<b>–</b>'}</div>`;
   const LBT=[['runs','Runs'],['wkts','Wickets'],['vic','Victims'],['sixes','Sixes'],['games','Games'],['avg','Average']];
-  let body=anFilters(f,C);
+  let body=sw+anFilters(f,C,D.app);
+  if(D.app)notes.push(nfmt(D.matches)+' match'+(D.matches===1?'':'es')+' scored in the app'+(AN_FROM?' since the start of '+AN_FROM:'')+'. Leather-ball matches only.');
   body+=`<p class="anscope">${esc(anScope(f))}</p>${notes.map(n=>`<p class="sm mute anote">${esc(n)}</p>`).join('')}`;
   body+=`<div class="ankpis">${card('Runs',k.runs,HIST.seasonSeries(D,f,'bat'),'cricket')}${card('Wickets',k.wkts,HIST.seasonSeries(D,f,'bowl'),'target')}${card('Fielding victims',k.vic,HIST.seasonSeries(D,f,'field'),'hand-heart')}${card('Players',k.players,null,'users')}</div>`;
   body+=`<div class="dsh angrid"><div class="card c6"><h3 style="margin-top:0">${ph('trophy',0,'ico')} Record Book</h3><div class="anrecs">${rec('Most runs',R.runs)}${rec('Most wickets',R.wkts)}${rec('Most games',R.games)}${rec('Most fielding victims',R.vic)}${rec('Highest score',R.hs,x=>x.v)}${rec('Best bowling',R.bb,x=>x.v)}</div><p class="sm mute" style="margin:8px 0 0">From ${src}.</p></div>
@@ -2144,12 +2220,12 @@ function rAnalytics(){
       ${LB.rows.length?`<ol class="anlb">${LB.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${esc(r.name)}${r.extra?` <span class="sm mute">${esc(r.extra)}</span>`:''}</span><b>${HA.lb==='avg'?r.v.toFixed(2):nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No figures for these filters.</p>'}
       ${LB.minInn?`<p class="sm mute" style="margin:6px 0 0">At least ${LB.minInn} innings.</p>`:''}</div>
     ${(()=>{const SR=HIST.leaders(D,f,'sr',5);
-      return `<div class="card c6"><h3 style="margin-top:0">${ph('lightning',0,'ico')} Best Strike Rate</h3>${SR.rows.length?`<ol class="anlb">${SR.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2"><a href="#pl-${esc(r.pid)}">${esc(r.name)}</a> <span class="sm mute">${esc(r.extra)}</span></span><b>${r.v.toFixed(1)}</b></li>`).join('')}</ol>`:'<p class="mute">No figures for these filters.</p>'}
-        <p class="sm mute" style="margin:6px 0 0">Top 5 ${f.st==='cur'?'current players':f.st==='ex'?'ex-players':'of all players'} (switch with All, Current, Ex at the top). Runs per 100 balls, at least ${SR.minInn} innings, from ${src}.</p></div>`})()}
-    ${(()=>{const DK=HIST.leaders(D,f,'ducks',10),ER=HIST.ERAS.filter(e=>e[0]).map(([e,l])=>[l,HIST.leaders(D,Object.assign({},f,{era:e,sea:''}),'ducks',1).rows[0]]).filter(x=>x[1]);
-      return `<div class="card c6"><h3 style="margin-top:0">${ph('x-circle',0,'ico')} Most Ducks</h3>${DK.rows.length?`<ol class="anlb">${DK.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2"><a href="#pl-${esc(r.pid)}">${esc(r.name)}</a></span><b>${nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No ducks for these filters.</p>'}
+      return `<div class="card c6"><h3 style="margin-top:0">${ph('lightning',0,'ico')} Best Strike Rate</h3>${SR.rows.length?`<ol class="anlb">${SR.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${anLink(D,r.pid,r.name)} <span class="sm mute">${esc(r.extra)}</span></span><b>${r.v.toFixed(1)}</b></li>`).join('')}</ol>`:'<p class="mute">No figures for these filters.</p>'}
+        <p class="sm mute" style="margin:6px 0 0">Top 5 ${D.app?'players':f.st==='cur'?'current players':f.st==='ex'?'ex-players':'of all players'}${D.app?'':' (switch with All, Current, Ex at the top)'}. Runs per 100 balls, at least ${SR.minInn} innings, from ${src}.</p></div>`})()}
+    ${(()=>{const DK=HIST.leaders(D,f,'ducks',10),ER=D.app?[]:HIST.ERAS.filter(e=>e[0]).map(([e,l])=>[l,HIST.leaders(D,Object.assign({},f,{era:e,sea:''}),'ducks',1).rows[0]]).filter(x=>x[1]);
+      return `<div class="card c6"><h3 style="margin-top:0">${ph('x-circle',0,'ico')} Most Ducks</h3>${DK.rows.length?`<ol class="anlb">${DK.rows.map((r,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${anLink(D,r.pid,r.name)}</span><b>${nfmt(r.v)}</b></li>`).join('')}</ol>`:'<p class="mute">No ducks for these filters.</p>'}
         ${!f.era&&!f.sea&&ER.length?`<h4 style="margin:10px 0 4px">Most in Each Era</h4><div class="anrecs">${ER.map(([l,r])=>`<div class="anrec"><span class="sm mute">${esc(l)}</span><b>${nfmt(r.v)}</b><span>${esc(r.name)}</span></div>`).join('')}</div>`:''}
-        <p class="sm mute" style="margin:6px 0 0">Out for 0 (not-out noughts don't count), from ${src}. Few seasons before 2007 were recorded in full.</p></div>`})()}`;
+        <p class="sm mute" style="margin:6px 0 0">Out for 0 (not-out noughts don't count), from ${src}.${D.app?'':' Few seasons before 2007 were recorded in full.'}</p></div>`})()}`;
   body+=anCharts(D,f)+anMore(D,f)+'</div>';
   app.innerHTML=top+`<div class="band anband">${body}</div>`;
 }
@@ -2160,7 +2236,7 @@ function anCharts(D,f){
   const empty=t=>`<p class="mute">${t||'No scorecards for these filters.'}</p>`;
   const grp=o=>{const r=[];let other=0;for(const [k,v] of Object.entries(o).sort((a,b)=>b[1]-a[1])){if(HIST.HOWN[k])r.push({l:HIST.HOWN[k],v});else other+=v}if(other)r.push({l:'Other',v:other});return r};
   // team results
-  const T=RS.tot;out.push(`<div class="card c6"><h3>${ph('trophy',0,'ico')} Results</h3><p class="sm mute">${esc(f.team||((CATN[f.cat])||'All teams'))} · Play-Cricket team summaries (${f.gt?'all game types; ':''}team level: the player filter doesn't change it)</p>
+  const T=RS.tot;out.push(`<div class="card c6"><h3>${ph('trophy',0,'ico')} Results</h3><p class="sm mute">${esc(f.team||((CATN[f.cat])||'All teams'))} · ${D.app?'finished matches'+(f.gt?', all game types':''):`Play-Cricket team summaries (${f.gt?'all game types; ':''}team level: the player filter doesn't change it)`}</p>
     ${T.p?chDonut([{l:'Won',v:T.w,k:1},{l:'Drawn',v:T.d,k:3},{l:'Lost',v:T.l,k:6},{l:'Tied',v:T.t,k:4},{l:'No result',v:T.nr,k:5}],{mid:T.w+T.d+T.l+T.t?Math.round(T.w/(T.w+T.d+T.l+T.t)*100)+'%':'–',midl:'won',aria:`Won ${T.w}, drawn ${T.d}, lost ${T.l} of ${T.p} played`})+(Object.keys(RS.by).length>1?chResults(RS.by):'')
       +chNums(['Season','Played','Won','Drawn','Lost'],Object.keys(RS.by).sort().map(s=>[s,RS.by[s].p,RS.by[s].w,RS.by[s].d,RS.by[s].l])):empty('No team summaries for these filters.')}</div>`);
   // innings worm
@@ -2197,20 +2273,20 @@ function anCharts(D,f){
 function anMore(D,f){
   const E=HIST.eraCards(D,f),SV=HIST.servants(D,f,10),PW=HIST.pathway(D,f),GR=HIST.grounds(D,f,8),CB=HIST.combos(D,f,8),PT=HIST.partnerships(D,f),out=[];
   const li=(a,b,c)=>`<span class="ann2">${a}</span>${b?`<span class="sm mute">${b}</span>`:''}<b>${c}</b>`;
-  out.push(`<div class="card c12"><h3>${ph('calendar-dots',0,'ico')} Eras</h3><p class="sm mute">${f.gt||f.team||f.cat?'Scorecards'+(f.gt?' · '+esc(GTN[f.gt]||f.gt):''):'Season tables'} · ${esc(f.st==='cur'?'current players':f.st==='ex'?'ex-players':'all players')} · ${esc(f.team||CATN[f.cat]||'all teams')}${f.sea||f.era?' · every era':''}</p><div class="aneras">${E.map(e=>`<div class="anera"><b class="anel">${esc(e.label)}</b>
+  if(!D.app)out.push(`<div class="card c12"><h3>${ph('calendar-dots',0,'ico')} Eras</h3><p class="sm mute">${f.gt||f.team||f.cat?'Scorecards'+(f.gt?' · '+esc(GTN[f.gt]||f.gt):''):'Season tables'} · ${esc(f.st==='cur'?'current players':f.st==='ex'?'ex-players':'all players')} · ${esc(f.team||CATN[f.cat]||'all teams')}${f.sea||f.era?' · every era':''}</p><div class="aneras">${E.map(e=>`<div class="anera"><b class="anel">${esc(e.label)}</b>
     <div><b>${nfmt(e.runs)}</b><span>runs</span></div><div><b>${nfmt(e.wkts)}</b><span>wickets</span></div><div><b>${nfmt(e.players)}</b><span>players</span></div>
     <p class="sm">${e.bat?`Top bat: <b>${esc(e.bat.name)}</b> ${nfmt(e.bat.v)}`:''}${e.bowl?`<br>Top ball: <b>${esc(e.bowl.name)}</b> ${nfmt(e.bowl.v)}`:''}</p></div>`).join('')}</div>
     <p class="sm mute" style="margin:6px 0 0">Play-Cricket has few records before 2001, so the early era is small.</p></div>`);
   out.push(`<div class="card c6"><h3>${ph('users',0,'ico')} Longest Serving</h3><p class="sm mute">Seasons with figures for the club${f.gt||f.team||f.cat?' · from scorecards':''}</p>${SV.length?`<ol class="anlb">${SV.map((x,i)=>`<li><span class="anr">${i+1}</span>${li(esc(x.name),x.first+'–'+x.last,x.seasons)}</li>`).join('')}</ol>`:'<p class="mute">None for these filters.</p>'}</div>`);
-  out.push(`<div class="card c6"><h3>${ph('hand-heart',0,'ico')} Juniors to Seniors</h3><p class="sm mute">Of ${nfmt(PW.pairs)} Pairs cricketers, <b>${nfmt(PW.on.length)}</b> went on to play for the club's Standard teams${f.gt||f.team||f.cat||f.sea||f.era?'. This card always covers all teams, seasons and game types':''}</p>${PW.on.length?`<ol class="anlb">${PW.on.slice(0,8).map((x,i)=>`<li><span class="anr">${i+1}</span>${li(esc(x.name),'',`${nfmt(x.runs)} r · ${nfmt(x.wkts)} w`)}</li>`).join('')}</ol>`:''}</div>`);
-  out.push(`<div class="card c6"><h3>${ph('map-pin',0,'ico')} Grounds</h3><p class="sm mute">Club innings and average total · scorecards (team level)</p>${GR.length?`<table class="antab sm"><tr><th>Ground</th><th>Inns</th><th>Avg</th><th>High</th></tr>${GR.map(g=>`<tr><td>${esc(g.venue)}</td><td>${g.inns}</td><td>${Math.round(g.avg)}</td><td>${g.high}</td></tr>`).join('')}</table>`:'<p class="mute">No scorecards for these filters.</p>'}</div>`);
+  if(!D.app)out.push(`<div class="card c6"><h3>${ph('hand-heart',0,'ico')} Juniors to Seniors</h3><p class="sm mute">Of ${nfmt(PW.pairs)} Pairs cricketers, <b>${nfmt(PW.on.length)}</b> went on to play for the club's Standard teams${f.gt||f.team||f.cat||f.sea||f.era?'. This card always covers all teams, seasons and game types':''}</p>${PW.on.length?`<ol class="anlb">${PW.on.slice(0,8).map((x,i)=>`<li><span class="anr">${i+1}</span>${li(esc(x.name),'',`${nfmt(x.runs)} r · ${nfmt(x.wkts)} w`)}</li>`).join('')}</ol>`:''}</div>`);
+  out.push(`<div class="card c6"><h3>${ph('map-pin',0,'ico')} ${D.app?'Home and Away':'Grounds'}</h3><p class="sm mute">Club innings and average total · ${D.app?'matches started from a fixture, at least 3 innings':'scorecards (team level)'}</p>${GR.length?`<table class="antab sm"><tr><th>Ground</th><th>Inns</th><th>Avg</th><th>High</th></tr>${GR.map(g=>`<tr><td>${esc(g.venue)}</td><td>${g.inns}</td><td>${Math.round(g.avg)}</td><td>${g.high}</td></tr>`).join('')}</table>`:'<p class="mute">No scorecards for these filters.</p>'}</div>`);
   out.push(`<div class="card c6"><h3>${ph('handshake',0,'ico')} Catches: Fielder and Bowler</h3><p class="sm mute">Scorecard catches where both are matched to a player</p>${CB.length?`<ol class="anlb">${CB.map((x,i)=>`<li><span class="anr">${i+1}</span>${li(esc(x.fielder)+' <span class="mute">off</span> '+esc(x.bowler),'',x.n)}</li>`).join('')}</ol>`:'<p class="mute">None for these filters.</p>'}</div>`);
   const ptLine=x=>`<span class="ann2">${esc(x.an)} &amp; ${esc(x.bn)}<br><span class="sm mute">${x.wkt?ordW(x.wkt)+' wkt · ':''}${esc(x.team.replace(/^Milton Keynes CC - /,''))} v ${esc(x.opp)} · ${esc(x.date||x.season)}</span></span><b>${x.runs}${x.no?'*':''}</b>`;
   if(D.part)out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Record Partnerships by Wicket</h3><p class="sm mute">Best stand for each wicket · Play-Cricket's top 20 per season${f.gt?' · only stands matched to a scorecard':''}</p>${PT.byWkt.length?`<ol class="anlb">${PT.byWkt.map(x=>`<li><span class="anr">${x.wkt}</span>${ptLine(x)}</li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`,
     `<div class="card c6"><h3>${ph('trophy',0,'ico')} Highest Partnerships</h3><p class="sm mute">Any wicket · * unbroken${f.gt?' · only stands matched to a scorecard':''}</p>${PT.top.length?`<ol class="anlb">${PT.top.map((x,i)=>`<li><span class="anr">${i+1}</span>${ptLine(x)}</li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`);
   const BF=HIST.bowlFigs(D,f,10);
-  if(D.sbw)out.push(`<div class="card c6"><h3>${ph('target',0,'ico')} Best Bowling in a Match</h3><p class="sm mute">From the scorecards${f.team||f.cat?'':' · junior matches left out (pick Junior teams in Category to see them)'}</p>${BF.length?`<ol class="anlb">${BF.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${/^n:/.test(x.who)?esc(x.name):`<a href="#pl-${esc(x.who)}">${esc(x.name)}</a>`}<br><span class="sm mute">${x.ov} ov${x.m?', '+x.m+' mdn':''} · ${esc(x.comp)} · ${esc(x.d||x.season)}</span></span><b>${x.w}/${x.r}</b></li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`);
-  if(!D.part)out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Partnerships</h3><p class="sm mute" style="margin:0">Load the club history again on Admin → Club History to add Play-Cricket's partnerships file.</p></div>`);
+  if(D.sbw)out.push(`<div class="card c6"><h3>${ph('target',0,'ico')} Best Bowling in a Match</h3><p class="sm mute">From the scorecards${f.team||f.cat?'':' · junior matches left out (pick Junior teams in Category to see them)'}</p>${BF.length?`<ol class="anlb">${BF.map((x,i)=>`<li><span class="anr">${i+1}</span><span class="ann2">${/^n:/.test(x.who)?esc(x.name):anLink(D,x.who,x.name)}<br><span class="sm mute">${x.ov} ov${x.m?', '+x.m+' mdn':''}${x.comp?' · '+esc(x.comp):''} · ${esc(x.d||x.season)}</span></span><b>${x.w}/${x.r}</b></li>`).join('')}</ol>`:'<p class="sm mute">None for this choice.</p>'}</div>`);
+  if(!D.part&&!D.app)out.push(`<div class="card c6"><h3>${ph('users-three',0,'ico')} Partnerships</h3><p class="sm mute" style="margin:0">Load the club history again on Admin → Club History to add Play-Cricket's partnerships file.</p></div>`);
   return out.join('')}
 const ordW=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 /* ---------- end club analytics page ---------- */
@@ -3067,7 +3143,7 @@ const jrPubName=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);re
 const jrFlagOf=mid=>mid?Object.values(JR.flags).find(f=>f&&f.mid===mid)||null:null;
 function jrSub(){if(jrSub.on||!db||!user)return;jrSub.on=true;
   db.list('juniors/'+user.uid,a=>{JR.mine=Object.fromEntries(a.map(x=>[x.id,x]));if(view==='myjuniors'&&!afBusy()&&!JR.busy)render()},()=>{});
-  db.list('jflags',a=>{JR.flags=Object.fromEntries(a.map(x=>[x.id,x]));if(['juniors','myjuniors','score','stream'].includes(view)&&!afBusy()&&!JR.busy)render()},()=>{})}
+  db.list('jflags',a=>{JR.flags=Object.fromEntries(a.map(x=>[x.id,x]));JR.ok=true;aaPoke();if(['juniors','myjuniors','score','stream'].includes(view)&&!afBusy()&&!JR.busy)render()},()=>{JR.ok=true;aaPoke()})}
 function jrAllSub(){if(jrAllSub.on||!db)return;jrAllSub.on=true;
   db.doc('juniors').onSnapshot(s=>{const d=(s.exists&&s.data())||{},o={};
     Object.entries(d).forEach(([g,L])=>{if(L&&typeof L==='object')Object.entries(L).forEach(([id,x])=>{if(x&&typeof x==='object')o[id]=Object.assign({},x,{id,g})})});
@@ -3168,6 +3244,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah33',t:'<b>Club Analytics</b> (Analytics → Club Analytics) is for everyone in the club and adds itself up from matches scored in the app, starting with the 2027 season: totals, the record book, leaders, results and charts, with filters for season, team, category and game type.'},
   {v:'1.32.1-ah32',t:'{{<b>Club History, Club Analytics and the player pages are for Masters only</b>, and only on Ahsan\'s preview. The Dev site and every other club no longer have them, or any Home tile that uses them, and old statistics can\'t be loaded there.}}'},
   {v:'1.32.1-ah30',t:'<b>Favourites are safer</b>: they stay with your own account when two people use the same phone, and pages your role can\'t open are kept when you change the others.{{ <b>Home opens with much less data</b>: the club\'s history stays on your phone until it changes. Opposition players show as first name and last initial, and a match scored in the app is no longer left out of your career because another club team played that day.}} Admins can read what each role may do in Roles, with every permission named.'},
   {v:'1.32.1-ah28',t:'<b>Creating an account has its own page</b>, separate from signing in. Choose <b>Join My Club</b>, <b>Register a New Club</b> or <b>Add My Child</b>, then confirm your email from the link we send. To join, find your club and send a request: <b>the club\'s admin approves everyone</b>, so club sign-up codes have gone. Admins see how many people are waiting on Home, and can share a join link from Users. The waiting screen can nudge the admin on WhatsApp or cancel the request. Already a member? Nothing stops working, but Home will ask you to confirm your email.'},
@@ -3206,7 +3283,7 @@ const HELP_FAQ={
     ['How do I show the bowling figures on the stream?','While scoring, scroll to the <b>Stream</b> tile and tap <b>Bowling Card (5 s)</b>. It shows on the stream for 5 seconds and goes by itself. <b>Batting Card (5 s)</b> does the same for the batting. Both are also at the top of the Scorecard tab.'],
     ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The wagon wheel only shows shots where the scorer tapped where the ball went.'],
     ['{{How do I find a player\'s page?}}','Go to <b>Analytics</b> → <b>Players</b> and type a name, or tap All, Current or Ex-players. Tap a letter in the <b>A–Z</b> bar to jump to the first player whose first name starts with it. Each page shows the player\'s whole Play-Cricket career for the club, plus matches scored in the app once they are linked. Tap <b>Compare with</b> and pick another name to see them side by side.'],
-    ['{{What is Club Analytics?}}','<b>Analytics</b> → <b>Club Analytics</b> shows the club\'s Play-Cricket history since 1978: totals, the record book, leaders and charts. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. <b>Game type</b> figures (League, Friendly, Cup) are added up from the scorecards. So are figures for a team or category in one season, era or game type. All the filters work together. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, load it in <b>Admin</b> → <b>Club History</b>. Only Masters see this, and only on Ahsan\'s preview.'],
+    ['What is Club Analytics?','<b>Analytics</b> → <b>Club Analytics</b> adds up the leather-ball matches scored in the app, starting with the 2027 season: totals, the record book, leaders, results and charts. Open <b>Filters</b> for season, team, category or game type. Under each chart, <b>Show the numbers</b> gives the figures as a table. Batting averages and strike rates need at least 5 innings.{{ On Ahsan\'s preview, <b>Old statistics</b> shows the club\'s Play-Cricket history since 1978. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. <b>Game type</b> figures (League, Friendly, Cup) are added up from the scorecards. So are figures for a team or category in one season, era or game type. All the filters work together. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, load it in <b>Admin</b> → <b>Club History</b>. Only Masters see this.}}'],
     ['{{Why do team figures ignore the season I picked?}}','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
     ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or the countdown to the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites, recent results and any tiles you add. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
     ['Can I change the tiles on Home?','Yes. At the bottom of Home tap <b>Add or change tiles</b> (or the pencil by the greeting on a tablet or computer). Pick another tile from a list to swap it, use the arrows to move it, <b>Half</b> or <b>Wide</b> for its size, the bin to remove it, or tap one under <b>Add a Tile</b>. The big tile at the top always stays. It is saved to your account, so it follows you to any phone or computer.'],
@@ -3377,7 +3454,7 @@ function cpLink(k,s){s=String(s||'').trim();if(!s)return '';
   try{const u=new URL(s);return u.protocol==='https:'&&/\./.test(u.hostname)?u.href:''}catch(e){return ''}}
 const cpSafe=u=>/^https:\/\//i.test(String(u||''));
 const w3wFix=s=>String(s||'').trim().toLowerCase().replace(/^\/+/,'').replace(/^https?:\/\/w3w\.co\//,'');
-function cpSub(){if(cpSub.on||!db)return;cpSub.on=true;db.doc('profile/pub').onSnapshot(s=>{CPUB=s.exists?s.data():null;cpSub.loaded=true;applyTheme();
+function cpSub(){if(cpSub.on||!db)return;cpSub.on=true;db.doc('profile/pub').onSnapshot(s=>{CPUB=s.exists?s.data():null;cpSub.loaded=true;applyTheme();aaPoke();
   if(!afBusy()&&!CPF.busy&&!((view==='clubprofile'||view==='clubsetup')&&CPF.d)&&['clubprofile','clubsetup','profile','home','users','privacy'].includes(view)&&!cpTyping())render()},()=>{cpSub.loaded=true})}
 function cpPrivSub(){if(cpPrivSub.on||!db||!cpPriv())return;cpPrivSub.on=true;db.doc('profile/priv').onSnapshot(s=>{CPRIV=s.exists?s.data():null;cpPrivSub.loaded=true;
   if((view==='clubprofile'||view==='home'||view==='clubsetup')&&!CPF.busy&&!CPF.d&&!cpTyping())render()},()=>{cpPrivSub.on=false})}
@@ -3605,8 +3682,8 @@ const SECS=[
   {id:'media',t:'Media',ic:'🎥',d:'Highlights, the live stream, sponsors and sounds',items:[
     ['hl','Highlights','','Clips and moments'],['stream','Stream and Overlay','stream','YouTube, PRISM, channels'],['ytstreams','Scheduled Streams','stream','YouTube, from your fixtures'],['sponsors','Sponsors','media','Logos and offers on the stream'],
     ['logos','Club Logos','media','Badges for teams'],['sounds','Sounds and Commentary','media','Voices and crowd'],['colours','App Colours','','Look of the app']]},
-  {id:'stats',t:'Analytics',ic:'📊',get d(){return histOk()?'Club history, player pages, comparisons and league analysis':'Player insights, comparisons and league analysis'},items:[
-    ['analytics','Club Analytics','master','Records, leaders and trends'],['pl','Players','master','A career page for everyone'],['players','App Match Insights','','Figures from app-scored matches'],['compare','Compare Players','','Two players side by side'],['analysis','League and Opposition','','League tables and teams']]},
+  {id:'stats',t:'Analytics',ic:'📊',get d(){return histOk()?'Club analytics, old statistics, player pages, comparisons and league analysis':'Club analytics, player insights, comparisons and league analysis'},items:[
+    ['analytics','Club Analytics','','Records, leaders and trends'],['pl','Players','master','A career page for everyone'],['players','App Match Insights','','Figures from app-scored matches'],['compare','Compare Players','','Two players side by side'],['analysis','League and Opposition','','League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
     ['clubprofile','Club Profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and Permissions','users','Who can do what'],['club','Club Squad and Career Cards','squad','Players, teams and figures'],
     ['juniors','Juniors and Safeguarding','juniors','Under-18s, guardians and consents'],['histimport','Club History','master','Load the Play-Cricket history'],['cleardata','Clear Test Data','clear','Remove test matches']]},];
@@ -3965,7 +4042,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah32 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah33 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -3988,10 +4065,10 @@ const fmtDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString('en-GB',
 function clubSub(){
   db.doc('club/main').onSnapshot(s=>{if(s.exists&&s.data()){const d=JSON.parse(JSON.stringify(s.data()));CLUB=Object.assign({teams:['1st XI','2nd XI'],members:[]},d);CLUB.members=Array.isArray(CLUB.members)?CLUB.members.filter(Boolean):Object.values(CLUB.members||{});CLUB.teams=Array.isArray(CLUB.teams)?CLUB.teams:Object.values(CLUB.teams||{})}
     const first=!CLUB_OK;CLUB_OK=true;if(first)profEnsureMe();if(first&&INS.data&&INS.noClub){INS.data=null;if((view==='profile'||view.startsWith('profile-')||view==='players'||view.startsWith('player-'))&&!afBusy())render()}
-    if(first&&view==='home'&&!HTED)render();
+    if(first&&view==='home'&&!HTED)render();aaPoke();
     if(view==='new'){refreshSquadSel();['a','b'].forEach(k=>{if(XI[k])xiSync(k)})}
     if(view==='club'&&!(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName)))render()},()=>{});
-  db.list('fixtures',a=>{FIX=a.sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));if(['fixtures','home'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()});
+  db.list('fixtures',a=>{FIX=a.sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));aaPoke();if(['fixtures','home'].includes(view)&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)))render()});
 }
 /* ----- Club page ----- */
 function rClub(){
@@ -7520,6 +7597,7 @@ document.addEventListener('click',async e=>{
     case 'clrgo':clrGo();break;
     case 'histsave':hiSave();break;
     case 'anst':anSet({st:v});break;
+    case 'ansrc':if(histOk()){sessionStorage.setItem('pcs_ansrc',v);render()}break;
     case 'plst':PLS.st=v;PLS.az='';render();break;
     case 'plbt':PLS.bt=v;render();break;
     case 'pted':PTED=!PTED;render();break;
@@ -7686,7 +7764,7 @@ function mkDb(rt){
   render();
 })();
 // Tests and older add-ons call these by name, as when they were global (1.32.1-ah25). Add new functions here if a test needs them.
-Object.assign(window,{LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockRelease,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
+Object.assign(window,{anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockRelease,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
 })();
 </script>
 </body>

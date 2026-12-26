@@ -103,4 +103,4 @@ async def main():
       chk('FIG-13',nme,L.get(nme,['']*9)[1:8],[str(N),str(r),f(r/o,2) if o else '–',f(r*100/b1,1) if b1 else '–',str(h[0])+('*' if h[1] else '') if h[0]>=0 else '–',str(w),f(rc*6/bb,2) if bb else '–'])
     print({k:count[k] for k in sorted(count)});print('\n'.join(fails[:40]));print(len(fails),'differences')
     print('FAILED:','; '.join(fails[:5]) if fails else 'none');print('page errors',errs);await b.close()
-asyncio.run(main())
+if __name__=='__main__':asyncio.run(main())   # test_analytics_app.py uses the same matches and book
