@@ -28,6 +28,7 @@ Do them in this order:
    - (ah22) **Rules change**: adds `clubs/<c>/hist` (club history: public part for approved club users, admin part for the History permission). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah25) **Rules change**: `prefs/<uid>` may also hold `ptiles` (the tiles a player picks for My Profile). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah26) **Rules change**: `prefs/<uid>` may also hold `htiles` (the tiles a person picks for Home). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah28) **Rules change**: people must confirm their email before they ask to join or register a club, and club sign-up codes stop working. Publish the complete `database.rules.json` to Live before `index.html`. In the Live Firebase console check Authentication → Templates → Email address verification is on, with a sender name people will recognise.
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
 2. **Press Release to Live** for the new plain version. No extra files are needed: the 16 icon files are already on Live.
@@ -35,7 +36,7 @@ Do them in this order:
    - this first sign-in creates the starting roles (v1.31)
    - **Users → "Copy MKCC data into its club space" (one time, ah7). Do this at once.** Until it's done, Live matches, squad, fixtures and cards stay at the old top-level paths and won't show in the new app. The old copy stays in Firebase until deleted by hand later.
 4. **Users page:**
-   - set the **club code** (v1.32)
+   - tap **Share join link** and post it in the club WhatsApp (ah28; there are no club codes any more)
    - press **"Give profile IDs to N users"** (ah9)
 5. **Optional set-up, when convenient:**
    - Admin → **Membership** fees (ai9)

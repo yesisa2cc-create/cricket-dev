@@ -22,7 +22,11 @@ function ref(p){const r={
 const user={email:sessionStorage.getItem('mockemail')||'me@test.com',uid:sessionStorage.getItem('mockuid')||'u1'};
 // sessionStorage 'mockout': start signed out; signing in or creating an account signs that email in (tests only)
 const cur=()=>sessionStorage.getItem('mockout')?null:user;
-function signIn(em){sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
+// a new account's email is unconfirmed until a test removes sessionStorage 'mockunver' and the app reloads the user
+Object.assign(user,{emailVerified:!sessionStorage.getItem('mockunver'),displayName:sessionStorage.getItem('mockname')||'',getIdToken:()=>Promise.resolve('t'),
+  reload(){this.emailVerified=user.emailVerified=!sessionStorage.getItem('mockunver');return Promise.resolve()},updateProfile(o){this.displayName=user.displayName=o.displayName;sessionStorage.setItem('mockname',o.displayName);return Promise.resolve()},
+  sendEmailVerification(){window.__vmail=(window.__vmail||0)+1;return Promise.resolve()}});
+function signIn(em){user.emailVerified=!sessionStorage.getItem('mockunver');sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
 window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},signOut(){},signInWithEmailAndPassword(em){if(!cur())signIn(em);return Promise.resolve()},
-  createUserWithEmailAndPassword(em,pw){window.__made=(window.__made||0)+1;if(/^taken@/.test(em))return Promise.reject({code:'auth/email-already-in-use'});if(/^offline@/.test(em))return Promise.reject({code:'auth/network-request-failed'});signIn(em);return Promise.resolve()}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
+  createUserWithEmailAndPassword(em,pw){window.__made=(window.__made||0)+1;if(/^taken@/.test(em))return Promise.reject({code:'auth/email-already-in-use'});if(/^offline@/.test(em))return Promise.reject({code:'auth/network-request-failed'});sessionStorage.setItem('mockunver','1');signIn(em);return Promise.resolve({user})}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
 })();

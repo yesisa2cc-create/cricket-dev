@@ -27,10 +27,11 @@ async def main():
 
     # 1. Step 1: a new account registers a club with the basics
     await boot({'settings':{'master':True}},'uN','sec@btcc.org')
+    await pg.evaluate("document.querySelector('#regcard').closest('details').open=true")
     check('choose-club screen shows step 1','Step 1 of 2' in await txt())
     await pg.set_input_files('[data-regcrest]',files=[{'name':'crest.png','mimeType':'image/png','buffer':PNG}]);await pg.wait_for_timeout(500)
     check('crest preview shown',await pg.evaluate("!!document.querySelector('img[src^=\"data:image/png\"]')"))
-    await pg.fill('#rname','Bletchley Town Cricket Club');await pg.fill('#rshort','bt');await pg.fill('#rgname','Manor Fields');await pg.fill('#rgpost','mk22hb')
+    await pg.fill('#rname','Bletchley Town Cricket Club');await pg.fill('#rshort','bt');await pg.select_option('#rpos','Club Secretary');await pg.check('#rauth');await pg.fill('#rgname','Manor Fields');await pg.fill('#rgpost','mk22hb')
     await pg.click('[data-a=clubreg]');await pg.wait_for_timeout(400)
     check('short name must be 3 or 4 characters','3 or 4' in await pg.inner_text('#rmsg'))
     await pg.fill('#rshort','btcc');await pg.fill('#rgpost','zz');await pg.click('[data-a=clubreg]');await pg.wait_for_timeout(400)
@@ -99,12 +100,12 @@ async def main():
     await boot(mk,'ua','adm@test.com','#clubprofile')
     await pg.wait_for_timeout(600);d=await dbv();mc=d['clubIndex']['mkcc'].get('cid','')
     check('existing club gets its ID when an admin opens it',re.fullmatch(r'cl-mkc\d{3}',mc) and d['cids'][mc]['c']=='mkcc',mc)
-    t=await txt();check('admin sees sign-up code with share link','MKCCAB12CD34' in t and await pg.query_selector('[data-a=joinshare]') is not None)
+    t=await txt();check('admin sees the join link to share, no code','MKCCAB12CD34' not in t and await pg.query_selector('[data-a=joinshare]') is not None)
     await pg.evaluate("navigator.clipboard.writeText=t=>{window.__clip=t;return Promise.resolve()}");await pg.click('[data-a=joinshare]');await pg.wait_for_timeout(300)
-    lk=await pg.evaluate("window.__clip||''");check('sign-up link carries the code','?join=MKCCAB12CD34' in lk,lk)
-    # opening the link signed out opens the sign-up page with the code filled in
-    await pg.goto(U+'?join=MKCCAB12CD34#home');await pg.wait_for_timeout(700);await pg.evaluate("window.__authcb&&window.__authcb(null)");await pg.wait_for_timeout(400)
-    check('sign-up link fills in the club code',await pg.input_value('#lcode')=='MKCCAB12CD34' and await pg.evaluate("location.hash")=='#signup-join')
+    lk=await pg.evaluate("window.__clip||''");check('join link carries the club','?join=mkcc' in lk,lk)
+    # opening the link signed out opens the sign-up page with the club picked
+    await pg.goto(U+'?join=mkcc#home');await pg.wait_for_timeout(700);await pg.evaluate("window.__authcb&&window.__authcb(null)");await pg.wait_for_timeout(400)
+    check('join link names the club','Milton Keynes CC' in await pg.inner_text('#jcnote') and await pg.evaluate("location.hash")=='#signup-join')
     # 6. Captain (settings, no users): can edit the public page but not the contacts
     mk['clubs']['mkcc']['users']['uc']={'email':'cap@test.com','r':'captain'};mk['members']['uc']={'c':'mkcc'}
     mk['clubs']['mkcc']['profile']={'pub':{'grounds':[{'n':'Campbell Park','post':'MK9 4AD'}],'contacts':[{'t':'Chair','n':'Pub Chair'}]},'priv':{'sec':{'n':'Hidden Sec','e':'h@x.org'}}}

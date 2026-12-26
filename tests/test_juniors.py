@@ -72,7 +72,7 @@ async def main():
     await boot(d,uid='ua',email='adm@test.com',h='#users');await pg.wait_for_timeout(400)
     print('users page flags under 18',('Under 18 by their date of birth' in await body()))
     # 4. sign-up asks 18 or over
-    await pg.evaluate("sessionStorage.setItem('mockout','1')");await pg.goto(U+'#signup-join');await pg.reload();await pg.wait_for_selector('#sf');await pg.fill('#le','kid2@test.com');await pg.fill('#lp','secret99')
+    await pg.evaluate("sessionStorage.setItem('mockout','1')");await pg.goto('about:blank');await pg.goto(U+'#signup-join');await pg.wait_for_selector('#sf');await pg.fill('#le','kid2@test.com');await pg.fill('#lp','secret99')
     await pg.fill('#lfn','Kid');await pg.click('#sf button[type=submit]');await pg.wait_for_timeout(300)
     print('sign-up needs 18+:',await pg.inner_text('#ladult_e'));await pg.evaluate("sessionStorage.removeItem('mockout')")
     # 5. a login can't save an under-18 date of birth on their own profile
