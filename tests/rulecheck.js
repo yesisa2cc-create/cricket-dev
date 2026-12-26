@@ -3,7 +3,7 @@
 const fs=require('fs');
 // The file starts with a /* Version ... */ comment (Firebase accepts comments); strip it before JSON.parse.
 const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
-class Snap{constructor(v){this.v=v===undefined?null:v}
+class Snap{constructor(v,up){this.v=v===undefined?null:v;this.up=up}parent(){return new Snap(this.up)}
   child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
   hasChildren(k){const o=this.v;return !!o&&typeof o==='object'&&(k||[]).every(x=>o[x]!==undefined&&o[x]!==null)}val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
 String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
@@ -26,8 +26,11 @@ function canWrite(db,auth,pathStr,val){
     if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,p)),newData:new Snap(get(after,p)),auth,vars:n.vars});if(r){ok=true;break}}}
   if(!ok)return false;
   // validate at target path and descendants written (only target node checks needed for our rules)
-  for(const n of N){if(n.depth!==path.length)continue;const e=n.r['.validate'];if(e&&!ev(e,{root:new Snap(db),data:new Snap(get(db,path)),newData:new Snap(get(after,path)),auth,vars:n.vars}))return false}
-  // validate children ($member) when writing at a parent of a validated node
+  for(const n of N){if(n.depth!==path.length)continue;const e=n.r['.validate'];if(e&&!ev(e,{root:new Snap(db),data:new Snap(get(db,path)),newData:new Snap(get(after,path),get(after,path.slice(0,-1))),auth,vars:n.vars}))return false}
+  // and the written node's own children, one level down ($other: no unknown fields)
+  const at=N[N.length-1],now_=get(after,path);if(at&&at.depth===path.length&&now_&&typeof now_==='object')for(const k of Object.keys(now_)){
+    let c=at.r[k];const vars=Object.assign({},at.vars);if(c===undefined){const wk=Object.keys(at.r).find(x=>x.startsWith('$'));if(wk){c=at.r[wk];vars[wk]=k}}
+    const e=c&&c['.validate'];if(e===undefined)continue;const was=get(db,path);if((typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap((was||{})[k],was),newData:new Snap(now_[k],now_),auth,vars}))!==true)return false}
   return true}
 function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);for(const n of nodes(path)){const e=n.r['.read'];if(e===undefined)continue;const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,path.slice(0,n.depth))),newData:null,auth,vars:n.vars});if(r)return true}return false}
 module.exports={canWrite,canRead};
@@ -221,21 +224,47 @@ if(require.main===module){
   T.push(['P','w','prefs/uP',FV({ptiles:'["form","shape"]'}),true],['P','w','prefs/uP',FV({ptiles:'x'.repeat(401)}),false],['P','w','prefs/uP',FV({ptiles:3}),false],['A','w','prefs/uP',FV({ptiles:'[]'}),false]);
   // Home tiles (1.32.1-ah26): prefs/<uid>.htiles, the same way
   T.push(['P','w','prefs/uP',FV({favs:'null',htiles:'["next:h","favs:f"]'}),true],['P','w','prefs/uP',FV({htiles:'x'.repeat(401)}),false],['P','w','prefs/uP',FV({htiles:3}),false],['A','w','prefs/uP',FV({htiles:'[]'}),false]);
-  // Club history: the Master only (1.32.1-ah32). A leftover history permission from an older build gives nothing.
+  // Club history without the six checks: the Master only (1.32.1-ah32). A leftover history permission from an older build gives nothing.
   db.clubs.mkcc.roles.admin.p.history=true;db.clubs.mkcc.roles.player.p.history=true;
   db.clubs.mkcc.hist={pub:{meta:{hash:'a',at:1},d:{players:'{}'}},club:{full:'{}'}};
   const HP=(o)=>Object.assign({meta:{hash:'ddb79a8a',at:1,by:'uM'},d:{players:'{}',bat:'{}'}},o||{});
   for(const w of ['A','C','P','T','L','N','R','BA','BP','anon'])for(const x of ['','/pub','/pub/meta','/pub/d/players','/club','/club/full'])T.push([w,'r','clubs/mkcc/hist'+x,null,false]);
-  for(const w of ['A','C','P','L','N','BA','anon'])T.push([w,'w','clubs/mkcc/hist/pub',HP(),false],[w,'w','clubs/mkcc/hist/club',{full:'{}'},false],[w,'w','clubs/mkcc/hist',null,false]);
+  for(const w of ['A','C','P','L','N','BA','anon'])T.push([w,'w','clubs/mkcc/hist/pub',HP(),false],[w,'w','clubs/mkcc/hist/club',{full:'{}'},false],[w,'w','clubs/mkcc/hist',null,w==='A']);// an admin may always delete it
   T.push(['M','r','clubs/test-ah/hist/pub',null,true],['M','w','clubs/test-ah/hist/pub',HP(),true],['M','w','clubs/test-ah/hist/club',{full:'{}',review:'[]',meta:{hash:'x',at:1}},true],
     ['M','w','clubs/test-ah/hist/pub',{meta:{hash:'x',at:1}},false],['M','w','clubs/test-ah/hist/pub',HP({meta:{at:1}}),false],
     ['A','r','clubs/test-ah/hist/pub',null,false],['A','w','clubs/test-ah/hist/pub',HP(),false]);
   // not even the Master can load it into any other club: the Dev club, another club, another preview; clearing it is always allowed
   for(const c of ['mkcc','bcc','test-ai'])T.push(['M','w','clubs/'+c+'/hist',{pub:HP()},false],['M','w','clubs/'+c+'/hist/pub',HP(),false],['M','w','clubs/'+c+'/hist/club',{full:'{}'},false],['M','w','clubs/'+c+'/hist',null,true]);
+  // Old statistics, the six checks (1.32.1-ah34). The club answers five (ask), the Master ticks them and opens the import (ok).
+  const ASK=(o)=>Object.assign({country:'Pakistan',src:'Another app',perm:'Agreed in writing',told:'Told by letter',u18:'Names shortened',agree:'Signed by both',law:'Checked by a solicitor',at:5,by:'uA'},o||{});
+  const OK=(o)=>Object.assign({ask:5,open:true,perm:true,told:true,u18:true,agree:true,law:true,who:'ah',note:'',at:6,by:'uM'},o||{});
+  const OSX=[],os=(d,a)=>OSX.push([d,...a]),with_=(o)=>{const d=JSON.parse(JSON.stringify(db));d.oldstats=o;return d};
+  const none=with_({}),sent=with_({mkcc:{ask:ASK()}}),open=with_({mkcc:{ask:ASK(),ok:OK()}}),shut=with_({mkcc:{ask:ASK(),ok:OK({open:false})}});
+  os(none,['A','w','oldstats/mkcc/ask',ASK(),true]);os(sent,['A','w','oldstats/mkcc/ask',ASK({at:9}),true]);
+  for(const w of ['C','P','N','BA','anon'])os(none,[w,'w','oldstats/mkcc/ask',ASK({by:'u'+w}),false]);
+  for(const b of [{perm:'ok'},{law:null},{country:''},{src:'x'},{at:'5'},{by:'uP'},{told:'x'.repeat(501)},{extra:1}])os(none,['A','w','oldstats/mkcc/ask',ASK(b),false]);
+  os(sent,['A','w','oldstats/mkcc/ask',ASK({law:'Changed quietly'}),false]);os(open,['A','w','oldstats/mkcc/ask',ASK({at:9}),false]);os(open,['A','w','oldstats/mkcc/ask',null,false]);
+  for(const w of ['A','C','P','BA','anon'])for(const p of ['oldstats/mkcc/ok','oldstats/mkcc'])os(sent,[w,'w',p,p.endsWith('ok')?OK():{ask:ASK(),ok:OK()},false]);
+  for(const w of ['A','P','anon'])os(sent,[w,'w','oldstats/mkcc/ok/open',true,false]);
+  os(sent,['M','w','oldstats/mkcc/ok',OK(),true]);os(sent,['M','w','oldstats/mkcc/ok',OK({open:false,law:false,note:'Who checked it?'}),true]);
+  for(const b of [{perm:false},{told:false},{u18:false},{agree:false},{law:false},{ask:4},{who:''},{open:'yes'},{extra:1}])os(sent,['M','w','oldstats/mkcc/ok',OK(b),false]);
+  os(none,['M','w','oldstats/mkcc/ok',OK(),false]);os(sent,['M','w','oldstats/mkcc/ok/open',true,false]);os(open,['M','w','oldstats/mkcc/ok/open',false,true]);
+  for(const [w,a,k,o] of [['M',true,true,true],['A',true,true,true],['C',false,false,true],['P',false,false,true],['N',false,false,false],['BA',false,false,false],['anon',false,false,false]])
+    {os(open,[w,'r','oldstats/mkcc/ask',null,a]);os(open,[w,'r','oldstats/mkcc/ok',null,k]);os(open,[w,'r','oldstats/mkcc/ok/open',null,o])}
+  for(const w of ['A','P','anon'])os(open,[w,'r','oldstats',null,false]);os(open,['M','r','oldstats',null,true]);
+  // open: everyone approved reads pub; only admins read club, load and delete. Another club stays shut.
+  for(const [w,p,c,wr] of [['M',true,true,true],['A',true,true,true],['C',true,false,false],['P',true,false,false],['N',false,false,false],['BA',false,false,false],['anon',false,false,false]]){
+    os(open,[w,'r','clubs/mkcc/hist/pub',null,p]);os(open,[w,'r','clubs/mkcc/hist/pub/meta',null,p]);os(open,[w,'r','clubs/mkcc/hist/club',null,c]);
+    os(open,[w,'w','clubs/mkcc/hist/pub',HP(),wr]);os(open,[w,'w','clubs/mkcc/hist/club',{full:'{}'},wr]);os(open,[w,'w','clubs/mkcc/hist',null,wr])}
+  os(open,['M','w','clubs/bcc/hist/pub',HP(),false]);os(open,['BA','w','clubs/bcc/hist/pub',HP(),false]);os(open,['A','w','clubs/mkcc/hist/pub',{meta:{hash:'x',at:1}},false]);
+  // sent but not approved, or closed again: nobody but the Master reads, nobody loads, and the admins can still delete it all
+  for(const d of [sent,shut]){for(const w of ['A','C','P'])os(d,[w,'r','clubs/mkcc/hist/pub',null,false]);for(const w of ['M','A','P'])os(d,[w,'w','clubs/mkcc/hist/pub',HP(),false]);os(d,['M','w','clubs/mkcc/hist/pub/d/bat','{}',false]);
+    os(d,['A','w','clubs/mkcc/hist',null,true]);os(d,['P','w','clubs/mkcc/hist',null,false])}
+  for(const [d,w,op,p,v,exp] of OSX){const got=op==='r'?canRead(d,A[w],p):canWrite(d,A[w],p,v);if(got!==exp){bad++;console.log('FAIL old statistics',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+OSX.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }

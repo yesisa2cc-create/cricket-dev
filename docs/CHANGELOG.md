@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah34 – 26 Dec (Ahsan, six checks before a club loads old statistics)**
+- Built on ah33 (PR #66). Why: Ahsan wants the import built, but shut for every club until it meets the legal conditions.
+- **Admin → Old Statistics** (`#oldstats`, club owner and Users permission): the club answers five checks: written permission, players told, under-18s protected, an agreement with Pitch Comedians, local law checked. A Master ticks each one, adds their initials and opens the import, the sixth check. A changed answer clears the ticks. Home tells the Master when a club is waiting.
+- **When open**, `histOk()` is true for everyone approved in that club: old figures, player pages and tiles appear, Club Analytics gets an **Old statistics** button (it starts on matches scored in the app), and the owner and admins can use Club History. A Master can close it, which hides everything at once and clears the copy on each phone.
+- **Club History** can take a player's name out (the runs and wickets still count, and it stays out after loading again) and delete everything loaded.
+- **Rules change**: new `oldstats/<club>`; `clubs/<club>/hist` is allowed only in `test-ah` or while that club is open, and an admin can always delete it. The rules check the five ticks and the answers they were for, so the app can't skip them.
+- MKCC has no approval, so nothing changes for it on Dev or Live. Ahsan's preview works as before.
+- The import still reads Play-Cricket's CSV files only.
+- New file: `tests/test_old_stats.py`. More rule checks, which now also look at the fields inside what is written.
+
 **v1.32.1-ah33 – 26 Dec (Ahsan, Club Analytics from matches scored in the app)**
 - Built on ah32. Why: with the old Play-Cricket statistics kept off Dev and Live, Ahsan wants Club Analytics built from the season ahead.
 - **Club Analytics** is now for everyone approved in the club. `aaBuild()` replays each match (`compute`) into the same tables the Play-Cricket import makes, so the totals, record book, leaders, charts and filters are the same code. It counts leather-ball matches from season `AN_FROM` (2027) that count for statistics. Previews' test areas count every season, so it can be tried now. Nothing new is saved in the database.

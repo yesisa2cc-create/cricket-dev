@@ -55,6 +55,19 @@ JF_V=("!newData.exists() || (newData.child('g').isString() && (!newData.child('m
 CPED=f"({A('settings','users')}) || (auth != null && {OWN} && {NOTSUSP})"
 CPRD=f"({A('users')}) || (auth != null && {OWN})"
 CPRW=f"({A('users')}) || (auth != null && {OWN} && {NOTSUSP})"
+# Old statistics (1.32.1-ah34): a club may load some only while a Master has it open, for the answers the club sent (see oldstats below)
+HOPEN="root.child('oldstats').child($club).child('ok').child('open').val() === true"
+HC=f"($club === 'test-ah' || {HOPEN})"
+HV=f"!newData.exists() || {HC}"
+OSK=['perm','told','u18','agree','law']
+def TXT(k,lo,hi): return f"newData.child('{k}').isString() && newData.child('{k}').val().length >= {lo} && newData.child('{k}').val().length <= {hi}"
+OSASK=f"!newData.exists() || ({TXT('country',2,60)} && {TXT('src',3,120)} && {' && '.join(TXT(k,10,500) for k in OSK)} && newData.child('at').isNumber() && newData.child('by').val() === auth.uid)"
+OSOK=(f"!newData.exists() || (newData.child('ask').isNumber() && newData.child('open').isBoolean() && {TXT('who',2,20)} && {STR('note',300)} && newData.child('at').isNumber() && newData.child('by').isString()"
+  f" && {' && '.join(f"newData.child('{k}').isBoolean()" for k in OSK)}"
+  ")")
+# the import can be open only when all five are ticked for the answers as they are now
+OSOPEN=f"newData.val() === false || (newData.val() === true && {' && '.join(f"newData.parent().child('{k}').val() === true" for k in OSK)} && newData.parent().child('ask').val() === root.child('oldstats').child($club).child('ask').child('at').val())"
+OSNODE=lambda ks: {**{k:{".validate":True} for k in ks},"$other":{".validate":False}}
 HEX="/^#[0-9a-fA-F]{6}$/"
 CPUB_V=("!newData.exists() || ("
   f"{STR('bio',300)} && {OPT('c1',HEX)} && {OPT('c2',HEX)} && {STR('email',120)} && {STR('county',80)} && {STR('crest',200000)}"
@@ -111,12 +124,16 @@ club={
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
- # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial); club = full junior names and
- # the bowler review list. Since 1.32.1-ah32 (GDPR): Masters only (no .read or .write here, so only the Master rule at the top allows it),
- # and only in the test area test-ah: .validate stops the Master too, so old statistics can't be loaded into any other club.
- "hist":{".validate":"!newData.exists() || $club === 'test-ah'","club":{".validate":"!newData.exists() || $club === 'test-ah'"},"pub":{
-     ".validate":"$club === 'test-ah' && newData.hasChildren(['meta','d']) && newData.child('meta').child('hash').isString() && newData.child('meta').child('at').isNumber()",
-     "d":{"$k":{".validate":"newData.isString()"}}}},
+ # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial); club = full junior names, the
+ # bowler review list and the names taken out. Old statistics from another platform (GDPR), so only two places can hold any:
+ # the test area test-ah, Master only (1.32.1-ah32), and a club a Master has opened after its six checks, oldstats/<club> (1.32.1-ah34).
+ # .validate stops the Master too. Once open, approved users read pub; the owner and user managers read club and load files.
+ # Closing it stops all reading at once; the owner and user managers can still delete the whole of hist.
+ "hist":{".write":f"auth != null && ({E} || (({CPRW}) && ({HOPEN} || !newData.exists())))",".validate":HV,
+   "club":{".read":f"({CPRW}) && {HOPEN}",".validate":HV},
+   "pub":{".read":f"({APP}) && {HOPEN}",
+     ".validate":HC+" && newData.hasChildren(['meta','d']) && newData.child('meta').child('hash').isString() && newData.child('meta').child('at').isNumber()",
+     "d":{"$k":{".validate":HC+" && newData.isString()"}}}},
  "memb":{".read":A('members','users'),".write":A('members','users'),
    "$season":{
      "$member":{".read":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
@@ -180,6 +197,13 @@ rules={"rules":{
    ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
+ # the six checks before a club may load old statistics (1.32.1-ah34). ask = the club's five answers: its owner or user managers, club active,
+ # not while the import is open, and every change carries a later time, so ticks can't pass to answers the Master hasn't seen. ok = the Master's ticks for exactly those answers and the sixth check, open: Master only (the rule at the
+ # top), and never true unless all five are ticked. Everyone approved in the club can read ok/open, so the app knows what to show.
+ "oldstats":{"$club":{
+   "ask":{".read":CPRD,".write":f"({CPRW}) && {ACTIVE} && !({HOPEN}) && (!newData.exists() || !data.exists() || newData.child('at').val() > data.child('at').val())",".validate":OSASK,**OSNODE(['country','src','at','by']+OSK)},
+   "ok":{".read":CPRD,"open":{".read":APP,".validate":OSOPEN},".validate":OSOK,**{k:{".validate":True} for k in ['ask','who','note','at','by']+OSK},"$other":{".validate":False}},
+   "$other":{".validate":False}}},
  # each person's own choices (1.32.1-ah20, ah25, ah26)
  "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},
  "clubs":{"$club":club}

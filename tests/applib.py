@@ -55,7 +55,7 @@ async def seed(pg,mode='light',live=True,db=None):
 def pages(pid):
   """Every page a signed-in Master can open. pid = a player in the history."""
   return ['home','mc','stats','media','admin','new','score','card','report','matches','fixtures','tournaments','avail','availweek','fines','nets','dls','hl','stream','ytstreams','sponsors','logos','sounds','colours',
-   'analytics','pl','pl-'+pid,'players','compare','analysis','clubprofile','users','membership','roles','club','juniors','histimport','cleardata','profile','account','myjuniors','favs','help','privacy','past-md']
+   'analytics','pl','pl-'+pid,'players','compare','analysis','clubprofile','users','membership','roles','club','juniors','oldstats','histimport','cleardata','profile','account','myjuniors','favs','help','privacy','past-md']
 # ---------- checks run inside the page. Each returns a list of plain-words problems. ----------
 CHECK=r"""(opt)=>{
  const out=[],W=innerWidth,H=innerHeight,name=e=>{const t=(e.getAttribute('aria-label')||e.innerText||e.value||'').trim().replace(/\s+/g,' ').slice(0,38);return e.tagName.toLowerCase()+(e.id?'#'+e.id:e.className&&e.className.baseVal===undefined?'.'+String(e.className).trim().split(/\s+/).slice(0,2).join('.'):'')+(t?' "'+t+'"':'')};
