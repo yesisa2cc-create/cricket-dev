@@ -278,6 +278,7 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .hrs{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}.hrs i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 16px 'Barlow Condensed',sans-serif;color:#fff;background:#5b6675}.hrs i.w{background:#1c7c44}.hrs i.l{background:#b92d40}
 #homefavs .favs{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#homefavs .fv span{white-space:normal;line-height:1.2}
 @media(max-width:767px){#homefavs .favs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dlive .dbtn{gap:8px}.dlive .dbtn>*{flex:1 1 auto;padding:0 11px;font-size:14px}}
+.davn svg{width:20px;height:20px;flex:none}.davn{display:flex;align-items:center;gap:12px;min-height:52px;margin:12px 0 4px;padding:6px 14px;border:1px solid;border-color:rgba(128,128,128,.45);border-radius:14px;color:inherit;text-decoration:none}.davn b{font:700 38px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.davn span{flex:1;min-width:0;line-height:1.25}.davn strong,.davn small{display:block}.davn small{font-size:13.5px;opacity:.88}.hst .davn{border-color:transparent;background:var(--hsa)}
 .hwho{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.hwho b{display:block;font:700 32px/1 'Barlow Condensed',sans-serif}.hwho span{font-size:12.5px;color:var(--mute)}
 .hld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}.hld h4{margin:0 0 4px;font-size:14px}.hld div>a{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:14px}
 .htrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.htrow button{min-width:44px;min-height:44px;padding:0 8px}.htrow button svg{width:18px;height:18px;fill:currentColor}.htrow select{min-height:44px;min-width:0;width:100%}
@@ -1459,10 +1460,14 @@ const clrKeepMember=m=>!m.team||m.team==='both'||clrKeepTeamIdx(+m.team);
 const clrKeepSquad=t=>{const n=String(t.name||'').toLowerCase();const club=[String(CLUB.short||''),String(CLUB.name||''),'mkcc','milton keynes'].filter(Boolean).map(x=>x.toLowerCase());return club.some(c=>c&&n.includes(c))&&/\b(1st|2nd|first|second)\b/.test(n)};
 async function clrLoad(){
   CLR={busy:true};render();
-  try{const [m,n,t]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams')]);
+  try{const [m,n,t,cm]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams'),CLUB_OK?null:db.get('club/main')]);
+    // 1.32.1-ai39: opened straight from a link, the squad may not have loaded yet; read it here, or Clear would save an empty squad
+    if(!CLUB_OK&&cm){CLUB=Object.assign({teams:['1st XI','2nd XI'],members:[]},JSON.parse(JSON.stringify(cm)));CLUB.members=Array.isArray(CLUB.members)?CLUB.members.filter(Boolean):Object.values(CLUB.members||{}).filter(Boolean)}
     const sq=Object.entries(t||{}).map(([id,v])=>Object.assign({id},v||{}));
     CLR={m:Object.keys(m||{}).length,n:Object.keys(n||{}).length,sqKeep:sq.filter(clrKeepSquad),sqGo:sq.filter(x=>!clrKeepSquad(x)),
-      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x))}}
+      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x)),
+      // old statistics (1.32.1-ai39): Play-Cricket starting figures on club members (members[].base), and the figures published on career cards (cards/<id>/m)
+      oldMem:CLUB.members.filter(x=>x.base&&Object.keys(x.base).length).length}}
   catch(e){CLR={err:String(e&&(e.code||e.message)||e)}}
   render();
 }
@@ -1481,13 +1486,18 @@ function rClear(){
       <li><b>${CLR.sqGo.length}</b> saved squad${CLR.sqGo.length===1?'':'s'}${CLR.sqGo.length?': '+CLR.sqGo.map(x=>esc(x.name||x.id)).join(', '):''}</li>
       <li><b>${CLR.memGo.length}</b> club member${CLR.memGo.length===1?'':'s'} not in the 1st or 2nd XI${CLR.memGo.length?': '+CLR.memGo.map(x=>esc(x.name)).join(', '):''}</li></ul>
       <h3>Stays</h3><ul><li>${CLR.memKeep.length} club members in the 1st/2nd XI, with photos, career cards and imported figures</li><li>Saved squads kept: ${CLR.sqKeep.map(x=>esc(x.name)).join(', ')||'none'}</li><li>Club Logos, sponsors, sounds, fixtures, Analysis, users and settings</li></ul>
-      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed.</p></div>
+      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed, unless you also remove the old statistics below.</p></div>
+    <div class="card" style="margin-top:12px"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0"><input type="checkbox" id="clr_old" style="width:24px;height:24px;flex:none;margin-top:2px"><span>Also remove old statistics imported from Play-Cricket</span></label>
+      <ul class="sm" style="margin:8px 0 0"><li>Starting figures of <b>${CLR.oldMem}</b> player${CLR.oldMem===1?'':'s'} (the "Figures up to" numbers on career cards)</li><li>The figures shown on every career card (photos and card styles stay)</li><li>Any old statistics loaded for Analytics (Master only)</li></ul>
+      <p class="sm mute" style="margin:6px 0 0">Ticked: career figures start from zero and count only matches scored in the app (you can still type figures on a career card by hand later). Leave it unticked to keep them.</p></div>
     <div class="card" style="margin-top:12px"><p style="margin-top:0">A backup file is downloaded to this device first. Type <b>CLEAR</b> to confirm.</p><input id="clr_ok" placeholder="Type CLEAR" autocomplete="off">
       <div class="row" style="margin-top:10px"><button class="pri" data-a="clrgo" style="background:#c62828;border-color:#c62828;color:#fff">Back up and clear</button><a class="btn" href="#home">Cancel</a></div></div>`;
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band wf">${body}</div>`;
 }
 async function clrGo(){
   if((($('#clr_ok')||{}).value||'').trim().toUpperCase()!=='CLEAR'){toast('Type CLEAR to confirm');return}
+  if(!CLR||CLR.memKeep==null){toast('Still loading. Try again in a moment.');return}
+  const old=!!($('#clr_old')||{}).checked;// read before the page redraws
   CLR.busy=true;render();
   try{
     const paths=['matches','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
@@ -1495,9 +1505,15 @@ async function clrGo(){
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
     await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
-    const gone=CLR.memGo.length;CLUB.members=CLR.memKeep.slice();await clubSave();
+    const gone=CLR.memGo.length;let oldTxt='';
+    CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
+    if(old){// old statistics (1.32.1-ai39)
+      const cards=dump.cards&&typeof dump.cards==='object'?dump.cards:{};let nc=0;
+      for(const [id,c] of Object.entries(cards)){if(c&&c.m){await db.doc('cards/'+id+'/m').set(null);nc++}}
+      let hist='';if(role==='master'){for(const p of ['hist','oldstats']){try{await db.doc(p).set(null)}catch(e){hist=' Old Analytics statistics could not be removed: '+(e&&(e.code||e.message)||e)+'.'}}}else hist=' Any old Analytics statistics can only be removed by a Master.';
+      oldTxt=` Old statistics removed: starting figures of ${CLR.oldMem} player${CLR.oldMem===1?'':'s'} and the figures on ${nc} career card${nc===1?'':'s'}.${hist} The backup file on this device still has a copy: delete it if the old statistics mustn't be kept.`}
     for(const lp of ['live/current','live/ch2']){try{const cur=await db.get(lp);await db.doc(lp).set(cur&&cur.theme?{theme:cur.theme}:null)}catch(e){}}
-    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`};
+    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`+oldTxt};
   }catch(e){CLR={err:'Stopped part-way: '+String(e&&(e.code||e.message)||e)+'. Your backup file has everything.'}}
   render();
 }
@@ -2931,7 +2947,7 @@ function privSub(){// needs sign-in: squads, club members, relay address
 function onData(){if(view==='tournaments'||view.startsWith('tour')||TQ)return;if(/^pl(-|$)/.test(view)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){render();return}if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
 
 /* ---------- availability + fines (v1.29) ---------- */
-let MYMID=null,AVAIL={},FINES=[],afOn=false;
+let MYMID=null,AVAIL={},AVOK=false,FINES=[],afOn=false;
 const AV={who:null,wk:0},FN={season:'',other:''};
 const isClubUser=()=>approved();
 const canEdit=()=>can('availAll');
@@ -2942,9 +2958,13 @@ const avCol=v=>(AV_OPTS.find(o=>o[0]===v)||[,,'var(--mute)'])[2];
 const gbp=n=>'£'+(+n||0).toFixed(2);
 function afSub(){
   if(afOn||!db)return;afOn=true;
-  db.doc('avail').onSnapshot(s=>{AVAIL=(s.exists&&s.data())||{};if(['avail','availweek','new','home'].includes(view)&&!afBusy())render()},()=>{});
+  db.doc('avail').onSnapshot(s=>{AVAIL=(s.exists&&s.data())||{};AVOK=true;if(['avail','availweek','new','home'].includes(view)&&!afBusy())render()},()=>{});
   db.list('fines',a=>{FINES=a;if((view==='fines'||view.startsWith('fines-'))&&!afBusy())render()},()=>{});
 }
+/** Answers for one fixture, counted once per squad member (the same people This Week lists). can = Yes + Yes (H). */
+function avCount(fx){const n={yes:0,no:0,yesh:0,backup:0},M=CLUB.members||[];Object.entries(AVAIL[fx]||{}).forEach(([id,x])=>{if(x&&n[x.v]!=null&&(!M.length||memName(id)))n[x.v]++});n.can=n.yes+n.yesh;return n}
+/** How many weeks from this one a date is, for the This Week page. */
+function weekOff(date){return Math.floor(Math.round((new Date(date+'T12:00:00')-new Date(weekRange(0)[0]+'T12:00:00'))/864e5)/7)}
 function memOpts(cur,ph){
   const T=CLUB.teams||[],M=(CLUB.members||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)),used=new Set();
   const o=m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}</option>`;
@@ -2985,7 +3005,7 @@ function rAvailWeek(){
     const pool=(CLUB.members||[]).filter(m=>ti<0||m.team==='both'||String(m.team)===String(ti));
     const noRep=pool.filter(m=>!(A[m.id]&&A[m.id].v)).map(m=>m.name);
     const grp=(k,l,c,ns)=>`<div style="margin-top:10px"><div class="sm" style="font-weight:800;color:${c}">${l} (${ns.length})</div><div style="margin-top:2px">${ns.length?ns.sort().map(esc).join(', '):'<span class="sm mute">–</span>'}</div></div>`;
-    const avail=by.yes.length+by.yesh.length;
+    const avail=avCount(f.id).can;
     return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')}<div>${fxLine(f)}</div></div><div class="sm" style="font-weight:800;color:${avail>=11?'var(--grnt)':'var(--ambt)'}">${avail}/11 available</div></div>
       ${AV_OPTS.filter(o=>o[0]!=='no').map(([k,l,c])=>grp(k,l,c,by[k])).join('')}${grp('no','No','#c62828',by.no)}${grp('','No reply yet','var(--mute)',noRep)}</div>`}).join('');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who's available this week (read only)</p>`)+`<div class="band fc">${afTabs('availweek')}
@@ -2995,8 +3015,8 @@ function rAvailWeek(){
 }
 async function avSet(fx,who,v){
   if(!who){toast('Choose a player first');return}
-  AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:user&&user.email||''};else delete AVAIL[fx][who];
-  try{await db.doc('avail/'+fx+'/'+who).set(v?AVAIL[fx][who]:null);toast(v?'Saved: '+avLab(v):'Cleared')}catch(e){toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'You can only set your own availability':'Not saved. Check your connection')}
+  const was=(AVAIL[fx]||{})[who];AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:user&&user.email||''};else delete AVAIL[fx][who];
+  try{await db.doc('avail/'+fx+'/'+who).set(v?AVAIL[fx][who]:null);toast(v?'Saved: '+avLab(v):'Cleared')}catch(e){AVAIL[fx]=AVAIL[fx]||{};if(was)AVAIL[fx][who]=was;else delete AVAIL[fx][who];/* not saved, so don't count it */toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'You can only set your own availability':'Not saved. Check your connection')}
   render();
 }
 /* fines */
@@ -3491,6 +3511,9 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Tap it to see the names.'},
+  {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
+  {v:'1.32.1-ai38',t:'New <b>🔄 Check YouTube now</b> button (Media → Scheduled streams, and on the Nets on YouTube card and the YouTube box when a change is waiting). It opens the YouTube scheduler in the GitHub app: tap <b>Run workflow</b> and a new nets stream or a Public/Unlisted change goes through in about a minute, instead of waiting up to an hour.'},
   {v:'1.32.1-ah36',t:'For developers: a preview\'s test area can be filled with <b>made-up matches</b> (Home → Test area → Add Made-up Matches), three seasons of senior and junior games with invented players, to check scorecards, charts and leaders without scoring them. One tap takes them out again.'},
   {v:'1.32.1-ah35',t:'<b>Privacy fixes</b>: in Club Analytics, players in junior teams show as first name and last initial unless a parent or guardian has agreed to their full name. Signing out now clears everything the last person typed or saw on that phone. A name taken out of old statistics stays out, even if everything is deleted and loaded again. If your signal drops while you ask to join a club, you can try again.'},
   {v:'1.32.1-ah34',t:'<b>Old Statistics</b> (Admin → Old Statistics): a club that wants its figures from before the app answers five checks: written permission, players told, under-18s protected, an agreement with Pitch Comedians and local law. A Master confirms each one and opens the import for that club only. Admins can also take a player\'s name out, or delete everything that was loaded.'},
@@ -3548,7 +3571,8 @@ const HELP_FAQ={
     ['How do I register a new club?','On the sign-in page tap <b>Create an account</b>, then <b>Register a New Club</b>. Make your own account and confirm your email, then give the club\'s name, home ground, your position and its teams. You can set up squads and fixtures straight away; people can ask to join once the Pavilion team approves the club. Each login belongs to one club, so use a different email if yours is already with another club.'],
     ["I'm waiting for approval. What now?",'Your club admin approves new logins in Admin → Users. Tap <b>Nudge the admin on WhatsApp</b> on the waiting screen to send them a message. Picked the wrong club? Tap <b>Cancel this request</b> and ask again.'],
     ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one. Signed in already? <b>Me</b> → Account Settings → <b>Email me a password link</b>.'],
-    ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time.'],
+    ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time. Home asks you about the next fixture too.'],
+    ['How many players are available for the next match?','Home shows it on the next fixture: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups and players who said No are listed beside it but not counted. Tap it to see the names.'],
     ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. The menu has <b>My Profile</b> (details, photo, styles and figures), <b>Account Settings</b> (password link, app colours), My Juniors, Help and <b>Sign out</b>. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
     ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. It is on your profile, and you can hide it.'],
@@ -3573,6 +3597,7 @@ const HELP_FAQ={
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
     ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination (the one with the <b>R</b> badge), not a YouTube sign-in: <b>MKCC 2s</b> on the 2nd XI / nets phone (Channel 2), <b>MKCC 1s</b> on the 1st XI phone (Channel 1). Each key takes one phone at a time. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled Streams for the link to share.'],
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
+    ['Can I make YouTube check straight away?','Yes. Media → Scheduled Streams → <b>🔄 Check YouTube now</b> (also shown on Nets on YouTube and in the YouTube box when a change is waiting). It opens GitHub: tap <b>Run workflow</b>, then <b>Run workflow</b> again. About a minute later the app shows the result. You need to be signed in to the club\'s GitHub in the GitHub app. To change Public/Unlisted at once you can also use YouTube Studio → Content → Live, but tap the switch in the app as well so it stays that way.'],
     ['How do I schedule a nets stream?','Nets page (or Media → Scheduled Streams) → <b>Nets on YouTube</b>. Pick the date, start time, channel (Channel 2 to start with) and Public or Unlisted, then tap <b>Schedule nets stream</b>. Do it at least an hour ahead: it appears on YouTube at the next check (about once an hour) with its own title, goes on the channel\'s stream key 4 hours before, and goes live by itself when PRISM goes live. <b>Cancel</b> takes it down. You don\'t have to schedule: a standby stream is always waiting, so Go Live always works.'],
     ['How do I make a nets stream public?','Before going live, open the Stream page (or Media → Scheduled Streams). In the YouTube box tap <b>Make public</b> for that channel. It changes at the next check (about an hour) and stays Public for later standby streams until you tap <b>Make unlisted</b>. To change it straight away: YouTube Studio → Content → Live → the stream → Visibility. Scheduled fixtures use their own Public/Unlisted setting.'],
     ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
@@ -4232,6 +4257,9 @@ function htEditor(){const L=htList(),off=htAll().filter(t=>!L.some(x=>x.k===t[0]
 function dAv(f){
   if(!MYMID)return isMaster()?`<div style="margin-top:8px"><select data-umid="__me" id="davme" aria-label="Your name in the club squad">${memOpts('','Pick your name to answer…')}</select></div>`:can('users')?'<div style="margin-top:8px"><a class="davl" href="#users">Link your squad name to answer</a></div>':'<div class="dsm2">Ask a club admin to link your login to your squad name, then you can answer here.</div>';
   const v=((AVAIL[f.id]||{})[MYMID]||{}).v||'';return `<div class="dav" role="group" aria-label="Are you available?">${AV_OPTS.map(([k,l,c])=>`<button data-a="dav" data-v="${k}" data-f="${esc(f.id)}" class="${v===k?'on':''}" style="${v===k?`background:${c};border-color:${c};color:#fff`:''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`}
+/** How many players are available for a fixture (1.32.1-ah38). Changes by itself as people answer; opens This Week at that fixture. */
+function dAvN(f){if(!AVOK)return '';const n=avCount(f.id),x=[[n.backup,'back-up'],[n.no,'not available']].filter(a=>a[0]).map(a=>a[0]+' '+a[1]).join(' · ');
+  return `<a class="davn" href="#availweek" data-a="avgo" data-v="${esc(f.date)}"><b>${n.can}</b><span><strong>player${n.can===1?'':'s'} available</strong>${x?`<small>${x}</small>`:''}</span>${ph('caret-right')}</a>`}
 /** The live match tile: score in a ring (how much of the target, or of the overs, is done), batters, bowler and this over. */
 function dLive(m,inPlay,sc){
   const I=S.cur,T=m.teams[I.bat],mine=lockFree(),chase=S.target&&S.inn.length===2,left=I.maxOv*6-I.lb,need=chase?Math.max(0,S.target-I.runs):0;
@@ -4254,7 +4282,7 @@ function dCount(nx,up,last,sc){
     const st=td&&sc?(nx.matchId?'<a class="go" href="#score">Go to scoring</a>':`<button class="go" data-a="fxstart" data-v="${esc(nx.id)}">Start this match</button>`):'';
     return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('calendar-dots')}${td?'Match day':'Next match'}</span></h3>
       <div class="hcd" id="dnext"><div class="n"><b>${td?'Today':d}</b>${td?'':`<span><b>day${d===1?'':'s'}</b><br>to go</span>`}</div>
-      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p><p>Are you available?</p>${dAv(nx)}</div></div>
+      <div><h2>${esc(CLUB.short||'')} ${fxLine(nx)}</h2><p>${esc(fmtDate(nx.date))}${nx.time?' · '+esc(nx.time):''}${nx.venue?' · '+esc(nx.venue):''}</p>${dAvN(nx)}<p>Are you available?</p>${dAv(nx)}</div></div>
       <div class="dbtn">${st}${nw(!st)}${nets}<a href="#fixtures"${sc?'':' class="go"'}>All fixtures${up.length>1?' ('+up.length+')':''}</a></div></div>`}
   return `<div class="dc dlive" id="dlive"><h3><span class="hpill">${ph('trophy')}${last?'Latest result':'Matches'}</span></h3><div class="hcd" style="display:block" id="dnext"><h2>${last?esc(last.x.title||(last.x.teams[0].name+' v '+last.x.teams[1].name)):'No matches scored yet'}</h2><p>${last?esc(last.r):'No fixtures coming up.'}</p></div>
     <div class="dbtn">${nw(true)}${last?`<a href="#past-${esc(last.x.id)}">Scorecard</a>`:''}${nets}<a href="#fixtures">Fixtures</a></div></div>`}
@@ -4266,7 +4294,7 @@ function dWL(o){const T=o.x.teams||[],us=t=>{const n=String((t&&t.name)||'').toL
 function htTile(k,c){
   const h=(ic,t,x)=>`<h3>${ph(ic,ic==='star')}<span>${t}</span>${x||''}</h3>`,lk=(v,t)=>`<a class="hlk" href="#${v}">${t}</a>`;
   if(k==='next'){const f=c.nx;if(!c.live||!f)return '';const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o);
-    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div><div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}</div>`}
+    return `<div class="dc" id="dnext">${h('calendar-dots','Next Fixture',lk('fixtures','All fixtures'+(c.up.length>1?' ('+c.up.length+')':'')))}<div class="hfx"><div class="hcal"><u>${g({month:'short'})}</u><b>${d.getDate()}</b><span>${g({weekday:'short'})}</span></div><div><b style="font-size:17px">${esc(CLUB.short||'')} ${fxLine(f)}</b><div class="dsm2">${esc([f.time,f.venue].filter(Boolean).join(' · '))}</div></div></div>${dAvN(f)}<div class="dsm2" style="margin-top:12px">Are you available?</div>${dAv(f)}</div>`}
   if(k==='favs')return `<div class="dc" id="homefavs">${h('star','Favourites',`<a href="#favs" class="ibtn fvedit" style="margin-left:auto" aria-label="Edit favourites" title="Edit favourites">${edIco()}</a>`)}${favChips()}</div>`;
   if(k==='res')return c.res.length?`<div class="dc" id="dres">${h('list-numbers','Recent Results',lk('matches','All'))}${c.res.slice(0,3).map(o=>{const w=dWL(o);return `<a class="drow hrs" href="#past-${esc(o.x.id)}"><i class="${w}" aria-hidden="true">${w?w.toUpperCase():'–'}</i><span><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2" style="margin-top:0">${esc(o.r)}</span></span></a>`}).join('')}</div>`:'';
   if(k==='glance'){const up=c.up;
@@ -4275,7 +4303,7 @@ function htTile(k,c){
     return `<div class="dc" id="dglance">${h('ranking',esc(CLUB.short||'Club')+' at a Glance')}<div class="dkp">${hk||box(matches.length,'matches in the app')+box((CLUB.members||[]).length,'in the squad')+box(up.length,'fixtures to come')+box((CLUB.teams||[]).length,'teams')}</div></div>`}
   if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
   if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span></span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
-  if(k==='who'){if(!c.nx)return '';const A=Object.values(AVAIL[c.nx.id]||{}).filter(x=>x&&x.v);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',lk('availweek','This week'))}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A.filter(x=>x.v===v).length}</b><span>${l}</span></div>`).join('')}</div></div>`}
+  if(k==='who'){if(!c.nx)return '';const A=avCount(c.nx.id);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',`<a class="hlk" href="#availweek" data-a="avgo" data-v="${esc(c.nx.date)}">See names</a>`)}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A[v]}</b><span>${l}</span></div>`).join('')}</div></div>`}
   if(k==='lead'){if(!HA.D)return '';try{const F=Object.assign({},ANF_DEF,{st:'cur'}),col=(w,t)=>`<div><h4>${t}</h4>${HIST.leaders(HA.D,F,w,3).rows.map(r=>`<a href="#pl-${esc(r.pid)}"><span>${esc(r.name)}</span><b>${nfmt(r.v)}</b></a>`).join('')}</div>`;return `<div class="dc" id="dlead">${h('trophy','Club Leaders',lk('analytics','Club Analytics'))}<div class="hld">${col('runs','Runs')}${col('wkts','Wickets')}</div></div>`}catch(e){return ''}}
   if(HT_PL[k]){const pid=ptMine();if(!pid||!HA.D)return '';try{if(!c.pl)c.pl=rPlOne(HA.D,pid,true)||[];return c.pl.find(x=>ptKey(x)===HT_PL[k])||''}catch(e){return ''}}
   return ''}
@@ -4300,7 +4328,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah36 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah38 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4415,8 +4443,11 @@ function ytReady(ch){ch=ch||myCh;const r=YTS[ch===1?'_ready1':'_ready'],run=YTS.
   else if(r.vid)top=`<b style="color:var(--g2t)">✅ Ready to go live</b> on ${k}: ${esc(r.title||'')}${r.kind==='standby'?' <span class="sm mute">(standby)</span>':''}<br>${link}`;
   else top=`<b>Getting the next stream ready</b> on ${k}, at GitHub's next check (about once an hour). To do it now: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.`;
   const want=(YSB['p'+ch]==='public')?'public':'unlisted',now=(r&&r.priv)||'unlisted',PN={public:'Public',unlisted:'Unlisted'};
-  const sbl=r&&r.sb&&r.vid?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--bg)"><p class="sm" style="margin:0">Standby stream is <b>${PN[now]}</b>${now==='public'?' (shows on the channel)':' (only people with the link)'}.${want!==now?` <b>Switching to ${PN[want]}</b> at the next check (about an hour). Straight away: YouTube Studio → Content → Live.`:''}</p>${can('stream')?`<button class="btn sm" style="margin-top:6px" data-a="ytsbpriv" data-v="${ch}:${want==='public'?'unlisted':'public'}">${want==='public'?'Make unlisted':'Make public'}</button>`:''}</div>`:'';
+  const sbl=r&&r.sb&&r.vid?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--bg)"><p class="sm" style="margin:0">Standby stream is <b>${PN[now]}</b>${now==='public'?' (shows on the channel)':' (only people with the link)'}.${want!==now?` <b>Switching to ${PN[want]}</b> at the next check (about an hour). Straight away: YouTube Studio → Content → Live.`:''}</p>${want!==now?ytRunBtn():''}${can('stream')?`<button class="btn sm" style="margin-top:6px" data-a="ytsbpriv" data-v="${ch}:${want==='public'?'unlisted':'public'}">${want==='public'?'Make unlisted':'Make public'}</button>`:''}</div>`:'';
   return `<div id="${bid}" class="card" style="border-left:5px solid ${r&&r.st==='error'?'#c62828':r&&r.st==='live'?'#c62828':'var(--g2)'}"><h3 style="margin:0 0 4px">📺 YouTube · ${esc(chName(ch))}</h3><p style="margin:0">${top}</p>${sbl}${how}${old}</div>`}
+// "Check YouTube now" (1.32.1-ai38): opens the scheduler's page in the GitHub app (Run workflow); no token in the app. Dev only: the scheduler reads the Dev database.
+const YT_RUN_URL='https://github.com/yesisa2cc-create/cricket-dev/actions/workflows/yt-schedule.yml';
+function ytRunBtn(){return can('stream')&&window.APP_ENV==='dev'?`<a class="btn sm" href="${YT_RUN_URL}" target="_blank" rel="noopener" style="margin-top:8px">🔄 Check YouTube now</a><p class="sm mute" style="margin:4px 0 0">Opens GitHub: tap <b>Run workflow</b>, then <b>Run workflow</b> again. About a minute later this page updates by itself.</p>`:''}
 function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at)}${r.errors?` · <b style="color:var(--redt)">${r.errors} problem${r.errors>1?'s':''}</b>`:''}. Checks about once an hour (GitHub sets the pace).`:'Not checked yet. GitHub checks about once an hour.'}
 let YTN={};// nets streams planned in the app (1.32.1-ai36): ytnets/<id> {date,time,ch,priv,title,at,by}; the scheduler makes them on YouTube
 const ntStart=n=>{const[y,m,d]=String(n.date).split('-').map(Number),[h,mi]=String(n.time).split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
@@ -4433,7 +4464,7 @@ function ytNetsCard(){if(!can('stream'))return '';
   <div class="grid2"><div><label for="ytn_date">Date</label><input id="ytn_date" type="date" value="${dv}"></div><div><label for="ytn_time">Start</label><input id="ytn_time" type="time" value="${tv}"></div></div>
   <div class="grid2"><div><label for="ytn_ch">Channel</label><select id="ytn_ch"><option value="2" selected>${esc(chName(2))}</option><option value="1">${esc(chName(1))}</option></select></div><div><label for="ytn_priv">Who can watch</label><select id="ytn_priv"><option value="public" selected>Public</option><option value="unlisted">Unlisted (link only)</option></select></div></div>
   <label for="ytn_title">Name on YouTube (optional)</label><input id="ytn_title" maxlength="60" placeholder="${esc((CLUB&&CLUB.short)||'MKCC')} Nets">
-  <div class="row" style="margin-top:10px"><button class="pri" data-a="ytnetsave">Schedule nets stream</button></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-a="ytnetsave">Schedule nets stream</button></div>${L.some(n=>!(YTS['nt-'+n.id]||{}).url)?ytRunBtn():''}
   ${rows?`<div class="list" style="margin-top:10px">${rows}</div>`:''}</div>`}
 function ytNetsBox(force){const el=$('#ytnets');if(el&&(force||!el.contains(document.activeElement)))el.outerHTML=ytNetsCard()}
 function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
@@ -4442,7 +4473,7 @@ function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now',
 function rYtStreams(){ytSub();
   const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled Streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band fc">
-  ${ytReady(2)}${ytReady(1)}${ytNetsCard()}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Nets: use <b>Nets on YouTube</b> above. Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  ${ytReady(2)}${ytReady(1)}${ytNetsCard()}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p>${ytRunBtn()}<p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Nets: use <b>Nets on YouTube</b> above. Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming Up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
@@ -7954,6 +7985,7 @@ document.addEventListener('click',async e=>{
     case 'clubgo':if(isMaster()&&clubIdOk(v))clubSwitch(v);break;
     case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=Object.assign({},x);delete o.id;o.status=el.dataset.s;try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
     case 'clubmig':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to copy MKCC data';break}el.disabled=true;try{const r=await clubMigrate(k=>{el.textContent='Copying '+k+'…'});toast('Done: '+r.keys+' sections, '+r.users+' users');clubSwitch(DEF_CLUB)}catch(e){el.disabled=false;el.textContent='Copy failed – try again';toast('Copy failed: '+(e&&e.message||e))}break}
+    case 'avgo':AV.wk=weekOff(v);break;// the link itself opens the page
     case 'avwk':AV.wk=+v?AV.wk+(+v):0;render();break;
     case 'finesave':await fineSave(v);break;
     case 'finepaid':{const f=FINES.find(x=>x.id===v);if(!f)break;const o=Object.assign({},f);delete o.id;o.paid=!f.paid;if(o.paid)o.paidAt=Date.now();else delete o.paidAt;try{await db.doc('fines/'+v).set(o);toast(o.paid?'Marked paid':'Marked owed')}catch(x){toast('Could not update')}break}
