@@ -156,7 +156,7 @@ async def main():
     bad={}
     for mode in ('light','dark'):
       g=await out(color_scheme=mode)
-      for w,h in ((320,568),(390,844),(768,1024),(1440,900)):
+      for w,h in ((320,568),(390,844),(844,390),(768,1024),(1024,768),(1440,900)):
         await g.set_viewport_size({'width':w,'height':h})
         for v in ('signin','signup','signup-join','signup-club','signup-junior'):
           await g.goto(U+'#'+v);await g.wait_for_timeout(200)
@@ -166,7 +166,7 @@ async def main():
           if SHOTS:await g.screenshot(path=os.path.join(SHOTS,f'{v}_{w}_{mode}.png'),full_page=True)
       await g.goto(U+'#signup-club');await g.wait_for_selector('#sf');await fill(g,'looks@x.org');await send(g);await g.wait_for_selector('#evpage')
       async def look(n):
-        for w,h in ((320,568),(390,844),(1024,768)):
+        for w,h in ((320,568),(390,844),(844,390),(768,1024),(1024,768)):
           await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(120)
           for k,t in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.setdefault(f'{k} {n}: {t}',[]).append(f'{w} {mode}')
           for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>x!=='0,50')?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {n}: {t}',[]).append(f'{w} {mode}')
@@ -174,6 +174,11 @@ async def main():
       f=await out('#signup-join',color_scheme=mode);await fill(f,'fail@x.org');await f.evaluate("sessionStorage.setItem('mockmailfail','1')");await send(f);await f.wait_for_selector('.evic.bad');g2,g=g,f;await look('verify-fail');g=g2
       await look('verify');await confirm(g);await g.click('[data-a=evdone]');await g.wait_for_selector('#regcard');await g.fill('#rname','Milton Keynes');await g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");await look('register')
       await g.check('input[name=jn_c][value=mkcc]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');await look('waiting')
+    g=await out()
+    for w,h in ((320,568),(390,844),(844,390),(768,1024),(820,1180),(1024,768),(1366,1024),(1920,1080)):
+      await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
+      r=await g.evaluate("(()=>{const r=document.querySelector('.suhd').getBoundingClientRect();return [r.left,r.width,document.documentElement.clientWidth]})()")
+      if r[0]!=0 or r[1]!=r[2]:bad.setdefault('top panel does not fill the screen',[]).append(r)
     for k,v in bad.items():print(k,v)
     check('layout, tap size, contrast and even buttons',not bad)
     await b.close()
