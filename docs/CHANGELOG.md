@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah31 – 26 Dec (Ahsan, new look for Home)**
+- Built on ah30 (PR #63) and ah28 (PR #61), so it holds #51 to #61 and #63 as well. Why: Ahsan asked for a more modern Home with the Pitch Comedians badge, using Emil Kowalski's design skills (PR #62, not merged; nothing from them ships in the app).
+- `rHome()`: a new `<section class="hst">` holds the greeting, date, weather, tiles button, badge (`.dwm`), the waiting-to-join card and the big match tile (`#dlive` or `#dcount`). It is the one full-colour area on Home and follows the theme tile colour and tile effect. On a phone it runs edge to edge.
+- Badge: 100 px on a phone (88 px under 360 px wide), 116 px on a tablet, 132 px on a computer, with a thin gold rim.
+- Match buttons in the panel are 50 px high: the main one full width on a phone with two equal ones under it, three equal on wide screens. They dip slightly when pressed; hover styles only apply with a mouse. No opening animation, because Home is opened many times a day.
+- `waitCard()`: inline style moved to the CSS. `wxHtml()`: "at the ground" is hidden where there is no room.
+- Tile order, the tile editor, saved choices and data are unchanged. Home looks right with no club history loaded.
+- Tests: `test_dashboard.py` checks the panel, badge and even buttons at three widths; `test_home_tiles.py` looks for the full colour on the panel. Rules: same as ah28, only the version in the first line is new.
+
 **v1.32.1-ah30 – 26 Dec (Ahsan, fixes from the review of ah18 to ah27)**
 - Built on ah28 (PR #61). Why: a review of PRs #51 to #60 found faults to put right before they go into Dev.
 - **Favourites** (`prefs/<uid>`): signing out, or someone else signing in, now clears the last person's choices (`acctReset()`); nothing can be changed or saved until the account's choices have been read (`FAVST`, `favWait()`), and if they can't be read changes stay on that phone; moving, renaming or removing a favourite, or changing a menu tab, keeps the ones this role can't open (`favEdit()` works on the full list).
