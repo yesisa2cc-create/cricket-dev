@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah29 – 26 Dec (Ahsan, Emil Kowalski's design skills for Claude)**
+- New `.claude/skills/`: the 23 skills from `github.com/emilkowalski/skills` (commit `82d613b`, MIT, licence in `LICENSE-emilkowalski.txt`), copied unchanged with `npx skills add`. Text files only, no scripts. `skills-lock.json` records the version.
+- Everyone's Claude picks them up when working in this repo, for example when asked about animation, drag and swipe, or how the app feels on a phone.
+- CLAUDE.md: says what they are, that CLAUDE.md wins where they differ, which ones don't suit this app, and how to update them.
+- The app, rules and `index.html` are unchanged, so there is nothing to do on Live.
+
 **v1.32.1-ai35 – 21 Dec (Aamir, a test area for each developer's preview)**
 - Previews (`/p/<initials>/`) now work in their own club space, `test-<initials>`, inside the Dev database. `tools/build_site.py` sets `window.PREVIEW_CLUB` / `PREVIEW_WHO` before the app starts; the main Dev site is built exactly as before. A branch from before this version (no `PREVIEW_CLUB` in its code) gets a red strip warning it would use the Dev club.
 - App: `TEST_AREA` (only `test-xx`; anything else, such as "mkcc", is ignored) becomes `CLUB_ID`. A Home card (`taCard`) offers **Set up my test area** / **Reset my test area** (Master; reset needs a second tap). `taSetup` creates `clubIndex/test-xx` `{name 'Test area · <name>', short, status active, by, email, at, test:true, from:'mkcc'}`, clears `TA_CLEAR`, and copies `TA_COPY` from `clubs/mkcc` (fixtures without `matchId`; roles last). The Dev club is only read.
