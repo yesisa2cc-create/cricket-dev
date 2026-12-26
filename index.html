@@ -834,10 +834,14 @@ const clrKeepMember=m=>!m.team||m.team==='both'||clrKeepTeamIdx(+m.team);
 const clrKeepSquad=t=>{const n=String(t.name||'').toLowerCase();const club=[String(CLUB.short||''),String(CLUB.name||''),'mkcc','milton keynes'].filter(Boolean).map(x=>x.toLowerCase());return club.some(c=>c&&n.includes(c))&&/\b(1st|2nd|first|second)\b/.test(n)};
 async function clrLoad(){
   CLR={busy:true};render();
-  try{const [m,n,t]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams')]);
+  try{const [m,n,t,cm]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams'),CLUB_OK?null:db.get('club/main')]);
+    // 1.32.1-ai39: opened straight from a link, the squad may not have loaded yet; read it here, or Clear would save an empty squad
+    if(!CLUB_OK&&cm){CLUB=Object.assign({teams:['1st XI','2nd XI'],members:[]},JSON.parse(JSON.stringify(cm)));CLUB.members=Array.isArray(CLUB.members)?CLUB.members.filter(Boolean):Object.values(CLUB.members||{}).filter(Boolean)}
     const sq=Object.entries(t||{}).map(([id,v])=>Object.assign({id},v||{}));
     CLR={m:Object.keys(m||{}).length,n:Object.keys(n||{}).length,sqKeep:sq.filter(clrKeepSquad),sqGo:sq.filter(x=>!clrKeepSquad(x)),
-      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x))}}
+      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x)),
+      // old statistics (1.32.1-ai39): Play-Cricket starting figures on club members (members[].base), and the figures published on career cards (cards/<id>/m)
+      oldMem:CLUB.members.filter(x=>x.base&&Object.keys(x.base).length).length}}
   catch(e){CLR={err:String(e&&(e.code||e.message)||e)}}
   render();
 }
@@ -856,13 +860,18 @@ function rClear(){
       <li><b>${CLR.sqGo.length}</b> saved squad${CLR.sqGo.length===1?'':'s'}${CLR.sqGo.length?': '+CLR.sqGo.map(x=>esc(x.name||x.id)).join(', '):''}</li>
       <li><b>${CLR.memGo.length}</b> club member${CLR.memGo.length===1?'':'s'} not in the 1st or 2nd XI${CLR.memGo.length?': '+CLR.memGo.map(x=>esc(x.name)).join(', '):''}</li></ul>
       <h3>Stays</h3><ul><li>${CLR.memKeep.length} club members in the 1st/2nd XI, with photos, career cards and imported figures</li><li>Saved squads kept: ${CLR.sqKeep.map(x=>esc(x.name)).join(', ')||'none'}</li><li>Club logos, sponsors, sounds, fixtures, Analysis, users and settings</li></ul>
-      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed.</p></div>
+      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed, unless you also remove the old statistics below.</p></div>
+    <div class="card" style="margin-top:12px"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0"><input type="checkbox" id="clr_old" style="width:24px;height:24px;flex:none;margin-top:2px"><span>Also remove old statistics imported from Play-Cricket</span></label>
+      <ul class="sm" style="margin:8px 0 0"><li>Starting figures of <b>${CLR.oldMem}</b> player${CLR.oldMem===1?'':'s'} (the "Figures up to" numbers on career cards)</li><li>The figures shown on every career card (photos and card styles stay)</li><li>Any old statistics loaded for Analytics (Master only)</li></ul>
+      <p class="sm mute" style="margin:6px 0 0">Ticked: career figures start from zero and count only matches scored in the app (you can still type figures on a career card by hand later). Leave it unticked to keep them.</p></div>
     <div class="card" style="margin-top:12px"><p style="margin-top:0">A backup file is downloaded to this device first. Type <b>CLEAR</b> to confirm.</p><input id="clr_ok" placeholder="Type CLEAR" autocomplete="off">
       <div class="row" style="margin-top:10px"><button class="pri" data-a="clrgo" style="background:#c62828;border-color:#c62828">Back up and clear</button><a class="btn" href="#home">Cancel</a></div></div>`;
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear test data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band" style="max-width:720px">${body}</div>`;
 }
 async function clrGo(){
   if((($('#clr_ok')||{}).value||'').trim().toUpperCase()!=='CLEAR'){toast('Type CLEAR to confirm');return}
+  if(!CLR||CLR.memKeep==null){toast('Still loading. Try again in a moment.');return}
+  const old=!!($('#clr_old')||{}).checked;// read before the page redraws
   CLR.busy=true;render();
   try{
     const paths=['matches','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
@@ -870,9 +879,15 @@ async function clrGo(){
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
     await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
-    const gone=CLR.memGo.length;CLUB.members=CLR.memKeep.slice();await clubSave();
+    const gone=CLR.memGo.length;let oldTxt='';
+    CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
+    if(old){// old statistics (1.32.1-ai39)
+      const cards=dump.cards&&typeof dump.cards==='object'?dump.cards:{};let nc=0;
+      for(const [id,c] of Object.entries(cards)){if(c&&c.m){await db.doc('cards/'+id+'/m').set(null);nc++}}
+      let hist='';if(role==='master'){for(const p of ['hist','oldstats']){try{await db.doc(p).set(null)}catch(e){hist=' Old Analytics statistics could not be removed: '+(e&&(e.code||e.message)||e)+'.'}}}else hist=' Any old Analytics statistics can only be removed by a Master.';
+      oldTxt=` Old statistics removed: starting figures of ${CLR.oldMem} player${CLR.oldMem===1?'':'s'} and the figures on ${nc} career card${nc===1?'':'s'}.${hist} The backup file on this device still has a copy: delete it if the old statistics mustn't be kept.`}
     for(const lp of ['live/current','live/ch2']){try{const cur=await db.get(lp);await db.doc(lp).set(cur&&cur.theme?{theme:cur.theme}:null)}catch(e){}}
-    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`};
+    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`+oldTxt};
   }catch(e){CLR={err:'Stopped part-way: '+String(e&&(e.code||e.message)||e)+'. Your backup file has everything.'}}
   render();
 }
@@ -1608,6 +1623,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
   {v:'1.32.1-ai38',t:'New <b>🔄 Check YouTube now</b> button (Media → Scheduled streams, and on the Nets on YouTube card and the YouTube box when a change is waiting). It opens the YouTube scheduler in the GitHub app: tap <b>Run workflow</b> and a new nets stream or a Public/Unlisted change goes through in about a minute, instead of waiting up to an hour.'},
   {v:'1.32.1-ai37',t:'Fixed: on iPhones the red "Something went wrong" bar could pop up with "Attempt to get records from database without an in-progress transaction". That is a known Safari storage hiccup, nothing was lost, and it no longer shows. Real problems still show the red bar.'},
   {v:'1.32.1-ai36',t:'Nets streams can now be scheduled from the app: <b>Nets on YouTube</b> on the Nets page and on Scheduled streams. Pick the date, start time, channel (Channel 2 to start with) and Public or Unlisted, and tap <b>Schedule nets stream</b>. It appears on YouTube at the next check (about an hour) and goes live by itself when PRISM goes live on that channel\'s stream key. Cancel takes it down.'},
@@ -2176,7 +2192,7 @@ function rHome(){
     ${FIX.filter(f=>f.date===todayISO()).map(f=>`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="sm" style="color:var(--g2);font-weight:700">TODAY ${esc(f.time||'')}</div><div style="font-weight:700">${badge(CLUB.name,CLUB.col,26)} ${esc(CLUB.short)} ${esc(f.team)} ${f.venue==='Away'?'@':'v'} ${badge(f.opp||'?','#555',26)} ${esc(f.opp||'TBC')}</div><div class="row" style="margin-top:10px">${f.matchId?`<a class="btn" href="#score">Go to scoring</a>`:`<button class="pri" data-a="fxstart" data-v="${esc(f.id)}">Start this match</button>`}</div></div>`).join('')}
     <div class="hubg" style="max-width:640px;margin:26px auto 0">${SECS.filter(S=>secItems(S).length).map(S=>`<a class="hubt" href="#${S.id}"><span class="ic">${S.ic}</span><b>${esc(S.t)}</b><span class="sm">${esc(S.d)}</span></a>`).join('')}<a class="hubt" href="#profile"><span class="ic">👤</span><b>My profile</b><span class="sm">Your details and career figures</span></a><a class="hubt" href="#help"><span class="ic">❓</span><b>Help</b><span class="sm">Questions, answers and a map of the app</span></a><a class="hubt" href="#clubprofile"><span class="ic">🏟️</span><b>Our club</b><span class="sm">Grounds, teams and contacts</span></a><a class="hubt" href="#myjuniors"><span class="ic">🧒</span><b>Juniors</b><span class="sm">Parents and guardians: add your under-18s</span></a></div>
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--g)"></div></div></div>`:''})()}
-    <p class="sm mute">Version 1.32.1-ai38 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute">Version 1.32.1-ai39 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
