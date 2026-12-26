@@ -8,6 +8,10 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai39 – 26 Dec (Aamir, Clear test data: remove old statistics too)**
+- Clear test data has a tick box, **Also remove old statistics imported from Play-Cricket** (off to start with). Ticked, after the usual backup and clear it also: removes `base` (Play-Cricket starting figures) from every kept club member; sets `cards/<id>/m` (the published career-card figures) to null for every card, keeping `photo` and the card style; and, for the Master only, removes `hist` and `oldstats` (old statistics loaded for Analytics, Ahsan's PRs), reporting any refusal. The Done message lists what went and reminds that the downloaded backup still has a copy. Unticked, nothing changes from before. Data shapes unchanged; no rules change. New test `tests/test_clear_old_stats.py`.
+- Fix (found by that test): opened straight from a link (`#cleardata`) before the squad had loaded, Clear test data counted no club members and would have saved an empty squad. `clrLoad()` now reads `club/main` itself when it hasn't loaded yet.
+
 **v1.32.1-ai38 – 26 Dec (Aamir, Check YouTube now button)**
 - `ytRunBtn()`: a **🔄 Check YouTube now** link to the scheduler workflow page (`YT_RUN_URL`, `.github/workflows/yt-schedule.yml`), which opens in the GitHub app for **Run workflow**. Shown with the Stream permission, on the Dev site and previews only (the scheduler reads the Dev database): on Scheduled streams, on the Nets on YouTube card while a plan isn't on YouTube yet, and in the YouTube box while a Public/Unlisted switch is waiting. No GitHub token in the app. New FAQ and What's new line. Test `tests/test_yt_check_now.py`. No rules change.
 
