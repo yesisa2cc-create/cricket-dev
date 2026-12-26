@@ -17,10 +17,19 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - New file: `tests/test_analytics_app.py`. `test_app_scoring.py` can now be imported.
 
 **v1.32.1-ah32 – 26 Dec (Ahsan, old statistics only on Ahsan's preview)**
-- Built on ah30 (PR #63). Why: statistics loaded from Play-Cricket hold real people's names and figures, juniors included. Ahsan wants them kept off the Dev site until the ECB and the Cherwell Cricket League have agreed to their use, and no club loading old statistics before its legal checks are done.
+- Built on ah31 (PR #64), so it holds ah30 too. Why: statistics loaded from Play-Cricket hold real people's names and figures, juniors included. Ahsan wants them kept off the Dev site until the ECB and the Cherwell Cricket League have agreed to their use, and no club loading old statistics before its legal checks are done.
 - **Where**: `HIST_ON` is now true only on the preview with the test area `test-ah`, and `histOk()` also needs a Master. Everywhere else (Dev site, other previews, other clubs, Live) and for everyone else, Club History, Club Analytics, player pages, My Analytics, their Home tiles, Help and app map entries are hidden, old links go to Analytics, and nothing is read from or saved to `hist`.
 - **Rules change**: `clubs/<club>/hist` can be read and written by the Master only, and `.validate` refuses it in every club but `test-ah`, for the Master too. Before, any approved club user could read `hist/pub`, and the History permission could save it. The `history` permission is gone; one left in a saved role gives nothing.
 - Tests: `test_history_off.py` checks where it is on, and every page as an admin, a captain and a player; more rule checks.
+
+**v1.32.1-ah31 – 26 Dec (Ahsan, new look for Home)**
+- Built on ah30 (PR #63) and ah28 (PR #61), so it holds #51 to #61 and #63 as well. Why: Ahsan asked for a more modern Home with the Pitch Comedians badge, using Emil Kowalski's design skills (PR #62, not merged; nothing from them ships in the app).
+- `rHome()`: a new `<section class="hst">` holds the greeting, date, weather, tiles button, badge (`.dwm`), the waiting-to-join card and the big match tile (`#dlive` or `#dcount`). It is the one full-colour area on Home and follows the theme tile colour and tile effect. On a phone it runs edge to edge.
+- Badge: 100 px on a phone (88 px under 360 px wide), 116 px on a tablet, 132 px on a computer, with a thin gold rim.
+- Match buttons in the panel are 50 px high: the main one full width on a phone with two equal ones under it, three equal on wide screens. They dip slightly when pressed; hover styles only apply with a mouse. No opening animation, because Home is opened many times a day.
+- `waitCard()`: inline style moved to the CSS. `wxHtml()`: "at the ground" is hidden where there is no room.
+- Tile order, the tile editor, saved choices and data are unchanged. Home looks right with no club history loaded.
+- Tests: `test_dashboard.py` checks the panel, badge and even buttons at three widths; `test_home_tiles.py` looks for the full colour on the panel. Rules: same as ah28, only the version in the first line is new.
 
 **v1.32.1-ah30 – 26 Dec (Ahsan, fixes from the review of ah18 to ah27)**
 - Built on ah28 (PR #61). Why: a review of PRs #51 to #60 found faults to put right before they go into Dev.
@@ -42,7 +51,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Registering a club also asks for your position (saved with the private contacts) and the club's permission, warns about similar names and refuses the same name twice.
 - Admins: Home shows how many people (and, for the Master, clubs) are waiting; Users lists them first, by name, with what they do.
 - **Rules change**: asking to join and registering a club need `auth.token.email_verified` and the record must carry that same email; self-joining with a code is gone; people can delete their own unanswered request. Rules header ah28. `tests/gen_rules.py` had fallen behind the published rules (`prefs`, `settings/ytsb`); it now makes the same file again.
-- One look for the sign-in, sign-up, confirm, join, register and waiting pages, matching Home: the round badge, rounded cards (`.supg`) and one button column (`.evbt`) where every button is the same size. The waiting page's WhatsApp button is green with the WhatsApp icon (Phosphor). `test_signup_page.py` checks the buttons are even on each page.
+- One look for the sign-in, sign-up, confirm, join, register and waiting pages, matching the new Home: a full-colour panel with the round badge, rounded cards (`.supg`) and one button column (`.evbt`) where every button is the same size. The waiting page's WhatsApp button is green with the WhatsApp icon (Phosphor). `test_signup_page.py` checks the buttons are even on each page.
 - Club search (`clubHit()`): "Milton Keynes Cricket Club", "c.c.", part of a name, initials, the club ID and a one-letter slip all find Milton Keynes CC. It used to need the exact letters of the registered name.
 - Previews: the join page lists and searches the real clubs, but the request always goes to that preview's own test area, so testing sign-up never writes to the Dev club; an account that belongs to another club is told so. Before this, such an account reloaded a preview for ever.
 - New `tests/test_signup_page.py`; `mockfb.js` can start signed out (`mockout`) and with an unconfirmed email (`mockunver`). Club code checks removed from `test_clubs.py`, `test_profile.py`, `test_club_profile.py` and `test_scorer_lock_signup_icons.py`; 11 rule checks added, 3 changed.

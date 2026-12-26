@@ -38,6 +38,11 @@ async def main():
     for w,h in [(360,780),(820,1180),(1366,900)]:
       await pg.set_viewport_size({'width':w,'height':h});await pg.wait_for_timeout(300)
       chk('%d px: no sideways scroll'%w,await pg.evaluate("document.documentElement.scrollWidth-innerWidth")<=0)
+      # the coloured panel (1.32.1-ah31): greeting, badge and big tile together, buttons the same height
+      st=await pg.evaluate("(()=>{const h=document.querySelector('.hst'),r=h&&h.getBoundingClientRect(),i=h&&h.querySelector('.dwm').getBoundingClientRect();return {one:document.querySelectorAll('.hst').length===1,all:!!h&&['.hello','.dwm','#dnext'].every(q=>h.querySelector(q)),badge:i?Math.round(i.width):0,inside:!!i&&i.left>=r.left&&i.right<=r.right&&i.top>=r.top&&i.bottom<=r.bottom,loaded:!!h&&h.querySelector('.dwm').naturalWidth>0,btn:h?[...new Set([...h.querySelectorAll('[data-a=dav]')].map(b=>Math.round(b.getBoundingClientRect().height)))]:[]}})()")
+      chk('%d px: one panel with the greeting, badge and big tile'%w,st['one'] and st['all'],st)
+      chk('%d px: badge is whole and at least 88 px'%w,st['inside'] and st['loaded'] and st['badge']>=88,st)
+      chk('%d px: answer buttons are the same height'%w,len(st['btn'])==1 and st['btn'][0]>=44,st['btn'])
       await pg.screenshot(path='dash_%d.png'%w)
     await pg.close()
     # a player: no Start buttons, still the dashboard
