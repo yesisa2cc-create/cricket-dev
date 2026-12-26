@@ -102,7 +102,7 @@ async def main():
     chk('live: score, runs needed, both batters, bowler, this over',all(x in tx for x in [f"{st['r']}/{st['w']}",str(st['t']-st['r']),f"from {st['l']} balls",*st['b'],'J Carter','This over']),st)
     chk('live: next fixture and results sit beside the score',await g.evaluate("[...document.querySelectorAll('.hmside [data-tile]')].map(x=>x.dataset.tile).join()")=='next,res',await g.evaluate(tiles))
     chk('result marked as a win',await g.evaluate("document.querySelector('#dres .hrs i').className")=='w',await txt(g,'#dres'))
-    chk('only the live tile has the full colour',await g.evaluate("(()=>{const c=s=>getComputedStyle(document.querySelector(s));return c('#dlive').backgroundImage.includes('linear')&&c('#dres').backgroundImage==='none'&&c('#dglance').backgroundImage==='none'})()"))
+    chk('only the stage with the live match has the full colour',await g.evaluate("(()=>{const c=s=>getComputedStyle(document.querySelector(s));return !!document.querySelector('.hst>#dlive')&&c('.hst').backgroundImage.includes('linear')&&c('#dres').backgroundImage==='none'&&c('#dglance').backgroundImage==='none'})()"))
     chk('no lock: Resume scoring','Resume scoring' in t);await g.context.close()
     L={'uid':'u9','name':'Hassan','email':'h@x','at':NOW}
     g=await pg(db(live=True,lock=L));t=await txt(g,'#dlive')
