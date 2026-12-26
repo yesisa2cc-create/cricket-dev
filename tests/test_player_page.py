@@ -99,8 +99,8 @@ async def main():
     check('profile shows the status and rank icons',len(pt)>=2 and pt[0].startswith('Current player') and '1st of 5 all players for runs (top 20%)' in pt)
     check('profile links to the whole career',await pg.evaluate("!!document.querySelector('.pfbdg a[href=\"#pl-101\"]')"))
     await pg.screenshot(path='player_profile_icons.png')
-    # 5c. My Profile tiles: Alan picks which player-page tiles show on his own profile
-    await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.profiles=d.profiles||{};d.profiles.u9={first:'Alan',last:'Brook'};localStorage.setItem('mockdb',JSON.stringify(d));sessionStorage.setItem('mockuid','u9');sessionStorage.setItem('mockemail','alan@test.com');localStorage.setItem('mockrole','player')})()")
+    # 5c. My Profile tiles: Alan (a Master here, since only Masters see the history) picks which player-page tiles show on his own profile
+    await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.profiles=d.profiles||{};d.profiles.u9={first:'Alan',last:'Brook'};localStorage.setItem('mockdb',JSON.stringify(d));sessionStorage.setItem('mockuid','u9');sessionStorage.setItem('mockemail','alan@test.com');localStorage.removeItem('mockrole')})()")
     await pg.goto(U+'#profile');await pg.reload();await pg.wait_for_timeout(2500)
     t=await pg.inner_text('#app')
     check('my profile shows My Analytics with the usual tiles','My Analytics' in t and 'Form: Last 10 Innings' in t and 'Next Milestones' in t and 'By Team' not in t)

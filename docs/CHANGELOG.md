@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah32 – 26 Dec (Ahsan, old statistics only on Ahsan's preview)**
+- Built on ah30 (PR #63). Why: statistics loaded from Play-Cricket hold real people's names and figures, juniors included. Ahsan wants them kept off the Dev site until the ECB and the Cherwell Cricket League have agreed to their use, and no club loading old statistics before its legal checks are done.
+- **Where**: `HIST_ON` is now true only on the preview with the test area `test-ah`, and `histOk()` also needs a Master. Everywhere else (Dev site, other previews, other clubs, Live) and for everyone else, Club History, Club Analytics, player pages, My Analytics, their Home tiles, Help and app map entries are hidden, old links go to Analytics, and nothing is read from or saved to `hist`.
+- **Rules change**: `clubs/<club>/hist` can be read and written by the Master only, and `.validate` refuses it in every club but `test-ah`, for the Master too. Before, any approved club user could read `hist/pub`, and the History permission could save it. The `history` permission is gone; one left in a saved role gives nothing.
+- Tests: `test_history_off.py` checks where it is on, and every page as an admin, a captain and a player; more rule checks.
+
 **v1.32.1-ah30 – 26 Dec (Ahsan, fixes from the review of ah18 to ah27)**
 - Built on ah28 (PR #61). Why: a review of PRs #51 to #60 found faults to put right before they go into Dev.
 - **Favourites** (`prefs/<uid>`): signing out, or someone else signing in, now clears the last person's choices (`acctReset()`); nothing can be changed or saved until the account's choices have been read (`FAVST`, `favWait()`), and if they can't be read changes stay on that phone; moving, renaming or removing a favourite, or changing a menu tab, keeps the ones this role can't open (`favEdit()` works on the full list).

@@ -1,5 +1,5 @@
-"""Club History import (1.32.1-ah22): an admin uploads the club's Play-Cricket CSVs, sees the totals and checks,
-saves, loads the same files again (nothing changes), a missing season blocks saving, and only the History permission opens it."""
+"""Club History import (1.32.1-ah22): a Master uploads the club's Play-Cricket CSVs, sees the totals and checks,
+saves, loads the same files again (nothing changes), a missing season blocks saving, and only a Master can open it, not an admin or a captain (1.32.1-ah32)."""
 import asyncio,json,os,pathlib,glob
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -23,14 +23,14 @@ async def main():
     def hist(d):
       if 'hist' in d: return d['hist']
       return ((d.get('clubs') or {}).get('mkcc') or {}).get('hist')
-    async def boot(d,uid='ua',email='adm@test.com',h='#histimport'):
+    async def boot(d,uid='u1',email='me@test.com',h='#histimport',role='master'):
       await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear()")
-      await pg.evaluate("localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid',%s);sessionStorage.setItem('mockemail',%s)"%(json.dumps(json.dumps(d)),json.dumps(uid),json.dumps(email)))
+      await pg.evaluate("localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole',%s);sessionStorage.setItem('mockuid',%s);sessionStorage.setItem('mockemail',%s)"%(json.dumps(json.dumps(d)),json.dumps(role),json.dumps(uid),json.dumps(email)))
       await pg.goto(U+h);await pg.reload();await pg.wait_for_timeout(900)
     body=lambda: pg.evaluate("document.body.innerText")
     async def choose(files):
       await pg.set_input_files('input[data-histf]:not([webkitdirectory])',files);await pg.wait_for_timeout(900)
-    # 1. Admin opens it from the Admin section
+    # 1. a Master opens it from the Admin section
     await boot(base,h='#admin')
     check('Admin section has a Club History tile',await pg.evaluate("!!document.querySelector('a[href=\"#histimport\"]')"))
     await pg.goto(U+'#histimport');await pg.wait_for_timeout(600)
@@ -72,9 +72,10 @@ async def main():
     await choose([f for f in FILES if not f.endswith('2024-standard-batting.csv')])
     check('missing season caught',await pg.evaluate("document.querySelectorAll('.hichk li.bad').length===1")and "can't be saved" in await body())
     check('no Save button when a check fails',await pg.query_selector('[data-a=histsave]') is None)
-    # 6. a captain (no History permission) can't open it
-    await boot(base,uid='u4',email='cap@test.com',h='#histimport')
-    check('captain without the permission is turned away','Not part of your role' in await body())
+    # 6. nobody but a Master can open it, whatever their role says
+    for who,uid in [('an admin','ua'),('a captain','u4')]:
+      await boot(dict(base,hist=h1),uid=uid,email=uid+'@test.com',role='x')
+      check(who+' is sent to the Analytics section',await pg.evaluate("location.hash")=='#stats' and 'Club History' not in await body() and '1,169' not in await body())
     await b.close()
     print('FAILED:',', '.join(fails) if fails else 'none')
     print(errs)
