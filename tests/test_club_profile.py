@@ -102,9 +102,9 @@ async def main():
     t=await txt();check('admin sees sign-up code with share link','MKCCAB12CD34' in t and await pg.query_selector('[data-a=joinshare]') is not None)
     await pg.evaluate("navigator.clipboard.writeText=t=>{window.__clip=t;return Promise.resolve()}");await pg.click('[data-a=joinshare]');await pg.wait_for_timeout(300)
     lk=await pg.evaluate("window.__clip||''");check('sign-up link carries the code','?join=MKCCAB12CD34' in lk,lk)
-    # opening the link signed out fills the code in on Create account
+    # opening the link signed out opens the sign-up page with the code filled in
     await pg.goto(U+'?join=MKCCAB12CD34#home');await pg.wait_for_timeout(700);await pg.evaluate("window.__authcb&&window.__authcb(null)");await pg.wait_for_timeout(400)
-    check('sign-up link fills in the club code',await pg.input_value('#lcode')=='MKCCAB12CD34' and await pg.evaluate("document.querySelector('details').open"))
+    check('sign-up link fills in the club code',await pg.input_value('#lcode')=='MKCCAB12CD34' and await pg.evaluate("location.hash")=='#signup-join')
     # 6. Captain (settings, no users): can edit the public page but not the contacts
     mk['clubs']['mkcc']['users']['uc']={'email':'cap@test.com','r':'captain'};mk['members']['uc']={'c':'mkcc'}
     mk['clubs']['mkcc']['profile']={'pub':{'grounds':[{'n':'Campbell Park','post':'MK9 4AD'}],'contacts':[{'t':'Chair','n':'Pub Chair'}]},'priv':{'sec':{'n':'Hidden Sec','e':'h@x.org'}}}

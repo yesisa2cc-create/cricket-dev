@@ -20,5 +20,9 @@ function ref(p){const r={
   on:(ev,cb)=>{const l={cb,emit:()=>{let v=get(p);if(r._n&&v){const ks=Object.keys(v).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
   off:(ev,cb)=>{const i=listeners.findIndex(l=>l.cb===cb);if(i>=0)listeners.splice(i,1)}};return r}
 const user={email:sessionStorage.getItem('mockemail')||'me@test.com',uid:sessionStorage.getItem('mockuid')||'u1'};
-window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(user),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(Object.assign({},user)),20);return Promise.resolve()},signOut(){},signInWithEmailAndPassword(){return Promise.resolve()}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
+// sessionStorage 'mockout': start signed out; signing in or creating an account signs that email in (tests only)
+const cur=()=>sessionStorage.getItem('mockout')?null:user;
+function signIn(em){sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
+window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},signOut(){},signInWithEmailAndPassword(em){if(!cur())signIn(em);return Promise.resolve()},
+  createUserWithEmailAndPassword(em,pw){window.__made=(window.__made||0)+1;if(/^taken@/.test(em))return Promise.reject({code:'auth/email-already-in-use'});if(/^offline@/.test(em))return Promise.reject({code:'auth/network-request-failed'});signIn(em);return Promise.resolve()}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
 })();

@@ -77,8 +77,8 @@ async def main():
     await pg.reload();await pg.wait_for_timeout(2500)
     d=await dbv();print('signed up as',d['users'].get('u9',{}).get('r'),d['users'].get('u9',{}).get('name'),'| profile',{k:d.get('profiles',{}).get('u9',{}).get(k) for k in ['first','last','pid']})
     # sign-up form asks for first and last name; first name needed
-    await pg.evaluate("rLogin()");await pg.fill('#le','new@test.com');await pg.fill('#lp','secret99');await pg.evaluate("document.querySelector('details').open=true");await pg.click('[data-a=signup]');await pg.wait_for_timeout(200)
-    print('sign-up form names',await pg.evaluate("!!document.querySelector('#lfn')&&!!document.querySelector('#lln')"),'|',await pg.inner_text('#lmsg'))
+    await pg.evaluate("sessionStorage.setItem('mockout','1')");await pg.goto(U+'#signup-join');await pg.reload();await pg.wait_for_selector('#sf');await pg.fill('#le','new@test.com');await pg.fill('#lp','secret99');await pg.click('#sf button[type=submit]');await pg.wait_for_timeout(300)
+    print('sign-up form names',await pg.evaluate("!!document.querySelector('#lfn')&&!!document.querySelector('#lln')"),'|',await pg.inner_text('#lfn_e'));await pg.evaluate("sessionStorage.removeItem('mockout')")
     # 3. admin sees ids on Users and can open and edit a profile
     d=await dbv();d['users']['u3']={'email':'cal@test.com','r':'player','mid':'m2'};d['users']['u4']={'email':'dee@test.com','r':'captain','name':'Dee Jay'};d['users']['u5']={'email':'pend@test.com','req':True}
     await boot(d,uid='ua',email='adm@test.com',h='#users')
