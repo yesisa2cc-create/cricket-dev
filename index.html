@@ -1034,7 +1034,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 async function joinAsk(c,want){if(TEST_AREA)c=TEST_AREA;// a preview never writes to the Dev club
   if(!clubIdOk(c))return false;await evFresh();
   try{await db.doc('@clubs/'+c+'/users/'+user.uid).set({email:user.email||'',name:SUNAME||user.displayName||'',at:Date.now(),req:true,want:want||'player'});
-    await db.doc('members/'+user.uid).set({c,at:Date.now()});try{localStorage.setItem('pcs_club',c)}catch(e){}CLUB_ID=c;return true}catch(e){return false}}
+    await db.doc('members/'+user.uid).set({c,at:Date.now()});try{localStorage.setItem('pcs_club',c)}catch(e){}if(c!==CLUB_ID)anReset();CLUB_ID=c;return true}catch(e){return false}}
 // Take back a request that has not been answered, to ask another club
 async function joinCancel(){
   try{await db.doc('users/'+user.uid).set(null);await db.doc('members/'+user.uid).set(null);return true}catch(e){return false}}
@@ -1066,7 +1066,7 @@ async function clubRegister(name,short,x){
     if(x){const pub={grounds:[{n:x.gname,post:x.gpost}],at:Date.now(),by:user.uid};if(x.crest)pub.crest=x.crest;
       const me={e:x.email};if(SUNAME)me.n=SUNAME;if(x.phone)me.p=x.phone;const isSec=!x.pos||x.pos==='Club Secretary',sec=isSec?me:{},offs=isSec?[]:[Object.assign({t:x.pos},me)];
       try{await db.doc(P+'profile/pub').set(pub);await db.doc(P+'profile/priv').set({sec,offs,at:Date.now(),by:user.uid})}catch(e){}}
-    try{localStorage.setItem('pcs_club',id)}catch(e){}CLUB_ID=id;return ''}catch(e){return 'Could not register the club (not allowed or no connection).'}}
+    try{localStorage.setItem('pcs_club',id)}catch(e){}anReset();CLUB_ID=id;return ''}catch(e){return 'Could not register the club (not allowed or no connection).'}}
 // Master: one-time copy of MKCC's old top-level data into clubs/mkcc. The old copy is left in place until it has been checked.
 async function clubMigrate(prog){
   const out={keys:0,users:0,code:''};
@@ -1091,7 +1091,7 @@ async function roleCheck(){
   // A preview stays in its test area, so it can't switch club: that would reload for ever. A club someone registered on the preview opens in place.
   PVOTHER=false;
   if(TEST_AREA&&!master&&MYCLUB&&MYCLUB!==CLUB_ID){let ci=null;try{ci=await db.get('clubIndex/'+MYCLUB)}catch(x){}
-    if(ci&&ci.by===user.uid&&MYCLUB!==DEF_CLUB)CLUB_ID=MYCLUB;else{PVOTHER=true;role='pending';return}}
+    if(ci&&ci.by===user.uid&&MYCLUB!==DEF_CLUB){anReset();CLUB_ID=MYCLUB}else{PVOTHER=true;role='pending';return}}
   if(!master&&MYCLUB&&MYCLUB!==CLUB_ID){clubSwitch(MYCLUB);return}
   clubInfoSub();
   let me=null,meErr=false;try{me=await db.get('users/'+user.uid)}catch(x){meErr=true}
@@ -1268,7 +1268,7 @@ function rUsers(){
   ${by('removed').length?sec('Removed','removed',''):''}</div>`;
 }
 const RP={sel:null};
-const PSHORT={score:'Score',stream:'Stream',squad:'Squad',fixtures:'Fixtures',media:'Sponsors etc',settings:'Settings',finesSee:'See fines',finesEdit:'Edit fines',availAll:'All availability',users:'Users',clear:'Clear data',juniors:'Juniors'};
+const PSHORT={score:'Score',stream:'Stream',squad:'Squad',fixtures:'Fixtures',media:'Sponsors etc',settings:'Settings',finesSee:'See fines',finesEdit:'Edit fines',availAll:'All availability',users:'Users',clear:'Clear data',juniors:'Juniors',members:'Membership',history:'Club History'};
 function rRoles(){
   if(!can('users')){rNoAccess();return}
   const M=canManageAdmins(),RL=roleList(),mine=permsOf(role);
@@ -1350,7 +1350,7 @@ async function clrGo(){
 // pub = what club users may read (under-18s as first name + initial), club = review list and full names (admins only).
 (function(G){
   /** @typedef {{name:string,text:string}} HistFile */
-  const KEEP_V=1,FIX_V=27;   // fix: goes up when the import reads the files better, so the app can ask for them to be loaded again
+  const KEEP_V=1,FIX_V=30;   // fix: goes up when the import reads the files better, so the app can ask for them to be loaded again
   /** Parse CSV text (quotes, doubled quotes, CRLF) into an array of rows. @param {string} t @returns {string[][]} */
   function csv(t){
     const out=[];let row=[],f='',q=false,i=0;t=String(t||'').replace(/^\uFEFF/,'');
@@ -1480,7 +1480,7 @@ async function clrGo(){
     // players (initial + surname, one player only) is ours: relabel it, link each name, and split the figures out of the name cell.
     const iniKey=n=>{const w=String(n||'').replace(/\s{3,}.*$/,'').trim().replace(/[^A-Za-z' -]/g,'').split(/\s+/).filter(Boolean);return w.length>1?(w[0][0]+' '+w[w.length-1]).toLowerCase():''};
     const seaIdx={},pairIdx={};for(const k of Object.keys(T))for(const [se,o] of Object.entries(T[k].sea||{}))for(const p of Object.keys(o)){const n=names[p]||reg[p]||(P[p]||[])[0];if(!n)continue;const ik=iniKey(n);if(!ik)continue;for(const I of k==='pbat'?[pairIdx]:[seaIdx,pairIdx]){const m=I[se]=I[se]||{};(m[ik]=m[ik]||new Set()).add(p)}}// Pairs players only count for Pairs matches
-    // 1.32.1-ah26: some rows carry the runs in the name cell ("Farhan Khan      28") and the balls in the runs column. The strike rate proves it: move each figure back.
+    // 1.32.1-ah26: some rows carry the runs in the name cell ("Alan Brook      28") and the balls in the runs column. The strike rate proves it: move each figure back.
     let shifted=0;for(const r of Object.values(scb)){const m=/^(.*?\S)\s{3,}(\d{1,3})\s*$/.exec(String(r.batter||'')),b=+r.runs,sr=parseFloat(r.sr);if(!m||!(b>0)||!isFinite(sr)||Math.abs(+m[2]*100/b-sr)>0.1)continue;r.batter=m[1];r.balls=String(b);r.runs=m[2];shifted++}
     // a row whose name is missing starts with the runs, so every figure sits one column to the left
     for(const r of Object.values(scb))if(/^\d{1,3}$/.test(String(r.batter||'').trim())&&+r.runs>0&&Math.abs(+r.batter*100/+r.runs-(+r.sixes||0))<1.01){[r.runs,r.balls,r.fours,r.sixes]=[r.batter.trim(),r.runs,r.balls,r.fours];r.batter='Unsure';shifted++}
@@ -1513,12 +1513,15 @@ async function clrGo(){
     const res=x=>/^(match_xi|season_bowlers|unique_name)$/.test(x);
     const SCW={cols:['season','match','inn','pos','how','bowler','fielder','batter','gt'],rows:[]},review={};let unsure=0,unres=0;
     let ownOut=0;
+    // opposition batters are kept as "First L" too (their ages aren't known); two people who shorten to the same name get "#2", "#3", which is never shown (1.32.1-ah30)
+    const oppFull=n=>title(String(n||'').replace(/\s{3,}.*$/,'')),oppN={},oppUsed={};
+    for(const n of [...new Set(Object.values(scw).map(r=>oppFull(r.batter)).filter(Boolean))].sort(cmp)){const s=/^[A-Z]\.?\s/.test(n)?n:short(n),k=oppUsed[s]=(oppUsed[s]||0)+1;oppN[n]=k>1?s+'#'+k:s}
     for(const r of Object.values(scw).sort((a,b)=>cmp(+a.season,+b.season)||cmp(+a.match_id,+b.match_id)||cmp(+a.innings,+b.innings)||cmp(+a.row_order,+b.row_order))){
       if(recMI.has(r.match_id+'|'+r.innings)){ownOut++;continue}// our own batters getting out, in an innings Play-Cricket labelled "opposition": not our bowlers' wickets
       const b=res(r.bowler_resolution)&&r.bowler_player_id?r.bowler_player_id:null;
       if(!b){if(r.bowler_resolution==='unsure'||/^unsure$/i.test(r.bowler))unsure++;else{unres++;const n=r.bowler||'(blank)';review[n]=(review[n]||0)+1}}
       const fl=r.fielder_player_id&&res(r.fielder_resolution)?r.fielder_player_id:null;
-      SCW.rows.push([+r.season||0,+r.match_id||0,+r.innings||0,r.batting_position?+r.batting_position:null,r.wicket_type||null,b?b:(r.bowler_resolution==='unsure'||/^unsure$/i.test(r.bowler)?'?':'-'),fl,r.batter||'',gt(r.competition)])}
+      SCW.rows.push([+r.season||0,+r.match_id||0,+r.innings||0,r.batting_position?+r.batting_position:null,r.wicket_type||null,b?b:(r.bowler_resolution==='unsure'||/^unsure$/i.test(r.bowler)?'?':'-'),fl,oppN[oppFull(r.batter)]||'',gt(r.competition)])}
     if(ownOut)rep.warn.push(ownOut+' scorecard wickets left out: they were our own batters getting out in those innings');
     const INN={cols:['season','match','inn','date','comp','venue','result','side','extras','total','gt'],rows:Object.values(inn).sort((a,b)=>cmp(+a.season,+b.season)||cmp(+a.match_id,+b.match_id)||cmp(+a.innings,+b.innings)).map(r=>[+r.season||0,+r.match_id||0,+r.innings||0,r.date||'',r.competition||'',r.venue||'',r.result||'',r.batting_side==='MKCC'||recMI.has(r.match_id+'|'+r.innings)?'c':r.batting_side==='opposition'?'o':'u',r.extras||'',r.total||'',gt(r.competition)])};
     const TS={cols:['season','team','played','won','drawn','lost','tied','nr'],rows:Object.values(tsum).sort((a,b)=>cmp(a.season,b.season)||cmp(a.team,b.team)).map(r=>[r.season,r.team,int(r.played),int(r.won_total),int(r.drawn_total),int(r.lost_total),int(r.tied),int(r.no_result)])};
@@ -1821,6 +1824,18 @@ async function clrGo(){
     // the innings file is optional: without it the season and game type come from the batting rows
     {const b=D.sc.cols,x=k=>b.indexOf(k);for(const r of D.sc.rows){const m=r[x('match')];if(!o[m])o[m]={date:0,d:'',comp:'',venue:'',result:'',gt:r[x('gt')],season:r[x('season')]}}}
     Object.defineProperty(D,'_mi',{value:o,enumerable:false});return o}
+  /** Is a match scored in the app already in the Play-Cricket files? x = {day (UTC date), pc (Play-Cricket match id, if known), our, opp (innings totals or null)}.
+   *  The files don't name the opposition, so without an id: the player is on a card that day, or a club match that day has the same scores (within 10). A card with no totals counts as the same match. */
+  function sameMatch(D,pid,x){const mi=matchInfo(D);if(x.pc)return !!mi[x.pc];
+    if(!D._day){const by={},tot={},who={},c=D.inn.cols,k=n=>c.indexOf(n),add=(m,p)=>{if(p)(who[m]=who[m]||new Set()).add(String(p))};
+      for(const [m,i] of Object.entries(mi))if(i.date)(by[i.date]=by[i.date]||[]).push(m);
+      for(const r of D.inn.rows){const n=parseInt(r[k('total')],10),s=r[k('side')];if(isFinite(n)&&(s==='c'||s==='o'))(tot[r[k('match')]]=tot[r[k('match')]]||{})[s]=n}
+      for(const r of D.sc.rows)if(r[SC(D,'side')]==='c')add(r[SC(D,'match')],r[SC(D,'pid')]);
+      const w=D.scw.cols,q=n=>w.indexOf(n);for(const r of D.scw.rows){add(r[q('match')],r[q('bowler')]);add(r[q('match')],r[q('fielder')])}
+      for(const r of (D.sbw||{rows:[]}).rows)add(r[1],r[3]);
+      Object.defineProperty(D,'_day',{value:{by,tot,who},enumerable:false})}
+    const near=(a,b)=>a==null||b==null||Math.abs(a-b)<=10;
+    return (D._day.by[x.day]||[]).some(m=>{if((D._day.who[m]||new Set()).has(String(pid)))return true;const t=D._day.tot[m]||{};return near(t.c,x.our)&&near(t.o,x.opp)})}
   /** Everyone who has a page: recorded players plus registered juniors with no figures yet. */
   function playerList(D){const k=n=>String(n).replace(/^[^A-Za-z]+/,'');return Object.entries(D.players).filter(([p])=>!/^n-/.test(p)).map(([pid,p])=>({pid,name:p[0],cur:p[1]==='c',jr:!!p[2],std:!!p[3]})).sort((a,b)=>k(a.name).localeCompare(k(b.name))||a.name.localeCompare(b.name))}
   /** Where a value sits among a group (0-100, higher = better); null when the player has none. */
@@ -1883,7 +1898,7 @@ async function clrGo(){
     const outs=inns-no,starts=bat.filter(x=>x.runs>=20).length,conv=bat.filter(x=>x.runs>=50).length;
     const cons={bound:runs?(car.fours*4+car.sixes*6)*100/runs:null,duck:outs?car.ducks*100/outs:null,notOut:inns?no*100/inns:null,conv:starts?conv*100/starts:null,starts,scInns:bat.length};
     return{pid,name:P[0],cur:P[1]==='c',jr:!!P[2],std:!!P[3],first:sea.length?sea[0].season:null,last:sea.length?sea[sea.length-1].season:null,seasons:sea.length,sea,teams,car,form,pos,how,best,wt,
-      victims:top(vic,3),catchers:top(catchers,3,k=>nameOf(D,k)),caughtOff:top(asCatcher,3,k=>nameOf(D,k)),bestB,ms,cons,pairs:!!(D.pbat.car||{})[pid]}}
+      victims:top(vic,3,k=>k.replace(/#\d+$/,'')),catchers:top(catchers,3,k=>nameOf(D,k)),caughtOff:top(asCatcher,3,k=>nameOf(D,k)),bestB,ms,cons,pairs:!!(D.pbat.car||{})[pid]}}
   /** Rank badges, e.g. "Top 5% runs among current players" (only the strong ones). */
   function badges(D,pid,st){const r=radar(D,pid,st),lab={runs:'runs',avg:'batting average',sr:'strike rate',bound:'boundary hitting',wkts:'wickets',field:'fielding'},out=[];
     // 1.32.1-ah25 (Ahsan: "keep the badges but make them fairer"): top BADGE.top% of the ranked group, or its leader;
@@ -1933,7 +1948,7 @@ async function clrGo(){
     const b=mine.reduce((a,r)=>a+r[4],0),runs=mine.reduce((a,r)=>a+r[6],0);
     return {n:mine.length,maidens:mine.reduce((a,r)=>a+r[5],0),econ:b?runs/b*6:null,extras:mine.reduce((a,r)=>a+r[8]+r[9],0),
       best:mine.filter(r=>r[7]>0).sort((a,b)=>b[7]-a[7]||a[6]-b[6]).slice(0,5).map(r=>({w:r[7],r:r[6],ov:Math.floor(r[4]/6)+(r[4]%6?'.'+r[4]%6:''),d:(mi[r[1]]||{}).d||'',comp:(mi[r[1]]||{}).comp||''}))}}
-  G.HIST={FIX_V,isPairs,teamOf,ownGames,sideKey,inScope,byCards,tcat,tsKey,RK_MIN,BADGE,playerTeams,matchCard,partMatch,wktsByPos,playerWktPos,bowlFigs,playerFigs,partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
+  G.HIST={FIX_V,isPairs,teamOf,ownGames,sideKey,inScope,byCards,tcat,tsKey,RK_MIN,BADGE,playerTeams,matchCard,partMatch,sameMatch,wktsByPos,playerWktPos,bowlFigs,playerFigs,partnerships,playerParts,bogey,cv,pcDate,matchInfo,playerList,radar,player,badges,eraCards,servants,pathway,grounds,combos,worm,byPosition,dismissals,wicketTypes,runsComp,results,seasonWorm,tsName,HOWN,scopeRows,kpis,seasonSeries,leaders,records,choices,nameOf,hsNum,bbNum,ERAS,csv,objs,val,kind,build,load,hash,short,title,career,bySeason,byTeam,byCat,scRunsByGt,scWktsByGt,totals,checks,isCur,isEx,COLS,MAIN};
 })(typeof window!=='undefined'?window:globalThis);
 /* ---------- end club history data layer ---------- */
 /* ---------- club history import page ---------- */
@@ -1957,7 +1972,7 @@ async function hiSave(){
   HI.busy=true;render();
   try{const at=Date.now();b.pub.meta.at=at;b.club.meta.at=at;
     await db.doc('hist/club').set(b.club);await db.doc('hist/pub').set(b.pub);
-    HI.saved=true;HI.cur=b.pub.meta;HA.pub=undefined;HA.D=null;HA.err=null;toast('Club History saved')}
+    HI.saved=true;HI.cur=b.pub.meta;anReset();toast('Club History saved')}
   catch(e){toast('Could not save: '+(e&&e.message||e),8000)}
   HI.busy=false;render()}
 function hiTot(m){const t=m.tot||{},n=m.n||{},s=m.seasons||[];
@@ -2042,7 +2057,7 @@ function chResults(by){const ss=Object.keys(by).sort();const W=320,H=150,pad=18,
 /* ---------- club analytics page ---------- */
 // Club Analytics (1.32.1-ah23): reads clubs/<c>/hist/pub once, then every figure comes from window.HIST with the chosen filters.
 // Filters stay on this phone for the session (sessionStorage pcs_anf). No sums in the templates: they only lay out what HIST returns.
-let HA={pub:undefined,D:null,err:'',lb:'runs'};
+let HA={gen:0,meta:undefined,pub:undefined,D:null,err:'',lb:'runs'};
 const ANF_DEF={st:'all',era:'',sea:'',team:'',cat:'',gt:''};
 function anF(){try{return Object.assign({},ANF_DEF,JSON.parse(sessionStorage.getItem('pcs_anf')||'{}'))}catch(e){return Object.assign({},ANF_DEF)}}
 function anSet(o){const d=document.querySelector('.anfd');if(d)HA.fo=d.open;const f=Object.assign(anF(),o);
@@ -2051,7 +2066,23 @@ function anSet(o){const d=document.querySelector('.anfd');if(d)HA.fo=d.open;cons
   if(f.sea&&f.era){const [a,b]=f.era.split('-').map(Number);if(+f.sea<a||+f.sea>b){if(o.sea){f.era='';toast(f.sea+' is outside the era you had, so Era is back to All time')}else{f.sea='';toast('That era doesn\'t include the season you had, so Season is back to All seasons')}}}
   if(T&&T.c!==f.cat){if(o.team){f.cat='';toast(f.team+' isn\'t in the category you had, so Category is back to All')}else{f.team='';toast('That category doesn\'t include the team you had, so Team is back to All teams')}}
   sessionStorage.setItem('pcs_anf',JSON.stringify(f));render()}
-function anLoad(){HA.pub=null;db.get('hist/pub').then(p=>{HA.pub=p||false;try{HA.D=p?HIST.load(p):null}catch(e){HA.err=String(e.message||e);HA.D=null}if(view==='analytics'||view==='histimport'||view==='compare'||view==='home'||/^(pl|profile)(-|$)/.test(view))render()},e=>{HA.pub=false;HA.err=String(e&&e.message||e);if(view==='analytics'||/^pl(-|$)/.test(view))render()})}
+/** Load the club history: a small read of its summary first, then the copy kept on this phone if it is the same one, else the whole history (about 2.6 MB for MKCC). */
+async function anLoad(){const g=HA.gen,club=CLUB_ID,gone=()=>g!==HA.gen;HA.pub=null;
+  try{const meta=await db.get('hist/pub/meta');if(gone())return;let p=null;
+    if(meta){p=await hcGet(club);if(!(p&&p.meta&&p.d&&p.meta.hash===meta.hash&&p.meta.at===meta.at)){p=await db.get('hist/pub');if(p&&!gone())hcPut(club,p)}}
+    if(gone())return;HA.meta=(p&&p.meta)||false;HA.pub=p||false;HA.err='';try{HA.D=p?HIST.load(p):null}catch(e){HA.err=String(e.message||e);HA.D=null}}
+  catch(e){if(gone())return;HA.pub=false;HA.err=String(e&&e.message||e)}
+  if(view==='analytics'||view==='histimport'||view==='compare'||view==='home'||/^(pl|profile)(-|$)/.test(view))render()}
+/** Only the summary (totals and player counts), for At a Glance on Home. */
+function anMeta(){const g=HA.gen;HA.meta=null;db.get('hist/pub/meta').then(m=>{if(g!==HA.gen||HA.pub)return;HA.meta=m||false;if(view==='home')render()},()=>{if(g===HA.gen)HA.meta=false})}
+/** Forget the history in memory; anything still loading is ignored when it arrives. */
+function anReset(){HA.gen++;HA.pub=HA.meta=undefined;HA.D=null;HA.err=''}
+// The copy on this phone (IndexedDB, too big for localStorage), one per site address and club. Removed at sign-out. Any failure just means loading it again.
+const hcKey=club=>location.pathname+'|'+club;
+function hcDo(mode,fn){return new Promise(res=>{const T=setTimeout(()=>res(null),2000),end=v=>{clearTimeout(T);res(v===undefined?null:v)};
+  try{const o=indexedDB.open('pcs_hist',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>end(null);
+    o.onsuccess=()=>{const d=o.result;try{const tx=d.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=()=>{d.close();end(q&&q.result)};tx.onerror=tx.onabort=()=>{d.close();end(null)}}catch(e){d.close();end(null)}}}catch(e){end(null)}})}
+const hcGet=club=>hcDo('readonly',s=>s.get(hcKey(club))),hcPut=(club,p)=>hcDo('readwrite',s=>s.put(p,hcKey(club))),hcClear=()=>hcDo('readwrite',s=>s.clear());
 const CATN={senior:'Senior teams',social:'Social',junior:'Junior teams',indoor:'Indoor'};
 const GTN={league:'League',cup:'Cup',friendly:'Friendly',other:'Other'};
 /** Words for the chosen filters, e.g. "Current players · Senior teams · 2020–26". */
@@ -2080,7 +2111,7 @@ function rAnalytics(){
   if(!HA.D){app.innerHTML=top+`<div class="band" style="max-width:760px"><div class="card"><h3 style="margin-top:0">No club history yet</h3><p style="margin:0">${HA.err?'It could not be read: '+esc(HA.err):'The club\'s Play-Cricket history hasn\'t been loaded.'}${can('history')?' Load it in <a href="#histimport">Admin → Club History</a>.':' An admin can load it.'}</p></div></div>`;return}
   const D=HA.D,f=anF(),C=HIST.choices(D),k=HIST.kpis(D,f),R=HIST.records(D,f),LB=HIST.leaders(D,f,HA.lb,10);
   const notes=[...new Set(k.notes)],src=HIST.byCards(f)?'the scorecards'+(f.gt?' ('+(GTN[f.gt]||f.gt)+' only)':''):f.team||f.cat?'Play-Cricket\'s team tables (all seasons and game types)':'Play-Cricket\'s season tables (all game types)';
-  if(HA.pub.meta&&(HA.pub.meta.fix||0)<HIST.FIX_V)notes.push(can('history')?'The import now reads some 2025 and 2026 scorecards better. Choose the same Play-Cricket files again on Admin → Club History and press Save to bring these figures up to date.':'Some 2025 and 2026 scorecard figures are waiting for an admin to load the club history again.');
+  if(HA.pub.meta&&(HA.pub.meta.fix||0)<HIST.FIX_V)notes.push(can('history')?'The import now reads some 2025 and 2026 scorecards better and shortens opposition names. Choose the same Play-Cricket files again on Admin → Club History and press Save to bring these figures up to date.':'Some 2025 and 2026 scorecard figures are waiting for an admin to load the club history again.');
   const card=(lab,n,ser,ic)=>`<div class="ankpi">${ph(ic,0,'ico')}<b>${nfmt(n)}</b><span>${lab}</span>${spark(ser)}</div>`;
   const rec=(lab,x,fmt)=>`<div class="anrec"><span class="sm mute">${lab}</span>${x?`<b>${esc(fmt?fmt(x):nfmt(x.v))}</b><span>${esc(x.name)}</span>`:'<b>–</b>'}</div>`;
   const LBT=[['runs','Runs'],['wkts','Wickets'],['vic','Victims'],['sixes','Sixes'],['games','Games'],['avg','Average']];
@@ -2166,7 +2197,7 @@ const ordW=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 // Player pages (1.32.1-ah24): #pl = find a player, #pl-<Play-Cricket id> = one player, #pl-<a>~<b> = compare.
 // Figures come from the club's Play-Cricket history (hist/pub). A squad member linked to a Play-Cricket id
 // (club/main members[].pc, set on Admin → Club History) also gets the matches scored in the app that Play-Cricket
-// doesn't have (a match on the same day as a Play-Cricket club innings is treated as the same match, counted once).
+// doesn't have (HIST.sameMatch decides: counted once).
 let PLS={cs:'',st:'all',q:'',arc:'runs',heat:'inns'};
 const plMem=pid=>((CLUB&&CLUB.members)||[]).find(m=>m.pc&&String(m.pc)===String(pid))||null;
 /** "27 AUGUST 2016" -> "27 Aug 2016"; "FRIENDLY" -> "Friendly". */
@@ -2175,8 +2206,7 @@ const plC=c=>/^[A-Z0-9 ]+$/.test(String(c||''))?String(c).charAt(0)+String(c).sl
 const plDay=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
 /** App-scored matches for a linked member that Play-Cricket doesn't already have. */
 function plApp(D,pid){const mem=plMem(pid);if(!mem||!INS.data||!INS.data[mem.id])return{mem,recs:[],skip:0};
-  const days=new Set(Object.values(HIST.matchInfo(D)).map(m=>m.date).filter(Boolean));let skip=0;
-  const recs=INS.data[mem.id].recs.filter(r=>(r.ball||'leather')==='leather'&&!(days.has(plDay(r.date))&&++skip));return{mem,recs,skip}}
+  let skip=0;const recs=INS.data[mem.id].recs.filter(r=>(r.ball||'leather')==='leather'&&!(HIST.sameMatch(D,pid,{day:plDay(r.date),pc:r.pc,our:r.our,opp:r.their})&&++skip));return{mem,recs,skip}}
 /** Career figures with the extra app-scored matches added. */
 function plMerge(P,app){const c=Object.assign({},P.car);if(!app.recs.length)return c;const A=insAgg(app.recs);
   c.games+=A.m;c.inns+=A.inn;c.no+=A.no;c.runs+=A.r;c.fours+=A.f;c.sixes+=A.s;c.f50+=A.f50;c.f100+=A.f100;c.ducks+=A.d0;c.wkts+=A.bw;c.vic+=A.c+A.st+A.ro;c.ct+=A.c;
@@ -2334,7 +2364,7 @@ function ptSection(){const pid=ptMine();if(!pid)return `<div class="card" style=
     <div class="row" style="gap:6px"><button class="pri" data-a="pted">Done</button><button data-a="ptdef">Back to the usual tiles</button></div></div>`:'';
   return `<div class="row" style="justify-content:space-between;align-items:center;margin:14px 0 0"><h2 style="margin:0">My Analytics</h2><span class="row" style="gap:6px"><button data-a="pted">${PTED?'Close':'Choose tiles'}</button><a class="btn" href="#pl-${esc(pid)}">Full player page</a></span></div>
     <div class="dsh dpack">${ed}${shown.join('')||'<div class="card c12"><p class="mute" style="margin:0">No tiles chosen. Tap Choose tiles.</p></div>'}</div>`}
-function ptSave(k){PTILES=k;render();favSave()}
+function ptSave(k){if(favWait()){render();return}PTILES=k;render();favSave()}
 /** Compare Players menu with the club history loaded: pick any two players (1.32.1-ah24). */
 function rPlCmpPick(D){const L=HIST.playerList(D).filter(p=>p.std);
   app.innerHTML=plTop('Compare Players')+`<div class="band anband" style="max-width:760px"><div class="card"><h3 style="margin-top:0">${ph('scales',0,'ico')} Pick Two Players</h3>
@@ -2398,13 +2428,13 @@ async function insLoad(force){
     for(const m of ML){
       if(!m||m.noStats||!(m.ev||[]).some(e=>e.k==='ball'))continue;
       let S2;try{S2=compute(m)}catch(e){continue}
-      const nbR=m.nbR!=null?+m.nbR:1;
+      const nbR=m.nbR!=null?+m.nbR:1,pcId=matchMeta(m).pc_match_id||'',totOf=k=>{const I=S2.inn.find(I=>I.bat===k);return I?I.runs:null};
       m.teams.forEach((t,ti)=>{
         if(!clubTeam(t))return;
         const team=/\b(2nd|second)\b/i.test(t.name||'')?'2nd':/\b(1st|first)\b/i.test(t.name||'')?'1st':'other';
         (t.players||[]).forEach((pn,p)=>{
           const mem=insMemOf(m,t,p);if(!mem)return;
-          const rec={ball:m.ball||'leather',mid:m.id,ov:+m.overs||+((S2.inn[0]||{}).maxOv)||0,date:m.created||0,opp:(m.teams[1-ti]||{}).name||'',team,title:m.title||'',bat:null,bowl:null,field:{c:0,ro:0,st:0}};
+          const rec={ball:m.ball||'leather',mid:m.id,ov:+m.overs||+((S2.inn[0]||{}).maxOv)||0,date:m.created||0,pc:pcId,our:totOf(ti),their:totOf(1-ti),opp:(m.teams[1-ti]||{}).name||'',team,title:m.title||'',bat:null,bowl:null,field:{c:0,ro:0,st:0}};
           S2.inn.forEach((I,ii)=>{
             const mo=I.maxOv||m.overs||20;
             if(I.bat===ti&&I.bt[p]){const b=I.bt[p];const pos=I.ba_ord.indexOf(p)+1;
@@ -3117,6 +3147,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah30',t:'<b>Favourites are safer</b>: they stay with your own account when two people use the same phone, and pages your role can\'t open are kept when you change the others. <b>Home opens with much less data</b>: the club\'s history stays on your phone until it changes. Opposition players show as first name and last initial, and a match scored in the app is no longer left out of your career because another club team played that day.'},
   {v:'1.32.1-ah28',t:'<b>Creating an account has its own page</b>, separate from signing in. Choose <b>Join My Club</b>, <b>Register a New Club</b> or <b>Add My Child</b>, then confirm your email from the link we send. To join, find your club and send a request: <b>the club\'s admin approves everyone</b>, so club sign-up codes have gone. Admins see how many people are waiting on Home, and can share a join link from Users. The waiting screen can nudge the admin on WhatsApp or cancel the request. Already a member? Nothing stops working, but Home will ask you to confirm your email.'},
   {v:'1.32.1-ah27',t:'<b>Easier to read, on every screen</b>: the buttons on a past match (Back, Highlights, Match Report) show their words again in light mode, long email addresses no longer push the Users page sideways, long team names and partnerships show in full, red and green figures are clearer in dark mode, and small links are easier to tap. The scoring page now shows the <b>match title</b> at the top with Team v Team under it, in and out of scoring mode. The <b>scoring buttons</b> are 3D and the runs all match, in a cleaner font; Undo is orange, Swap Ends blue and End Innings grey, and you tap a small round field (batter at the top, bowler at the bottom) to say where a shot went, and it shows what was recorded: a ball that stops short for 1, 2 or 3, reaches the rope for 4 and flies over it in a curve for 6. The field has <b>positions close in and in the deep</b> (Cover and Deep cover, Mid off and Long off). End Match, Score Here, Follow Play-Cricket, the Stream buttons and every pop-up button are 3D too, WICKET has a broken wicket, a new <b>Bowling Card</b> button shows the bowling figures on the stream for 5 seconds, and on an iPad the field and the Right / Left choice sit beside each other with no scrolling needed. It turns round for left-handers, from the batting hand on their career card or the Right / Left buttons under it. The wagon wheel chart is the same way up. On a player page <b>By Team</b> and the match scorecards no longer squeeze names to a letter a line on a phone or an upright iPad. Every page is now checked at phone, iPad and computer sizes, and the figures are checked against a separate count.'},
   {v:'1.32.1-ah26',t:'<b>A new look for Home</b>: a slimmer greeting, then one big tile: the <b>live match</b> with a score ring, the batters, the bowler and this over, or, with no match on, the <b>days to the next fixture</b> and your availability. Below it come Favourites, Recent Results, <b>Coming Up</b> with your answers, then the club at a glance. If someone else is scoring, scorers see who, and <b>Follow scoring</b> instead of Resume scoring. Tap <b>Add or change tiles</b> to add, remove, swap, reorder or widen the tiles below it. New tiles: Coming Up, Who\'s Available, Club Leaders, My Career, My Form and My Next Milestones. On Match Centre, Analytics, Media and Admin every tile is now the same size. In <b>Club Analytics</b>, every filter now works with every other, on every card: for example <b>2026</b>, <b>Senior teams</b> and <b>League</b> together.'},
@@ -3177,7 +3208,7 @@ const HELP_FAQ={
     ['I see a red bar with an error.','That is an error report. Take a screenshot and send it to a club admin: it tells the Team what to fix.']
   ],
   ad:[
-    ['How do I link squad members to Play-Cricket?','Open <b>Admin</b> → <b>Club History</b>. Under <b>Link the squad to Play-Cricket</b>, type each member\'s name and pick their Play-Cricket player, or tap <b>Link</b> on a suggestion (only offered when exactly one player has the same name: check it is the same person). Linked players\' pages add the matches scored in the app, and a match on the same day as a Play-Cricket match is counted once.'],
+    ['How do I link squad members to Play-Cricket?','Open <b>Admin</b> → <b>Club History</b>. Under <b>Link the squad to Play-Cricket</b>, type each member\'s name and pick their Play-Cricket player, or tap <b>Link</b> on a suggestion (only offered when exactly one player has the same name: check it is the same person). Linked players\' pages add the matches scored in the app, and a match that is also on Play-Cricket is counted once: the app compares the day, the players and the scores.'],
     ['How do I load the club\'s Play-Cricket history?','Admin → <b>Club History</b> (you need the Club History permission; Admin has it by default, and older Admin roles need it ticked in Roles). On Play-Cricket download your club\'s Statistics tables as CSV files (batting, bowling and fielding for each season and all seasons, the team files, Pairs batting and the registered squad), then tap <b>Choose files</b> or <b>Choose a folder</b>. The app shows the runs, wickets, fielding victims and players it found, and checks that seasons, teams and current plus ex-players all add up to the same totals. If every check passes, tap <b>Save club history</b>. Loading again replaces the old copy, so nothing is counted twice. Players under 18 are shown to club users as first name and initial.'],
     ['Where are the Admin pages now?','Tap <b>Me</b> (your picture) in the main menu. Under <b>Admin</b> you see every admin page your role can open (Club Profile, Users, Membership, Roles, Club Squad and more), plus <b>All admin pages</b>.'],
     ['How do I approve a new player?','Admin → <b>Users</b>. Pick their role, and link players to their name in the club squad so their figures show on their profile.'],
@@ -3282,7 +3313,7 @@ function rPrivacy(){
     '<b>Your profile</b> (only if you fill it in): date of birth, gender, postcode, playing role, batting and bowling style, photo. Only you and your club\'s admins can see these.',
     '<b>Cricket records:</b> the teams, scores and ball-by-ball events of matches and nets, your availability and club fines. Match scores and player names in them are public, like a scorecard in the paper. Availability and fines are seen by your club only.',
     '<b>Juniors (under 18):</b> name, date of birth, optional gender, the parent\'s or guardian\'s name, relationship and phone, and their consent choices. See below.',
-    '<b>On your phone only:</b> settings such as app colours, your stream channel and "keep me signed in". These stay in your browser; we don\'t use cookies for tracking or adverts.']))}
+    '<b>On your phone only:</b> settings such as app colours, your stream channel and "keep me signed in", and for club members a copy of the club\'s cricket history, removed when you sign out. These stay in your browser; we don\'t use cookies for tracking or adverts.']))}
   ${sec('Players under 18',`<p style="margin:0">We follow ECB safeguarding guidance for junior cricket and the ICO's Children's Code.</p>`+ul([
     'Under-18s don\'t have their own login. A parent or legal guardian adds them and the club contacts the parent or guardian, never the child.',
     'Three choices, all <b>off until the parent or guardian turns them on</b>: showing their full name in public, appearing in the live stream, and a photo on their player card. Without name consent they show as first name and last initial (for example "Sam K").',
@@ -3633,7 +3664,7 @@ function nav(){
 /* ---------- favourites (1.32.1-ah20) ---------- */
 // Shortcuts to any page a person can open, plus the middle three menu tabs. Saved to the person's account at prefs/<uid>
 // ({favs, tabs: JSON strings, at}; only they can read or write it), with a copy on the phone so the menu draws at once.
-let FAVS=null,TABS=null,FAVLD=0;
+let FAVS=null,TABS=null,FAVLD=0,FAVST='';   // FAVST: 'wait' while the account's choices are being read, 'ok' once read, 'local' when they can't be read
 const FAV_MAX=24,TAB_DEF=['mc','stats','media'];
 const favKey=()=>'pcs_favs_'+((user&&user.uid)||'');
 const favView=h=>String(h||'').replace(/^#/,'').split('?')[0];
@@ -3649,16 +3680,24 @@ function favTitle(h){const v=favView(h);const S=SECS.find(x=>x.id===v);if(S)retu
   const M=Object.values(HELP_MORE).flatMap(x=>x.items).find(i=>i[0]===v);if(M)return M[1];
   const h1=document.querySelector('.top h1');return ((h1&&h1.textContent)||v).trim().slice(0,40)}
 function favDefault(){return can('score')?[{h:'#new'},{h:'#score'},{h:'#fixtures'}]:[{h:'#avail'},{h:'#fixtures'},{h:'#profile'}]}
-function favLoad(){if(FAVLD||!user)return;FAVLD=1;
+function favLoad(){if(FAVLD||!user)return;FAVLD=1;FAVST='wait';const uid=user.uid,mine=()=>!!user&&user.uid===uid;setTimeout(()=>{if(mine()&&FAVST==='wait')FAVST='local'},8000);
   try{const c=JSON.parse(localStorage.getItem(favKey())||'null');if(c){FAVS=c.favs||null;TABS=c.tabs||null;PTILES=c.ptiles||null;HTILES=c.htiles||null}}catch(e){}
-  db.get('@prefs/'+user.uid).then(v=>{if(!v)return;try{FAVS=JSON.parse(v.favs||'null');TABS=JSON.parse(v.tabs||'null');PTILES=JSON.parse(v.ptiles||'null');HTILES=JSON.parse(v.htiles||'null')}catch(e){}favCache();if(typeof render==='function'&&ready)render()}).catch(()=>{})}
+  db.get('@prefs/'+uid).then(v=>{if(!mine())return;FAVST='ok';if(!v)return;try{FAVS=JSON.parse(v.favs||'null');TABS=JSON.parse(v.tabs||'null');PTILES=JSON.parse(v.ptiles||'null');HTILES=JSON.parse(v.htiles||'null')}catch(e){}favCache();if(typeof render==='function'&&ready)render()}).catch(()=>{if(mine())FAVST='local'})}
+/** True (with a message) while the account's saved choices are still being read: changing them now would save over them. */
+function favWait(){favLoad();if(FAVST!=='wait')return false;toast('Your saved choices are still loading. Try again in a moment.');return true}
+/** Forget one person's choices and the club history when they sign out or someone else signs in (1.32.1-ah30). */
+function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;anReset();hcClear()}
 function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
+  if(FAVST!=='ok'){toast('Saved on this phone only: your account could not be read.');return}   // never save over choices we haven't seen
   db.doc('@prefs/'+user.uid).set(Object.assign({favs:JSON.stringify(FAVS),tabs:JSON.stringify(TABS||TAB_DEF),at:Date.now()},PTILES?{ptiles:JSON.stringify(PTILES).slice(0,400)}:{},HTILES?{htiles:JSON.stringify(HTILES)}:{})).catch(e=>toast('Favourites saved on this phone only: '+((e&&e.message)||e)))}
-function favList(){favLoad();return (FAVS||favDefault()).filter(f=>f&&favOk(f.h)).map(f=>({h:f.h,t:f.t||favTitle(f.h)}))}
+/** The favourites this person can open now; i = its place in the full list, which also keeps pages their role can't open. */
+function favList(){favLoad();return (FAVS||favDefault()).map((f,i)=>({f,i})).filter(({f})=>f&&favOk(f.h)).map(({f,i})=>({h:f.h,t:f.t||favTitle(f.h),i}))}
+/** Change the full list (hidden pages included) and save it. */
+function favEdit(fn){if(favWait())return;const L=(FAVS||favDefault()).slice();fn(L);FAVS=L;favSave()}
 function favHas(h){return (FAVS||favDefault()).some(f=>f.h===h)}
-function favToggle(h,t){const L=(FAVS||favDefault()).slice();const i=L.findIndex(f=>f.h===h);
-  if(i>=0){L.splice(i,1);toast('Removed from favourites')}else{if(L.length>=FAV_MAX){toast('You can have '+FAV_MAX+' favourites. Remove one first.');return}L.push(t&&t!==favTitle(h)?{h,t}:{h});toast('Added to favourites')}
+function favToggle(h,t){if(favWait())return;const L=(FAVS||favDefault()).slice();const i=L.findIndex(f=>f.h===h);
+  if(i>=0){L.splice(i,1);toast('Removed from favourites')}else{if(favList().length>=FAV_MAX){toast('You can have '+FAV_MAX+' favourites. Remove one first.');return}L.push(t&&t!==favTitle(h)?{h,t}:{h});toast('Added to favourites')}
   FAVS=L;favSave()}
 function favTabs(){const T=(TABS||TAB_DEF).slice(0,3);while(T.length<3)T.push(TAB_DEF[T.length]);return T.map((h,i)=>favOk('#'+favView(h))?h:TAB_DEF[i]).map(h=>favView(h))}
 function favStar(h,t,cls){const on=favHas(h);return `<button class="fstar${on?' on':''}${cls?' '+cls:''}" data-a="favtog" data-v="${esc(h)}"${t?` data-t="${esc(t)}"`:''} aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} favourites" title="${on?'Remove from':'Add to'} favourites">${ph('star',on)}</button>`}
@@ -3820,7 +3859,7 @@ const HT_DEF=['next:h','favs:f','res:h','soon:h','glance:f','more:f'],HT_PL={car
 let HTILES=null,HTED=false;
 const htName=t=>t[0]==='glance'?(CLUB.short||'Club')+' at a Glance':t[1];
 function htList(){const seen={};return (Array.isArray(HTILES)?HTILES:HT_DEF).map(x=>String(x).split(':')).filter(([k])=>HT.some(t=>t[0]===k)&&!seen[k]&&(seen[k]=1)).map(([k,z])=>({k,z:z==='f'?'f':'h'}))}
-function htSave(L){HTILES=L.map(x=>x.k+':'+x.z);render();favSave()}
+function htSave(L){if(favWait()){render();return}HTILES=L.map(x=>x.k+':'+x.z);render();favSave()}
 function htEditor(){const L=htList(),off=HT.filter(t=>!L.some(x=>x.k===t[0]));
   return `<div class="card" id="htedit" style="margin-top:14px;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Your Home Tiles</h3><button class="pri" data-a="hted">Done</button></div>
     <p class="sm mute" style="margin:6px 0 10px">Swap a tile by picking another from its list. Half tiles sit side by side on a tablet or computer; during a live match your first two half tiles go next to the score. Saved to your account.</p>
@@ -3871,7 +3910,7 @@ function htTile(k,c){
   if(k==='res')return c.res.length?`<div class="dc" id="dres">${h('list-numbers','Recent Results',lk('matches','All'))}${c.res.slice(0,3).map(o=>{const w=dWL(o);return `<a class="drow hrs" href="#past-${esc(o.x.id)}"><i class="${w}" aria-hidden="true">${w?w.toUpperCase():'–'}</i><span><b>${esc(o.x.title||(o.x.teams[0].name+' v '+o.x.teams[1].name))}</b><span class="dsm2" style="margin-top:0">${esc(o.r)}</span></span></a>`}).join('')}</div>`:'';
   if(k==='glance'){const up=c.up;
   const n=x=>Number(x||0).toLocaleString('en-GB'),box=(v,t)=>`<div><b>${n(v)}</b><span>${t}</span></div>`;let hk='';
-    if(HA.D)try{const K=HIST.kpis(HA.D,{st:'all'}),Q=HIST.kpis(HA.D,{st:'cur'});hk=box(K.runs,'runs scored')+box(K.wkts,'wickets taken')+box(K.players,'players all time')+box(Q.players,'current players')}catch(e){hk=''}
+    const K=HA.meta;if(K&&K.tot&&K.n)hk=box(K.tot.runs,'runs scored')+box(K.tot.wkts,'wickets taken')+box(K.n.all,'players all time')+box(K.n.cur,'current players');
     return `<div class="dc" id="dglance">${h('ranking',esc(CLUB.short||'Club')+' at a Glance')}<div class="dkp">${hk||box(matches.length,'matches in the app')+box((CLUB.members||[]).length,'in the squad')+box(up.length,'fixtures to come')+box((CLUB.teams||[]).length,'teams')}</div></div>`}
   if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
   if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span></span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
@@ -3881,7 +3920,8 @@ function htTile(k,c){
   return ''}
 function rHome(){
   afSub();try{cpSub()}catch(e){}setTimeout(()=>wxLoad(false),0);favLoad();
-  if(HA.pub===undefined&&db)try{anLoad()}catch(e){}
+  // the whole history only when a chosen tile shows it; At a Glance needs just the summary (1.32.1-ah30)
+  if(db){const L=htList();if(L.some(x=>x.k==='lead'||(HT_PL[x.k]&&ptMine()))){if(HA.pub===undefined)anLoad()}else if(HA.meta===undefined&&L.some(x=>x.k==='glance'))anMeta()}
   const m=match,inPlay=!!(m&&S&&S.cur&&!S.done&&(S.feed.length>0||S.cur.st!=null)),live=!!(m&&S&&S.cur&&!S.done),sc=can('score');
   const today=todayISO(),up=FIX.filter(f=>f.date>=today).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),nx=up[0];
   const first=(avInfo().nm||'').split(/\s+/)[0],res=dResults(4),c={live,up,nx,res,hasNext:htList().some(x=>x.k==='next')};
@@ -3899,7 +3939,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once an admin links your squad entry to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah28 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah30 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -7122,8 +7162,8 @@ document.addEventListener('input',e=>{
     clearTimeout(repSaveT);repSaveT=setTimeout(()=>{if(mid&&user){db.doc('matches/'+mid+'/rep').set(o).catch(()=>{});const mm=mid===(match&&match.id)?match:matches.find(x=>x.id===mid);if(mm)mm.rep=o}},800);return}
   if(e.target.id==='rep_txt'){const a=$('#rep_wa');if(a)a.href='https://wa.me/?text='+encodeURIComponent(e.target.value);return}
   {const k=e.target.dataset&&e.target.dataset.th;if(k){const t=thGet();t[k]=e.target.value;thSave(t);return}}
-  if(e.target.dataset&&e.target.dataset.favname!=null){const i=+e.target.dataset.favname,L=favList(),t=e.target.value.trim().slice(0,30);if(L[i]){FAVS=L.map((f,j)=>j===i?(t&&t!==favTitle(f.h)?{h:f.h,t}:{h:f.h}):(f.t!==favTitle(f.h)?{h:f.h,t:f.t}:{h:f.h}));favSave()}return}
-  if(e.target.dataset&&e.target.dataset.favtab!=null){const T=favTabs();T[+e.target.dataset.favtab]=e.target.value;TABS=T;favSave();render();return}
+  if(e.target.dataset&&e.target.dataset.favname!=null){const i=+e.target.dataset.favname,x=favList()[i],t=e.target.value.trim().slice(0,30);if(x)favEdit(L=>{L[x.i]=t&&t!==favTitle(x.h)?{h:x.h,t}:{h:x.h}});return}
+  if(e.target.dataset&&e.target.dataset.favtab!=null){if(!favWait()){const T=(TABS||TAB_DEF).slice(0,3);while(T.length<3)T.push(TAB_DEF[T.length]);T[+e.target.dataset.favtab]=e.target.value;TABS=T;favSave()}render();return}
   const k=e.target.dataset&&e.target.dataset.d;if(!k||!sheet||sheet.t!=='dls')return;
   sheet[k]=e.target.value;
   if(k==='n2'&&sheet.mode==='calc'&&S&&S.cur){const I=S.cur,n=parseInt(sheet.n2,10),bl=n>0?n*6-I.lb:-1;const L=$('#d_bl');if(L)L.textContent=bl>=0?ovs(bl):'?';const v=dlsLook(bl,I.w);if(v){sheet.b=v;const bi=$('#d_b');if(bi)bi.value=v}}
@@ -7204,9 +7244,9 @@ document.addEventListener('click',async e=>{
     case 'htmv':{const L=htList(),i=+v,j=i+(+el.dataset.d);if(L[i]&&L[j]){[L[i],L[j]]=[L[j],L[i]];htSave(L)}break}
     case 'htdef':{htSave(HT_DEF.map(x=>({k:x.split(':')[0],z:x.split(':')[1]})));break}
     case 'favtog':{favToggle(v,el.dataset.t||favTitle(v));render();break}
-    case 'favmove':{const L=favList(),i=+v,j=i+(+el.dataset.d);if(L[j]){[L[i],L[j]]=[L[j],L[i]];FAVS=L.map(f=>f.t!==favTitle(f.h)?{h:f.h,t:f.t}:{h:f.h});favSave();rFavs()}break}
-    case 'favdel':{const L=favList();L.splice(+v,1);FAVS=L.map(f=>f.t!==favTitle(f.h)?{h:f.h,t:f.t}:{h:f.h});favSave();rFavs();break}
-    case 'favtabreset':{TABS=null;favSave();render();break}
+    case 'favmove':{const V=favList(),a=V[+v],b=V[+v+(+el.dataset.d)];if(a&&b){favEdit(L=>{[L[a.i],L[b.i]]=[L[b.i],L[a.i]]});rFavs()}break}
+    case 'favdel':{const a=favList()[+v];if(a){favEdit(L=>L.splice(a.i,1));rFavs()}break}
+    case 'favtabreset':{if(favWait())break;TABS=null;favSave();render();break}
     case 'thmode':{const t=thGet();if(v==='auto')delete t.mode;else t.mode=v;thSave(t);rColours();break}
     case 'wxask':{wxLoad(true);break}
     case 'thpre':{const t=thGet();['top','tile','icon','bg','txt'].forEach(k=>delete t[k]);const p=thPre(v);if(p){t.top=p.top;t.tile=p.tile;t.icon=p.icon}thSave(t);rColours();break}
@@ -7593,7 +7633,7 @@ function mkDb(rt){
   if(TQ){ready=true;authReady=true;tourSub();render();return}
   if(!OVQ)liveAllSub();
   const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
-  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;
+  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;if(!u||(user&&user.uid!==u.uid))acctReset();user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;
   db.doc(LP()).onSnapshot(s=>{
     clearTimeout(timer);
     live=s.exists?JSON.parse(JSON.stringify(s.data()||{})):{};

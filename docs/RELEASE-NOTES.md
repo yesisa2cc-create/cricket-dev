@@ -44,6 +44,8 @@ Do them in this order:
    - give a treasurer role the **Membership** permission (ai9)
    - give a safeguarding officer the **Juniors** permission (ah11)
    - (ah22) **Roles**: tick the new **Club history** permission for Admin (roles saved before ah22 don't have it), then Admin → **Club history**: choose all the MKCC Play-Cricket CSV files (in Drive) and Save. It should show 103,450 runs, 5,455 wickets, 2,544 fielding victims and 654 players, with every check ticked.
+   - (ah24) Then, on the same page, **Link the Squad to Play-Cricket**: tap **Link** on the suggestions and pick the rest by hand. Player pages and My Analytics need it.
+   - (ah30) If the club history was loaded with a build before ah30, choose the same files and Save again: it shortens opposition players' names.
 6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11).
 7. **Check Live from a phone:** scorer, supporters' page (`/cricket/live`), an overlay preview, and that old matches show under All matches.
 
