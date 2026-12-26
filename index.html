@@ -1459,10 +1459,14 @@ const clrKeepMember=m=>!m.team||m.team==='both'||clrKeepTeamIdx(+m.team);
 const clrKeepSquad=t=>{const n=String(t.name||'').toLowerCase();const club=[String(CLUB.short||''),String(CLUB.name||''),'mkcc','milton keynes'].filter(Boolean).map(x=>x.toLowerCase());return club.some(c=>c&&n.includes(c))&&/\b(1st|2nd|first|second)\b/.test(n)};
 async function clrLoad(){
   CLR={busy:true};render();
-  try{const [m,n,t]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams')]);
+  try{const [m,n,t,cm]=await Promise.all([db.get('matches'),db.get('nets'),db.get('teams'),CLUB_OK?null:db.get('club/main')]);
+    // 1.32.1-ai39: opened straight from a link, the squad may not have loaded yet; read it here, or Clear would save an empty squad
+    if(!CLUB_OK&&cm){CLUB=Object.assign({teams:['1st XI','2nd XI'],members:[]},JSON.parse(JSON.stringify(cm)));CLUB.members=Array.isArray(CLUB.members)?CLUB.members.filter(Boolean):Object.values(CLUB.members||{}).filter(Boolean)}
     const sq=Object.entries(t||{}).map(([id,v])=>Object.assign({id},v||{}));
     CLR={m:Object.keys(m||{}).length,n:Object.keys(n||{}).length,sqKeep:sq.filter(clrKeepSquad),sqGo:sq.filter(x=>!clrKeepSquad(x)),
-      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x))}}
+      memKeep:CLUB.members.filter(clrKeepMember),memGo:CLUB.members.filter(x=>!clrKeepMember(x)),
+      // old statistics (1.32.1-ai39): Play-Cricket starting figures on club members (members[].base), and the figures published on career cards (cards/<id>/m)
+      oldMem:CLUB.members.filter(x=>x.base&&Object.keys(x.base).length).length}}
   catch(e){CLR={err:String(e&&(e.code||e.message)||e)}}
   render();
 }
@@ -1481,13 +1485,18 @@ function rClear(){
       <li><b>${CLR.sqGo.length}</b> saved squad${CLR.sqGo.length===1?'':'s'}${CLR.sqGo.length?': '+CLR.sqGo.map(x=>esc(x.name||x.id)).join(', '):''}</li>
       <li><b>${CLR.memGo.length}</b> club member${CLR.memGo.length===1?'':'s'} not in the 1st or 2nd XI${CLR.memGo.length?': '+CLR.memGo.map(x=>esc(x.name)).join(', '):''}</li></ul>
       <h3>Stays</h3><ul><li>${CLR.memKeep.length} club members in the 1st/2nd XI, with photos, career cards and imported figures</li><li>Saved squads kept: ${CLR.sqKeep.map(x=>esc(x.name)).join(', ')||'none'}</li><li>Club Logos, sponsors, sounds, fixtures, Analysis, users and settings</li></ul>
-      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed.</p></div>
+      <p class="sm mute">Career figures go back to the imported Play-Cricket starting figures, because the app matches are removed, unless you also remove the old statistics below.</p></div>
+    <div class="card" style="margin-top:12px"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0"><input type="checkbox" id="clr_old" style="width:24px;height:24px;flex:none;margin-top:2px"><span>Also remove old statistics imported from Play-Cricket</span></label>
+      <ul class="sm" style="margin:8px 0 0"><li>Starting figures of <b>${CLR.oldMem}</b> player${CLR.oldMem===1?'':'s'} (the "Figures up to" numbers on career cards)</li><li>The figures shown on every career card (photos and card styles stay)</li><li>Any old statistics loaded for Analytics (Master only)</li></ul>
+      <p class="sm mute" style="margin:6px 0 0">Ticked: career figures start from zero and count only matches scored in the app (you can still type figures on a career card by hand later). Leave it unticked to keep them.</p></div>
     <div class="card" style="margin-top:12px"><p style="margin-top:0">A backup file is downloaded to this device first. Type <b>CLEAR</b> to confirm.</p><input id="clr_ok" placeholder="Type CLEAR" autocomplete="off">
       <div class="row" style="margin-top:10px"><button class="pri" data-a="clrgo" style="background:#c62828;border-color:#c62828;color:#fff">Back up and clear</button><a class="btn" href="#home">Cancel</a></div></div>`;
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band wf">${body}</div>`;
 }
 async function clrGo(){
   if((($('#clr_ok')||{}).value||'').trim().toUpperCase()!=='CLEAR'){toast('Type CLEAR to confirm');return}
+  if(!CLR||CLR.memKeep==null){toast('Still loading. Try again in a moment.');return}
+  const old=!!($('#clr_old')||{}).checked;// read before the page redraws
   CLR.busy=true;render();
   try{
     const paths=['matches','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
@@ -1495,9 +1504,15 @@ async function clrGo(){
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
     await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
-    const gone=CLR.memGo.length;CLUB.members=CLR.memKeep.slice();await clubSave();
+    const gone=CLR.memGo.length;let oldTxt='';
+    CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
+    if(old){// old statistics (1.32.1-ai39)
+      const cards=dump.cards&&typeof dump.cards==='object'?dump.cards:{};let nc=0;
+      for(const [id,c] of Object.entries(cards)){if(c&&c.m){await db.doc('cards/'+id+'/m').set(null);nc++}}
+      let hist='';if(role==='master'){for(const p of ['hist','oldstats']){try{await db.doc(p).set(null)}catch(e){hist=' Old Analytics statistics could not be removed: '+(e&&(e.code||e.message)||e)+'.'}}}else hist=' Any old Analytics statistics can only be removed by a Master.';
+      oldTxt=` Old statistics removed: starting figures of ${CLR.oldMem} player${CLR.oldMem===1?'':'s'} and the figures on ${nc} career card${nc===1?'':'s'}.${hist} The backup file on this device still has a copy: delete it if the old statistics mustn't be kept.`}
     for(const lp of ['live/current','live/ch2']){try{const cur=await db.get(lp);await db.doc(lp).set(cur&&cur.theme?{theme:cur.theme}:null)}catch(e){}}
-    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`};
+    CLR={done:`Removed ${CLR.m} matches, ${CLR.n} nets sessions, ${CLR.sqGo.length} saved squads and ${gone} club members.`+oldTxt};
   }catch(e){CLR={err:'Stopped part-way: '+String(e&&(e.code||e.message)||e)+'. Your backup file has everything.'}}
   render();
 }
@@ -3491,6 +3506,8 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
+  {v:'1.32.1-ai38',t:'New <b>🔄 Check YouTube now</b> button (Media → Scheduled streams, and on the Nets on YouTube card and the YouTube box when a change is waiting). It opens the YouTube scheduler in the GitHub app: tap <b>Run workflow</b> and a new nets stream or a Public/Unlisted change goes through in about a minute, instead of waiting up to an hour.'},
   {v:'1.32.1-ah36',t:'For developers: a preview\'s test area can be filled with <b>made-up matches</b> (Home → Test area → Add Made-up Matches), three seasons of senior and junior games with invented players, to check scorecards, charts and leaders without scoring them. One tap takes them out again.'},
   {v:'1.32.1-ah35',t:'<b>Privacy fixes</b>: in Club Analytics, players in junior teams show as first name and last initial unless a parent or guardian has agreed to their full name. Signing out now clears everything the last person typed or saw on that phone. A name taken out of old statistics stays out, even if everything is deleted and loaded again. If your signal drops while you ask to join a club, you can try again.'},
   {v:'1.32.1-ah34',t:'<b>Old Statistics</b> (Admin → Old Statistics): a club that wants its figures from before the app answers five checks: written permission, players told, under-18s protected, an agreement with Pitch Comedians and local law. A Master confirms each one and opens the import for that club only. Admins can also take a player\'s name out, or delete everything that was loaded.'},
@@ -3573,6 +3590,7 @@ const HELP_FAQ={
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
     ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination (the one with the <b>R</b> badge), not a YouTube sign-in: <b>MKCC 2s</b> on the 2nd XI / nets phone (Channel 2), <b>MKCC 1s</b> on the 1st XI phone (Channel 1). Each key takes one phone at a time. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled Streams for the link to share.'],
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
+    ['Can I make YouTube check straight away?','Yes. Media → Scheduled Streams → <b>🔄 Check YouTube now</b> (also shown on Nets on YouTube and in the YouTube box when a change is waiting). It opens GitHub: tap <b>Run workflow</b>, then <b>Run workflow</b> again. About a minute later the app shows the result. You need to be signed in to the club\'s GitHub in the GitHub app. To change Public/Unlisted at once you can also use YouTube Studio → Content → Live, but tap the switch in the app as well so it stays that way.'],
     ['How do I schedule a nets stream?','Nets page (or Media → Scheduled Streams) → <b>Nets on YouTube</b>. Pick the date, start time, channel (Channel 2 to start with) and Public or Unlisted, then tap <b>Schedule nets stream</b>. Do it at least an hour ahead: it appears on YouTube at the next check (about once an hour) with its own title, goes on the channel\'s stream key 4 hours before, and goes live by itself when PRISM goes live. <b>Cancel</b> takes it down. You don\'t have to schedule: a standby stream is always waiting, so Go Live always works.'],
     ['How do I make a nets stream public?','Before going live, open the Stream page (or Media → Scheduled Streams). In the YouTube box tap <b>Make public</b> for that channel. It changes at the next check (about an hour) and stays Public for later standby streams until you tap <b>Make unlisted</b>. To change it straight away: YouTube Studio → Content → Live → the stream → Visibility. Scheduled fixtures use their own Public/Unlisted setting.'],
     ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
@@ -4415,8 +4433,11 @@ function ytReady(ch){ch=ch||myCh;const r=YTS[ch===1?'_ready1':'_ready'],run=YTS.
   else if(r.vid)top=`<b style="color:var(--g2t)">✅ Ready to go live</b> on ${k}: ${esc(r.title||'')}${r.kind==='standby'?' <span class="sm mute">(standby)</span>':''}<br>${link}`;
   else top=`<b>Getting the next stream ready</b> on ${k}, at GitHub's next check (about once an hour). To do it now: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.`;
   const want=(YSB['p'+ch]==='public')?'public':'unlisted',now=(r&&r.priv)||'unlisted',PN={public:'Public',unlisted:'Unlisted'};
-  const sbl=r&&r.sb&&r.vid?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--bg)"><p class="sm" style="margin:0">Standby stream is <b>${PN[now]}</b>${now==='public'?' (shows on the channel)':' (only people with the link)'}.${want!==now?` <b>Switching to ${PN[want]}</b> at the next check (about an hour). Straight away: YouTube Studio → Content → Live.`:''}</p>${can('stream')?`<button class="btn sm" style="margin-top:6px" data-a="ytsbpriv" data-v="${ch}:${want==='public'?'unlisted':'public'}">${want==='public'?'Make unlisted':'Make public'}</button>`:''}</div>`:'';
+  const sbl=r&&r.sb&&r.vid?`<div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--bg)"><p class="sm" style="margin:0">Standby stream is <b>${PN[now]}</b>${now==='public'?' (shows on the channel)':' (only people with the link)'}.${want!==now?` <b>Switching to ${PN[want]}</b> at the next check (about an hour). Straight away: YouTube Studio → Content → Live.`:''}</p>${want!==now?ytRunBtn():''}${can('stream')?`<button class="btn sm" style="margin-top:6px" data-a="ytsbpriv" data-v="${ch}:${want==='public'?'unlisted':'public'}">${want==='public'?'Make unlisted':'Make public'}</button>`:''}</div>`:'';
   return `<div id="${bid}" class="card" style="border-left:5px solid ${r&&r.st==='error'?'#c62828':r&&r.st==='live'?'#c62828':'var(--g2)'}"><h3 style="margin:0 0 4px">📺 YouTube · ${esc(chName(ch))}</h3><p style="margin:0">${top}</p>${sbl}${how}${old}</div>`}
+// "Check YouTube now" (1.32.1-ai38): opens the scheduler's page in the GitHub app (Run workflow); no token in the app. Dev only: the scheduler reads the Dev database.
+const YT_RUN_URL='https://github.com/yesisa2cc-create/cricket-dev/actions/workflows/yt-schedule.yml';
+function ytRunBtn(){return can('stream')&&window.APP_ENV==='dev'?`<a class="btn sm" href="${YT_RUN_URL}" target="_blank" rel="noopener" style="margin-top:8px">🔄 Check YouTube now</a><p class="sm mute" style="margin:4px 0 0">Opens GitHub: tap <b>Run workflow</b>, then <b>Run workflow</b> again. About a minute later this page updates by itself.</p>`:''}
 function ytLastRun(){const r=YTS._run;return r&&r.at?`Last checked ${ytWhen(r.at)}${r.errors?` · <b style="color:var(--redt)">${r.errors} problem${r.errors>1?'s':''}</b>`:''}. Checks about once an hour (GitHub sets the pace).`:'Not checked yet. GitHub checks about once an hour.'}
 let YTN={};// nets streams planned in the app (1.32.1-ai36): ytnets/<id> {date,time,ch,priv,title,at,by}; the scheduler makes them on YouTube
 const ntStart=n=>{const[y,m,d]=String(n.date).split('-').map(Number),[h,mi]=String(n.time).split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
@@ -4433,7 +4454,7 @@ function ytNetsCard(){if(!can('stream'))return '';
   <div class="grid2"><div><label for="ytn_date">Date</label><input id="ytn_date" type="date" value="${dv}"></div><div><label for="ytn_time">Start</label><input id="ytn_time" type="time" value="${tv}"></div></div>
   <div class="grid2"><div><label for="ytn_ch">Channel</label><select id="ytn_ch"><option value="2" selected>${esc(chName(2))}</option><option value="1">${esc(chName(1))}</option></select></div><div><label for="ytn_priv">Who can watch</label><select id="ytn_priv"><option value="public" selected>Public</option><option value="unlisted">Unlisted (link only)</option></select></div></div>
   <label for="ytn_title">Name on YouTube (optional)</label><input id="ytn_title" maxlength="60" placeholder="${esc((CLUB&&CLUB.short)||'MKCC')} Nets">
-  <div class="row" style="margin-top:10px"><button class="pri" data-a="ytnetsave">Schedule nets stream</button></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-a="ytnetsave">Schedule nets stream</button></div>${L.some(n=>!(YTS['nt-'+n.id]||{}).url)?ytRunBtn():''}
   ${rows?`<div class="list" style="margin-top:10px">${rows}</div>`:''}</div>`}
 function ytNetsBox(force){const el=$('#ytnets');if(el&&(force||!el.contains(document.activeElement)))el.outerHTML=ytNetsCard()}
 function ytList(kind){return Object.entries(YTS).filter(([k,r])=>!k.startsWith('_')&&r&&typeof r==='object'&&(!kind||r.kind===kind)).map(([k,r])=>Object.assign({key:k},r)).sort((a,b)=>(a.start||0)-(b.start||0))}
@@ -4442,7 +4463,7 @@ function ytRow(r){const st={upcoming:['Scheduled','var(--g2)'],live:['Live now',
 function rYtStreams(){ytSub();
   const L=ytList().filter(r=>r.kind!=='fifa'),up=L.filter(r=>r.st!=='done'),old=L.filter(r=>r.st==='done');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">📺 Scheduled Streams</h1><p style="color:var(--topm,#cfe3d8);margin:0">On the club's YouTube channel</p>`)+`<div class="band fc">
-  ${ytReady(2)}${ytReady(1)}${ytNetsCard()}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p><p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Nets: use <b>Nets on YouTube</b> above. Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
+  ${ytReady(2)}${ytReady(1)}${ytNetsCard()}<div class="card"><p class="sm" style="margin:0">${ytLastRun()}</p>${ytRunBtn()}<p class="sm mute" style="margin:6px 0 0">Cricket: set <b>Schedule on YouTube</b> on a fixture (Fixtures → Edit). Nets: use <b>Nets on YouTube</b> above. Its stream goes on its key 4 hours before the start (1st XI: MKCC 1s, 2nd XI: MKCC 2s); at other times a standby stream waits on each key. To run the check straight away: GitHub app → cricket-dev → Actions → Schedule YouTube streams → Run workflow.</p></div>
   <div class="card list"><h2>Coming Up</h2>${up.map(ytRow).join('')||'<p class="mute">Nothing scheduled yet.</p>'}</div>
   ${old.length?`<details class="card"><summary style="font-weight:600;cursor:pointer">Finished (${old.length})</summary><div class="list">${old.map(ytRow).join('')}</div></details>`:''}</div>`}
 function fxForm(f){
