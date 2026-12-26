@@ -17,7 +17,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
-        run: python3 tools/yt_livecheck.py
+        run: python3 tools/yt_livecheck.py 3VuXDsgcBlc _vBaxMvk6K4 5I4jZLPuM5Y
       - uses: actions/upload-artifact@v4
         if: always()
         with:
