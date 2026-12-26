@@ -97,7 +97,9 @@ club={
            f"(newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'withdrawn' || data.child('status').val() === 'declined') && newData.child('code').val() === {TROOT}.child('join').val() && {TROOT}.child('joinOff').val() !== true)"
            " || (data.child('status').val() === 'pending' && newData.child('status').val() === 'withdrawn' && newData.child('team').val() === data.child('team').val()))",
          ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
- "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
+ "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')},
+   # standby stream privacy per channel (1.32.1-ai31): stream permission writes, approved users read
+   "ytsb":{".read":APP,".write":A('stream'),".validate":"newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('p1').exists() || newData.child('p1').val() === 'public' || newData.child('p1').val() === 'unlisted') && (!newData.child('p2').exists() || newData.child('p2').val() === 'public' || newData.child('p2').val() === 'unlisted')"}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},
  "avail":{".read":APP,".write":A('availAll'),
@@ -107,6 +109,10 @@ club={
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
+ # nets streams planned in the app (1.32.1-ai36): stream permission writes, approved users read; the scheduler makes the YouTube stream
+ "ytnets":{".read":APP,".write":A('stream'),
+   "$id":{".validate":"!newData.exists() || ($id.matches(/^[A-Za-z0-9_-]{1,30}$/) && newData.child('date').isString() && newData.child('date').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('time').isString() && newData.child('time').val().matches(/^[0-2][0-9]:[0-5][0-9]$/) && (newData.child('ch').val() === 1 || newData.child('ch').val() === 2) && (newData.child('priv').val() === 'public' || newData.child('priv').val() === 'unlisted') && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 60)))",
+     "date":{},"time":{},"ch":{},"priv":{},"at":{},"by":{},"title":{},"$other":{".validate":False}}},
  "memb":{".read":A('members','users'),".write":A('members','users'),
    "$season":{
      "$member":{".read":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
