@@ -16,7 +16,7 @@ async def main():
         "nets":{"n1":{"id":"n1"}},"logos":{"westcott":{"img":"x"}},"cards":{"a":{"photo":"p"}},"live":{"current":{"matchId":"m2","theme":{"top":"#111111","bg":"#ffffff"}}}}
     await pg.evaluate(f"localStorage.setItem('mockdb',{json.dumps(json.dumps(db))})");await pg.reload();await pg.wait_for_timeout(800)
     print('dev banner',await pg.evaluate("document.body.innerText.includes('DEV – test environment')"),await pg.title())
-    await pg.goto(U+'#users');await pg.wait_for_timeout(400);await pg.click('text=Clear test data…');await pg.wait_for_timeout(800)
+    await pg.goto(U+'#users');await pg.wait_for_timeout(400);await pg.click('text=Clear Test Data…');await pg.wait_for_timeout(800)
     t=await pg.evaluate("document.body.innerText");print([l for l in t.split('\n') if 'removed' in l.lower() or 'match' in l.lower() or 'squad' in l.lower() or 'member' in l.lower()][:8])
     await pg.screenshot(path='clr.png',full_page=True)
     await pg.click('[data-a=clrgo]');await pg.wait_for_timeout(300);print('no confirm ->',await pg.evaluate("JSON.parse(localStorage.getItem('mockdb')).matches?'kept':'gone'"))

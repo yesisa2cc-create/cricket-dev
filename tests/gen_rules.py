@@ -15,11 +15,13 @@ ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
-PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members']
+PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members','history']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
 NRD=NR("data.child('r')");NRN=NR("newData.child('r')")
 role_esc=" && ".join([f"(newData.child('p').child('{x}').val() !== true || ({has(x)}))" for x in PK])
+# asking to join and registering a club need a confirmed email, and the record must carry that same email (1.32.1-ah28)
+VERIF="auth.token.email_verified === true"
 CLUBID="$club.matches(/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/)"
 def USERS_IN(snap): # signed-in person may manage users in the club named by snap's 'c'
     c=f"{snap}.child('c').val()"
@@ -97,7 +99,9 @@ club={
            f"(newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'withdrawn' || data.child('status').val() === 'declined') && newData.child('code').val() === {TROOT}.child('join').val() && {TROOT}.child('joinOff').val() !== true)"
            " || (data.child('status').val() === 'pending' && newData.child('status').val() === 'withdrawn' && newData.child('team').val() === data.child('team').val()))",
          ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
- "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')}},
+ "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')},
+   # standby stream privacy (1.32.1-ai31)
+   "ytsb":{".read":APP,".write":A('stream'),".validate":"newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('p1').exists() || newData.child('p1').val() === 'public' || newData.child('p1').val() === 'unlisted') && (!newData.child('p2').exists() || newData.child('p2').val() === 'public' || newData.child('p2').val() === 'unlisted')"}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())"},
  "teams":{".read":APP,".write":A('score','squad')},
  "avail":{".read":APP,".write":A('availAll'),
@@ -107,6 +111,12 @@ club={
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
+ # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial), read by approved club users;
+ # club = full junior names and the bowler review list, History or Users permission. Only the History permission saves (replaces) it.
+ "hist":{"pub":{".read":APP,".write":A('history'),
+     ".validate":"newData.hasChildren(['meta','d']) && newData.child('meta').child('hash').isString() && newData.child('meta').child('at').isNumber()",
+     "d":{"$k":{".validate":"newData.isString()"}}},
+   "club":{".read":A('history','users'),".write":A('history')}},
  "memb":{".read":A('members','users'),".write":A('members','users'),
    "$season":{
      "$member":{".read":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
@@ -136,8 +146,9 @@ club={
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
        f"(auth.uid === $uid && !data.exists() && {OWN} && !{CL()}.child('users').exists() && newData.child('r').val() === 'admin')"
-       f" || (auth.uid === $uid && !data.exists() && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
-       f" || (auth.uid === $uid && {ACTIVE} && (!data.exists() || (!data.child('r').exists() && data.child('ok').val() !== false)) && newData.child('r').val() === 'player' && newData.child('code').isString() && newData.child('code').val().length >= 6 && newData.child('code').val() === {CL()}.child('settings').child('join').child('code').val() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
+       f" || (auth.uid === $uid && !data.exists() && newData.exists() && {VERIF} && newData.child('email').val() === auth.token.email && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
+       # take back an unanswered request (1.32.1-ah28); sign-up codes are gone, so nobody can make themselves a player
+       " || (auth.uid === $uid && data.exists() && !newData.exists() && !data.child('r').exists() && !data.child('ok').exists() && !data.child('pl').exists() && !data.child('owner').exists())"
        f" || (auth.uid === $uid && {NOTSUSP} && data.exists() && newData.child('r').val() === data.child('r').val() && newData.child('ok').val() === data.child('ok').val() && newData.child('pl').val() === data.child('pl').val() && newData.child('owner').val() === data.child('owner').val() && ({has('users')}))"
        f" || (auth.uid !== $uid && {NOTSUSP} && ({has('users')}) && data.child('email').val() !== '{MAIL}' && !data.child('owner').exists() && !newData.child('owner').exists() && (({OWN}) || ({NRD} && {NRN})))"
      ")"}}
@@ -148,7 +159,7 @@ rules={"rules":{
  "settings":{"master":{".read":f"auth != null && {E}"}},
  "clubIndex":{".read":True,
    "$club":{".write":"auth != null && ("
-       f"(!data.exists() && {CLUBID} && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
+       f"(!data.exists() && {CLUBID} && {VERIF} && newData.child('email').val() === auth.token.email && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
        f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && (({OWN}) || ({has('users')})))"
      ")",
      # club ID (1.32.1-ah10): must be reserved for this club in cids/ and never changes
@@ -169,6 +180,8 @@ rules={"rules":{
    ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
+ # each person's own choices (1.32.1-ah20, ah25, ah26)
+ "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},
  "clubs":{"$club":club}
 }}
 with open(out,'w') as f:

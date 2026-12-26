@@ -14,11 +14,21 @@ function snapOf(v,key){return{exists:()=>v!==undefined&&v!==null,val:()=>v===und
 function fire(){listeners.forEach(l=>l.emit())}
 addEventListener('storage',e=>{if(e.key===KEY){data=load();fire()}});
 function ref(p){const r={
-  set:v=>{setp(p,v);return Promise.resolve()},
+  set:v=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});setp(p,v);return Promise.resolve()},   // mockdenywrite: a regex of paths the fake database refuses (tests only)
   orderByChild:()=>r,limitToLast:n=>{r._n=n;return r},
   once:ev=>{const rl=localStorage.getItem('mockrole');if(rl&&rl!=='master'&&(MAP(p)==='users'||p==='settings/master'||(CLUBS()&&/^clubs\/[^/]+\/users$/.test(p))))return Promise.reject({code:'PERMISSION_DENIED'});return Promise.resolve(snapOf(get(p),p.split('/').at(-1)))},
   on:(ev,cb)=>{const l={cb,emit:()=>{let v=get(p);if(r._n&&v){const ks=Object.keys(v).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
   off:(ev,cb)=>{const i=listeners.findIndex(l=>l.cb===cb);if(i>=0)listeners.splice(i,1)}};return r}
 const user={email:sessionStorage.getItem('mockemail')||'me@test.com',uid:sessionStorage.getItem('mockuid')||'u1'};
-window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(user),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(Object.assign({},user)),20);return Promise.resolve()},signOut(){},signInWithEmailAndPassword(){return Promise.resolve()}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
+// sessionStorage 'mockout': start signed out; signing in or creating an account signs that email in (tests only)
+const cur=()=>sessionStorage.getItem('mockout')?null:user;
+// a new account's email is unconfirmed until a test removes sessionStorage 'mockunver' and the app reloads the user
+Object.assign(user,{emailVerified:!sessionStorage.getItem('mockunver'),displayName:sessionStorage.getItem('mockname')||'',getIdToken:()=>Promise.resolve('t'),
+  reload(){this.emailVerified=user.emailVerified=!sessionStorage.getItem('mockunver');return Promise.resolve()},updateProfile(o){this.displayName=user.displayName=o.displayName;sessionStorage.setItem('mockname',o.displayName);return Promise.resolve()},
+  // like Firebase (checked on mkcc-dev, 26 Dec 2026): a return address that isn't allowed is refused, and every try starts a 60 s wait
+  sendEmailVerification(o){const n=Date.now(),last=window.__vat||0;if(sessionStorage.getItem('mockmailfail'))return Promise.reject({code:'auth/network-request-failed'});
+    if(n-last<60000)return Promise.reject({code:'auth/too-many-requests'});window.__vat=n;if(o&&o.url)return Promise.reject({code:'auth/unauthorized-continue-uri'});window.__vmail=(window.__vmail||0)+1;return Promise.resolve()}});
+function signIn(em){user.emailVerified=!sessionStorage.getItem('mockunver');sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
+window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},signOut(){},signInWithEmailAndPassword(em){if(!cur())signIn(em);return Promise.resolve()},
+  createUserWithEmailAndPassword(em,pw){window.__made=(window.__made||0)+1;if(/^taken@/.test(em))return Promise.reject({code:'auth/email-already-in-use'});if(/^offline@/.test(em))return Promise.reject({code:'auth/network-request-failed'});sessionStorage.setItem('mockunver','1');signIn(em);return Promise.resolve({user})}}),{Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
 })();
