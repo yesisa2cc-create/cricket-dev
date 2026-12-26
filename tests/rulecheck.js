@@ -66,6 +66,13 @@ if(require.main===module){
     ['C','w','settings/ytsb',{p2:'public',at:1,by:'c@x'},true],['A','w','settings/ytsb',{p1:'unlisted',p2:'public',at:1,by:'a@x'},true],['T','w','settings/ytsb',{p2:'public',at:1,by:'t@x'},false],['N','w','settings/ytsb',{p2:'public',at:1,by:'n@x'},false],
     ['C','w','settings/ytsb',{p2:'secret',at:1,by:'c@x'},false],['C','w','settings/ytsb',{p1:'private',at:1,by:'c@x'},false],['C','w','settings/ytsb',{p2:'public'},false],['C','w','settings/ytsb',{p2:'public',at:'now',by:'c@x'},false],
     ['P','r','settings/ytsb',null,true],['N','r','settings/ytsb',null,false],['anon','r','settings/ytsb',null,false],
+    // nets streams planned in the app (1.32.1-ai36): stream permission writes, approved users read, fields checked
+    ['C','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},true],['A','w','ytnets/n1',{date:'2026-12-28',time:'19:30',ch:1,priv:'unlisted',title:'1st XI nets',at:1,by:'a@x'},true],['T','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},false],['N','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},false],['anon','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},false],
+    ['C','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:3,priv:'public',at:1,by:'c@x'},false],['C','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'private',at:1,by:'c@x'},false],
+    ['C','w','ytnets/n1',{date:'28/12/2026',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},false],['C','w','ytnets/n1',{date:'2026-12-28',time:'9pm',ch:2,priv:'public',at:1,by:'c@x'},false],
+    ['C','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public'},false],
+    ['C','w','ytnets/n1',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x',title:'x'.repeat(61)},false],['C','w','ytnets/bad id',{date:'2026-12-28',time:'21:00',ch:2,priv:'public',at:1,by:'c@x'},false],
+    ['C','w','ytnets/n1',null,true],['T','w','ytnets/n1',null,false],['P','r','ytnets',null,true],['N','r','ytnets',null,false],['anon','r','ytnets',null,false],
     ['C','w','club/main',{a:1},true],['P','w','club/main',{a:1},false],['P','r','club',null,true],['N','r','club',null,false],
     ['P','w','cards/m1/m',{s:1},true],['P','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','x',false],['C','w','cards/m1/photo','data:image/jpeg;base64,AA',true],
     // one photo (1.32.1-ai7): a player sets or removes only their own linked card photo

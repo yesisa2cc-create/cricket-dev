@@ -52,7 +52,9 @@ PAUSE = 10  # seconds for YouTube to finish ending a stream before the next one 
 LIVEISH = ('live', 'liveStarting', 'testing', 'testStarting')
 CD = {'enableAutoStart': True, 'enableAutoStop': False, 'enableDvr': True, 'recordFromStart': True,
       'monitorStream': {'enableMonitorStream': False}}
-PLAYLISTS = {'cricket': 'MKCC Cricket'}
+PLAYLISTS = {'cricket': 'MKCC Cricket', 'nets': 'MKCC Cricket'}
+NETS_KEEP = 4 * 3600000  # a nets stream that hasn't gone live is taken down this long after its start (1.32.1-ai36)
+LATE = 3 * 3600000  # a nets plan the scheduler first sees after its start time is still made, up to this late
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -86,8 +88,8 @@ def h(*parts):
     return hashlib.sha1('|'.join(str(p) for p in parts).encode()).hexdigest()[:12]
 
 
-def sources(club, fixtures, site, now_ms):
-    """What should be on YouTube: {key: item}."""
+def sources(club, fixtures, site, now_ms, nets=None):
+    """What should be on YouTube: {key: item}. nets: ytnets plans made in the app (1.32.1-ai36)."""
     short = (club or {}).get('short') or 'MKCC'
     out = {}
     for fid, f in (fixtures or {}).items():
@@ -116,8 +118,24 @@ def sources(club, fixtures, site, now_ms):
             'Streamed with Pitch Comedians Pavilion.'] if x is not None)
         out['fx-' + fid] = {'kind': 'cricket', 'src': fid, 'ch': 2 if TWO.search(f.get('team') or '') else 1, 'title': title, 'desc': desc, 'start': start, 'priv': priv,
                             'lines': [team, 'v', opp], 'sub': (f.get('comp') or 'Cricket') + ' · ' + nice_date(start)}
+    for nid, n in (nets or {}).items():
+        if not isinstance(n, dict) or n.get('priv') not in ('public', 'unlisted') or n.get('ch') not in (1, 2):
+            continue
+        try:
+            start = london_ms(n['date'], n['time'])
+        except Exception:
+            continue
+        if start < now_ms - NETS_KEEP:
+            continue
+        name = (n.get('title') or '').strip()[:60] or (short + ' Nets')
+        title = ('🏏 ' + name + ' · ' + nice_date(start))[:100]
+        desc = '\n'.join([name, 'Nets session · starts ' + nice_time(start) + ' UK time', '',
+                          'Live scores: ' + site.rstrip('/') + '/live', '', 'Streamed with Pitch Comedians Pavilion.'])
+        out['nt-' + nid] = {'kind': 'nets', 'src': nid, 'ch': n['ch'], 'title': title, 'desc': desc, 'start': start, 'priv': n['priv'],
+                            'lines': [short, 'NETS', ''], 'sub': 'Nets · ' + nice_date(start)}
     for it in out.values():
         it['past'] = it['start'] < now_ms + 2 * 60000  # too late to make or change; keep what's there
+        it['late'] = it['kind'] == 'nets' and it['start'] >= now_ms - LATE  # nets: still made if the check comes late
         it['h'] = h(it['title'], it['desc'], it['start'], it['priv'])
         it['th'] = h(it['title'], 'thumb2')
     return out
@@ -130,7 +148,7 @@ def plan(src, recs, status, now_ms):
     for key, it in src.items():
         r = recs.get(key)
         if not r or not r.get('vid'):
-            if not it.get('past'):
+            if not it.get('past') or it.get('late'):
                 acts.append(('create', key, it))
             continue
         lc = status.get(r['vid'])
@@ -433,11 +451,12 @@ def ready_plan(recs, on_key, active, now_ms, ch=2, sfx=''):
         acts.append(('idle_clear', None))
     waiting = [b for b in on_key if b['lc'] in ('created', 'ready')]
     ours = {r['vid']: (k, r) for k, r in recs.items() if not k.startswith('_') and isinstance(r, dict) and r.get('vid')}
-    due = sorted((r for k, r in ours.values() if r.get('st') == 'upcoming' and r.get('kind') == 'cricket'
-                  and fx_ch(r) == ch and r.get('start', 0) - BEFORE <= now_ms <= r.get('start', 0) + KEEP), key=lambda r: r['start'])
+    due = sorted((r for k, r in ours.values() if r.get('st') == 'upcoming' and r.get('kind') in ('cricket', 'nets')
+                  and fx_ch(r) == ch and r.get('start', 0) - BEFORE <= now_ms <= r.get('start', 0) + (NETS_KEEP if r.get('kind') == 'nets' else KEEP)),
+                 key=lambda r: r['start'])
     if due:
         t = due[0]
-        kind, title = 'fixture', t.get('title', '')
+        kind, title = ('nets' if t.get('kind') == 'nets' else 'fixture'), t.get('title', '')
     else:
         other = [b for b in waiting if b['vid'] != sb and b['vid'] not in ours and b['auto']]
         if other:  # someone set one up by hand on the key: use it
@@ -572,8 +591,9 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
     base = 'clubs/%s/' % club_id
     club = (fb.get(base + 'club/main') or {})
     fixtures = fb.get(base + 'fixtures') or {}
+    nets = fb.get(base + 'ytnets') or {}
     recs = fb.get(base + 'ytsched') or {}
-    src = sources(club, fixtures, site, now_ms)
+    src = sources(club, fixtures, site, now_ms, nets)
     vids = [r['vid'] for k, r in recs.items() if isinstance(r, dict) and r.get('vid')]
     status = yt.status(vids) if vids else {}
     acts = plan(src, recs, status, now_ms)
@@ -585,7 +605,8 @@ def run(fb, yt, club_id, site, now_ms=None, log=print):
                 it = x
                 r = dict(recs.get(key) or {})
                 if act == 'create':
-                    vid = yt.create(it)
+                    mk = dict(it, start=max(it['start'], now_ms + 5 * 60000))  # YouTube needs a start time still to come
+                    vid = yt.create(mk)
                     r = {'vid': vid}
                     try:
                         yt.add_to_playlist(PLAYLISTS[it['kind']], vid)
