@@ -25,7 +25,8 @@ Do them in this order:
      - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
    - (ah20) **Rules change**: adds `prefs/<uid>` (each person's favourites and menu tabs; only they can read or write it). Publish the complete `database.rules.json` to Live before `index.html`.
-   - (ah22) **Rules change**: adds `clubs/<c>/hist` (club history: public part for approved club users, admin part for the History permission). Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah22) **Rules change**: adds `clubs/<c>/hist`. It comes with the complete rules file, but stays empty on Live (see the next line).
+   - (ah30) **Never load the club's Play-Cricket history on Live.** It is for testing on Dev only, for GDPR and privacy reasons (Ahsan, 26 Dec). The app switches Club History, Club Analytics, the player pages and their tiles off everywhere except Dev, so there is nothing to do. After the release, check that Analytics on Live doesn't list Club Analytics or Players.
    - (ah25) **Rules change**: `prefs/<uid>` may also hold `ptiles` (the tiles a player picks for My Profile). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah26) **Rules change**: `prefs/<uid>` may also hold `htiles` (the tiles a person picks for Home). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah28) **Rules change**: people must confirm their email before they ask to join or register a club, and club sign-up codes stop working. Publish the complete `database.rules.json` to Live before `index.html`. In the Live Firebase console check Authentication → Templates → Email address verification is on, with a sender name people will recognise. Firebase's own sender went to spam on Dev (26 Dec), so set up **SMTP settings** there (or a club domain) so it comes from a real mailbox.
@@ -43,9 +44,6 @@ Do them in this order:
    - **Club profile** to 100% (ah10)
    - give a treasurer role the **Membership** permission (ai9)
    - give a safeguarding officer the **Juniors** permission (ah11)
-   - (ah22) **Roles**: tick the new **Club history** permission for Admin (roles saved before ah22 don't have it), then Admin → **Club history**: choose all the MKCC Play-Cricket CSV files (in Drive) and Save. It should show 103,450 runs, 5,455 wickets, 2,544 fielding victims and 654 players, with every check ticked.
-   - (ah24) Then, on the same page, **Link the Squad to Play-Cricket**: tap **Link** on the suggestions and pick the rest by hand. Player pages and My Analytics need it.
-   - (ah30) If the club history was loaded with a build before ah30, choose the same files and Save again: it shortens opposition players' names.
 6. **PRISM:** switch the overlay web widgets to the Live **Channel 2** links (phones default to Channel 2 from ai11).
 7. **Check Live from a phone:** scorer, supporters' page (`/cricket/live`), an overlay preview, and that old matches show under All matches.
 
