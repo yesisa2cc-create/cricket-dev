@@ -72,7 +72,11 @@ docs/CHANGELOG.md       every version, v1.0 to now (technical)
 docs/RELEASE-NOTES.md   every version in plain words + what to install (rules? files?)
 docs/DEV-TESTING-GUIDE.md  how we build, test (previews, test areas) and release; can / can't; decisions and why
 tests/                  Playwright tests against a fake in-browser database
+.claude/skills/         Emil Kowalski's design skills for Claude (animation, gestures, phone feel); never part of the app
+skills-lock.json        which version of those skills we have
 ```
+
+**Design skills:** Claude loads the ones in `.claude/skills/` by itself when a task fits. They are general advice, so **this file wins where they differ**: one file, no npm packages or frameworks in the app (rule 8), existing patterns and colours first. `animate-expo`, `write-swift`, `ask-sonner` and `pick-ui-library` are for other kinds of project; don't use them on `index.html`. Don't edit the skill files by hand. To update them, run `npx skills@latest add emilkowalski/skills --skill '*' -a claude-code --copy` on a branch, read what changed, and open a PR.
 
 ## How index.html is organised
 
