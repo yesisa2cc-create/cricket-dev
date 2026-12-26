@@ -8,6 +8,9 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ai38 – 26 Dec (Aamir, Check YouTube now button)**
+- `ytRunBtn()`: a **🔄 Check YouTube now** link to the scheduler workflow page (`YT_RUN_URL`, `.github/workflows/yt-schedule.yml`), which opens in the GitHub app for **Run workflow**. Shown with the Stream permission, on the Dev site and previews only (the scheduler reads the Dev database): on Scheduled streams, on the Nets on YouTube card while a plan isn't on YouTube yet, and in the YouTube box while a Public/Unlisted switch is waiting. No GitHub token in the app. New FAQ and What's new line. Test `tests/test_yt_check_now.py`. No rules change.
+
 **v1.32.1-ai37 – 26 Dec (Aamir, iPhone Safari error bar)**
 - The `unhandledrejection` handler no longer shows the red error bar for iOS Safari's IndexedDB bug ("Attempt to get records from database without an in-progress transaction", "Connection to Indexed Database server lost"). The app doesn't use IndexedDB itself: only Firebase sign-in keeps its session there, and it recovers by itself. The message goes to the console instead. Every other error still shows the red bar. New test `tests/test_err_bar.py`. No rules change.
 
