@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah36 – 26 Dec (Ahsan, made-up matches for a preview's test area)**
+- Built on ah35 (PR #69). Why: Club Analytics from matches scored in the app was empty on Ahsan's preview, because nobody has scored a full match there yet.
+- **Home → Test area → Add Made-up Matches** (`tdAdd()`, Master, previews only): 24 finished matches over the last three seasons for the 1st XI, 2nd XI, Under 15s and Under 13s: league, cup and friendly, with a tie, a draw and a no result. They are ordinary event logs with shot directions, so every page works them out as usual. 28 invented players join the test area's squad, and each match has a past fixture, home or away.
+- Juniors show as first name and last initial. One (Ruby Runrate) has a made-up consent to her full name, so both cases can be seen.
+- **See Club Analytics** opens it on the matches scored in the app. **Remove Made-up Matches** (`tdRemove()`) takes out only ids starting `demo-`; matches scored by hand and the real squad stay. Reset clears them too.
+- Everything is written by exact path to `clubs/test-xx`. The Dev site and Live have no button, and `tdDst()` refuses to run there.
+- The rules are the same as ah35; only the version in the first line changes.
+- New file: `tests/test_made_up_matches.py`. Also changed: `docs/DEV-TESTING-GUIDE.md`, `CLAUDE.md`, and `tests/mockfb.js` (lists now skip deleted records, as Firebase does).
+
 **v1.32.1-ah35 – 26 Dec (Ahsan, fixes from the review of ah28 to ah34)**
 - Built on ah34 (PR #67). Why: a review of PRs #61 to #67 found faults in privacy and consent to put right before they go into Dev.
 - **Juniors in Club Analytics**: `aaBuild()` shortened a name only when a guardian's record was linked. Now everyone listed for our side in a junior match or team, or in the squad for a junior team, is first name and last initial in every match, unless their guardian has agreed to the full name. An adult who fills in for a junior team is shortened too.

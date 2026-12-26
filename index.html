@@ -1211,16 +1211,87 @@ async function taSetup(){
   await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set(Object.assign({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM},was.cid?{cid:was.cid}:{})));
   for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
   for(const p of TA_COPY)await step('copy '+p,async()=>{let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)});
+  for(const [id] of TD_FLAGS)await step('made-up player',()=>db.doc(dst+'jflags/'+id).set(null));// the made-up matches and squad went with the lines above
   if(bad.length)throw new Error('these parts were refused: '+bad.join(', '));
   return true}
+/* Made-up matches (1.32.1-ah36): fills a preview's test area so scorecards, charts and leaders can be checked without scoring.
+   Every name is invented, every id starts with demo-, and everything is written by exact path into clubs/test-xx only. */
+const TD_ADULTS=['Barney Bails','Stan Stumps','Percy Yorker','Gus Googly','Cody Cover','Monty Maiden','Rex Runout','Wally Wicket','Dougie Declare','Hugo Hattrick','Archie Allrounder','Freddie Fullpitch','Mo Midwicket','Luca Legbye','Toby Topspin','Nate Nightwatch'],
+  TD_JUNIORS=['Ollie Offspin','Ruby Runrate','Finn Fineleg','Poppy Crease','Jamie Jaffa','Zara Zooter','Billy Bouncer','Tilly Toecrusher','Danny Dotball','Ivy Inswing','Leo Longhop','Maya Maximum'],
+  TD_OPP=['Alfie Appeal','Benny Beamer','Chester Chase','Dexter Doosra','Eddie Edge','Frank Flipper','Gilbert Gully','Harvey Hook','Izzy Infield','Jasper Jug','Kenny Keeper'],
+  TD_AWAY=['Duckworth Green','Much Batting','Silly Point','Upper Crease','Little Googly','Cowcorner Park','Slogsweep Town','Boundary End'];
+const TD_FLAGS=[['demo-j1',true],['demo-j2',false]];// Ruby's guardian agreed to her full name, Finn's said no; nobody has answered for the others
+const tdOn=()=>CLUB_ID===TEST_AREA&&CLUB_OK&&CLUB.members.some(x=>/^demo-/.test(x.id));
+const tdSquad=()=>TD_ADULTS.map((n,i)=>({id:'demo-a'+i,name:n,role:i%5===4?'Wicket-keeper':i%2?'Bowler':'Batter',team:i<9?'0':'1',hand:i%4===1?'LHB':'RHB'})).concat(TD_JUNIORS.map((n,i)=>({id:'demo-j'+i,name:n,role:'All-rounder',team:'both',hand:i%5===2?'LHB':'RHB'})));
+/** 24 finished matches over the last three seasons: the same ones every time. */
+function tdMatches(now){
+  let seed=133;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=a=>a[Math.floor(rnd()*a.length)];
+  const D=new Date(now),Y=D.getMonth()>=9?D.getFullYear():D.getFullYear()-1,sh=CLUB.short||'MKCC',A=i=>['demo-a'+i,TD_ADULTS[i]],J=i=>['demo-j'+i,TD_JUNIORS[i]],seq=(a,b)=>[...Array(b-a)].map((_,i)=>a+i);
+  /** One innings, ball by ball, as the scoring page would save it. o: {ov, target, q (batting strength), stop (overs, rain), tie} */
+  const innings=(ev,o)=>{
+    let st=0,ns=1,nxt=2,runs=0,wk=0,legal=0,last=null;const cap=Math.ceil(o.ov/5),done={},over=()=>wk>=10||(o.target!=null&&runs>=o.target);
+    ev.push({k:'bat',s:'st',p:0},{k:'bat',s:'ns',p:1});
+    while(legal<Math.min(o.ov,o.stop||99)*6&&!over()){
+      const can=[5,6,7,8,9,10].filter(b=>b!==last&&(done[b]||0)<cap),bo=can.length?pick(can):last===3?2:3;last=bo;done[bo]=(done[bo]||0)+1;ev.push({k:'bowl',p:bo});
+      for(let balls=0;balls<6&&!over();){
+        const left=o.tie?o.target-1-runs:99,q=Math.max(.05,o.q-st*.07),wkt=.085-.05*q,k=rnd(),e={k:'ball',r:0};let ran=0,legalBall=true;
+        if(k<.035&&left>2){e.x='wd';e.xr=rnd()<.15?1:0;runs+=1+e.xr;ran=e.xr;legalBall=false}
+        else if(k<.045&&left>4){e.x='nb';e.r=pick([0,1,4]);runs+=1+e.r;ran=e.r;legalBall=false}
+        else if(k<.07&&left>1){e.x=pick(['b','lb']);e.xr=1;runs++;ran=1}
+        else if(k<.07+wkt&&!(o.tie&&wk>=8)){const how=pick(['bowled','bowled','caught','caught','caught','caught','lbw','stumped','run out']);e.w={p:how==='run out'?pick([st,ns]):st,how};
+          if(how==='stumped')e.w.f=4;else if(how==='caught'||how==='run out')e.w.f=Math.floor(rnd()*11);wk++}
+        else{const z=rnd()-q*.22;e.r=Math.min(left,z<-.05?6:z<.05?4:z<.06?3:z<.15?2:z<.47?1:0);if(o.tie&&!e.r&&left>0)e.r=1;runs+=e.r;ran=e.r;
+          if(e.r){const d=pick(DIRZ);e.d=d[0];e.dr=e.r>=4||rnd()<.4?'o':'i'}}
+        ev.push(e);if(legalBall){balls++;legal++}
+        if(ran%2)[st,ns]=[ns,st];if(legalBall&&balls===6)[st,ns]=[ns,st];
+        if(e.w&&wk<10&&legal<o.ov*6){const end=st===e.w.p?'st':'ns';ev.push({k:'bat',s:end,p:nxt});if(end==='st')st=nxt;else ns=nxt;nxt++}}}
+    return runs};
+  // month, day, team, overs, game type, pool of players, junior?
+  const P1=seq(0,12).map(A),P2=seq(8,16).map(A).concat([J(0),J(1),J(2)]),U15=seq(0,12).map(J),U13=seq(1,12).map(J);
+  const PLAN=[[4,9,'1st XI',30,'league',P1],[4,16,'2nd XI',20,'league',P2],[4,24,'Under 15s',16,'league',U15,1],[5,6,'1st XI',30,'league',P1],[5,14,'Under 13s',16,'friendly',U13,1],[5,27,'2nd XI',20,'friendly',P2],[6,11,'1st XI',20,'cup',P1],[7,2,'Under 15s',16,'cup',U15,1]];
+  const out=[];
+  for(let y=0;y<3;y++)PLAN.forEach(([mo,da,team,ov,gt,pool,jr],i)=>{
+    const n=y*8+i,t0=new Date(Y-2+y,mo,da,jr?10:13).getTime(),opp=TD_AWAY[(n*3+y)%8]+' '+team,ev=[];
+    // each side loses a different player or two each time, and the order moves about a little
+    const xi=pool.slice();while(xi.length>11)xi.splice(Math.floor(rnd()*xi.length),1);for(let s=0;s<3;s++){const a=Math.floor(rnd()*10);[xi[a],xi[a+1]]=[xi[a+1],xi[a]]}
+    const batFirst=n%2,qs=[.5+rnd()*.35,.55+rnd()*.35],q=b=>jr?qs[b]*.75:qs[b];// 0 = us
+    const r1=innings(ev,{ov,q:q(batFirst)});ev.push({k:'inn'});
+    const end=n===10?'Match drawn':n===13?'No result':'';
+    innings(ev,{ov,q:n===19?.95:q(1-batFirst),target:r1+1,stop:end==='No result'?4:end?Math.floor(ov*.6):0,tie:n===19});if(end)ev.push({k:'end',res:end});
+    ev.forEach((e,j)=>{e.t=t0+j*25000});
+    const comp={league:'Made-up League',cup:'Made-up Cup',friendly:'Friendly'}[gt],name=sh+' '+team;
+    const id='demo-'+String(n+1).padStart(2,'0');out.push({id,fixtureId:id,demo:true,title:team+' v '+opp+' (made up)',created:t0,overs:ov,maxBo:Math.ceil(ov/5),wdR:1,nbR:1,freeHit:false,ball:'leather',ch:2,by:'',yt:'',batFirst,ev,
+      teams:[{name,short:sh,col:CLUB.col||'#0b4169',club:true,players:xi.map(p=>p[1]),pids:xi.map(p=>p[0]),wk:4},{name:opp,short:opp.slice(0,3).toUpperCase(),col:'#7a1f2b',players:TD_OPP.slice(),wk:4}],
+      meta:{season:Y-2+y,team_id:name,team_category:jr?'junior':'senior',game_type:gt,competition:comp,rule_type:'overs-'+ov,pc_match_id:''}})});
+  return out}
+const tdFresh=()=>{STATM=null;INS.data=null;AA={D:null,at:0,busy:false,club:'',err:''}};// add the figures up again
+const tdDst=()=>{if(!TEST_AREA||CLUB_ID!==TEST_AREA||!isMaster())throw new Error('Only a Master can do this, on a preview\'s test area');return '@clubs/'+TEST_AREA+'/'};
+/** Puts the made-up squad, two name consents and the matches in. The squad goes first, so Remove is offered even if the signal drops half way. */
+async function tdAdd(){const dst=tdDst(),c=await db.get(dst+'club/main');if(!c)throw new Error('set up the test area first');
+  const keep=Object.values(c.members||{}).filter(x=>x&&!/^demo-/.test(x.id));
+  await db.doc(dst+'club/main').set(Object.assign({},c,{members:keep.concat(tdSquad())}));
+  for(const [id,yes] of TD_FLAGS)await db.doc(dst+'jflags/'+id).set({g:'demo',mid:id,name:yes,stream:false,photo:false});
+  const L=tdMatches(Date.now());
+  // a past fixture for each, so Home and Away has something to show
+  await Promise.all(L.map((m,i)=>{const d=new Date(m.created);return db.doc(dst+'fixtures/'+m.id).set({date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),time:d.getHours()+':00',team:m.title.split(' v ')[0],venue:(i+(i>>3))%2?'Away':'Home',opp:m.teams[1].name,overs:m.overs,comp:m.meta.competition,matchId:m.id})}));
+  await Promise.all(L.map(m=>db.doc(dst+'matches/'+m.id).set(m)));tdFresh();return L.length}
+/** Takes out only what tdAdd put in: matches you scored yourself stay. The squad goes last, so Remove can be tried again. */
+async function tdRemove(){const dst=tdDst();
+  for(const p of ['matches','fixtures']){const M=(await db.get(dst+p))||{};await Promise.all(Object.keys(M).filter(k=>/^demo-/.test(k)).map(k=>db.doc(dst+p+'/'+k).set(null)))}
+  for(const [id] of TD_FLAGS)await db.doc(dst+'jflags/'+id).set(null);
+  const c=await db.get(dst+'club/main');if(c)await db.doc(dst+'club/main').set(Object.assign({},c,{members:Object.values(c.members||{}).filter(x=>x&&!/^demo-/.test(x.id))}));tdFresh()}
+function tdCard(){if(TA.st!=='ready'||!isMaster()||CLUB_ID!==TEST_AREA||!CLUB_OK)return '';const on=tdOn(),d=TA.busy?' disabled':'';
+  return `<div id="tdcard" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Made-up matches</b>
+  <p class="sm" style="margin:4px 0 8px">${on?'24 made-up matches are in, over three seasons. The juniors show as first name and last initial (Finn F), except Ruby Runrate, whose made-up parent agreed to the full name.':'Fill this area with 24 finished matches, senior and junior, to check Club Analytics and scorecards. Every player is invented. Matches you score yourself are kept.'}</p>
+  ${on?`<div class="row eq"><button class="pri" data-a="tdsee"${d}>See Club Analytics</button><button data-a="tddel"${d}>${TA.busy==='td'?'Removing…':'Remove Made-up Matches'}</button></div>`:`<div class="row"><button class="pri" data-a="tdadd"${d}>${TA.busy==='td'?'Adding…':'Add Made-up Matches'}</button></div>`}</div>`}
 function taCard(){if(!TEST_AREA)return '';if(!TA.st){taCheck();return ''}
   const who=TEST_WHO||TEST_AREA,M=isMaster(),when=TA.at?new Date(TA.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-  const btn=TA.st==='empty'?`<button class="pri" data-a="tasetup"${TA.busy?' disabled':''}>${TA.busy?'Copying…':'Set up my test area'}</button>`:`<button data-a="tareset"${TA.busy?' disabled':''}>${TA.busy?'Copying…':Date.now()-(TA.sure||0)<6000?'Tap again to reset':'Reset my test area'}</button>`;
+  const btn=TA.st==='empty'?`<button class="pri" data-a="tasetup"${TA.busy?' disabled':''}>${TA.busy===true?'Copying…':'Set up my test area'}</button>`:`<button data-a="tareset"${TA.busy?' disabled':''}>${TA.busy===true?'Copying…':Date.now()-(TA.sure||0)<6000?'Tap again to reset':'Reset my test area'}</button>`;
   return `<div class="card" id="tacard" style="border:3px solid #5e35b1;margin-bottom:12px"><h3 style="margin:0 0 4px;color:#5e35b1">🧪 Test area · ${esc(who)}</h3>
   <p class="sm" style="margin:0">This preview uses <b>its own test area</b> (<code>${esc(TEST_AREA)}</code>): scores, nets, overlays and live channels here never touch the Dev site or anyone else's preview. Overlay links you copy here point to this test area too.</p>
   ${TA.st==='empty'?'<p class="sm" style="margin:6px 0 0"><b>It is empty.</b> Set it up with a copy of the Dev squad, fixtures, logos, sponsors and settings (the Dev site is only read, never changed).</p>':`<p class="sm mute" style="margin:6px 0 0">Copied from the Dev club${when?' on '+esc(when):''}${TA.by?' by '+esc(TA.by):''}. Reset copies the Dev data again and clears this area's matches, nets, fines and live channels.</p>`}
   ${TA.err?`<p class="sm" style="color:var(--redt);margin:6px 0 0">${esc(TA.err)}</p>`:''}
-  <div class="row" style="margin-top:8px">${M?btn:'<span class="sm mute">Only a Master can set up or reset a test area.</span>'}</div></div>`}
+  <div class="row" style="margin-top:8px">${M?btn:'<span class="sm mute">Only a Master can set up or reset a test area.</span>'}</div>${tdCard()}</div>`}
 function rClubCard(){
   const st=CLUBINFO?CLUBINFO.status:'',M=isMaster();
   let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(clubName())}</b><div class="sm mute">${clubCid()?'Club ID <b>'+esc(clubCid())+'</b> · ':''}space ${esc(CLUB_ID)}${st?' · '+esc(CLUBST[st]||st):''}${isOwner()?' · you are the club owner':''}</div></div><a class="btn" href="#clubprofile" style="min-height:38px">Club Profile</a></div>
@@ -3420,6 +3491,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah36',t:'For developers: a preview\'s test area can be filled with <b>made-up matches</b> (Home → Test area → Add Made-up Matches), three seasons of senior and junior games with invented players, to check scorecards, charts and leaders without scoring them. One tap takes them out again.'},
   {v:'1.32.1-ah35',t:'<b>Privacy fixes</b>: in Club Analytics, players in junior teams show as first name and last initial unless a parent or guardian has agreed to their full name. Signing out now clears everything the last person typed or saw on that phone. A name taken out of old statistics stays out, even if everything is deleted and loaded again. If your signal drops while you ask to join a club, you can try again.'},
   {v:'1.32.1-ah34',t:'<b>Old Statistics</b> (Admin → Old Statistics): a club that wants its figures from before the app answers five checks: written permission, players told, under-18s protected, an agreement with Pitch Comedians and local law. A Master confirms each one and opens the import for that club only. Admins can also take a player\'s name out, or delete everything that was loaded.'},
   {v:'1.32.1-ah33',t:'<b>Club Analytics</b> (Analytics → Club Analytics) is for everyone in the club and adds itself up from matches scored in the app, starting with the 2027 season: totals, the record book, leaders, results and charts, with filters for season, team, category and game type.'},
@@ -3501,7 +3573,7 @@ const HELP_FAQ={
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
     ['How do I make a nets stream public?','Before going live, open the Stream page (or Media → Scheduled Streams). In the YouTube box tap <b>Make public</b> for that channel. It changes at the next check (about an hour) and stays Public for later standby streams until you tap <b>Make unlisted</b>. To change it straight away: YouTube Studio → Content → Live → the stream → Visibility. Scheduled fixtures use their own Public/Unlisted setting.'],
     ['The stream dropped out. Do I need to do anything?','No. Just Go Live again in PRISM. The YouTube stream stays live through drop-outs and breaks and carries on in the same video. It only ends after 90 minutes with no video; a new one is then made ready within about 10 minutes.'],
-    ['What is the test area on a preview site?','Each developer\'s preview (/cricket-dev/p/<initials>/) works in its own test area: a copy of the Dev club\'s squad, fixtures, logos, sponsors and settings. Matches, nets, overlays and live channels there are separate from the Dev site and from other previews. On the preview\'s Home, <b>Set up my test area</b> makes the copy and <b>Reset my test area</b> starts again. Only Masters can do this. Nothing on the Dev site is changed.'],
+    ['What is the test area on a preview site?','Each developer\'s preview (/cricket-dev/p/<initials>/) works in its own test area: a copy of the Dev club\'s squad, fixtures, logos, sponsors and settings. Matches, nets, overlays and live channels there are separate from the Dev site and from other previews. On the preview\'s Home, <b>Set up my test area</b> makes the copy and <b>Reset my test area</b> starts again. <b>Add Made-up Matches</b> fills it with 24 invented senior and junior matches, so there is something to see in Club Analytics; <b>Remove Made-up Matches</b> takes out only those. Only Masters can do this. Nothing on the Dev site is changed.'],
     ['How do I load the season\'s fixtures?','Fixtures → <b>Import from league</b> reads your league fixtures from your league\'s website (Cherwell League for MKCC; other clubs enter their league website, ClubID and name the first time). It works once the league has published them, usually in spring. If your league\'s site can\'t be read, it says <b>Web import failed</b>: use the CSV instead. For friendlies or cups, tap <b>CSV template</b>, fill it in Excel (one fixture a row), use File → Save As → <b>CSV UTF-8</b>, then <b>Upload CSV</b>. You always see a list to check before anything is saved.'],
     ['Will importing fixtures again make duplicates?','No. A fixture is matched by team and date (or by opponent if the league moved the date), and updated instead. Nothing is deleted, and each fixture keeps its YouTube setting, Play-Cricket link and any match already started. Run Import from league again whenever the league changes something.'],
     ['How do I schedule a stream on YouTube?','Fixtures → Edit → set <b>Schedule on YouTube</b> (Public or Unlisted). The scheduler makes the stream at its next check (about once an hour), with its title and thumbnail, and puts it on its key 4 hours before the start: 1st XI on <b>MKCC 1s</b>, 2nd XI on <b>MKCC 2s</b>. Nets and anything else go into the standby <b>MKCC Live</b> stream on that key (unlisted). Check Media → Scheduled Streams.'],
@@ -4225,7 +4297,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah35 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah36 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -7612,6 +7684,10 @@ document.addEventListener('click',async e=>{
     case 'fxtemplate':{const b=new Blob(['\ufeff'+fxCsvTemplate()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club').toLowerCase()+'-fixtures-template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Template downloaded. Fill it in, save as CSV, then Upload CSV.',6000);break}
     case 'fxisave':{if(!can('fixtures')||!FXI)break;el.disabled=true;const r=await fxImpSave();toast(r.n+' fixture'+(r.n===1?'':'s')+' saved'+(r.bad?', '+r.bad+' could not be saved':''),6000);render();break}
     case 'fxicancel':FXI=null;render();break;
+    case 'tdsee':sessionStorage.setItem('pcs_ansrc','app');location.hash='#analytics';break;
+    case 'tdadd':case 'tddel':{if(!TEST_AREA||!isMaster()||TA.busy)break;const add=a==='tdadd';TA.busy='td';TA.err='';render();
+      try{const n=add?await tdAdd():await tdRemove();toast(add?n+' made-up matches added':'Made-up matches removed',4000)}catch(x){TA.err='Could not '+(add?'add':'remove')+' all the made-up matches: '+(x&&(x.message||x.code)||x)+'. Try again.'}
+      TA.busy=false;if(view==='home')render();break}
     case 'tasetup':case 'tareset':{if(!TEST_AREA||!isMaster()||TA.busy)break;
       if(a==='tareset'&&Date.now()-(TA.sure||0)>=6000){TA.sure=Date.now();el.textContent='Tap again to reset';setTimeout(()=>{if(view==='home'&&!TA.busy)render()},6100);break}TA.sure=0;   // kept in TA, not on the button: Home redraws often (live score, weather), which used to lose the first tap
       TA.busy=true;TA.err='';render();try{await taSetup();toast('Test area ready: a fresh copy of the Dev club',5000);setTimeout(()=>location.reload(),900)}catch(x){TA.err='Could not copy all of it: '+(x&&(x.message||x.code)||x)+'. Everything else was copied.'}TA.busy=false;TA.st='';render();break}

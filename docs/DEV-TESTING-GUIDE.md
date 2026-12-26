@@ -32,6 +32,7 @@ Each preview works in its own **test area**: a separate copy of the Dev club ins
 
 - **Set up my test area** (on the preview's Home): copies the Dev club's squad, fixtures, logos, sponsors, sounds, career cards, roles, saved squads, league data, public club page, relay, DLS and membership fee settings into your area.
 - **Reset my test area**: tap twice. It copies the Dev data again and **clears** your area's matches, nets, live channels, fines, availability, membership payments and tournaments.
+- **Add Made-up Matches** (since 1.32.1-ah36, once the area is set up): puts in 24 finished matches over the last three seasons, 1st XI, 2nd XI, Under 15s and Under 13s, with 28 invented squad members. Use it to check Club Analytics, App Match Insights and scorecards. **See Club Analytics** opens the page on the app's own matches. **Remove Made-up Matches** takes out only what it added; a Reset clears it too. Ids start with `demo-`.
 - **Never copied:** matches, nets, live channels, user accounts, player profiles, juniors, membership payments, fines, availability, private club contacts, the club join code and YouTube records. Personal data stays where it is, and your test area starts clean.
 - **Never written:** the Dev club itself. Setting up and resetting only **read** it.
 - Matches you score, nets you run, overlays and live channels in your test area **never show on the Dev site or anyone else's preview**.
