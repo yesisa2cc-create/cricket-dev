@@ -69,6 +69,12 @@ These need a real device: the automatic tests use Chrome, not Safari.
 | HAND-13 | Phone | Add, move and remove a Home tile, then reload | Change is kept |
 | HAND-14 | Phone | Sign in as a player, not a Master | No Admin pages; own availability works |
 
+## Decisions for Ahsan to confirm before the merge
+
+| Case | Question | Now |
+|---|---|---|
+| ASK-01 | Should **Import Player Card Figures** (Club page) also need the six checks on Admin → Old Statistics? | No: anyone with the squad permission can add career figures with it, as before these PRs. Left alone (Ahsan, 26 Dec: "keep it in the checks to confirm later") |
+
 ## What "100% accurate" can mean
 
 The app can be exactly as accurate as the files it is given. Season tables match with no differences. Team, category and game type figures are added up from scorecards, and Play-Cricket's scorecards are not complete: for 2026 they hold 8,979 of 9,024 runs and 491 of 506 wickets. Junior team figures have bigger gaps.

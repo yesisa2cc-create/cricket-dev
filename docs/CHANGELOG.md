@@ -17,6 +17,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Asking to join** can be tried again after the signal drops between its two saves. Registering warns when the name or short name typed is another club's short name ("MKCC").
 - **Rules change**: a club can no longer delete `oldstats/<club>/ask`, so new answers can't be sent with the old time and pick up earlier ticks. New `oldstats/<club>/gone/<player id>`: the club's owner and admins add, nobody but the Master removes.
 - Old Statistics' button pairs are equal in size (`.row.eq`), the "No club history yet" page fills wide screens, and out-of-date Help, notes and comments are corrected.
+- `docs/TEST-PLAN.md` has a list of decisions to confirm before the merge: whether Import Player Card Figures should need the six checks too.
 - Tests: more checks in `test_analytics_app.py`, `test_old_stats.py`, `test_signup_page.py`, `test_account_data.py` and `rulecheck.js`.
 
 **v1.32.1-ah34 – 26 Dec (Ahsan, six checks before a club loads old statistics)**
