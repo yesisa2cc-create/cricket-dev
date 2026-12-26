@@ -28,7 +28,7 @@ if swapped != 4:
 OUT.mkdir(exist_ok=True)
 (OUT / 'index.html').write_text('\n'.join(keep), encoding='utf-8')
 shutil.copy(HERE / 'mockfb.js', OUT / 'mockfb.js')
-for extra in ['intro-logo.webp']+[p.name for p in ROOT.glob('icon-*-*.png')]:
+for extra in ['intro-logo.webp']+[p.name for g in ('icon-*-*.png', 'signin-*.webp') for p in ROOT.glob(g)]:
     if (ROOT / extra).exists():
         shutil.copy(ROOT / extra, OUT / extra)
 print('Built', OUT / 'index.html')

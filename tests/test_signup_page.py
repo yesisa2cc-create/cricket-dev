@@ -27,8 +27,12 @@ async def main():
     db=lambda g:g.evaluate("JSON.parse(localStorage.getItem('mockdb'))")
     hsh=lambda g:g.evaluate('location.hash')
     async def fill(g,em,fn='Zara',pw='three random words'):
-      await g.fill('#lfn',fn);await g.fill('#lln','Patel');await g.fill('#le',em);await g.fill('#lp',pw);await g.check('#ladult')
+      """Balls 2 to 4: name, email, password. Stops before Create account"""
+      if '-email' in await hsh(g) or '-password' in await hsh(g):await g.evaluate("suGo('name')")
+      await g.fill('#lfn',fn);await g.fill('#lln','Patel');await g.check('#ladult');await send(g);await g.wait_for_selector('#le',state='visible')
+      await g.fill('#le',em);await send(g);await g.wait_for_selector('#lp',state='visible');await g.fill('#lp',pw)
     send=lambda g:g.click('#sf button[type=submit]')
+    ball=lambda g:g.evaluate("[document.querySelector('.step').textContent,[...document.querySelectorAll('.bl')].filter(x=>x.style.visibility==='visible').length]")
     err=lambda g,i:g.inner_text(f'#{i}_e')
     # 1. sign-in page: only sign-in
     g=await out()
@@ -38,13 +42,25 @@ async def main():
     await g.click('.suopt[href="#signup-join"]');await g.wait_for_selector('#sf')
     check('email typed on sign-in comes along',await g.input_value('#le')=='zara@x.org')
     check('password managers get the right hints',await g.evaluate("[document.querySelector('#le').autocomplete,document.querySelector('#lp').autocomplete]")==['username','new-password'])
-    # 2. messages by each box, nothing created
-    await g.fill('#le','zara@');await g.fill('#lp','short');await send(g);await g.wait_for_timeout(200)
-    check('a message by every box that needs one',all([await err(g,i) for i in ('lfn','le','lp','ladult')]) and not await g.evaluate('window.__made'))
+    # 2. one question at a time, a message by each box, nothing created
+    vis=lambda g:g.evaluate("[...document.querySelectorAll('#sf input')].filter(x=>x.offsetWidth).map(x=>x.id).join()")
+    check('ball 2 asks only for the name and 18 or over',await vis(g)=='lfn,lln,ladult' and await g.inner_text('#sf button[type=submit]')=='Next',await vis(g))
+    await send(g);await g.wait_for_timeout(100)
+    check('a message by every box that needs one',all([await err(g,i) for i in ('lfn','ladult')]) and not await g.evaluate('window.__made') and await hsh(g)=='#signup-join')
     check('first wrong box is focused and marked',await g.evaluate("document.activeElement.id+document.activeElement.getAttribute('aria-invalid')")=='lfntrue')
-    await g.fill('#lp','password1');await send(g);await g.wait_for_timeout(200);check('easy password refused','too easy' in await err(g,'lp'))
-    await g.fill('#lp','three random words');check('message goes once you type',await err(g,'lp')=='')
+    await g.fill('#lfn','Zara');await g.check('#ladult');check('message goes once you type',await err(g,'lfn')=='' and await err(g,'ladult')=='')
+    await send(g);await g.wait_for_timeout(100)
+    check('ball 3 asks for the email by name, box ready to type in',await vis(g)=='le' and 'Zara' in await g.inner_text('.ovb h1') and await g.evaluate('document.activeElement.id')=='le' and await hsh(g)=='#signup-join-email')
+    await g.fill('#le','zara@');await send(g);await g.wait_for_timeout(100);check('wrong email stays on ball 3','name@example.com' in await err(g,'le') and await vis(g)=='le')
+    await g.fill('#le','zara@x.org');await g.press('#le','Enter');await g.wait_for_timeout(2300)
+    check('ball 4 asks for the password, four balls lined up',await vis(g)=='lp,lkeep' and await ball(g)==['Ball 4 of 6',4] and await g.inner_text('#sf button[type=submit]')=='Create account',await ball(g))
+    await g.fill('#lp','short');await send(g);await g.wait_for_timeout(100);check('short password refused','8 characters' in await err(g,'lp'))
+    await g.fill('#lp','password1');await send(g);await g.wait_for_timeout(200);check('easy password refused','too easy' in await err(g,'lp') and not await g.evaluate('window.__made'))
+    await g.fill('#lp','three random words')
+    await g.go_back();await g.wait_for_timeout(150);a=await vis(g);await g.click('.ovh .bk');await g.wait_for_timeout(150);check("the phone's Back and the back arrow go one ball back, nothing lost",a=='le' and await vis(g)=='lfn,lln,ladult' and await g.input_value('#lp')=='three random words' and await g.is_checked('#ladult'))
+    await send(g);await send(g);await g.wait_for_timeout(100)
     await g.click('[data-a=pwshow]');a=await g.get_attribute('#lp','type');await g.click('[data-a=pwshow]');check('show and hide password',a=='text' and await g.get_attribute('#lp','type')=='password')
+    h=await out('#signup-club-password');await h.wait_for_selector('#sf');check('opened half way: starts at the first question',await hsh(h)=='#signup-club' and await vis(h)=='lfn,lln,ladult')
     check('no club code box',not await g.query_selector('#lcode'))
     await fill(g,'zara@x.org')
     # 4. typed details kept while reading the privacy notice, but not the password
@@ -53,6 +69,7 @@ async def main():
     await g.evaluate('rSignup()');await g.fill('#lp','half typed');await g.evaluate('rSignup()');check('a late update does not clear the form',await g.input_value('#lp')=='half typed')
     # 5. taken email, no connection
     await fill(g,'taken@x.org');await send(g);await g.wait_for_timeout(300)
+    check('taken email: back to the email box',await vis(g)=='le' and await g.evaluate('document.activeElement.id')=='le')
     check('taken email: says so, offers sign in','already has an account' in await err(g,'le') and await g.query_selector('#lmsg a[href="#signin"]'))
     await g.click('#lmsg a');await g.wait_for_selector('#lf');check('sign in keeps the email',await g.input_value('#le')=='taken@x.org')
     await g.goto(U+'#signup-join');await g.wait_for_selector('#sf');await fill(g,'offline@x.org');await send(g);await g.wait_for_timeout(300)
@@ -163,9 +180,13 @@ async def main():
       g=await out(color_scheme=mode)
       for w,h in ((320,568),(390,844),(844,390),(768,1024),(1024,768),(1440,900)):
         await g.set_viewport_size({'width':w,'height':h})
-        for v in ('signin','signup','signup-join','signup-club','signup-junior'):
-          await g.goto(U+'#'+v);await g.wait_for_timeout(200)
-          if v=='signup-join':await send(g);await g.wait_for_timeout(150)
+        for v in ('signin','signup','signup-join','signup-club','signup-junior','signup-join-email','signup-join-password'):
+          await g.goto(U+'#'+v.replace('-email','').replace('-password',''));await g.wait_for_selector('.ovb h1');await g.wait_for_timeout(360)
+          if v=='signup-join':await g.evaluate("SUD.ad=false");await send(g);await g.wait_for_timeout(150)
+          if v.count('-')==2:
+            await g.fill('#lfn','Bartholomew');await g.check('#ladult');await send(g)
+            if 'pass' in v:await g.fill('#le','bartholomew.featherstonehaugh@example.com');await send(g)
+            await send(g);await g.wait_for_timeout(360)
           for k,t in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.setdefault(f'{k} {v}: {t}',[]).append(f'{w} {mode}')
           for t in await g.evaluate("(()=>{const o=[...document.querySelectorAll('.supg .evbt')].filter(x=>x.offsetWidth);const s=o.flatMap(x=>[...x.children].map(b=>[Math.round(b.getBoundingClientRect().width-x.getBoundingClientRect().width),Math.round(b.getBoundingClientRect().height)].join()));return new Set(s).size>1||s.some(x=>x!=='0,50')?[s.join(' ')]:[]})()"):bad.setdefault(f'uneven buttons {v}: {t}',[]).append(f'{w} {mode}')
           if SHOTS:await g.screenshot(path=os.path.join(SHOTS,f'{v}_{w}_{mode}.png'),full_page=True)
@@ -179,11 +200,23 @@ async def main():
       f=await out('#signup-join',color_scheme=mode);await fill(f,'fail@x.org');await f.evaluate("sessionStorage.setItem('mockmailfail','1')");await send(f);await f.wait_for_selector('.evic.bad');g2,g=g,f;await look('verify-fail');g=g2
       await look('verify');await confirm(g);await g.click('[data-a=evdone]');await g.wait_for_selector('#regcard');await g.fill('#rname','Milton Keynes');await g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)");await look('register')
       await g.check('input[name=jn_c][value=mkcc]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');await look('waiting')
+    # 15. the picture and the page are two rounded tiles that fill any screen; side by side on wide ones (1.32.1-ah37)
     g=await out()
     for w,h in ((320,568),(390,844),(844,390),(768,1024),(820,1180),(1024,768),(1366,1024),(1920,1080)):
-      await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(100)
-      r=await g.evaluate("(()=>{const r=document.querySelector('.suhd').getBoundingClientRect();return [r.left,r.width,document.documentElement.clientWidth]})()")
-      if r[0]!=0 or r[1]!=r[2]:bad.setdefault('top panel does not fill the screen',[]).append(r)
+      await g.set_viewport_size({'width':w,'height':h});await g.wait_for_timeout(600)
+      r=await g.evaluate("(()=>{const a=document.querySelector('.ovh').getBoundingClientRect(),b=document.querySelector('.ovb').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect(),W=document.documentElement.clientWidth;return {l:a.left,r:W-b.right,side:b.left>=a.right&&Math.abs(a.top-b.top)<2,under:b.top>=a.bottom&&a.width===b.width,cover:s.left<=a.left+1&&s.right>=a.right-1&&s.top<=a.top+1,rad:parseFloat(getComputedStyle(document.querySelector('.ovh')).borderRadius)}})()")
+      if not(abs(r['l']-r['r'])<1 and r['l']<=14 and r['cover'] and r['rad']>=20 and r['side' if w>=900 or h<520 else 'under']):bad.setdefault('tiles do not fill the screen',[]).append((w,h,r))
+    # 16. missing pictures, no WebGL, less motion: every page still works
+    c=await b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');g=await c.new_page();g.on('pageerror',lambda e:errs.append(str(e)))
+    await g.add_init_script("HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){return t==='webgl'?null:o.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext)")
+    await g.route('**/signin-*',lambda r:r.abort());await g.goto(U+'#privacy');await g.evaluate("sessionStorage.setItem('mockout','1')");await g.goto('about:blank');await g.goto(U+'#signin');await g.wait_for_selector('#lf');await g.wait_for_timeout(300)
+    check('without the pictures: badge still there, no broken images',await g.evaluate("!document.querySelector('.stage')&&getComputedStyle(document.querySelector('.bdg .face')).backgroundImage.startsWith('url')&&![...document.images].some(i=>i.src&&i.alt&&!i.naturalWidth)"))
+    await g.click('.bdg');await g.click('a[href="#signup"]');await g.wait_for_selector('.suopt');check('and signing up goes on',await g.inner_text('.step')=='Ball 1 of 6')
+    # 17. the picture stays put from page to page (the balls carry on), and is gone once the app opens
+    g=await out();await g.evaluate("document.querySelector('.ovh').dataset.x=1");await g.click('a[href="#signup"]');await g.wait_for_timeout(1500)
+    check('the picture stays from page to page',await g.evaluate("document.querySelector('.ovh').dataset.x")=='1' and await ball(g)==['Ball 1 of 6',1],await ball(g))
+    check('the ball photo is credited',await g.is_visible('.crd') and 'Ryan Dickey' in await g.inner_text('.crd') and 'CC BY 2.0' in await g.inner_text('.crd'))
+    await g.goto(U+'#help');await g.wait_for_timeout(300);await g.goto(U+'#signin');await g.wait_for_selector('#lf');check('back from Help the picture is there again',await g.query_selector('.ovh'))
     for k,v in bad.items():print(k,v)
     check('layout, tap size, contrast and even buttons',not bad)
     await b.close()
