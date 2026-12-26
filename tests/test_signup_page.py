@@ -130,6 +130,10 @@ async def main():
     g=await out('#fixtures');await g.click('a[href="#signup"]');await g.click('a[href="#signin"]');await g.wait_for_selector('#lf')
     await g.evaluate("sessionStorage.setItem('mockuid','uO')");await g.fill('#le','o@x.org');await g.fill('#lp','secret');await g.click('#lf button[type=submit]');await g.wait_for_timeout(500)
     check('sign in returns to the page asked for',await hsh(g)=='#fixtures',await hsh(g))
+    # club search: however people type it
+    g=await out()
+    hits=await g.evaluate("(qs=>qs.map(q=>[q,[{name:'Milton Keynes CC',short:'MKCC',cid:'cl-mkc553'},{name:'Bletchley Town Cricket Club',short:'BTCC'},{name:\"St Mary's & Newport CC\",short:'SMN'}].filter(x=>clubHit(x,q)).map(x=>x.short).join()]))(['Milton Keynes Cricket Club','milton keynes c.c.','Milton Keynes C','miltonkeynes','keynes','MKCC','mk','cl-mkc553','Milton Kenyes','bletchley cc','Bletchley Town Cricket','st marys and newport','St. Mary’s','Oxford Cricket Club','The Milton Keynes Cricket Club','cricket club'])")
+    want=['MKCC']*9+['BTCC']*2+['SMN']*2+['','MKCC','MKCC,BTCC,SMN'];check('club search finds a club however it is typed',[h[1] for h in hits]==want,hits)
     # 13. on a developer's preview: only the test area can be joined, the Dev club is never written, no endless reload
     src=open('index.html').read();open('pv_signup.html','w').write(src.replace('<head>','<head><script>window.PREVIEW_CLUB="test-ah";window.PREVIEW_WHO="Ahsan"</script>',1))
     PV=U.replace('index.html','pv_signup.html');assert PV!=U and 'PREVIEW_CLUB="test-ah"' in open('pv_signup.html').read()
@@ -140,7 +144,8 @@ async def main():
       await g.goto('about:blank')
       g.on('load',n);return g
     g=await pv();await g.goto(PV+'?join=mkcc#signup-join');await g.wait_for_selector('#sf');await fill(g,'t@x.org');await send(g);await g.wait_for_selector('#evpage');await confirm(g);await g.click('[data-a=evdone]');await g.wait_for_selector('#jncard')
-    check('preview offers only its test area',await g.evaluate("[...document.querySelectorAll('input[name=jn_c]')].map(x=>x.value+x.checked).join()")=='test-ahtrue')
+    check('preview lists the real clubs, none picked, and says where the request goes',await g.evaluate("[...document.querySelectorAll('input[name=jn_c]')].map(x=>x.value).join()")=='mkcc' and 'test area' in await g.inner_text('#pvnote'))
+    await g.fill('#jn_q','Milton Keynes Cricket Club');await g.check('input[name=jn_c][value=mkcc]')
     await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');d=await db(g);check('preview request stays in the test area',d['members']['u9']['c']=='test-ah' and 'u9' in d['clubs']['test-ah']['users'] and 'u9' not in d['clubs']['mkcc']['users'])
     g.loads=0;await g.reload();await g.wait_for_timeout(1200);check('preview: still waiting after a reload, no loop',g.loads==1 and await g.query_selector('[data-a=rolerecheck]'),g.loads)
     await g.evaluate("(()=>{const d=JSON.parse(localStorage.mockdb);d.members.u9={c:'mkcc'};d.clubs.mkcc.users.u9={email:'t@x.org',r:'player'};localStorage.mockdb=JSON.stringify(d)})()")
