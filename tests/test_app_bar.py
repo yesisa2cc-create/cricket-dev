@@ -44,6 +44,11 @@ async def main():
       check(f'{w} px: all six can be seen and tapped',[x[0] for x in L]==HB and all(x[1] for x in L),L)
       b_=await pg.evaluate("(()=>{const r=document.querySelector('.drp').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect();return [r.left,r.top,r.height,r.right,n.right]})()")
       check(f'{w} px: a full-height panel at the left edge, with the page showing beside it',b_[0]==0 and b_[1]==0 and b_[2]==h and b_[3]<=w*.8 and (ph or b_[3]>=b_[4]),b_)
+      Z="""s=>[...new Set([...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e);return c.fontSize+' '+c.fontWeight+' '+Math.round(e.closest('a,button').querySelector('svg').getBoundingClientRect().width)}))]"""
+      z=await pg.evaluate(Z,'.drp a span')
+      if w>=1100:z+=await pg.evaluate(Z,'.appnav :is(a,button).it:not(.ithome) .lb')
+      await pg.evaluate("document.querySelector('.appnav details.avw').open=true");z+=await pg.evaluate(Z,'.appnav .avdd :is(a,button) b');await pg.evaluate("document.querySelector('.appnav details.avw').open=false")
+      check(f'{w} px: menu rows are one size everywhere',set(z)=={'15px 600 24'},z)
       await pg.evaluate("render()");check(f'{w} px: a redraw of the page leaves it open',await pg.evaluate(OPEN))
       await pg.mouse.click(w-15,h//2);await pg.wait_for_timeout(350);check(f'{w} px: tapping the page closes it',not await pg.evaluate(OPEN) and not await pg.is_visible('.drp'))
       await pg.context.close()
