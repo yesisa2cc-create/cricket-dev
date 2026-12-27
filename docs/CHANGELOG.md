@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah46 – 27 Dec (Ahsan, live scores without signing in)**
-- Built on ah40 (following clubs and players) and the builds it holds (PR #81). Why: Apple wants public content open to everyone, and sign-in was the first screen.
+- Built on ah40 (following clubs and players) and the builds it holds (PR #81), with ah47 (PR #83, report and block) merged in. Why: Apple wants public content open to everyone, and sign-in was the first screen.
 - **First page when signed out** (`rPub()`, `#home`): Live Now, Coming Up, Latest Results and Clubs, with Sign in at the top. A match opens `#pm-<club>.<matchId>` (`rPubMatch()`: Live, Scorecard, Summary, Highlights and the YouTube video), and a club opens ah40's page `#fc-<club>`. Every other page still asks to sign in, and join links still open sign-up.
 - **Only clubs with `clubIndex/<club>.fol` on**, the same switch as following. Its card in Club Profile now says **Open to the public** and what that shows. Players who share their figures are still only shown to people with a login.
 - **Junior matches and fixtures are left out** (`foJr()`, `foJrFx()`: match category, or U13 / Under 13 / junior / colts in a team name, title or competition), as are matches left out of career stats, and matches with no ball for 12 hours are not called live.
@@ -17,6 +17,19 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - The first page asks up to 30 public clubs for live matches, and shows fixtures and results from the first 8 by name.
 - `wBody()`, `wScore()` and `wFrame()` are now shared with the supporters' page. Batters' names there are no longer buttons that do nothing.
 - **No rules change** (only the version in the first line): everything read was already public. Tests: new `test_public_scores.py`; `mockfb.js` answers plain web requests for public paths only.
+
+**v1.32.1-ah47 – 27 Dec (Ahsan, report and block, and terms at sign-up)**
+- Built on ah40 (PR #81), which holds #75 to #78. Why: Apple (guideline 1.2) and Google Play (User Generated Content) ask for these in any app where people add photos or text.
+- **Report** (`rbBar()`): at the bottom of a player's page, the club page, a tournament, and the club and player pages people follow. Reports go to the club's user managers and the Masters. Reports about a club page, about a player without a club, and any the sender keeps from the club, go to the Masters only (`reports/_team`). Only Masters can read who sent one (`reporters/`). A club admin never sees, or closes, one about themselves.
+- **Admin → Reports** (`#reports`, permission `users`) and a card on Home: remove the photo (career card, profile and the page people follow), mark as dealt with, open again. Masters can also remove a club's crest and bio, and shut someone out of the whole app (`banned/<uid>`, refused by the rules too). Someone shut out can still read the terms and delete their account.
+- **Block**: on a player's page. Their photo and page go for that person only (`blocks/<uid>`); they aren't told, and their name stays on scorecards and in team figures. Unblock in Account Settings.
+- **Terms** (`#terms`, `TERMS_V`): a tick box at sign-up, with Google and Apple too. Older accounts are asked once, before their first upload, profile, club page, junior or tournament save. Scoring never waits for it.
+- **Word filter** (`rude()`): names, bios, club pages, match and tournament names. Whole words only, so real names pass. Photos can't be checked by the app: that is what Report is for.
+- **Complaints address**: `complaints()` is the one place in the app. The Pitch Comedians Gmail shows on Dev and previews only; Live shows none until it has its own (see Waiting for Live).
+- Reports and who sent them are deleted 12 months after they are dealt with, when a Master opens the page.
+- On small phones on their side, the sign-in pages were tightened so they still fit with the new box and link.
+- **Rules change**: new `reports`, `reporters`, `blocks`, `terms`, `banned`; a shut-out login is refused everywhere; user managers may delete a member's card photo and `playerpics`.
+- Tests: new `test_report_block.py`; more cases in `rulecheck.js`; `test_signup_fit.py` now covers the name page after Google or Apple.
 
 **v1.32.1-ah40 – 27 Dec (Ahsan, follow clubs and players, with or without a club)**
 - Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in), ah41 (PR #78, delete my account) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.

@@ -17,7 +17,7 @@ async def main():
   def check(n,c,x=''):ok.append((n,bool(c)));print(('PASS ' if c else 'FAIL ')+n,'' if c else x)
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME)
-    async def out(h='#home',q='',uid='u9',**k):
+    async def out(h='#signin',q='',uid='u9',**k):
       """A fresh phone, signed out, at this address"""
       c=await b.new_context(viewport={'width':390,'height':844},**k);g=await c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:errs.append(str(e)))
       await g.goto(U+'#privacy')
@@ -29,7 +29,7 @@ async def main():
     async def fill(g,em,fn='Zara',pw='three random words'):
       """Balls 2 to 4: name, email, password. Stops before Create account"""
       if '-email' in await hsh(g) or '-password' in await hsh(g):await g.evaluate("suGo('name')")
-      await g.fill('#lfn',fn);await g.fill('#lln','Patel');await g.check('#ladult');await send(g);await g.wait_for_selector('#le',state='visible')
+      await g.fill('#lfn',fn);await g.fill('#lln','Patel');await g.check('#ladult');await g.check('#lterms');await send(g);await g.wait_for_selector('#le',state='visible')
       await g.fill('#le',em);await send(g);await g.wait_for_selector('#lp',state='visible');await g.fill('#lp',pw)
     async def pick(g,q='milton'):
       """Search for the club and tap it, unless it is picked already"""
@@ -48,11 +48,11 @@ async def main():
     check('password managers get the right hints',await g.evaluate("[document.querySelector('#le').autocomplete,document.querySelector('#lp').autocomplete]")==['username','new-password'])
     # 2. one question at a time, a message by each box, nothing created
     vis=lambda g:g.evaluate("[...document.querySelectorAll('#sf input')].filter(x=>x.offsetWidth).map(x=>x.id).join()")
-    check('ball 2 asks only for the name and 18 or over',await vis(g)=='lfn,lln,ladult' and await g.inner_text('#sf button[type=submit]')=='Next',await vis(g))
+    check('ball 2 asks only for the name, 18 or over and the terms',await vis(g)=='lfn,lln,ladult,lterms' and await g.inner_text('#sf button[type=submit]')=='Next',await vis(g))
     await send(g);await g.wait_for_timeout(100)
-    check('a message by every box that needs one',all([await err(g,i) for i in ('lfn','ladult')]) and not await g.evaluate('window.__made') and await hsh(g)=='#signup-join')
+    check('a message by every box that needs one',all([await err(g,i) for i in ('lfn','ladult','lterms')]) and not await g.evaluate('window.__made') and await hsh(g)=='#signup-join')
     check('first wrong box is focused and marked',await g.evaluate("document.activeElement.id+document.activeElement.getAttribute('aria-invalid')")=='lfntrue')
-    await g.fill('#lfn','Zara');await g.check('#ladult');check('message goes once you type',await err(g,'lfn')=='' and await err(g,'ladult')=='')
+    await g.fill('#lfn','Zara');await g.check('#ladult');await g.check('#lterms');check('message goes once you type',await err(g,'lfn')=='' and await err(g,'ladult')=='')
     await send(g);await g.wait_for_timeout(100)
     check('ball 3 asks for the email by name, box ready to type in',await vis(g)=='le' and 'Zara' in await g.inner_text('.ovb h1') and await g.evaluate('document.activeElement.id')=='le' and await hsh(g)=='#signup-join-email')
     await g.fill('#le','zara@');await send(g);await g.wait_for_timeout(100);check('wrong email stays on ball 3','name@example.com' in await err(g,'le') and await vis(g)=='le')
@@ -61,10 +61,10 @@ async def main():
     await g.fill('#lp','short');await send(g);await g.wait_for_timeout(100);check('short password refused','8 characters' in await err(g,'lp'))
     await g.fill('#lp','password1');await send(g);await g.wait_for_timeout(200);check('easy password refused','too easy' in await err(g,'lp') and not await g.evaluate('window.__made'))
     await g.fill('#lp','three random words')
-    await g.go_back();await g.wait_for_timeout(150);a=await vis(g);await g.click('.ovh .bk');await g.wait_for_timeout(150);check("the phone's Back and the back arrow go one ball back, nothing lost",a=='le' and await vis(g)=='lfn,lln,ladult' and await g.input_value('#lp')=='three random words' and await g.is_checked('#ladult'))
+    await g.go_back();await g.wait_for_timeout(150);a=await vis(g);await g.click('.ovh .bk');await g.wait_for_timeout(150);check("the phone's Back and the back arrow go one ball back, nothing lost",a=='le' and await vis(g)=='lfn,lln,ladult,lterms' and await g.input_value('#lp')=='three random words' and await g.is_checked('#ladult'))
     await send(g);await send(g);await g.wait_for_timeout(100)
     await g.click('[data-a=pwshow]');a=await g.get_attribute('#lp','type');await g.click('[data-a=pwshow]');check('show and hide password',a=='text' and await g.get_attribute('#lp','type')=='password')
-    h=await out('#signup-club-password');await h.wait_for_selector('#sf');check('opened half way: starts at the first question',await hsh(h)=='#signup-club' and await vis(h)=='lfn,lln,ladult')
+    h=await out('#signup-club-password');await h.wait_for_selector('#sf');check('opened half way: starts at the first question',await hsh(h)=='#signup-club' and await vis(h)=='lfn,lln,ladult,lterms')
     check('no club code box',not await g.query_selector('#lcode'))
     await fill(g,'zara@x.org')
     # 4. typed details kept while reading the privacy notice, but not the password
@@ -193,7 +193,7 @@ async def main():
           await g.goto(U+'#'+v.replace('-email','').replace('-password',''));await g.wait_for_selector('.ovb h1');await g.wait_for_timeout(360)
           if v=='signup-join':await g.evaluate("SUD.ad=false");await send(g);await g.wait_for_timeout(150)
           if v.count('-')==2:
-            await g.fill('#lfn','Bartholomew');await g.check('#ladult');await send(g)
+            await g.fill('#lfn','Bartholomew');await g.check('#ladult');await g.check('#lterms');await send(g)
             if 'pass' in v:await g.fill('#le','bartholomew.featherstonehaugh@example.com');await send(g)
             await send(g);await g.wait_for_timeout(360)
           for k,t in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.setdefault(f'{k} {v}: {t}',[]).append(f'{w} {mode}')

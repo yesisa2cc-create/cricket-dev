@@ -35,7 +35,7 @@ async def main():
       got=await g.evaluate("localStorage.getItem('pcs_oa')");check(f'switched on by itself: {okd} {"allowed" if home else "not an allowed"} address',got==json.dumps(want.split(',') if want else []).replace(' ',''),got);await c.close()
     # 3. sign up to join a club: name and 18 or over first, then Google, no password, no email to confirm, the admin approves
     g=await out('#signup-join',email='zara@gmail.com',name='Zed From Google');check('not offered before the name and 18 or over',await btns(g)=='')
-    await g.fill('#lfn','Zara');await g.fill('#lln','Patel');await g.check('#ladult');await g.click('#sf button[type=submit]');check('offered on the email question',await btns(g)=='google,apple');await shot(g,'oa_signup')
+    await g.fill('#lfn','Zara');await g.fill('#lln','Patel');await g.check('#ladult');await g.check('#lterms');await g.click('#sf button[type=submit]');check('offered on the email question',await btns(g)=='google,apple');await shot(g,'oa_signup')
     await g.click('.oa[data-v=google]');await g.wait_for_selector('#jn_q');check('straight to finding the club, no name page, password or email',not await g.query_selector('#oan,#evpage'))
     await g.fill('#jn_q','milton');await g.click('[data-a=clubpick]');await g.click('[data-a=clubask]');await g.wait_for_selector('[data-a=rolerecheck]');u=(await db(g))['clubs']['mkcc']['users']['u9']
     check('the request has the typed name and waits for the admin',u['name']=='Zara Patel' and u['email']=='zara@gmail.com' and u.get('req') and not u.get('r'),u)
@@ -43,7 +43,7 @@ async def main():
     g=await out(email='ab12@privaterelay.appleid.com',name='Sam Jones');await g.click('.oa[data-v=apple]');await g.wait_for_selector('#oan');check('new login: name is filled in, 18 or over is not',await g.input_value('#lfn')=='Sam' and await g.input_value('#lln')=='Jones' and not await g.is_checked('#ladult'));await shot(g,'oa_new')
     await g.click('#oan button[type=submit]');check('18 or over is needed','18 or over' in await g.inner_text('#ladult_e'));await g.reload();await g.wait_for_selector('#oan');check('still asked after a reload',not await g.query_selector('#jn_q'))
     await g.evaluate("location.hash='#tjoin-t1'");await g.wait_for_timeout(200);check('a tournament link does not get round it',bool(await g.query_selector('#oan')))
-    await g.evaluate("location.hash='#home'");await g.fill('#lfn','Samir');await g.check('#ladult');await g.click('#oan button[type=submit]');await g.wait_for_selector('#jn_q');check('then on to finding the club',await g.evaluate('window.__pop===undefined'))
+    await g.evaluate("location.hash='#home'");await g.fill('#lfn','Samir');await g.check('#ladult');await g.check('#lterms');await g.click('#oan button[type=submit]');await g.wait_for_selector('#jn_q');check('then on to finding the club',await g.evaluate('window.__pop===undefined'))
     # 5. an approved member goes straight in, and has no password card
     g=await out(uid='u5',email='g@x.org',isNew=False);await g.click('.oa[data-v=google]');await g.wait_for_selector('nav a');check('a member goes straight in',not await g.query_selector('#oan,#jn_q'))
     await g.evaluate("location.hash='#account'");await g.wait_for_selector('#account');t=await txt(g);check('Account Settings: signs in with Google, no password link','You sign in with Google' in t and not await g.query_selector('[data-a=acpw]'))

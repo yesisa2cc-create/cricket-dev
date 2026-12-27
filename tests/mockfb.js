@@ -7,7 +7,7 @@ let data=load();const listeners=[];
 const CLUBS=()=>!!localStorage.getItem('mockclubs');
 const MAP=p=>CLUBS()?p:p==='clubs/mkcc'?'':p.replace(/^clubs\/mkcc\//,'');
 const get0=(p)=>p.split('/').filter(Boolean).reduce((o,k)=>o==null?undefined:o[k],data);
-const get=(p)=>{p=MAP(p);let v=get0(p);const m=!CLUBS()&&p.match(/^members\/([^/]+)$/);if(m&&v==null&&get0('users/'+m[1]))v={c:'mkcc'};return v};
+const get=(p)=>{p=MAP(p);let v=get0(p);const m=!CLUBS()&&p.match(/^members\/([^/]+)$/);if(m&&v==null&&get0('users/'+m[1]))v={c:'mkcc'};if(v==null&&/^terms\/[^/]+$/.test(p)&&!localStorage.getItem('mockterms'))v={v:1,at:1};return v};
 const clean=v=>v==null?null:JSON.parse(JSON.stringify(v,(k,x)=>x===null?undefined:x));
 function setp(p,v){p=MAP(p);try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}const ks=p.split('/');let o=data;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]]}o[ks.at(-1)]=clean(v);localStorage.setItem(KEY,JSON.stringify(data));fire()}
 function snapOf(v,key){return{exists:()=>v!==undefined&&v!==null,val:()=>v===undefined?null:JSON.parse(JSON.stringify(v)),key,forEach:fn=>{if(v&&typeof v==='object')Object.keys(v).forEach(k=>v[k]!=null&&fn(snapOf(v[k],k)))}}}
