@@ -62,7 +62,8 @@ async def main():
     # and on again: a Master on Ahsan's preview
     await pg.evaluate("localStorage.removeItem('mocknohist');localStorage.removeItem('mockrole');sessionStorage.clear()");t=await page('#stats')
     chk('a Master on the preview has the pages','Club History' in await page('#admin'))
-    await page('#help');await pg.click('[data-a=helpsec][data-v=new]');t=await pg.inner_text('body');chk('and Help covers them, with no markers left',"Club Analytics" in t and '{{' not in t)
+    await page('#help');await pg.click('[data-a=helpsec][data-v=new]');t=await pg.inner_text('body')
+    await pg.click('[data-a=helpsec][data-v=faq]');f=await pg.evaluate("document.querySelector('#app').textContent");chk('and Help covers them, with no markers left',"Club Analytics" in f and '{{' not in t+f)
     await b.close()
     print('FAILED:',fails or 'none');print(errs)
 asyncio.run(main())

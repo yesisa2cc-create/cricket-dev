@@ -1,4 +1,4 @@
-"""Main menu: bottom bar on a phone (<768 px), no fixed menu on an iPad or computer (1.32.1-ah55: see test_app_bar.py for the sliding menu),
+"""Main menu: bottom bar on a phone (<768 px), no fixed menu on an iPad or computer (1.32.1-ah56: see test_app_bar.py for the sliding menu),
 Phosphor icons, the Pitch Comedians mark as Home, and Me (profile menu) holding the Admin pages.
 Checks every width for sideways scrolling, and that the overlay, supporters' page and scorecard are left alone."""
 import asyncio,json,os,pathlib

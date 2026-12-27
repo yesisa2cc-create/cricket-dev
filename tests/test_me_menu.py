@@ -1,4 +1,4 @@
-"""Me menu: from the sliding menu on every screen (1.32.1-ah55), and from the bottom bar on a phone; its links
+"""Me menu: from the sliding menu on every screen (1.32.1-ah56), and from the bottom bar on a phone; its links
 (My Profile...) can be seen and tapped, and Sign out works."""
 import asyncio,os,pathlib
 from playwright.async_api import async_playwright

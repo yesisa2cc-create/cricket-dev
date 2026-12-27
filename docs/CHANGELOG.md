@@ -8,15 +8,21 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
-**v1.32.1-ah55 – 27 Dec (Ahsan, the whole menu slides in)**
-- Built on ah54 (PR #91), so merging this one brings ah53 and ah54 in too.
+**v1.32.1-ah56 – 27 Dec (Ahsan, the whole menu slides in)**
+- Built on ah55 (which holds ah53 and ah54), so merging this one brings all of them in.
 - **One sliding menu on every screen** (`drwBody()`): Home, Match Centre, Analytics, Media, Settings, More, with Me at the bottom. More (the information pages, `HB`) and Me (`avRows()`) open inside it, with a way back. The sections there are always the three, whatever tabs a person picked for the phone's bottom bar. Signed out it lists the information pages only, as before.
 - **The icon rail (iPad) and side menu (computer) are gone**, so pages use the whole width. `.appnav` is the phone's bottom bar only; it stays in the page, hidden, from 768 px up because the layouts look for it. The computer's lists of section pages and favourites went with it: section pages are on the section's own page, favourites on Home.
 - **One bar at the top** (`appBar()`): the coloured bar of ah54, signed in too, with the gear at the right. It stays in view on an iPad or computer. Header tile, cards and bar line up at the same edges (`--pi`).
 - Every menu row is one class, `.drr`: 15 px, weight 600, 24 px icon, and the same tile for the page you are on.
-- **About**: the text about the app is out until Ahsan writes it. Version, contact and credits stay (the ball photo's licence needs its credit).
+- **About**: the text about the app is out until Ahsan writes it. Version, contact and the icons' credit stay.
 - Upload CSV on Fixtures lines up with the buttons beside it.
 - **No rules change of its own** (the version in the first line only). Tests: `test_app_bar.py`, `test_nav_layout.py`, `test_me_menu.py`, `test_favourites.py`.
+
+**v1.32.1-ah55 – 27 Dec (Ahsan, our own ball on the sign-in pages)**
+- Built on ah54 (PR #91). `signin-ball.webp` is replaced: two views of Ahsan's own match ball, cut out of photos Ahsan took on 27 Dec. Same size and layout as before (two balls side by side, 360 px each, clear background), so nothing else about the pages changes.
+- The maker's gold lettering is painted out, so the pages don't look as if the maker backs the app.
+- The credit to Ryan Dickey, whose photo was used until now (ah37), is gone from `suFoot()` and the About page, because the photo is no longer used.
+- **No rules change** (only the version in the first line). Live needs no new file beyond ah37's list: `signin-ball.webp` keeps its name.
 
 **v1.32.1-ah54 – 27 Dec (Ahsan, new first page when signed out)**
 - Built on ah53 (PR #90). Ahsan picked "Match Cards" from three mockups, with Latest Results and Coming Up as swipe cards too.
@@ -192,7 +198,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Clubs are searched for, not listed** (Ahsan, 27 Dec): the club step shows a search box only. After two letters up to five matches appear as buttons (`jnFound()`, `clubpick`); the picked club then replaces the box, with **Change** (`clubunpick`). A club from a join link is picked already. Words like "cricket club" alone find nothing. The radio buttons for clubs are gone.
 - **Repaired badge**: the outer gold ring was cut off at the top left of the app's logo. `PCLOGO` is a repaired copy, so Home, the live score page and the overlay's waiting screen have it too. `logo.png`, used for YouTube thumbnails, is unchanged.
 - New files beside `index.html`: `signin-pitch.webp`, `signin-grass.webp`, `signin-ball.webp`, `signin-badge.webp` (about 215 KB together). They must be uploaded with the release: see Waiting for Live. To change the ball, replace `signin-ball.webp` (two balls side by side, 360 px each, clear background).
-- Ball photo: "Untitled" by Ryan Dickey, https://www.flickr.com/photos/meesterdickey/432953804, CC BY 2.0, cut out, recoloured and shaded. The credit on the pages (`suFoot()`) must stay as long as the photo does.
+- Ball photo: "Untitled" by Ryan Dickey, https://www.flickr.com/photos/meesterdickey/432953804, CC BY 2.0, cut out, recoloured and shaded. Replaced by our own ball in ah55, so the credit is no longer needed.
 - Tests: `test_signup_page.py` follows the new steps, Back, late updates, missing pictures and the tiles at eight sizes; new `test_signup_fit.py` checks that seven pages fit 16 screen sizes, with and without the strips. Rules: same as ah36, only the version in the first line is new.
 
 **v1.32.1-ah38 – 26 Dec (Ahsan, players available on Home)**

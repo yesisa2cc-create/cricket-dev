@@ -1,4 +1,4 @@
-"""The top bar and the sliding menu (1.32.1-ah55), the same on a phone, iPad and computer: hamburger, badge, name and gear;
+"""The top bar and the sliding menu (1.32.1-ah56), the same on a phone, iPad and computer: hamburger, badge, name and gear;
 the menu has Home, Match Centre, Analytics, Media, Settings and More, with Me at the bottom. More (Help, FAQs, What's New, Privacy,
 Terms, About) and Me open inside it. Signed out it has the information pages only. Me is only about the person, with one Admin entry."""
 import asyncio,json,os,pathlib
@@ -55,7 +55,7 @@ async def main():
       check(f'{w} px: Me opens inside the menu',L==['back','#profile','#following','#myclubs','#myjuniors','#favs','#account','#admin','signout'],L);z+=(await pg.evaluate(SZ))[1:]
       check(f'{w} px: every row has one text size, weight, font, icon size, width and corner',len(set(z))==1 and z[0].startswith('15px 600'),sorted(set(z)))
       await pg.evaluate("render()");check(f'{w} px: a redraw of the page leaves it open',await pg.evaluate(OPEN))
-      await pg.mouse.click(w-15,h//2);await pg.wait_for_timeout(350);check(f'{w} px: tapping the page closes it',not await pg.evaluate(OPEN) and not await pg.is_visible('.drp'))
+      await pg.mouse.click(w-15,h//2);await pg.wait_for_selector('.drp',state='hidden',timeout=5000);check(f'{w} px: tapping the page closes it',not await pg.evaluate(OPEN) and not await pg.is_visible('.drp'))
       for v,pgs in [('#terms','more'),('#favs','me'),('#settings','')]:
         await go(pg,v);await pg.wait_for_timeout(200);await pg.click(BTN);await pg.wait_for_timeout(300);tiles.append(await pg.evaluate(TILE))
         if pgs:await pg.click(f'.drp [data-dr={pgs}]');await pg.wait_for_timeout(300);tiles.append(await pg.evaluate(TILE))

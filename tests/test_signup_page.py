@@ -225,7 +225,7 @@ async def main():
     # 17. the picture stays put from page to page (the balls carry on), and is gone once the app opens
     g=await out();await g.evaluate("document.querySelector('.ovh').dataset.x=1");await g.click('a[href="#signup"]');await g.wait_for_timeout(1500)
     check('the picture stays from page to page',await g.evaluate("document.querySelector('.ovh').dataset.x")=='1' and await ball(g)==['Ball 1 of 6',1],await ball(g))
-    check('the ball photo is credited',await g.is_visible('.crd') and 'Ryan Dickey' in await g.inner_text('.crd') and 'CC BY 2.0' in await g.inner_text('.crd'))
+    check('our own ball: no credit to anyone else',not await g.query_selector('.crd') and 'Ball photo' not in await g.inner_text('.sufoot'))
     await g.goto(U+'#help');await g.wait_for_timeout(300);await g.goto(U+'#signin');await g.wait_for_selector('#lf');check('back from Help the picture is there again',await g.query_selector('.ovh'))
     for k,v in bad.items():print(k,v)
     check('layout, tap size, contrast and even buttons',not bad)
