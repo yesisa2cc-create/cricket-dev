@@ -15,7 +15,7 @@ h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:26px 0 6px}
 <p class="sub">Pitch Comedians Pavilion – the free cricket app for Milton Keynes Cricket Club. Last updated 27 December 2026.</p>
 
 <h2>Who runs it</h2>
-<p>The app is run by four volunteer members of Milton Keynes CC. Contact: <a href="mailto:pitchcomedians@gmail.com">pitchcomedians@gmail.com</a>.</p>
+<p>The app is run by four volunteer members of Milton Keynes CC. Contact: <span class="ca">your club's admins</span>.</p>
 
 <h2>What the app stores</h2>
 <p>Match scores, fixtures, squads and club content entered by the club's scorers and admins. If you sign in, we store your email address, your role in the club and any profile details you choose to add. If you sign in with Google or Apple, they give us your name and email address and nothing else. This is kept in Google Firebase. If you turn on notifications, we also keep which ones you want and an address for each of your devices. They are sent through Google Firebase (and Apple on an iPhone) by our service on Cloudflare, and are deleted for a device when you turn them off or sign out there. If you report something, we keep the report and who sent it until 12 months after it is dealt with; only the Pitch Comedians team can see who sent it.</p>
@@ -27,8 +27,13 @@ h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.1rem;margin:26px 0 6px}
 <p>We don't sell or share personal data. Live scores and stream links are public so supporters can follow matches.</p>
 
 <h2>Removing your data</h2>
-<p><a href="./#delete">Delete your account</a> yourself at any time: sign in, check what goes, and it is done straight away. In the app it is under Me, then Account Settings. Match scores stay as the club's records, with "Former player" in place of your name unless you choose to leave it. You can also email <a href="mailto:pitchcomedians@gmail.com">pitchcomedians@gmail.com</a>.</p>
+<p><a href="./#delete">Delete your account</a> yourself at any time: sign in, check what goes, and it is done straight away. In the app it is under Me, then Account Settings. Match scores stay as the club's records, with "Former player" in place of your name unless you choose to leave it. You can also ask <span class="ca">your club's admins</span>.</p>
 
 <p style="margin-top:30px"><a href="./">Back to the app</a></p>
+<script>
+/* Where to complain or ask. The Pitch Comedians Gmail is for Dev and previews only (Ahsan, 27 Dec): Live needs its own address, put between the last quotes. Same rule as complaints() in index.html. */
+var a=/^\/cricket-dev\//.test(location.pathname)?'pitchcomedians@gmail.com':'';
+if(a)document.querySelectorAll('.ca').forEach(function(x){x.innerHTML='<a href="mailto:'+a+'">'+a+'</a>'});
+</script>
 </body>
 </html>

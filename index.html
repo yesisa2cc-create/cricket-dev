@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pitch Comedians Pavilion</title>
+<script>/* ?ytplay=<video id> (1.32.1-ah44): this page is only a YouTube player. A phone app shows it in a frame, because YouTube refuses to play
+straight inside an app (error 153: no web address to check). <plaintext> turns the rest of the file into hidden text, so nothing else starts. */
+(function(){var m=/[?&]ytplay=([\w-]{11})(?:&|$)/.exec(location.search);if(!m)return;var o=/^http/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
+document.write('<meta name="referrer" content="strict-origin-when-cross-origin"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src="https://www.youtube.com/embed/'+m[1]+'?playsinline=1&rel=0'+o+'" title="Live stream" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe><plaintext style="display:none">')})();</script>
 <script>/* 1.32.1-ai25: some apps (PRISM's web widget) pass & as &amp; in links: put it back before anything reads the link */
 try{if(/&amp;/i.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/&amp;/gi,'&')+location.hash)}catch(e){}
 </script>
@@ -1597,7 +1601,7 @@ const waitCard=()=>{const n=waitingN(),k=isMaster()?clubsReal(CLUBS).filter(c=>c
   const t=[n?`${n} ${n===1?'person is':'people are'} waiting to join`:'',k?`${k} new club${k===1?' is':'s are'} waiting for approval`:'',o?`${o} club${o===1?' asks':'s ask'} to load old statistics`:''].filter(Boolean).join(' · ');
   return `<a class="card suopt" id="waitcard" href="${n||k?'#users':'#oldstats'}">${ph('user-check',false,'ico')}<span><b>${t}</b><span class="sm mute">Review on the ${n||k?'Users':'Old Statistics'} page</span></span><i aria-hidden="true">›</i></a>`};
 function usersSub(){profsSub();if(usersOn||!db)return;usersOn=true;db.list('users',a=>{const w0=waitingN();USERS=a.sort((x,y)=>(y.at||0)-(x.at||0));if(view==='home'&&w0!==waitingN()&&!afBusy())render();if(view==='users'||(view.startsWith('profile-')&&!afBusy()))render()},()=>{})}
-const nudgeLink=()=>'https://wa.me/?text='+encodeURIComponent(`Hi, I've asked to join ${clubName()} on Pitch Comedians Pavilion as ${(MYREC&&MYREC.name)||(user&&user.email)||'a new member'}. Please could you approve me? ${location.origin+location.pathname}#users`);
+const nudgeLink=()=>'https://wa.me/?text='+encodeURIComponent(`Hi, I've asked to join ${clubName()} on Pitch Comedians Pavilion as ${(MYREC&&MYREC.name)||(user&&user.email)||'a new member'}. Please could you approve me? ${siteUrl()}#users`);
 function rPending(){
   const rm=role==='removed',one=(k,h,t,x)=>suPage({k,n:0,h,s:t,b:`<div class="supg"${x||''}><div class="evbt"><button class="pri" data-a="signout">Sign out</button></div>${suFoot()}</div>`});
   if(PVOTHER){one('pvother','This is a preview',`<b class="uem">${esc(user.email||'')}</b> already belongs to a club, so it can't be used here. Use the main site, or create a new account to test signing up.`,' id="pvother"');return}
@@ -1714,7 +1718,8 @@ async function clrGo(){
   try{
     const paths=['matches','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
     for(const p of paths){try{dump[p]=await db.get(p)}catch(e){dump[p]='(not readable)'}}
-    const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
+    const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const got=await saveFile(blob,'pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json');
+    if(got!=='saved'&&got!=='shared'){CLR.busy=false;render();toast('Nothing was cleared, because the backup file was not saved. Try again and pick somewhere to save it.',8000);return}
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
     await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
     const gone=CLR.memGo.length;let oldTxt='';
@@ -3944,7 +3949,7 @@ async function foClick(a,v,el){
   else if(a==='foshare'){el.disabled=true;try{if(v&&!foAdult(MYPROF))throw 0;await foShare(!!v);toast(v?'People can now follow you':'Your page is no longer public')}catch(x){toast('Could not change it. Check your connection and try again.',6000)}render()}
   else if(a==='foclub'){el.disabled=true;const o=Object.assign({},CLUBINFO);delete o.id;if(v)o.fol=true;else delete o.fol;try{await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;toast(v?clubName()+' is open to the public':clubName()+' is closed to the public')}catch(x){toast('Not allowed or no connection')}render()}
   else if(a==='fango'){FO.go=true;foLs('fan',1);JN.q='';view='home';try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(x){}render();scrollTo(0,0)}
-  else if(a==='cluopen'){try{await memSet(v);clubSwitch(v)}catch(x){toast('Not allowed or no connection')}}
+  else if(a==='cluopen'){if(outCount()){toast('Your last balls are still being sent. Try again once the strip at the top has gone',5000);return}try{await memSet(v);clubSwitch(v)}catch(x){toast('Not allowed or no connection')}}
   else if(a==='clubmore'){const m=$('#fo_m'),w=($('#fo_w')||{}).value;el.disabled=true;if(m)m.textContent='';if(await joinAsk(v,w)){FO.mq='';FO.mine=null;toast('Request sent');render()}else{el.disabled=false;if(m)m.textContent=evNo()?'Confirm your email first, then ask again.':'Could not send it. Check your connection and try again.'}}
   else if(a==='clucancel'){if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Sure?';return}try{await db.doc('@clubs/'+v+'/users/'+user.uid).set(null);
       if(v!==MYCLUB)await memSet(MYCLUB,'',v);else{const n=Object.keys(MYCLUBS).find(c=>c!==v)||'';await memSet(n,'',v);if(n)clubSwitch(n);else location.reload();return}FO.mine=null;toast('Request cancelled');render()}catch(x){toast('Not allowed or no connection')}}
@@ -4049,6 +4054,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah48',t:'<b>All the new pieces together</b>: live scores without signing in, scoring with no signal, notifications, following, report and block, and deleting your account now work as one app. Wickets scored with no signal don\'t send a late notice. A notice from another of your clubs opens that club.'},
   {v:'1.32.1-ah46',t:'<b>Live scores without signing in</b>: the app now opens on live scores, fixtures and results, with <b>Sign in</b> at the top for everything else. Tap a match for its scorecard, or a club for its results and league table. Only clubs that choose to be public show. Admins turn it on in Club Profile, under <b>Open to the public</b>. Junior matches never show there, and availability, fines and contact details stay private.'},
   {v:'1.32.1-ah47',t:'<b>Report and Block</b>: at the bottom of a player\'s page, the club page and a tournament you can report a photo or anything else that shouldn\'t be there. On a player\'s page you can also block them, so you don\'t see their photo or page. New short <b>Terms</b>: you accept them when you sign up, or the first time you add something. Admins see reports on Home and on Admin → <b>Reports</b>, and can take a photo down there.'},
   {v:'1.32.1-ah43',t:'<b>Scoring works with no signal</b>: if the signal drops, keep scoring. Every ball is kept on your phone, even if the app closes, and sends by itself when the signal is back. A strip at the top says how many balls are waiting. The app also <b>opens with no signal</b> on a phone that has used it before, and you can start a match. If someone else carried on scoring in the meantime, nothing is overwritten: the app shows both scores and you choose.'},
@@ -4057,6 +4063,7 @@ const HELP_NEW=[
   {v:'1.32.1-ah41',t:'<b>Delete my account</b>: <b>Me</b> → Account Settings → <b>Delete my account</b>. It shows what goes and what the club keeps, asks for your password, and deletes your sign-in and details straight away. Your name on past scorecards becomes "Former player", unless you choose to leave it. Juniors you look after go too. If you own the club, you choose who takes over.'},
   {v:'1.32.1-ah42',t:'<b>Continue with Google</b>: sign in or sign up with your Google account, with no password to remember and no confirmation email. When you sign up it is on the email question. The club\'s admin still approves everyone. If you already have an account with the same Google email, it opens that account.'},
   {v:'1.32.1-ah39',t:'<b>League News on Home</b>: the latest headlines from the Cherwell Cricket League website. Tap one to open it there. They refresh by themselves a few times a day. If you have chosen your own Home tiles, add it with <b>Add or change tiles</b>.'},
+  {v:'1.32.1-ah44',t:'<b>Getting ready for a phone app</b>: shared links, commentary, YouTube videos and saved files are set up to work inside a store app later. On the website they work as before. One fix you may notice: when a recorded commentary clip plays, the computer voice now stops properly and no longer talks over it.'},
   {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. To join, <b>search for your club</b> by name and tap it. The steps fit your screen without scrolling. The gold ring round the badge is whole again everywhere in the app.'},
   {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Each fixture under <b>Coming Up</b> has its own number. Tap the button to open Availability.'},
   {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
@@ -4113,7 +4120,7 @@ const HELP_FAQ={
     ['How do I follow a club or a player?','Open <b>Find</b> (members: <b>Me</b> → <b>Following</b>), search by name and tap <b>Follow</b>. A club shows its results, wins and losses, team figures and league tables. A player shows their career figures from matches scored in the app. Can\'t find one? The club or the player hasn\'t opened their page.'],
     ['How do I let people follow me?','<b>Me</b> → <b>My Profile</b> → <b>Let people follow me</b>. It is for adults only, so your date of birth must be on your profile. People with a login then see your name, photo, playing style, bio and figures. They never see your date of birth, postcode, email or availability. Turn it off at any time and your page goes.'],
     ['Can I belong to more than one club?','Yes. <b>Me</b> → <b>My Clubs</b> → <b>Join another club</b>, then wait for that club\'s admin. Your profile and its ID go with you. Tap <b>Open</b> to switch between your clubs; each keeps its own squad, availability and payments.'],
-    ['How do I get notifications?','Tap <b>Me</b> → <b>Account Settings</b> → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device.'],
+    ['How do I get notifications?','Tap <b>Me</b> → <b>Account Settings</b> → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device. If you belong to more than one club, turn them on in each: open the club from <b>My Clubs</b> first. Tapping a notice opens the club it came from.'],
     ['Can I sign in with Google?','Yes, if you see a <b>Google</b> button on the sign-in page: tap it. To sign up, tap <b>Create an account</b>, answer the first two questions, then tap <b>Google</b> instead of typing your email. If your account here uses the same email, Google opens that account. In the browser inside WhatsApp or Facebook, Google may refuse: open the app in Safari or Chrome.'],
     ['How do I show the bowling figures on the stream?','While scoring, scroll to the <b>Stream</b> tile and tap <b>Bowling Card (5 s)</b>. It shows on the stream for 5 seconds and goes by itself. <b>Batting Card (5 s)</b> does the same for the batting. Both are also at the top of the Scorecard tab.'],
     ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The wagon wheel only shows shots where the scorer tapped where the ball went.'],
@@ -4149,7 +4156,7 @@ const HELP_FAQ={
   ad:[
     ['How do we show our scores to everyone?','Admin → <b>Club Profile</b> → <b>Open to the public</b>. Your live scores, scorecards, fixtures, results and league tables then show on the first page of the app, with no sign-in, and people with a login can follow the club. It is off until you turn it on, and you can close it at any time. Junior matches and fixtures never show there, as long as the team name or the match category says it is a junior side.'],
     ['Who gets asked "Are you available?"','Players in that fixture\'s team who haven\'t answered, are linked to their name in the squad, and have notifications on. The app asks once by itself, at 6 pm from 5 days before the fixture. To ask again, open Availability → <b>This week</b> and tap <b>Ask</b> under the fixture (needs the availability or fixtures permission).'],
-    ['Which matches send notifications?','Matches started from a fixture or a tournament, unless the scorer unticks <b>Send notifications for this match</b> on the New Match page. Other matches only if it is ticked. If you undo a wicket within about 25 seconds, no notice goes out.'],
+    ['Which matches send notifications?','Matches started from a fixture or a tournament, unless the scorer unticks <b>Send notifications for this match</b> on the New Match page. Other matches only if it is ticked. If you undo a wicket within about 25 seconds, no notice goes out. Nor does one for a ball scored with no signal, because it would arrive late.'],
     ['What happens when a member deletes their account?','They leave the squad list, and their profile, availability and membership payments go. Match scores stay, with "Former player" as the name unless they chose to leave it. Their fines stay without a name. Juniors they look after go too, so ask the family if the child is still playing. If the club\'s owner leaves, they pick an Admin to take over, or the Pitch Comedians team does.'],
     ['Can our club load its old statistics?','Yes, once six checks are met. Open <b>Admin</b> → <b>Old Statistics</b> and answer the first five: written permission from whoever holds the records, players told, under-18s protected, a written agreement with Pitch Comedians, and your country\'s law checked. Tap <b>Send for approval</b>. The sixth is a Master\'s approval, which opens the import for your club only. The import reads Play-Cricket\'s CSV files. If a Master closes it, the figures are hidden from everyone at once.'],
     ['{{How do I take a player out of the old statistics?}}','Admin → <b>Club History</b> → <b>Take a Player\'s Name Out</b>. Their figures still count for the club, as "Name removed", and the name stays out if you load the files again, even after deleting everything. <b>Delete old statistics</b> removes everything that was loaded.'],
@@ -4553,7 +4560,7 @@ function rPrivacy(){
   const top=user&&(approved()||(fan()&&!PVOTHER&&!evNo()))?head(`<h1 style="color:var(--topt,#fff)">Privacy Notice</h1>`):`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Privacy Notice</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
   app.innerHTML=top+`<div class="band fc" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
-  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah46).</p></div>
+  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah48).</p></div>
   ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
   ${sec('What we keep and why',ul([
     '<b>Your account:</b> email address, name and password sign-in (handled by Google Firebase; we never see your password). If you choose Google or Apple instead, they tell us your name and email address and nothing else, and Apple can hide your real email from us. So you can sign in and your club knows who you are.',
@@ -4698,7 +4705,7 @@ async function cpSave(next){
     CPUB=out;if(priv)CPRIV=priv;CPF.d=null;applyTheme();toast('Club Profile saved');if(next){location.hash=next}else render()}
   catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{CPF.busy=false}}
 // Join link: opens the sign-up page (#signup-join) with the club picked; its admin still approves
-const joinLink=c=>location.origin+location.pathname+'?join='+encodeURIComponent(c);
+const joinLink=c=>siteUrl()+'?join='+encodeURIComponent(c);
 const JOINQ=(()=>{try{return(new URLSearchParams(location.search).get('join')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,20)}catch(e){return''}})();
 function cpTeamsEditor(P){
   const G=cpArr(P.grounds),T=cpArr(P.teams);
@@ -4981,6 +4988,13 @@ function pnCard(){
   return `<div class="card" id="pncard" style="margin-top:12px"><b>Notifications</b><p class="sm mute" style="margin:4px 0 0">${on?'On for this device'+(n>1?' and '+(n-1)+' more':''):n?'On for '+n+' other device'+(n===1?'':'s')+', not this one':'News about '+esc(clubName())+'\'s matches, even when the app is closed'}.</p>${how}${sw?`<div style="margin-top:12px">${sw}</div>`:''}</div>`}
 /** Availability page: a way in for people who haven't turned them on here. */
 const pnHint=()=>PN.on&&PN.me!==undefined&&!pnHere()&&pnCan()!=='no'?`<p class="sm" id="pnhint" style="margin:12px 0 0"><a href="#account">${ph('bell',false,'ico')} Get asked on your phone: turn on notifications</a></p>`:'';
+/** A tapped notice opens #pn-<club>__<page>, because it can come from another of my clubs (1.32.1-ah48). */
+async function pnOpen(){const [,c,h]=/^pn-([a-z0-9-]+)__([\w-]+)$/.exec(view)||[],to=(x,t)=>{location.replace('#'+x);if(t)toast(t,5000)};
+  if(!c)return to('home');if(c===CLUB_ID||TEST_AREA)return to(h);if(pnOpen.on)return;
+  if(OFF)return to('home','No signal. That notice is from another club, so it opens once you are back online');
+  if(outCount())return to('home','That notice is from another club. Wait until your last balls are sent, then tap Open in My Clubs');
+  if(!isMaster()&&!MYCLUBS[c])return to('home');
+  pnOpen.on=true;try{if(!isMaster())await memSet(c);history.replaceState(null,'',location.pathname+location.search+'#'+h);clubSwitch(c)}catch(e){pnOpen.on=false;to('home','Could not open that club. Try again from My Clubs')}}
 /** Leaves a notice for the sender. Resolves true once it is in the queue. */
 async function pnQueue(id,o){if(!PN.on||!user||OFF)return false;try{await db.doc('@pushq/'+id).set(Object.assign({c:CLUB_ID,by:user.uid,at:Date.now()},o));return true}catch(e){return false}}
 const pnCut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
@@ -5113,6 +5127,7 @@ function render0(){
   if(view.startsWith('tjoin-')){rTourJoin();return}
   if((role==='noclub'||role==='pending')&&view.startsWith('tour-')){rTours();return}
   if(!role){app.innerHTML=`<div class="band"><p class="mute">${OFF?'This phone needs a connection once, to check your access. After that the app opens with no signal too.':'Checking your access…'}</p></div>`;return}
+  if(view.startsWith('pn-')){pnOpen();return}
   if(role==='noclub'&&oaNew()){rOaNew();return}
   if(fan()&&!PVOTHER&&rFan())return;
   if(role==='noclub'){rNoClub();return}
@@ -5342,7 +5357,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah46 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah48 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
   </div>`;
 }
 function rMatches(){
@@ -6033,8 +6048,8 @@ const tourStages=T=>(T&&T.stages)||[];
 const tourStage=(T,sid)=>tourStages(T).find(s=>s.id===sid)||{id:sid,name:'',type:'league',groups:[]};
 const tourGroup=(st,gid)=>(st.groups||[]).find(g=>g.id===gid)||{id:gid,name:'',teams:[]};
 const tourPts=T=>{const P=T.pts||{};return P.preset==='std'||!P.preset?Object.assign({},TPTS.std,{preset:'std'}):P};
-const tourUrl=T=>location.origin+location.pathname+'?club='+encodeURIComponent(CLUB_ID)+'&tour='+encodeURIComponent(T.id);
-const tourJoinUrl=T=>location.origin+location.pathname+'?club='+encodeURIComponent(CLUB_ID)+'#tjoin-'+T.id+'.'+(T.join||'');
+const tourUrl=T=>siteUrl()+'?club='+encodeURIComponent(CLUB_ID)+'&tour='+encodeURIComponent(T.id);
+const tourJoinUrl=T=>siteUrl()+'?club='+encodeURIComponent(CLUB_ID)+'#tjoin-'+T.id+'.'+(T.join||'');
 const tourNum=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?d:Math.round(x*100)/100};
 async function tourPatch(id,path,val){return db.doc('tournaments/'+id+(path?'/'+path:'')).set(val===undefined?null:JSON.parse(JSON.stringify(val)))}
 /* Fixtures permission writes the whole tournament; a co-admin writes each part (the co-admin list and creator are not theirs to change). */
@@ -6409,8 +6424,9 @@ async function tourShareCanvas(c,name,T){
   try{window.__tourLastImg=c.toDataURL('image/png')}catch(e){}
   const url=tourUrl(T),blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Could not make the picture');return}
   const file=new File([blob],name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png',{type:'image/png'});
+  if(inApp()){if(!await saveFile(blob,file.name,{title:T.name,text:T.name+' '+url}))toast('Could not share the picture on this phone');return}
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:T.name,text:T.name+' '+url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  await saveFile(blob,file.name);
   try{await navigator.clipboard.writeText(url)}catch(e){}toast('Picture saved. Link to the live table copied.');
 }
 /* ----- start a match from a fixture ----- */
@@ -6744,12 +6760,32 @@ let myCh=DEFCH;try{const c=localStorage.getItem('pcs_ch');myCh=c==='1'?1:c==='2'
 function LP(){return (OVQ?OVCH:myCh)===2?'live/ch2':'live/current'}
 const chName=c=>c===2?'Channel 2 (2nd XI)':'Channel 1 (1st XI)';
 function chSet(c){myCh=c===2?2:1;try{localStorage.setItem('pcs_ch',String(myCh))}catch(e){}}
-function ovLink(ch){
+/* ---------- inside a phone app (1.32.1-ah44) ---------- */
+// The store app (parked) will be this same page inside Capacitor, with its Share and Filesystem plugins. On the website inApp() is false and nothing here changes.
+const inApp=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+const appPart=n=>inApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins[n]||null;
+/** The address to put in any link that leaves this phone. In an app the page's own address only works on that phone, so links use the website. */
+const siteUrl=()=>inApp()?'https://yesisa2cc-create.github.io/'+(window.APP_ENV==='dev'?'cricket-dev':'cricket')+'/':location.origin+location.pathname;
+const ytFrame=id=>inApp()?siteUrl()+'?ytplay='+id:'https://www.youtube.com/embed/'+id+'?playsinline=1&rel=0';
+const shareStop=e=>!!e&&(e.name==='AbortError'||/cancell?ed/i.test(e.message||''));
+/** Open the phone's share sheet. True = shared, or the person closed it; false = there is no share sheet here. */
+async function shareIt(o){const P=appPart('Share');
+  try{if(P)await P.share(o);else if(navigator.share)await navigator.share(o);else return false;return true}catch(e){return shareStop(e)}}
+/** Give the person a file. Website: a download. App: the phone's share sheet (Save to Files, WhatsApp, email), because apps ignore downloads.
+ *  Returns 'saved', 'shared', 'cancel' or '' (could not). msg = {title, text} to go with it in the share sheet. */
+async function saveFile(blob,name,msg){name=String(name).replace(/[\\/:*?"<>|]+/g,'-');
+  if(!inApp()){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return 'saved'}
+  const F=appPart('Filesystem'),P=appPart('Share');if(!F||!P)return '';
+  try{const d=await blobToDataURL(blob),w=await F.writeFile({path:name,data:d.slice(d.indexOf(',')+1),directory:'CACHE'});
+    await P.share(Object.assign({title:name},msg,{files:[w.uri]}));return 'shared'}catch(e){return shareStop(e)?'cancel':''}}
+/** saveFile with the usual message. */
+async function saveFileMsg(blob,name,ok){const r=await saveFile(blob,name);if(r==='saved'&&ok)toast(ok,6000);else if(!r)toast('Could not save the file on this phone');return r}
+function ovLink(ch,here){
   const q=new URLSearchParams({ov:'1',sz:String(stCfg.sz),bg:stCfg.bg,voice:stCfg.ov?'1':'0',mode:stCfg.mode,fu:stCfg.fu?'1':'0',overs:stCfg.overs?'1':'0',chat:stCfg.chat?'1':'0',crowd:stCfg.crowdOv?'1':'0',cvol:String(stCfg.cvol),rec:stCfg.rec?'1':'0'});if(ch===2)q.set('ch','2');if(CLUB_ID!==DEF_CLUB)q.set('club',CLUB_ID);
-  return location.origin+location.pathname+'?'+q.toString()+'#overlay';
+  return (here||siteUrl())+'?'+q.toString()+'#overlay';
 }
 // Preview of the overlay inside the app: same link plus pv=1, which adds a Back / Home bar (the PRISM link never has it)
-function ovPreview(ch){return ovLink(ch).replace('?ov=1','?ov=1&pv=1')}
+function ovPreview(ch){return ovLink(ch,location.origin+location.pathname).replace('?ov=1','?ov=1&pv=1')}
 const OVPV=OVQ&&new URLSearchParams(location.search).get('pv')==='1';
 function ovPvBar(){
   if(!OVPV||document.getElementById('ovpv'))return;
@@ -7414,7 +7450,7 @@ function wBoot(){
 }
 function wSub(id){if(!id||W.subs[id])return;W.subs[id]=db.doc('matches/'+id).onSnapshot(s=>{if(s.exists){W.m[id]=norm(s.data());render()}},()=>{})}
 function wMatch(id){return W.m[id]||matches.find(x=>x.id===id)||null}
-function wLink(){return location.origin+location.pathname+'?watch=1'+(clubParam()?'&'+clubParam():'')}
+function wLink(){return siteUrl()+'?watch=1'+(clubParam()?'&'+clubParam():'')}
 function wStatus(m,S2){
   const I=S2.cur||S2.inn[S2.inn.length-1];
   if(S2.result)return {live:false,txt:S2.result};
@@ -7424,7 +7460,7 @@ function wStatus(m,S2){
   return {live:true,txt:`CRR ${rr(I.runs,I.lb)}`};
 }
 function wYt(m){const u=matchYt(m);const id=ytId(u);return id?{url:u,id}:null}
-const wFrame=id=>`<div class="wvid"><iframe src="https://www.youtube.com/embed/${id}?playsinline=1&rel=0" title="Live stream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+const wFrame=id=>`<div class="wvid"><iframe src="${esc(ytFrame(id))}" title="Live stream" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 function wYtBlock(m){
   const y=wYt(m);if(!y)return '';
   const open=W.embed[m.id];
@@ -7761,9 +7797,10 @@ function rStream(){ytSub();
   ${ck('st_fu',stCfg.fu,'Second commentator adds a quick reaction after big moments')}
   ${ck('st_overs',stCfg.overs,'Also call the score at the end of each over')}
   ${ck('st_rec',stCfg.rec,'<b>Use recorded clips</b> (real voices from the <a href="#sounds">Sound Studio</a>); computer voice fills any gaps')}
+  ${appClipNote()}
   ${ck('st_chat',stCfg.chat,'Chatty: also talk on some dots and singles (“Well bowled. No run.”)')}
-  <h3 style="margin-top:16px">Voices on This Device</h3>
-  ${(()=>{const vs=VOICES,a=autoVoice('A'),b=autoVoice('B');const opts=(cur,auto)=>`<option value="">Automatic${auto?' ('+esc(auto.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${cur===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  ${inApp()&&!canSpeak()?'':'<h3 style="margin-top:16px">Voices on This Device</h3>'}
+  ${inApp()&&!canSpeak()?'':(()=>{const vs=VOICES,a=autoVoice('A'),b=autoVoice('B');const opts=(cur,auto)=>`<option value="">Automatic${auto?' ('+esc(auto.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${cur===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
     const warn=[];if(!vs.some(v=>/AU$/i.test(v.lang.replace('_','-'))))warn.push('No Australian English voice on this device yet.');if(!vs.some(v=>/IN$/i.test(v.lang.replace('_','-'))))warn.push('No Indian English voice on this device yet.');
     return `<label for="st_va">Australian commentator</label><select id="st_va" data-st="1">${opts(stCfg.vA,a)}</select>
     <label for="st_vb">Indian commentator</label><select id="st_vb" data-st="1">${opts(stCfg.vB,b)}</select>
@@ -8146,6 +8183,11 @@ function compose(f,cfg){
   return out;
 }
 /* ---------- voices ---------- */
+// In a phone app the Sound Studio clips are the commentary (Ahsan, 27 Dec): Android's in-app browser may have no computer voice at all. The computer voice only fills gaps, where there is one.
+const canSpeak=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function';
+const clipsFirst=cfg=>!!cfg.rec||inApp();
+/** Stop the computer voice, and any line still waiting to be said. */
+function hush(){spGen++;clearTimeout(spT);try{speechSynthesis.cancel()}catch(e){}}
 const MALE=/\b(lee|gordon|russell|james|william|darcy|duncan|ken|neil|tim|liam|rishi|prabhat|ravi|hemant|kunal|madhur|aarav|daniel|oliver|arthur|male)\b/i;
 const FEMALE=/\b(karen|catherine|natasha|annette|carly|elsie|freya|joanne|kim|tina|matilda|veena|neerja|heera|kalpana|isha|lekha|sangeeta|swara|aditi|raveena|samantha|kate|serena|moira|tessa|fiona|martha|female|zira|hazel|susan|libby|sonia)\b/i;
 const QUAL=/(enhanced|premium|natural|neural|online|siri)/i;
@@ -8165,9 +8207,9 @@ function voiceFor(who,cfg){const want=who==='A'?cfg.vA:cfg.vB;return (want&&VOIC
 let spT=null,spGen=0;
 function speak(lines,cfg){
   cfg=cfg||ovCfg;
-  if(!cfg.voice||!lines||!lines.length)return;
+  if(!cfg.voice||!lines||!lines.length||!canSpeak())return;
   try{
-    speechSynthesis.cancel();clearTimeout(spT);const gen=++spGen;
+    hush();const gen=spGen;
     if(!VOICES.length)loadVoices();
     let i=0;
     const next=()=>{
@@ -8204,9 +8246,9 @@ function ensureCtx(vol){
 const COM_CATS=[['six','Six','“That’s gone miles! SIX!”'],['four','Four','“Cracking shot, four!”'],['bowled','Bowled','“Bowled him! Timber!”'],['caught','Caught','“Up in the air… and taken!”'],['lbw','LBW','“Big appeal… and he’s given it!”'],['runout','Run out','“Direct hit! He’s gone!”'],['stumped','Stumped','“Stumped! Lightning quick!”'],['wicket','Any wicket','“That’s a wicket!”'],['fifty','Fifty','“Fifty up! Raise the bat!”'],['hundred','Hundred','“A hundred! What a knock!”'],['hattrick','Hat-trick','“Hat-trick! Three in three!”'],['dot','Dot ball','“Well bowled, no run.”'],['one','Single (Chatty)','“Pushed into the gap, they take one.”'],['two','Two runs (Chatty)','“Good running, they come back for two.”'],['three','Three runs (Chatty)','“They’re going hard… and that’s three!”'],['reaction','Reaction','“What a hit, mate.” (second voice)'],['innings','End of innings','“That’s the end of the innings.”'],['win','Match won','“And that’s the game!”']];
 const CROWD_CATS=[['ambience','Crowd background','30–60 s of crowd murmur; it loops'],['roar','Crowd roar','big roar for 4s, 6s, wickets'],['cheer','Cheering / applause','after boundaries and milestones'],['groan','Groan','“Ooooh” after a near miss or dot']];
 let SOUNDS={};const SBUF=new Map();
-let soundsOn=false;
-const needSounds=()=>view==='sounds'||(view==='overlay'?(ovCfg.voice&&ovCfg.rec)||ovCfg.crowd:(stCfg.dev&&stCfg.rec)||stCfg.crowd);
-function soundsSub(){if(soundsOn||!db)return;soundsOn=true;db.doc('sounds').onSnapshot(s=>{SOUNDS=s.exists&&s.data()?JSON.parse(JSON.stringify(s.data())):{};if(view==='sounds'&&!REC.mr)render();crowdAmbience()},()=>{})}
+let soundsOn=false,soundsGot=false;
+const needSounds=()=>view==='sounds'||(view==='overlay'?(ovCfg.voice&&ovCfg.rec)||ovCfg.crowd:(stCfg.dev&&clipsFirst(stCfg))||stCfg.crowd||(view==='stream'&&inApp()));
+function soundsSub(){if(soundsOn||!db)return;soundsOn=true;db.doc('sounds').onSnapshot(s=>{SOUNDS=s.exists&&s.data()?JSON.parse(JSON.stringify(s.data())):{};soundsGot=true;if((view==='sounds'&&!REC.mr)||(view==='stream'&&inApp()))render();crowdAmbience()},()=>{})}
 const clipsOf=(cat,who)=>Object.entries(SOUNDS[cat]||{}).map(([id,c])=>Object.assign({id},c)).filter(c=>c&&c.data&&(!who||!c.who||c.who===who||c.who==='X'));
 async function clipBuf(c){
   if(SBUF.has(c.id))return SBUF.get(c.id);
@@ -8235,7 +8277,7 @@ async function playRecorded(f,cfg){
   let main=clipsOf(cat,k);if(!main.length)main=clipsOf(cat);
   if(!main.length)return false;
   const gen=++comGen;
-  ensureCtx();try{speechSynthesis.cancel()}catch(e){}
+  ensureCtx();hush();
   await playClip(pick(main));
   if(gen!==comGen)return true;
   if(f.type==='W'&&f.how!=='run out'&&S){let hat=0;const mine=S.feed.filter(x=>x.bowl===f.bowl&&x.team===f.team&&x.i<=f.i&&x.type!=='end');for(let j=mine.length-1;j>=0&&mine[j].type==='W'&&mine[j].how!=='run out';j--)hat++;
@@ -8249,7 +8291,7 @@ async function playRecorded(f,cfg){
 }
 async function commentate(f,cfg){
   if(!cfg.voice)return;
-  if(cfg.rec&&await playRecorded(f,cfg))return;
+  if(clipsFirst(cfg)&&await playRecorded(f,cfg))return;
   speak(compose(f,cfg),cfg);
 }
 /* ---------- crowd: real clips if uploaded, otherwise generated ---------- */
@@ -8300,6 +8342,10 @@ function crowdEvent(f,cfg){
 }
 function crowdStop(){CROWD.off=true;try{if(CROWD.amb)CROWD.amb.forEach(n=>n&&n.stop&&n.stop());CROWD.amb=null;CROWD.ambKey=''}catch(e){}}
 /* ---------- sound studio page ---------- */
+/** Stream page, in a phone app only: commentary uses the clips, and which moments have none yet. */
+function appClipNote(){if(!inApp())return '';
+  const no=soundsGot?COM_CATS.filter(c=>c[0]!=='reaction'&&!clipsOf(c[0]).length&&!(['bowled','caught','lbw','runout','stumped'].includes(c[0])&&clipsOf('wicket').length)).map(c=>c[1]):[];
+  return `<p class="sm" id="appclips">In the app, this phone always plays your <a href="#sounds">Sound Studio</a> clips. ${canSpeak()?'The computer voice only fills gaps.':'This phone has no computer voice, so moments without a clip stay quiet.'}${no.length?' <b>No clip yet:</b> '+esc(no.join(', '))+'.':''}</p>`}
 const REC={mr:null,cat:'',who:'A',t0:0,chunks:[],timer:null,stream:null};
 let studioWho='A';
 function rSounds(){
@@ -8587,7 +8633,7 @@ function netsEvent(f){
     (async()=>{
       const cat={'4':'four','6':'six','W':'wicket'}[f.type]||(f.ms?(f.ms>=100?'hundred':'fifty'):null)||(ovCfg.chat&&f.type==='r'?['one','two','three'][f.runs-1]:null)||(ovCfg.chat&&f.type==='0'&&f.runs===0&&Math.random()<.4?'dot':null);
       const k=(ovCfg.mode||'R')==='R'?(Math.random()<.5?'A':'B'):ovCfg.mode;
-      if(cat&&ovCfg.rec){let c=clipsOf(cat,k);if(!c.length)c=clipsOf(cat);if(c.length){ensureCtx();try{speechSynthesis.cancel()}catch(e){}await playClip(pick(c));return}}
+      if(cat&&ovCfg.rec){let c=clipsOf(cat,k);if(!c.length)c=clipsOf(cat);if(c.length){ensureCtx();hush();await playClip(pick(c));return}}
       const arr=NETS_LINES[f.ms?'ms':f.type];if(!arr)return;
       speak([{who:k,mood:f.type==='6'||f.type==='W'?'hype':f.type==='4'?'big':'calm',text:fill(pick(arr),{b:f.name,r:f.br,bb:f.bb,o:f.outs||1})}],ovCfg);
     })();
@@ -8848,7 +8894,7 @@ document.addEventListener('click',async e=>{
     case 'pasttab':pastTab=v;render();break;
     case 'report':if(isPast()){pastTab='rep';render()}else location.hash='report';break;
     case 'repcopy':{const t=$('#rep_txt');try{await navigator.clipboard.writeText(t.value);toast('Report copied')}catch(x){t.select();document.execCommand('copy');toast('Report copied')}break}
-    case 'repshare':{const t=$('#rep_txt').value;if(navigator.share){try{await navigator.share({text:t})}catch(x){}}else toast('Sharing not available here. Use Copy or WhatsApp.');break}
+    case 'repshare':{const t=$('#rep_txt').value;if(!await shareIt({text:t}))toast('Sharing not available here. Use Copy or WhatsApp.');break}
     case 'represet':repFill(true);break;
     case 'pcmode':{if(v==='follow'&&!PC.cfg.worker)toast('Add the Play-Cricket relay address on the Stream page first');await setLive(v==='follow'?Object.assign({pcMode:v,pcPoller:DEV},(!live.pcUrl&&match&&match.pcUrl)?{pcUrl:match.pcUrl}:{}):{pcMode:v});pcMaybe();break}
     case 'pcurl':{const u=($('#pc_url').value||'').trim();if(!/^https:\/\/[^ ]*play-cricket\.com\//i.test(u)){toast('Paste a play-cricket.com match link');break}await setLive({pcUrl:u});await db.doc('live/pc').set({d:null,at:0,err:'',ev:[]});PC.data=null;pcPoll();break}
@@ -8904,7 +8950,7 @@ document.addEventListener('click',async e=>{
         else{FXI=fxPlan('league',r.rows,r.notes);FXI.srcTxt=r.src;FXI.cfg=r.cfg;if(!r.rows.length)toast('No fixtures found on the league site yet',6000)}}
       catch(e){FXI={src:'league',plan:[],notes:[],fail:'The league website could not be read ('+(e&&e.message||e)+').',cfg:null}}
       el.disabled=false;el.textContent=t0;render();setTimeout(()=>{const c=$('#fxi');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50);break}
-    case 'fxtemplate':{const b=new Blob(['\ufeff'+fxCsvTemplate()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club').toLowerCase()+'-fixtures-template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Template downloaded. Fill it in, save as CSV, then Upload CSV.',6000);break}
+    case 'fxtemplate':{const b=new Blob(['\ufeff'+fxCsvTemplate()],{type:'text/csv'});saveFileMsg(b,(CLUB.short||'club').toLowerCase()+'-fixtures-template.csv','Template downloaded. Fill it in, save as CSV, then Upload CSV.');break}
     case 'fxisave':{if(!can('fixtures')||!FXI)break;el.disabled=true;const r=await fxImpSave();toast(r.n+' fixture'+(r.n===1?'':'s')+' saved'+(r.bad?', '+r.bad+' could not be saved':''),6000);render();break}
     case 'fxicancel':FXI=null;render();break;
     case 'tdsee':sessionStorage.setItem('pcs_ansrc','app');location.hash='#analytics';break;
@@ -9073,7 +9119,7 @@ document.addEventListener('click',async e=>{
     case 'crowdoff':crowdStop();break;
     case 'sttest':{ensureCtx();const demo={team:0,bat:0,bowl:0,br:42,bb:23,score:'87-3',i:1e9,inn:0,lb:40,lg:true};
       const f=v==='W'?Object.assign(demo,{type:'W',how:'caught',out:0,or:42,ob:23,fn:'the keeper'}):Object.assign(demo,{type:v});
-      if(match)commentate(f,Object.assign({},stCfg,{voice:true}));else speak(beats('A',"tense:Up in the air...|hype:and that is GONE! Six!",{},'big').concat(beats('B',"warm:Absolutely magnificent.",{},'warm')),Object.assign({},stCfg,{voice:true}));break}
+      if(match)commentate(f,Object.assign({},stCfg,{voice:true}));else if(inApp()&&await playRecorded(f,stCfg))break;else speak(beats('A',"tense:Up in the air...|hype:and that is GONE! Six!",{},'big').concat(beats('B',"warm:Absolutely magnificent.",{},'warm')),Object.assign({},stCfg,{voice:true}));break}
     case 'stcopy':{const L=ovLink();try{await navigator.clipboard.writeText(L);toast('Link copied')}catch(x){const ta=$('#st_link');ta.select();toast('Select and copy the link')}break}
     case 'stcopyw':{try{await navigator.clipboard.writeText(wLink());toast("Supporters' link copied")}catch(x){$('#st_watch').select();toast('Select and copy the link')}break}
     case 'clrgo':clrGo();break;
@@ -9117,7 +9163,7 @@ document.addEventListener('click',async e=>{
     case 'pfst':PF.st=v;render();break;
     case 'pfyr':PF.yr=v;render();break;
     case 'pfbt':PF.bt=v;render();break;
-    case 'pidshare':{const t='My Pitch Comedians Pavilion profile ID: '+v;try{if(navigator.share){await navigator.share({title:'Profile ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
+    case 'pidshare':{const t='My Pitch Comedians Pavilion profile ID: '+v;if(await shareIt({title:'Profile ID',text:t}))break;
       try{await navigator.clipboard.writeText(v);toast('Profile ID copied')}catch(x){toast('Profile ID: '+v,6000)}break}
     case 'jredit':JR.edit=v;JR.del=null;render();window.scrollTo(0,0);break;
     case 'jrcancel':JR.edit=null;JR.del=null;render();break;
@@ -9150,7 +9196,7 @@ document.addEventListener('click',async e=>{
     case 'cpcrestdel':{cpCollect();if(CPF.d){delete CPF.d.pub.crest;render()}break}
     case 'cpstream':{cpCollect();const c=CPF.d&&CPF.d.pub.c1;if(!thHex(c)){toast('Pick a primary colour first');break}try{thPush({stream:true,top:c,bg:'#f3f6f3'});toast('Stream graphics now use '+c)}catch(x){toast('Not allowed or no connection')}break}
     case 'cidshare':case 'joinshare':{const isJ=a==='joinshare',val=isJ?joinLink(v):v,t=isJ?'Join '+clubName()+' on Pitch Comedians Pavilion. Open this link, create your account and ask to join: '+val:clubName()+' club ID on Pitch Comedians Pavilion: '+v;
-      try{if(navigator.share){await navigator.share({title:isJ?'Join '+clubName():'Club ID',text:t});break}}catch(x){if(x&&x.name==='AbortError')break}
+      if(await shareIt({title:isJ?'Join '+clubName():'Club ID',text:t}))break;
       try{await navigator.clipboard.writeText(isJ?t:v);toast(isJ?'Join link copied':'Club ID copied')}catch(x){toast(isJ?val:'Club ID: '+v,8000)}break}
     case 'clubgo':if(isMaster()&&clubIdOk(v))clubSwitch(v);break;
     case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=Object.assign({},x);delete o.id;o.status=el.dataset.s;try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
@@ -9170,10 +9216,10 @@ document.addEventListener('click',async e=>{
     case 'mbfeeadd':{const F=mbFeesFromForm();F.push({id:'t'+Date.now().toString(36),n:'New type',a:0});MB.fees=F;render();break}
     case 'mbfeedel':{const F=mbFeesFromForm();F.splice(+v,1);MB.fees=F;render();break}
     case 'mbfeesave':{if(!canMb())break;const F=mbFeesFromForm().filter(f=>f.n);try{await db.doc('settings/memb').set({fees:F,at:Date.now(),by:user.uid});MB.fees=F;toast('Fees saved')}catch(x){toast('Could not save fees: '+(x.code||x.message||x),6000)}break}
-    case 'mbcopy':{const txt=mbText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
-    case 'mbcsv':{const b=new Blob(['\ufeff'+mbCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-membership-'+MB.season+'.csv';document.body.appendChild(a);a.click();a.remove();break}
-    case 'finecopy':{const txt=finesText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
-    case 'finecsv':{const b=new Blob(['\ufeff'+finesCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-fines-'+(FN.season||'all')+'.csv';document.body.appendChild(a);a.click();a.remove();break}
+    case 'mbcopy':{const txt=mbText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(!await shareIt({text:txt}))toast('Could not copy')}break}
+    case 'mbcsv':{const b=new Blob(['\ufeff'+mbCsv()],{type:'text/csv'});saveFileMsg(b,(CLUB.short||'club')+'-membership-'+MB.season+'.csv');break}
+    case 'finecopy':{const txt=finesText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(!await shareIt({text:txt}))toast('Could not copy')}break}
+    case 'finecsv':{const b=new Blob(['\ufeff'+finesCsv()],{type:'text/csv'});saveFileMsg(b,(CLUB.short||'club')+'-fines-'+(FN.season||'all')+'.csv');break}
     case 'rolerecheck':role=null;render();await roleCheck();if(approved()){whoSave();privSub();pcMaybe();outLoad();outAll()};render();break;
     case 'userset':await userSetRole(el.dataset.k,v);break;
     case 'userappr':{const sel=document.querySelector(`[data-uappr="${el.dataset.k}"]`);if(sel&&sel.value)await userSetRole(el.dataset.k,sel.value);break}
@@ -9209,7 +9255,7 @@ function route(){
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata')CLR=null;
   if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','terms','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
-  if(user||!SUVIEW.test(h))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
+  if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
 
@@ -9283,7 +9329,7 @@ function mkDb(rt){
   render();
 })();
 // Tests and older add-ons call these by name, as when they were global (1.32.1-ah25). Add new functions here if a test needs them.
-Object.assign(window,{PN,pnCard,pnForget,pnOn,DEL,delLoad,delPaths,acctReset,outWipe,outAll,outCount,outSig,swReg,keepFlush,PB,pubGet,pubMatch,pubTick,rude,complaints,rbBar,blIs,blCard,rbList,TM,BL,RB,nwOk,nwParse,FO,foUnlink,foClubs,foSum,insCollect,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
+Object.assign(window,{inApp,siteUrl,saveFile,shareIt,ytFrame,canSpeak,PN,pnCard,pnForget,pnOn,DEL,delLoad,delPaths,acctReset,outWipe,outAll,outCount,outSig,swReg,keepFlush,PB,pubGet,pubMatch,pubTick,rude,complaints,rbBar,blIs,blCard,rbList,TM,BL,RB,nwOk,nwParse,FO,foUnlink,foClubs,foSum,insCollect,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
 })();
 </script>
 </body>

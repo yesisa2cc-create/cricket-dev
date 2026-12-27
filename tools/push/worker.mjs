@@ -56,7 +56,7 @@ export function phones(push, users, q, who, banned) {
   return out;
 }
 function message(q, x) {
-  const u = q.k === 'avail' ? '#avail' : q.k === 'test' ? '#account' : okId(q.m) ? '#past-' + q.m : '#home', g = q.k === 'avail' ? 'ask-' + q.fx : q.k === 'test' ? 'test' : 'm-' + q.m;
+  const u = '#pn-' + q.c + '__' + (q.k === 'avail' ? 'avail' : q.k === 'test' ? 'account' : okId(q.m) ? 'past-' + q.m : 'home'), g = q.k === 'avail' ? 'ask-' + q.fx : q.k === 'test' ? 'test' : 'm-' + q.m;
   const ttl = q.k === 'avail' ? 86400 : 3600, m = { token: x.t, data: { t: String(q.t), b: String(q.b), u, g } };
   if (x.k === 'ios' || x.k === 'android') {                                       // a store app, later: the phone itself draws these
     m.notification = { title: q.t, body: q.b };

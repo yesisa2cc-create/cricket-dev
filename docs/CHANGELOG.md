@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah48 – 27 Dec (Ahsan, everything joined into one build for testing)**
+- Holds ah46 (PR #84, which has #70, #74 to #78 and #81 to #83 in it), ah45 (PR #80, notifications) and ah44 (PR #79, links and media), on Dev's `main` at ai39. Why: a preview shows one build at a time, so these could not be tried together. Merging this one brings all of them.
+- **One service worker**: `swReg()` registers `sw.js` once and notifications use that registration. `sw.js` loads `sw-push.js` outside a `try`, so a failed download is tried again instead of leaving notifications out for good. Both files must be uploaded to Live.
+- **No signal and notifications**: a ball scored with no signal leaves no notice (`pnEvent()`, `pnQueue()`), so nothing old goes out as new.
+- **More than one club and notifications**: a tapped notice opens `#pn-<club>__<page>` (`pnOpen()`), which switches club first if needed. Signing out or **Turn off here** removes this device in every club, and no longer waits for the database to stop notices on the phone.
+- **More than one club and no signal**: My Clubs won't switch club while balls are waiting to be sent, because they only send while their own club is open.
+- **Shut out and notifications**: someone a Master has shut out can't leave a notice or turn them on (rules), and the sender skips them.
+- The YouTube frame on the signed-out match page uses `ytFrame()`.
+- `privacy.html` shows the Pitch Comedians Gmail on Dev only, like the app; anywhere else it says to ask the club's admins until Live has its own address.
+- **Rules change**: `pushq` refuses a login in `banned`. Tests: new `test_joined.py`, more cases in `rulecheck.js` and `push_unit.mjs`.
+
 **v1.32.1-ah46 – 27 Dec (Ahsan, live scores without signing in)**
 - Built on ah40 (following clubs and players) and the builds it holds (PR #81), with ah47 (PR #83, report and block) and ah43 (PR #82, no signal) merged in. The live connection being off while signed out no longer counts as a lost signal (`netSet()`, `netBack()`). Why: Apple wants public content open to everyone, and sign-in was the first screen.
 - **First page when signed out** (`rPub()`, `#home`): Live Now, Coming Up, Latest Results and Clubs, with Sign in at the top. A match opens `#pm-<club>.<matchId>` (`rPubMatch()`: Live, Scorecard, Summary, Highlights and the YouTube video), and a club opens ah40's page `#fc-<club>`. Every other page still asks to sign in, and join links still open sign-up.
@@ -53,6 +64,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `insLoad()`'s counting is now `insCollect()`, shared with the player page. `test_clubs.py` looks for the club step's new heading.
 - **Rules change**: new `follows`, `people`, `players`, `playerpics`; `members.l`; `clubIndex.fol`; `bio` in profiles. Until they are published (at the merge, on Dev) anyone but the Master sees "Saved on this phone only", and the choices go up by themselves later.
 - New file: `tests/test_follow.py`; `tests/rulecheck.js` has the new paths.
+
 **v1.32.1-ah45 – 27 Dec (Ahsan, phone notifications)**
 - Built on ah41 (PR #78), which holds ah42, ah39 and ah37. **Rules change**, a new sender to set up, and two new files beside `index.html`.
 - Me → Account Settings → **Notifications**: on or off for this device, four switches (match started, wickets, result, "Are you available?") and **Send me a test**. Hidden until the sender is running (`pushinfo`); a Master sees "Not ready yet". On an iPhone in Safari it explains Add to Home Screen.
@@ -94,6 +106,16 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Data: new `clubs/<club>/league/news` `{at, items:[{t, u, d}]}`. The existing `league` rule covers it, so the rules are the same as ah37; only the version in the first line changes.
 - Tests: `test_test_areas.py` really reloads the page before checking that a reset keeps the club ID (it could fail by chance, depending on when a league save landed); `test_clubs.py` has its out-of-date check put right, as in PR #77.
 - New files: `tests/test_league_news.py`, `tests/fixtures_lg/home.html` (made to match the league's front page).
+
+**v1.32.1-ah44 – 27 Dec (Ahsan, links, commentary, YouTube and downloads ready for a phone app)**
+- Built on ah37 (PR #75). Why: four things in the app plan of 25 Dec would break inside a store app. The app itself is still parked: nothing here builds it. It is written against Capacitor 9 and has not been tried on a real phone inside an app.
+- `inApp()` is true only inside Capacitor. On the website it is false and the pages behave as before, apart from the fix below.
+- **Links**: `siteUrl()` is the address for every link that leaves the phone (supporters' page, overlay, join, tournament, Nudge the admin). On the website it is the page's own address, so previews and Dev still link to themselves. In an app it is the public Live or Dev address, by `APP_ENV`. The overlay Preview stays inside the app.
+- **Commentary** (Ahsan, 27 Dec): in an app the Sound Studio clips always play first, whatever **Use recorded clips** says (`clipsFirst()`). The computer voice only fills gaps, and only where there is one (`canSpeak()`). The Stream page says so and lists the moments with no clip (`appClipNote()`).
+- **YouTube**: `?ytplay=<video id>` makes `index.html` a player and nothing else. In an app, **Watch here** shows that page from our website (`ytFrame()`), because YouTube refuses to play straight inside an app (error 153). It works only once the site it points to has this version.
+- **Files**: `saveFile()` replaces the five separate download snippets (backup, tournament picture, fixtures template, membership and fines lists). In an app it opens the phone's share sheet. If the backup isn't saved there, Clear test data stops before clearing anything. `shareIt()` does the same for sharing text.
+- Fix, website too: `hush()` stops the computer voice and any line still waiting. Before, a recorded clip could be talked over by the second commentator's line.
+- Rules: same as ah37, only the version in the first line is new. New test `tests/test_phone_app.py`.
 
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
 - Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.

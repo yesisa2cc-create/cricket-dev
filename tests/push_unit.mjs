@@ -38,7 +38,7 @@ let w = world({ ...base(), pushq: { x: wk() } }), s = await w.go(T0);
 chk('a wicket goes to everyone with wickets on, not to those who left or wait for approval', s === 'B,C,F,M', s);
 chk('the notice is taken off the queue', !w.d.pushq.x);
 const web = w.sent.find(m => m.token === 'B'), ios = w.sent.find(m => m.token === 'C');
-chk('a web phone gets data only', !web.notification && web.data.u === '#past-abc' && web.webpush.headers.Urgency === 'high', JSON.stringify(web));
+chk('a web phone gets data only', !web.notification && web.data.u === '#pn-mkcc__past-abc' && web.webpush.headers.Urgency === 'high', JSON.stringify(web));
 chk('a store app phone gets one its phone can draw', ios.notification.title.startsWith('Wicket!') && ios.apns.payload.aps.sound);
 s = await w.go(T0 + 60e3); chk('it isn\'t sent again', s === '', s);
 w = world({ ...base(), banned: { b: { n: 'B', at: 1 } }, pushq: { x: wk() } }); s = await w.go(T0); chk('someone shut out of the app gets nothing', s === 'C,F,M', s);
