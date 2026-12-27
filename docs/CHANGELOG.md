@@ -28,6 +28,18 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
 - **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
 
+**v1.32.1-ah41 – 27 Dec (Ahsan, delete my account)**
+- Built on ah42 (PR #77), which holds ah39 (PR #76) and ah37 (PR #75). Why: the App Store (guideline 5.1.1(v)) and Google Play both require people to be able to delete their account in the app, and Google also wants a web link. ah40 is following clubs and players, built separately; what it saves is already covered.
+- **Me → Account Settings → Delete my account** (`#delete`, `rDelete()`): lists what goes and what the club keeps, asks for the password, and deletes straight away. The same address works signed out, so `…/#delete` is the web link for the store listings. Also linked for people with no club, waiting, or removed.
+- **Scorecards** (Ahsan's choice, 27 Dec): the name becomes "Former player 1", with a number of their own, in matches, nets and match reports. A tick box leaves it. Figures don't change.
+- **Deleted**: login, `users`, `profiles`, `members`, `prefs`, `pids`, squad entry, career card, availability, membership payments, `treq`, tournament co-admin entry, scoring lock, their entry on the club's contact page, and their email wherever it was saved as "added by". **Kept without a name**: fines.
+- **Juniors** they look after are deleted too, with their squad entry and their name on scorecards. If another parent has added the same child, the child stays.
+- **Club owners** pick an Admin to take over, or the Pitch Comedians team (`clubIndex.by` is then empty). The Masters' login can't be deleted.
+- How: `delRun()` signs in again (`delAuth()`: password, or a Google or Apple pop-up, cancelling Apple's token), then `delPerson()` for each squad name, then `delPaths()` in one all-or-nothing write, then the login. A lost signal part-way is safe: tapping again finishes.
+- **Rules change**: new `leaving/<uid>`, and a "this is mine and I am leaving" rule on each path above. Nobody can use it on anyone else's details. It works in suspended clubs too.
+- The privacy notice, `privacy.html` and Help say how.
+- Tests: new `test_delete_account.py`, which replays every write against the rules (`tests/delete_rules.js`, also run by hand against Google's database emulator). `rulecheck.js` can now check several writes at once.
+
 **v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
 - Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
 - New Home tile **League News** (`news` in `HT`), wide and in the usual tiles after Coming Up. The first headline is the big one, up to four more sit beside it (below it on a phone). Each opens the league's page, PDF or booking form in a new tab. People who have already chosen their own tiles add it from **Add or change tiles**.
@@ -35,6 +47,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `nwGo()` reads the page through the existing relay (no relay change) when the saved copy is over 6 hours old and someone opens Home, and saves it for the whole club. If the page can't be read or its News heading goes, the last headlines stay. Nothing shows until there is something to show.
 - Cherwell League clubs only (`nwOk()`).
 - Data: new `clubs/<club>/league/news` `{at, items:[{t, u, d}]}`. The existing `league` rule covers it, so the rules are the same as ah37; only the version in the first line changes.
+- Tests: `test_test_areas.py` really reloads the page before checking that a reset keeps the club ID (it could fail by chance, depending on when a league save landed); `test_clubs.py` has its out-of-date check put right, as in PR #77.
 - New files: `tests/test_league_news.py`, `tests/fixtures_lg/home.html` (made to match the league's front page).
 
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
