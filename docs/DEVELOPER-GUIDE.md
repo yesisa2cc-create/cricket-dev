@@ -87,3 +87,7 @@ On the Live `cricket` repo, changes go through the **Release to Live** button on
 | Change not showing on the site | GitHub Pages cache. Wait, then hard refresh |
 | Overlay works in a browser but not in PRISM | PRISM caches the widget. Remove and re-add the web widget |
 | Test can't find Chrome | Set `CHROME=/path/to/chrome`, or delete `executable_path=CHROME` in the test |
+
+## If a phone app is built (parked)
+
+`index.html` is ready to run inside Capacitor 9 (1.32.1-ah44). The app needs the plugins `@capacitor/share` and `@capacitor/filesystem`, and the right `config.js` packed in (`APP_ENV='dev'` for test versions). The site it points to must already have 1.32.1-ah44 or newer, for `?ytplay=`. Check on real phones: a shared link opens for someone else, a clip plays after a ball, **Watch here** plays, and a CSV can be saved and sent.

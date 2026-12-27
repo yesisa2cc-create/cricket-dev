@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah44 – 27 Dec (Ahsan, links, commentary, YouTube and downloads ready for a phone app)**
+- Built on ah37 (PR #75). Why: four things in the app plan of 25 Dec would break inside a store app. The app itself is still parked: nothing here builds it. It is written against Capacitor 9 and has not been tried on a real phone inside an app.
+- `inApp()` is true only inside Capacitor. On the website it is false and the pages behave as before, apart from the fix below.
+- **Links**: `siteUrl()` is the address for every link that leaves the phone (supporters' page, overlay, join, tournament, Nudge the admin). On the website it is the page's own address, so previews and Dev still link to themselves. In an app it is the public Live or Dev address, by `APP_ENV`. The overlay Preview stays inside the app.
+- **Commentary** (Ahsan, 27 Dec): in an app the Sound Studio clips always play first, whatever **Use recorded clips** says (`clipsFirst()`). The computer voice only fills gaps, and only where there is one (`canSpeak()`). The Stream page says so and lists the moments with no clip (`appClipNote()`).
+- **YouTube**: `?ytplay=<video id>` makes `index.html` a player and nothing else. In an app, **Watch here** shows that page from our website (`ytFrame()`), because YouTube refuses to play straight inside an app (error 153). It works only once the site it points to has this version.
+- **Files**: `saveFile()` replaces the five separate download snippets (backup, tournament picture, fixtures template, membership and fines lists). In an app it opens the phone's share sheet. If the backup isn't saved there, Clear test data stops before clearing anything. `shareIt()` does the same for sharing text.
+- Fix, website too: `hush()` stops the computer voice and any line still waiting. Before, a recorded clip could be talked over by the second commentator's line.
+- Rules: same as ah37, only the version in the first line is new. New test `tests/test_phone_app.py`.
+
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
 - Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
 - **Signing up is an over**: one short question for each ball: what brings you here, name (with 18 or over), email, password, confirm the email, your club. A ball rolls in for each. Then "That's the over. All done from you" while the club's admin decides. The rules are the same as ah28: everyone confirms their email, no club codes, the admin approves everyone.
