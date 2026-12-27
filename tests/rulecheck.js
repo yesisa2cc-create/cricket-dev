@@ -11,8 +11,8 @@ function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
 function ev(expr,ctx){
   const vars=Object.keys(ctx.vars);
-  try{const f=new Function('root','data','newData','auth','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1').replace(/\.replace\(/g,'.replaceAll(')+')');
-    return f(ctx.root,ctx.data,ctx.newData,ctx.auth,Date.now(),...vars.map(v=>ctx.vars[v]))===true}catch(e){return false}}
+  try{const f=new Function('root','data','newData','auth','query','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1').replace(/\.replace\(/g,'.replaceAll(')+')');
+    return f(ctx.root,ctx.data,ctx.newData,ctx.auth,ctx.query||{orderByChild:null,equalTo:null},ctx.now||Date.now(),...vars.map(v=>ctx.vars[v]))===true}catch(e){return false}}
 // walk rules along path collecting matching nodes
 function nodes(path){const out=[{r:rules,vars:{},depth:0}];let cur=rules,vars={};
   for(let i=0;i<path.length;i++){const k=path[i];if(!cur)break;let nx=cur[k],v=Object.assign({},vars);
@@ -36,7 +36,8 @@ function canWrite(db,auth,pathStr,val,all){
 function canUpdate(db,auth,o){
   let after=db;for(const [p,v] of Object.entries(o))after=set(after,p.split('/').filter(Boolean),v);
   return Object.entries(o).every(([p,v])=>canWrite(db,auth,p,v,after))?after:null}
-function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);for(const n of nodes(path)){const e=n.r['.read'];if(e===undefined)continue;const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,path.slice(0,n.depth))),newData:null,auth,vars:n.vars});if(r)return true}return false}
+// q = {orderByChild, equalTo} when only some records are asked for
+function canRead(db,auth,pathStr,q){const path=pathStr.split('/').filter(Boolean);for(const n of nodes(path)){const e=n.r['.read'];if(e===undefined)continue;const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,path.slice(0,n.depth))),newData:null,auth,query:q,vars:n.vars});if(r)return true}return false}
 module.exports={canUpdate,canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
@@ -321,7 +322,7 @@ if(require.main===module){
   // following, accounts without a club, more than one club (1.32.1-ah40)
   {const f=JSON.parse(JSON.stringify(db)),F=(d,x)=>{const got=x[1]==='r'?canRead(d,A[x[0]],x[2]):canWrite(d,A[x[0]],x[2],x[3]);fn++;if(got!==x[x.length-1]){bad++;console.log('FAIL follow',JSON.stringify(x),'got',got)}};
     A.Will={uid:'uWill',token:{email:'w@x',email_verified:true}};A.Vic={uid:'uV',token:{email:'v@x'}};
-    f.pids['pc-wil111']={u:'uWill',at:1};f.pids['pc-vic111']={u:'uV',at:1};f.clubs.mkcc.users.uP.mid='m1';f.members.uP={c:'mkcc'};
+    f.pids['pc-wil111']={u:'uWill',at:1};f.pids['pc-vic111']={u:'uV',at:1};f.clubs.mkcc.users.uP.mid='m1';f.members.uP={c:'mkcc'};f.people={uWill:{first:'Will',dob:'1990-01-01'}};f.clubs.mkcc.profiles={uP:{first:'P',dob:'1990-01-01'}};
     const PL=o=>Object.assign({n:'Will W',adult:true,bat:'rhb',bio:'Hi',at:1},o),IMG='data:image/jpeg;base64,xx';
     for(const x of [
       ['Will','w','follows/uWill',{c:{mkcc:1},p:{'pc-pla123':1}},true],['Will','w','follows/uWill/c/mkcc',1,true],['Will','w','follows/uWill/p/pc-pla123',1,true],['Will','w','follows/uWill/p/nope',1,false],['Will','w','follows/uWill/c/mkcc','x',false],['Will','w','follows/uWill',{note:'x'},false],['Will','r','follows/uWill',null,true],['P','r','follows/uWill',null,false],['A','r','follows/uWill',null,false],['P','w','follows/uWill/c/mkcc',1,false],['anon','r','follows/uWill',null,false],
@@ -331,6 +332,13 @@ if(require.main===module){
       ['Will','w','playerpics/pc-wil111',IMG,false],
       ['Will','w','members/uWill',{c:'mkcc',at:1},false],['P','w','members/uP',{c:'mkcc',at:1,l:{mkcc:1}},true],['P','w','members/uP/l/bcc',1,false],['P','w','members/uP/l/mkcc',1,true],
       ['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),true],['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:'yes'}),false],['P','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false],['BA','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false]])F(f,x);
+    // a public page needs a saved date of birth of 18 or over (1.32.1-ah50)
+    const yr=new Date().getUTCFullYear(),dobs=(will,p)=>{const x=JSON.parse(JSON.stringify(f));x.people=will?{uWill:{dob:will}}:{};x.clubs.mkcc.profiles={uP:{dob:p||null}};return x};
+    for(const [d,e] of [[yr-30+'-06-15',true],[yr-18+'-01-01',true],[yr-17+'-01-01',false],[yr-10+'-06-15',false],['',false]]){F(dobs(d),['Will','w','players/pc-wil111',PL(),e]);F(dobs('',d),['P','w','players/pc-pla123',PL(),e])}
+    F(dobs('',yr-10+'-01-01'),['P','w','players/pc-pla123',null,true]);{const x=dobs('',yr-10+'-01-01');x.people.uP={dob:'1990-01-01'};F(x,['P','w','players/pc-pla123',PL(),false])}// the club's date of birth counts first
+    // the squad name of someone who lost access: user managers keep it, the person may only see it
+    const ex=JSON.parse(JSON.stringify(f));ex.clubs.mkcc.exlinks={uR:{m:'m4',at:1}};
+    for(const x of [['A','w','exlinks/uR',{m:'m4',at:1},true],['A','w','exlinks/uR',{m:'m4',at:1,x:1},false],['A','r','exlinks',null,true],['C','w','exlinks/uR',{m:'m4',at:1},false],['P','r','exlinks',null,false],['R','r','exlinks/uR',null,true],['P','r','exlinks/uR',null,false],['R','w','exlinks/uR',{m:'m1',at:1},false],['R','w','exlinks/uR',null,false],['BA','r','exlinks',null,false],['R','r','matches',null,true],['R','r','avail',null,false],['R','r','club/main',null,false]])F(ex,[x[0],x[1],'clubs/mkcc/'+x[2],...x.slice(3)]);
     const g=JSON.parse(JSON.stringify(f));g.players={'pc-pla123':PL({clubs:{mkcc:'m1'}}),'pc-wil111':PL()};
     for(const x of [['A','w','players/pc-pla123/clubs/mkcc',null,true],['BA','w','players/pc-pla123/clubs/mkcc',null,false],['C','w','players/pc-pla123/clubs/mkcc',null,false],['A','w','players/pc-pla123/clubs/mkcc','m9',false],['A','w','players/pc-pla123',null,false],['P','w','players/pc-pla123',null,true],['Will','w','playerpics/pc-wil111',IMG,true],['Will','w','playerpics/pc-wil111','http://x/y.png',false],['Will','w','playerpics/pc-pla123',IMG,false],['P','r','playerpics/pc-wil111',null,true],['anon','r','playerpics/pc-wil111',null,false]])F(g,x)}
   // phone notifications (1.32.1-ah45): your own switches and phones only; notices need the permission of that club; nobody reads the queue

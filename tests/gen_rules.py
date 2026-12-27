@@ -97,6 +97,16 @@ SELF="auth != null && auth.uid === $uid"
 SELFOK=f"{SELF} && (!newData.exists() || {NOTBAN})" # someone shut out may still delete their own (1.32.1-ah47)
 PIDREC="root.child('pids').child($pid)"
 PIDOWN="auth != null && root.child('pids').child($pid).child('u').val() === auth.uid"
+# A public player page needs a saved date of birth of 18 or over (1.32.1-ah50): the one in the club that opens for them, else their profile without a club.
+# Rules can't turn a date into a number, so this goes by the year: it opens on 1 January of the year they turn 18. The app checks the exact day.
+import datetime
+def ADULT(d):
+    ys=" || ".join(f"({d}.val() < '{y+1}' && now >= {int(datetime.datetime(y+18,1,1,tzinfo=datetime.timezone.utc).timestamp()*1000)})" for y in range(2009,2041))
+    return f"({d}.isString() && ({d}.val() < '2009' || {ys}))"
+DOBC="root.child('clubs').child(root.child('members').child(auth.uid).child('c').val()).child('profiles').child(auth.uid).child('dob')"
+DOBP="root.child('people').child(auth.uid).child('dob')"
+INCLUB="root.child('members').child(auth.uid).child('c').isString()"
+GROWN=f"({E} || ({INCLUB} && {DOBC}.exists() && {ADULT(DOBC)}) || ((!{INCLUB} || !{DOBC}.exists()) && {ADULT(DOBP)}))"
 # Delete my account (1.32.1-ah41). The app first saves leaving/<uid>: the club, then one person at a time (the login's own squad name, or a junior
 # they look after) as mid, with their place (i) and name (n) in the squad list. Its .validate checks that person really is theirs, so the rules
 # below only ever let someone take out their own details. It works for removed people and in suspended clubs too: anyone may leave.
@@ -105,6 +115,11 @@ GOING=f"auth != null && {LV}.exists()"
 LVC=f"auth != null && {LV}.child('c').val() === $club"
 def MINE(m): return f"{LVC} && {LV}.child('mid').isString() && {LV}.child('mid').val() === {m}"
 GONE="!newData.exists()"
+# the squad name an admin's removal took off this login (1.32.1-ah50): it can still be deleted, but gives no other access
+def EXM(cl): return f"{cl}.child('exlinks').child($uid).child('m').val()"
+# someone whose access was removed can't read the lists, only ask for the records that carry their own email or login
+def ASK(k,v): return f"(auth != null && query.orderByChild === '{k}' && query.equalTo !== null && query.equalTo === {v})"
+ASKBY=ASK('by','auth.token.email')
 FORMER="newData.isString() && newData.val().matches(/^Former player( [0-9]+)?$/)"
 MYMAIL=f"data.val() === auth.token.email"
 UNSIGN=f"{GOING} && {MYMAIL} && newData.val() === ''"   # "added by" emails
@@ -116,7 +131,7 @@ LV_V={".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth
   "j":{".validate":"newData.isString() && newData.val().length > 0"},
   # the login's own squad name (set by the club's admins), or the squad name linked to a junior this login looks after
   "mid":{".validate":"newData.isString() && newData.val().length > 0 && newData.parent().child('c').isString() && ("
-    f"(!newData.parent().child('j').exists() && {LV_CLUB}.child('users').child($uid).child('mid').val() === newData.val())"
+    f"(!newData.parent().child('j').exists() && ({LV_CLUB}.child('users').child($uid).child('mid').val() === newData.val() || (!{LV_CLUB}.child('users').child($uid).child('mid').exists() && {EXM(LV_CLUB)} === newData.val())))"
     f" || (newData.parent().child('j').isString() && {LV_CLUB}.child('jflags').child(newData.parent().child('j').val()).child('g').val() === $uid && {LV_CLUB}.child('jflags').child(newData.parent().child('j').val()).child('mid').val() === newData.val()))"},
   "i":{".validate":"newData.isString() && newData.val().length > 0"},
   "n":{".validate":f"newData.isString() && newData.val().length > 0 && newData.parent().child('mid').isString() && newData.parent().child('i').isString() && {LV_CLUB}.child('club/main/members').child(newData.parent().child('i').val()).child('id').val() === newData.parent().child('mid').val() && {LV_CLUB}.child('club/main/members').child(newData.parent().child('i').val()).child('name').val() === newData.val()"},
@@ -128,12 +143,13 @@ HANDOVER=(f"({LVC} && {OWN} && newData.exists() && newData.child('name').val() =
 club={
  "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V,"contacts":{"$i":{".write":MYCONTACT}},"email":{".write":f"{LVC} && {GONE} && {MYMAIL}"}},"priv":{".read":CPRD,".write":CPRW,"sec":{".write":MYCONTACT},"offs":{"$i":{".write":MYCONTACT}}}},
  "live":{".read":True,".write":A('score','stream')},
- "matches":{".read":True,".indexOn":["created"],".write":A('clear'),
+ "matches":{".read":True,".indexOn":["created","by"],".write":A('clear'),
    "$match":{".write":f"({A('score')}) && (!{CL()}.child('locks').child($match).exists() || {CL()}.child('locks').child($match).child('uid').val() === auth.uid || {CL()}.child('locks').child($match).child('at').val() < now - 2700000)",
+   "by":{".write":UNSIGN},
    # someone leaving: their own name only, and only to "Former player"
    "teams":{"$t":{"players":{"$p":{".write":f"{LVC} && {FORMER} && ((data.parent().parent().child('pids').child($p).isString() && data.parent().parent().child('pids').child($p).val() !== '' && {MINE("data.parent().parent().child('pids').child($p).val()")}) || ((!data.parent().parent().child('pids').child($p).exists() || data.parent().parent().child('pids').child($p).val() === '') && data.isString() && data.val() === {LV}.child('n').val()))"}}}},
    "rep":{"$f":{".write":f"{LVC} && {LV}.child('n').isString() && data.isString() && data.val().contains({LV}.child('n').val()) && newData.isString() && newData.val() === data.val().replace({LV}.child('n').val(), 'Former player')"}}}},
- "locks":{".read":APP,"$match":{".write":f"({A('score')}) || ({LVC} && {GONE} && data.child('uid').val() === auth.uid)",".validate":"!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('at').isNumber())"}},
+ "locks":{".read":f"({APP}) || {ASK('uid','auth.uid')}",".indexOn":["uid"],"$match":{".write":f"({A('score')}) || ({LVC} && {GONE} && data.child('uid').val() === auth.uid)",".validate":"!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('at').isNumber())"}},
  "nets":{".read":True,".write":A('score'),"$n":{"ev":{"$e":{"name":{".write":f"{LVC} && {FORMER} && data.isString() && data.val() === {LV}.child('n').val()"}}}}},
  "league":{".read":True,".write":APP},
  "cards":{".read":True,".write":A('squad'),"$member":{".write":f"{GONE} && {MINE('$member')}","m":{".write":A('score','stream','squad')},
@@ -164,12 +180,12 @@ club={
          ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
  "settings":{"join":{".read":A('users'),".write":A('users')},"memb":{".read":APP,".write":A('members','users')},"dls":{".read":True,".write":A('settings')},"pc":{".read":APP,".write":A('settings')},
    # standby stream privacy per channel (1.32.1-ai31): stream permission writes, approved users read
-   "ytsb":{".read":APP,".write":A('stream'),"by":{".write":UNSIGN},".validate":"newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('p1').exists() || newData.child('p1').val() === 'public' || newData.child('p1').val() === 'unlisted') && (!newData.child('p2').exists() || newData.child('p2').val() === 'public' || newData.child('p2').val() === 'unlisted')"}},
+   "ytsb":{".read":APP,".write":A('stream'),"by":{".read":f"auth != null && {MYMAIL}",".write":UNSIGN},".validate":"newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('p1').exists() || newData.child('p1').val() === 'public' || newData.child('p1').val() === 'unlisted') && (!newData.child('p2').exists() || newData.child('p2').val() === 'public' || newData.child('p2').val() === 'unlisted')"}},
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())",
-   "main":{"members":{"$i":{".read":f"auth != null && data.child('id').isString() && data.child('id').val() === {U()}.child('mid').val()",".write":f"{GONE} && {MINE("data.child('id').val()")}"}}}},
+   "main":{"members":{"$i":{".read":f"auth != null && data.child('id').isString() && (data.child('id').val() === {U()}.child('mid').val() || ({MINE("data.child('id').val()")}))",".write":f"{GONE} && {MINE("data.child('id').val()")}"}}}},
  "teams":{".read":APP,".write":A('score','squad')},
  "avail":{".read":APP,".write":A('availAll'),
-   "$fixture":{"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member || ({GONE} && {MINE('$member')})","by":{".write":UNSIGN},
+   "$fixture":{".read":ASKBY,".indexOn":["by"],"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member || ({GONE} && {MINE('$member')})","by":{".write":UNSIGN},
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
  # phone notifications (1.32.1-ah45): each person's own switches and phones. Only they (and the Master, by the rule at the top) read it; the sender uses a service account.
  # Anyone may delete their own, even after leaving the club. asked = when a fixture's players were last asked, written by the sender only.
@@ -181,13 +197,13 @@ club={
      "n":{".validate":"newData.isString() && newData.val().length <= 40"},"at":{".validate":"newData.isNumber()"},"$other":{".validate":False}}},
    "$other":{".validate":False}}},
  "asked":{".read":APP,".write":False},
- "fines":{".read":f"({A('finesSee','finesEdit')}) || (auth != null && query.orderByChild === 'mid' && query.equalTo !== null && query.equalTo === {U()}.child('mid').val())",".write":A('finesEdit'),".indexOn":["mid"],
+ "fines":{".read":f"({A('finesSee','finesEdit')}) || (auth != null && query.orderByChild === 'mid' && query.equalTo !== null && (query.equalTo === {U()}.child('mid').val() || ({MINE("query.equalTo")}))) || {ASKBY}",".write":A('finesEdit'),".indexOn":["mid","by"],
    "$fine":{"name":{".write":f"newData.val() === 'Former member' && {MINE("data.parent().child('mid').val()")}"},"by":{".write":UNSIGN}}},
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
  "ytsched":{".read":APP,".write":False},
  # nets streams planned in the app (1.32.1-ai36): stream permission writes, approved users read; the scheduler makes the YouTube stream
- "ytnets":{".read":APP,".write":A('stream'),
+ "ytnets":{".read":f"({APP}) || {ASKBY}",".indexOn":["by"],".write":A('stream'),
    "$id":{".validate":"!newData.exists() || ($id.matches(/^[A-Za-z0-9_-]{1,30}$/) && newData.child('date').isString() && newData.child('date').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('time').isString() && newData.child('time').val().matches(/^[0-2][0-9]:[0-5][0-9]$/) && (newData.child('ch').val() === 1 || newData.child('ch').val() === 2) && (newData.child('priv').val() === 'public' || newData.child('priv').val() === 'unlisted') && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('by').val().length <= 100 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 60)))",
      "date":{},"time":{},"ch":{},"priv":{},"at":{},"by":{".write":UNSIGN},"title":{},"$other":{".validate":False}}},
  # club history (1.32.1-ah22): pub = records and player figures (under-18s as first name + initial); club = full junior names, the
@@ -222,9 +238,13 @@ club={
    "$g":{".read":"auth != null && auth.uid === $g",".write":f"{LVC} && {GONE} && auth.uid === $g",
      "$jid":dict({".write":f"(auth != null && auth.uid === $g && {NOTSUSP} && ({APPROVED})) || ({A('users','juniors')})",".validate":JR_V},**JR_NODE)}},
  # consent flags + squad link only (no names): approved users read them for the scorer's warnings; the guardian can't change the squad link
- "jflags":{".read":APP,
+ "jflags":{".read":f"({APP}) || (auth != null && query.orderByChild === 'mid' && query.equalTo !== null && {MINE('query.equalTo')})",".indexOn":["mid"],
    "$jid":{".read":"auth != null && data.child('g').val() === auth.uid",".write":f"({LVC} && {GONE} && data.child('g').val() === auth.uid) || (auth != null && {NOTSUSP} && ({APPROVED}) && ((!newData.exists() && data.child('g').val() === auth.uid) || (newData.child('g').val() === auth.uid && (!data.exists() || data.child('g').val() === auth.uid) && newData.child('mid').val() === data.child('mid').val() && {CL()}.child('juniors').child(auth.uid).child($jid).exists()))) || ({A('users','juniors')})",
      ".validate":JF_V}},
+ # the squad name of someone who lost access (1.32.1-ah50), so Delete my account can still take them out. They may read and delete their own
+ "exlinks":{".read":A('users'),
+   "$uid":{".read":"auth != null && auth.uid === $uid",".write":f"({A('users')}) || ({LVC} && {GONE} && auth.uid === $uid)",
+     ".validate":f"!newData.exists() || ({TXT('m',1,60)} && newData.child('at').isNumber())","m":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}},
  "users":{".read":A('users'),
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
@@ -286,7 +306,7 @@ rules={"rules":{
  # players who let people follow them: any login may read. Only the owner of the profile id writes it, with a confirmed email or a club.
  # clubs/<c> = their squad id there: it must be the one that club's admins linked; those admins can take it off again.
  "players":{".read":"auth != null",
-   "$pid":{".write":f"{PIDOWN} && (!newData.exists() || {NOTBAN}) && (!newData.exists() || {VERIF} || root.child('members').child(auth.uid).exists())",
+   "$pid":{".write":f"{PIDOWN} && (!newData.exists() || {GROWN}) && (!newData.exists() || {NOTBAN}) && (!newData.exists() || {VERIF} || root.child('members').child(auth.uid).exists())",
      ".validate":f"!newData.exists() || ({TXT('n',1,80)} && newData.child('adult').val() === true && newData.child('at').isNumber() && {STR('bio',300)} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')} && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')})",
      **{k:{".validate":True} for k in ['n','adult','at','bio','prole','bat','bowl']},
      "clubs":{"$c":{".write":f"auth != null && data.exists() && !newData.exists() && ({has('users','$c')})",

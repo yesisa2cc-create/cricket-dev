@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah50 – 27 Dec (Ahsan, privacy fixes from the review of PRs 70 to 86)**
+- Built on ah49 (PR #86). Fixes what the review of ah36 to ah49 found.
+- **Delete my account, email on matches**: `matches/<id>/by` held the email of whoever started the match, and anyone can read matches. It is now emptied (`delPaths()`).
+- **Delete my account, access removed**: Remove Access and Delete on the Users page took the squad link off the login, so squad entry, card, names, availability and fines stayed. The link is now kept in new `clubs/<c>/exlinks/<uid>` (`{m, at}`, `exKeep()`), used only for deleting, and forgotten when that name is linked to someone again (`exFree()`). `delLoad()` also looks in every club for a profile, juniors, link or notifications left behind. Someone removed before this build is told to ask a club admin.
+- **Junior teams**: signed-out and club pages (`foJr()`, `foJrFx()`) also leave out teams marked Junior in Club Profile (`FO_JT`, `pubJt()`), whatever they are called. If that list can't be read, nothing of the club shows.
+- **Block**: someone blocked before they had a club stays blocked once they join one (`blVia()`).
+- **Signing out** clears the saved role and email of every club, not only the open one (`whoClear(true)`).
+- **Let people follow me** asks for the terms first. Reports keep the login id of who dealt with them, not their name (`rbBy()`). Juniors' consents kept on the phone no longer include the parent's login (`keepJf()`); they are still kept, because without them full names could go into matches scored with no signal.
+- **Rules change** (header ah50): new `exlinks`; `matches/<id>/by` can be emptied by its owner; someone whose access was removed may ask for only the records with their own email or login; `players/<pid>` needs a saved date of birth in or before the year that makes them 18 (rules can't work out the exact day; the app does). New indexes on `by`, `uid` and `mid`.
+- Tests: new `test_privacy_fixes.py`; more in `test_delete_account.py`, `delete_rules.js` (now reads too) and `rulecheck.js` (987 checks). Also checked with Google's Realtime Database emulator.
+
 **v1.32.1-ah49 – 27 Dec (Ahsan, Undo Last symbol)**
 - Built on ah48 (PR #85). Fix: when choosing a batter or bowler, **Undo Last** showed the text `${KI.undo}` instead of its arrow (`picker()`: the button was in plain quotes, so the symbol was never filled in). Since ah27.
 - **No rules change** (only the version in the first line). New test: `test_button_symbols.py`, which opens each of those choices and looks for unfilled code on the page.

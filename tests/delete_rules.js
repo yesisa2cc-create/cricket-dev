@@ -13,6 +13,8 @@ class Db{constructor(d){this.d=clone(d)}
   async init(){if(EMU){await call('PUT','.settings/rules',JSON.parse(txt));await call('PUT','',this.d)}return this}
   /** One write of one or more paths. True if allowed (and then done). */
   async write(a,o){n++;if(EMU)return call('PATCH','',o,tokOf(a));const r=R.canUpdate(this.d,a,o);if(r)this.d=r;return !!r}}
+/** Reading p, or only the records whose k is v */
+const reads=async(D,a,p,k,v)=>{n++;if(!EMU)return R.canRead(D.d,a,p,k?{orderByChild:k,equalTo:v}:null);const r=await fetch(EMU+'/'+p+'.json'+NS+'&auth='+tokOf(a)+(k?'&orderBy='+encodeURIComponent(JSON.stringify(k))+'&equalTo='+encodeURIComponent(JSON.stringify(v)):''));if(!r.ok&&r.status!==401)no('emulator read',r.status,await r.text());return r.ok};
 const optional=o=>Object.keys(o).every(k=>/profile\/priv\/(sec|offs\/\d+)$/.test(k));   // tries places it can't see: a no is fine
 (async()=>{
   for(const r of runs){const a={uid:r.uid,token:{email:r.email,email_verified:true}},D=await new Db(r.db).init();
@@ -40,6 +42,17 @@ const optional=o=>Object.keys(o).every(k=>/profile\/priv\/(sec|offs\/\d+)$/.test
     ['another contact',{[K+'profile/pub/contacts/0']:null},false],['own contact',{[K+'profile/pub/contacts/1']:null},true],['the secretary',{[K+'profile/priv/sec']:null},false],['take over the club',{'clubIndex/mkcc':Object.assign({},r.db.clubIndex.mkcc,{by:'uP',email:r.email})},false],
     ['another leaving record',{'leaving/uA':{at}},false],['another tournament admin',{'clubs/oth/tournaments/tt01/admins/uQ':null},false]])await t(name,me,o,exp);
   await t('nothing without starting to leave: name',null,{[T+'1']:'Former player 1'},false);await t('nothing without starting to leave: account',null,{[K+'users/uP']:null},false);
+  await t('the email on a match they started',me,{[K+'matches/a1/by']:''},true);await t('the email on someone else\'s match',me,{[K+'matches/a3/by']:''},false);await t('their email changed to another',me,{[K+'matches/a1/by']:'x@x.org'},false);
+  // access removed (1.32.1-ah50): what they can ask for, before and after starting to leave, and never anyone else's
+  {const g=runs.find(x=>x.uid==='uR'),b={uid:'uR',token:{email:g.email,email_verified:true}},D=await new Db(g.db).init(),lists=['avail','fines','ytnets','locks','jflags','club/main/members','settings/ytsb'];
+    const see=async(nm,p,k,v,e)=>{if(await reads(D,b,K+p,k,v)!==e)no('reading',nm,'expected',e)};
+    for(const p of lists)await see(p,p,null,null,false);
+    for(const [p,k,m,x] of [['fines','by',b.token.email,'o@x.org'],['ytnets','by',b.token.email,'pat@x.org'],['avail/f1','by',b.token.email,'pat@x.org'],['locks','uid','uR','uP']]){await see('own '+p,p,k,m,true);await see('other '+p,p,k,x,false)}
+    await see('own squad entry too early','club/main/members/3',null,null,false);await see('own fines too early','fines','mid','m4',false);
+    if(await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m2'}}))no('allowed to leave as someone else after removal');
+    if(!await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m4'}}))no('could not start leaving after removal');
+    await see('own squad entry','club/main/members/3',null,null,true);await see('another squad entry','club/main/members/0',null,null,false);await see('own fines','fines','mid','m4',true);await see('other fines','fines','mid','m2',false);
+    for(const p of lists)await see(p+' while leaving',p,null,null,false)}
   // an owner has to hand the club over first, and only to someone who manages users
   const O={uid:'uO',token:{email:'o@x.org',email_verified:true}},ix=r.db.clubIndex.mkcc,own=async(name,o,exp)=>{const D=await new Db(r.db).init();await D.write(O,{'leaving/uO':{c:'mkcc',at}});if(await D.write(O,o)!==exp)no(name,'expected',exp)};
   await own('owner leaves without handing over',{[K+'users/uO']:null},false);await own('to an Admin',{'clubIndex/mkcc':Object.assign({},ix,{by:'uA',email:'a@x.org'})},true);

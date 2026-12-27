@@ -58,7 +58,7 @@ async def main():
     check('test matches are left out','Hidden Test' not in t)
     check('no player is named on the first page',not any(n in t for n in A+B+['Shared Player','Private Person']),t)
     R=await g.evaluate('window.__rest')
-    check('nothing private is asked for',R and all(x=='clubIndex' or x.startswith('clubs/mkcc/live') or x.startswith('clubs/mkcc/matches') or x=='clubs/mkcc/fixtures' for x in R),R)
+    check('nothing private is asked for',R and all(x=='clubIndex' or x.startswith('clubs/mkcc/live') or x.startswith('clubs/mkcc/matches') or x in ('clubs/mkcc/fixtures','clubs/mkcc/profile/pub/teams') for x in R),R)
     check('no live database connection is used',await g.evaluate('window.__rtdb')is False)
     keep=await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_pub_')).map(k=>localStorage.getItem(k)).join()");check('the copy on the phone names nobody',keep and not any(n in keep for n in A+B),keep[:200])
     # 2. balls arrive by themselves, and only the last few are fetched
