@@ -131,7 +131,7 @@ body.wq .lnk{pointer-events:none}
 .drw{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .26s}.drw.on{visibility:visible;transition-delay:0s}
 .drbk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s}.drw.on .drbk{opacity:1}
 .drp{position:absolute;top:0;bottom:0;left:0;width:min(300px,78vw);overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-shadow:0 0 40px rgba(0,0,0,.3);transform:translateX(-105%);transition:transform .26s cubic-bezier(.32,.72,0,1);touch-action:pan-y;outline:0}.drw.on .drp{transform:none}
-.drp h2{margin:0;padding:6px 10px 14px;font-size:20px}.drp a{display:flex;gap:16px;align-items:center;min-height:52px;padding:4px 10px;border-radius:12px;color:var(--ink);font-size:16px;font-weight:600;line-height:1.25;text-decoration:none}.drp a svg{width:24px;height:24px;fill:currentColor}.drp a:hover,.drp a.on{background:var(--navpill)}.drp a.on{color:var(--navon)}
+.drp h2{margin:0;padding:6px 10px 14px;font-size:18px}.drp a{display:flex;gap:16px;align-items:center;min-height:52px;padding:4px 10px;border-radius:12px;color:var(--ink);font-size:15px;font-weight:600;line-height:1.25;text-decoration:none}.drp a svg{width:24px;height:24px;fill:currentColor}.drp a:hover,.drp a.on{background:var(--navpill)}.drp a.on{color:var(--navon)}
 .appnav .it.nx{display:none}
 @media(min-width:768px){body:has(.appnav) .abar{display:none}
  .appnav .navend{display:flex;flex-direction:column;gap:2px;flex:none;padding-top:8px}.appnav .it.nx{display:flex;width:100%;border:0;padding:0;font-family:inherit}.appnav .it.nx:not(.cur){background:none}
@@ -226,6 +226,8 @@ body:has(#pvstrip) .appnav{bottom:20px}
 .appnav .avdd{position:fixed;top:auto;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;max-height:72vh;overflow:auto}
 .appnav .avdd a,.appnav .avdd .avout{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 10px;border-radius:10px;background:none;color:var(--ink);font-size:15px;text-decoration:none;border:0;justify-content:flex-start;text-align:left}
 .appnav .avdd a span,.appnav .avdd .avout span{display:flex;flex-direction:column;font-weight:400}.appnav .avdd a:hover,.appnav .avdd a.on,.appnav .avdd .avout:hover{background:light-dark(#eef4f0,#1c2b24)}
+/* one size for every main menu row (side menu, sliding panel, Me): 15px, 600, 24px icons (Ahsan, 27 Dec) */
+.avdd :is(a,.avout) b{font-weight:600}.appnav .avdd :is(a,.avout) svg{width:24px;height:24px}
 .appnav .avdd .ico{color:var(--navon)}.appnav .avdd .avout .ico{color:inherit}
 .avsec{font:700 11.5px var(--ui);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:4px}
 .hic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--navpill);color:var(--navon);margin-bottom:6px}.hic svg{width:24px;height:24px}
@@ -247,7 +249,7 @@ body:has(#pvstrip) .appnav{bottom:20px}
  .appnav .pill{width:auto;height:auto;background:none!important;box-shadow:none!important}.appnav .it.cur,.appnav details[open]>.it{background:linear-gradient(135deg,var(--navon),color-mix(in srgb,var(--navon) 60%,#000));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--navon) 35%,transparent)}
  .appnav .lb{max-width:none;font-size:15px}
  .appnav .sidesub{display:flex;flex-direction:column;margin:2px 0 8px 23px;padding-left:10px;border-left:2px solid var(--line)}
- .appnav .sidesub a{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:13.5px;color:var(--mute);text-decoration:none}
+ .appnav .sidesub a{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:14px;color:var(--mute);text-decoration:none}
  .appnav .sidesub a svg{width:18px;height:18px}.appnav .sidesub a.cur{color:var(--ink);font-weight:700}.appnav .sidesub a:hover{background:light-dark(#eef4f0,#1c2b24)}
  body:has(.appnav){padding-left:268px}.top .subnav{display:none}
  .appnav .avdd{left:268px}
