@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah55 – 27 Dec (Ahsan, our own ball on the sign-in pages)**
+- Built on ah54 (PR #91). `signin-ball.webp` is replaced: two views of Ahsan's own match ball, cut out of photos Ahsan took on 27 Dec. Same size and layout as before (two balls side by side, 360 px each, clear background), so nothing else about the pages changes.
+- The maker's gold lettering is painted out, so the pages don't look as if the maker backs the app.
+- The credit to Ryan Dickey, whose photo was used until now (ah37), is gone from `suFoot()` and the About page, because the photo is no longer used.
+- **No rules change** (only the version in the first line). Live needs no new file beyond ah37's list: `signin-ball.webp` keeps its name.
+
 **v1.32.1-ah54 – 27 Dec (Ahsan, new first page when signed out)**
 - Built on ah53 (PR #90). Ahsan picked "Match Cards" from three mockups, with Latest Results and Coming Up as swipe cards too.
 - **First page** (`rPub()`): Live Now, Latest Results and Coming Up are each a row of equal cards to swipe (`pbSec()`, `pbLive()`, `pbRes()`, `pbFx()`). Dots on a phone or iPad, arrows with a mouse. Buttons at the top (`PB.f`) show all, live, results, fixtures or one club; **See all** opens a row as a grid. Clubs are round badges that open the club's page.
@@ -182,7 +188,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Clubs are searched for, not listed** (Ahsan, 27 Dec): the club step shows a search box only. After two letters up to five matches appear as buttons (`jnFound()`, `clubpick`); the picked club then replaces the box, with **Change** (`clubunpick`). A club from a join link is picked already. Words like "cricket club" alone find nothing. The radio buttons for clubs are gone.
 - **Repaired badge**: the outer gold ring was cut off at the top left of the app's logo. `PCLOGO` is a repaired copy, so Home, the live score page and the overlay's waiting screen have it too. `logo.png`, used for YouTube thumbnails, is unchanged.
 - New files beside `index.html`: `signin-pitch.webp`, `signin-grass.webp`, `signin-ball.webp`, `signin-badge.webp` (about 215 KB together). They must be uploaded with the release: see Waiting for Live. To change the ball, replace `signin-ball.webp` (two balls side by side, 360 px each, clear background).
-- Ball photo: "Untitled" by Ryan Dickey, https://www.flickr.com/photos/meesterdickey/432953804, CC BY 2.0, cut out, recoloured and shaded. The credit on the pages (`suFoot()`) must stay as long as the photo does.
+- Ball photo: "Untitled" by Ryan Dickey, https://www.flickr.com/photos/meesterdickey/432953804, CC BY 2.0, cut out, recoloured and shaded. Replaced by our own ball in ah55, so the credit is no longer needed.
 - Tests: `test_signup_page.py` follows the new steps, Back, late updates, missing pictures and the tiles at eight sizes; new `test_signup_fit.py` checks that seven pages fit 16 screen sizes, with and without the strips. Rules: same as ah36, only the version in the first line is new.
 
 **v1.32.1-ah38 – 26 Dec (Ahsan, players available on Home)**
