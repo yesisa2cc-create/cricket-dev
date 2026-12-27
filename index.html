@@ -135,12 +135,9 @@ body.wq .lnk{pointer-events:none}
 .appnav .it.nx{display:none}
 @media(min-width:768px){body:has(.appnav) .abar{display:none}
  .appnav .navend{display:flex;flex-direction:column;gap:2px;flex:none;padding-top:8px}.appnav .it.nx{display:flex;width:100%;border:0;padding:0;font-family:inherit}.appnav .it.nx:not(.cur){background:none}
- .appnav .navtop{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.appnav .navtop>*{flex:none}.appnav.appnav{overflow:visible}
- /* beside the side menu it opens as a small card, like Me */
- body:has(.appnav) .drbk{background:none}body:has(.appnav) .drp{top:auto;bottom:12px;left:112px;width:290px;max-height:calc(100vh - 24px);padding:12px 8px;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.25);transform:translateX(-10px);opacity:0;transition:transform .18s,opacity .18s}body:has(.appnav) .drw.on .drp{transform:none;opacity:1}
- body:has(#pvstrip):has(.appnav) .drp{bottom:32px}}
+ .appnav .navtop{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.appnav .navtop>*{flex:none}.appnav.appnav{overflow:visible}}
 @media(max-width:767px){.appnav :is(.navend,.navtop){display:contents}}
-@media(min-width:1100px){body:has(.appnav) .drp{left:268px}.appnav .it.nx{padding:0 12px}}
+@media(min-width:1100px){.appnav .it.nx{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.drw,.drbk,.drp{transition:none!important}}
 .admup{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:36px;margin:8px 0 0;padding:0 14px 0 10px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;background:var(--navpill);color:var(--navon)}.admup svg{width:18px;height:18px;fill:currentColor}
 html.tiled .admup{background:color-mix(in srgb,var(--tink) 14%,transparent);color:var(--tink)}
@@ -5081,7 +5078,7 @@ function avMenu(){
     ${adm?`<a href="#admin" class="avadm${inAd?' on':''}">${ph('toolbox',false,'ico')}<span><b>Admin</b><span class="sm mute">Run the club: the Admin menu</span></span></a>`:''}
     <button data-a="signout" class="avout">${ico('power')}<span><b>Sign out</b></span></button></div></details>`;
 }
-/** What the hamburger lists. On phones it slides in from the left (as on Cricinfo); beside the side menu of an iPad or computer it opens as a card. */
+/** What the hamburger lists. It slides in from the left at every size (as on Cricinfo; Ahsan, 27 Dec): over the side menu on an iPad or computer, where its button is More. */
 const HB=[['help-map','question','Help'],['help-faq','lifebuoy','FAQs'],['help-new','sparkle',"What's New"],['privacy','lock-key','Privacy Notice'],['terms','shield','Terms of Use'],['about','info','About Pitch Comedians Pavilion']];
 const setOn=()=>view==='settings'||view==='colours',hbOn=()=>['help','privacy','terms','about'].includes(view);
 /** Phones, and everyone signed out: the strip at the top of every page. Signed out there is no gear. */
