@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah46 – 27 Dec (Ahsan, live scores without signing in)**
-- Built on ah40 (following clubs and players) and the builds it holds (PR #81), with ah47 (PR #83, report and block) merged in. Why: Apple wants public content open to everyone, and sign-in was the first screen.
+- Built on ah40 (following clubs and players) and the builds it holds (PR #81), with ah47 (PR #83, report and block) and ah43 (PR #82, no signal) merged in. The live connection being off while signed out no longer counts as a lost signal (`netSet()`, `netBack()`). Why: Apple wants public content open to everyone, and sign-in was the first screen.
 - **First page when signed out** (`rPub()`, `#home`): Live Now, Coming Up, Latest Results and Clubs, with Sign in at the top. A match opens `#pm-<club>.<matchId>` (`rPubMatch()`: Live, Scorecard, Summary, Highlights and the YouTube video), and a club opens ah40's page `#fc-<club>`. Every other page still asks to sign in, and join links still open sign-up.
 - **Only clubs with `clubIndex/<club>.fol` on**, the same switch as following. Its card in Club Profile now says **Open to the public** and what that shows. Players who share their figures are still only shown to people with a login.
 - **Junior matches and fixtures are left out** (`foJr()`, `foJrFx()`: match category, or U13 / Under 13 / junior / colts in a team name, title or competition), as are matches left out of career stats, and matches with no ball for 12 hours are not called live.
@@ -30,6 +30,17 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - On small phones on their side, the sign-in pages were tightened so they still fit with the new box and link.
 - **Rules change**: new `reports`, `reporters`, `blocks`, `terms`, `banned`; a shut-out login is refused everywhere; user managers may delete a member's card photo and `playerpics`.
 - Tests: new `test_report_block.py`; more cases in `rulecheck.js`; `test_signup_fit.py` now covers the name page after Google or Apple.
+
+**v1.32.1-ah43 – 27 Dec (Ahsan, scoring and opening the app with no signal)**
+- Built on ah41 (PR #78), which holds ah42 (#77), ah39 (#76) and ah37 (#75). Why: unsent balls were only in the page's memory, so a lost signal and a closed app lost them, and the app could not open without the internet.
+- **Balls are kept first, then sent.** `save()` writes the match to the phone (`outPut()`, localStorage `pcs_out|<site>|<club>|<match>`) and `outRun()` sends it, trying again until it is in. It sends with a Firebase transaction (`db.tx`), which only goes in if the online event log is one this phone started from or sent itself. It sends only the parts of the match changed on this phone, so a YouTube link or name changed elsewhere stays.
+- **Nobody's newer score is overwritten.** If the match was scored on another phone, taken over or deleted meanwhile, the balls are set aside (`pcs_held|…`) and Home and Score show **Which score is right?** (`outCards()`). This also covers the same login scoring on two phones. The lock itself (Aamir's) is still per login.
+- **Starting a match with no signal** works: the match, lock, fixture link, saved squads and channel are written once there is a connection. A channel given to another match in the meantime is not taken over.
+- **Opening with no signal**: new file `sw.js` (service worker) keeps the page, `config.js`, Firebase, fonts and sign-in pictures. The network always comes first, so new versions show at once. It leaves the overlay, the supporters' page, `live/` and `/p/` previews alone. What the app last read (`KEEPP`: live channels, matches, fixtures, squad, roles, logos and so on) is kept in IndexedDB `pcs_keep`, and the last confirmed role in `pcs_who|…`; both go at sign-out. The database rules still check every write.
+- Opened with no signal, other edits are refused with a message, so an old copy can't be saved over a newer one. `outWipe(uid)` clears one login's data from the phone (used by account deletion).
+- Fix: someone who signed in after the page had opened did not see that another phone was scoring until they reloaded (`lockSub()`).
+- Not covered: nets sessions, and signing in, still need a connection. Not checked on a real iPhone yet.
+- **No rules change** (only the version in the first line). New files: `sw.js`, `tests/test_no_signal.py`; `tests/mockfb.js` can now lose its signal (`__net(false)`). Also checked with the real Firebase SDK, sign-in and these rules on the Firebase emulator, with two phones.
 
 **v1.32.1-ah40 – 27 Dec (Ahsan, follow clubs and players, with or without a club)**
 - Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in), ah41 (PR #78, delete my account) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.

@@ -15,12 +15,25 @@ function fire(){listeners.forEach(l=>l.emit())}
 addEventListener('storage',e=>{if(e.key===KEY){data=load();fire()}});
 // localStorage 'mocklog' ('[]' to start): every write in order, to check against the rules (tests/delete_rules.js)
 const log=o=>{const l=localStorage.getItem('mocklog');if(l)localStorage.setItem('mocklog',JSON.stringify(JSON.parse(l).concat([o])))};
-function ref(p){const r={
+// No signal (1.32.1-ah43): __net(false) cuts this page off, __net(true) brings it back. Like Firebase: reads and writes wait (and are lost if the page
+// closes), listeners stop, and '.info/connected' says which. localStorage 'mockoffline' = '1' starts the next page with no signal.
+let conn=true;// goOffline(): the app itself closed the live connection (1.32.1-ah46)
+let up=!localStorage.getItem('mockoffline'),waiting=[];const whenUp=()=>up?Promise.resolve():new Promise(r=>waiting.push(r));
+Object.defineProperty(navigator,'onLine',{get:()=>up,configurable:true});
+window.__net=on=>{up=on;if(on){localStorage.removeItem('mockoffline');data=load();const w=waiting;waiting=[];w.forEach(f=>f())}else localStorage.setItem('mockoffline','1');netL.forEach(f=>f());if(on)setTimeout(fire,20)};
+const netL=[],NETREF={on:(ev,cb)=>{const f=()=>cb(snapOf(up&&conn,'connected'));netL.push(f);setTimeout(f,5);return cb},off(){},once:()=>Promise.resolve(snapOf(up&&conn,'connected'))};
+function ref(p){if(p==='.info/connected')return NETREF;const r=ref0(p);return Object.assign(r,wait(r))}
+const wait=r=>{const s=r.set,o=r.once;const u=r.update;return{set:v=>up?s(v):whenUp().then(()=>s(v)),update:v=>up?u(v):whenUp().then(()=>u(v)),once:e=>up?o(e):whenUp().then(()=>o(e))}};
+function ref0(p){const r={
+  // like Firebase: fn gets what is there now, returning undefined changes nothing. __txlost: saved, but the reply never arrives (tests only)
+  transaction:fn=>whenUp().then(()=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});
+    data=load();const c=get(p),v=fn(c===undefined?null:clean(c));if(v===undefined)return{committed:false,snapshot:snapOf(get(p))};log({[p]:v});setp(p,v);
+    if(window.__txlost)return Promise.reject(new Error('disconnect'));return{committed:true,snapshot:snapOf(get(p))}}),
   set:v=>{log({[p]:v===undefined?null:v});const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});setp(p,v);return Promise.resolve()},   // mockdenywrite: a regex of paths the fake database refuses (tests only)
   update:o=>{log(o);const dw=localStorage.getItem('mockdenywrite');if(dw&&Object.keys(o).some(k=>new RegExp(dw).test(k)))return Promise.reject({code:'PERMISSION_DENIED'});Object.entries(o).forEach(([k,v])=>setp(k,v));return Promise.resolve()},
   orderByChild:k=>{r._k=k;return r},equalTo:v=>({once:()=>{const o=get(p)||{};return Promise.resolve(snapOf(Object.fromEntries(Object.entries(o).filter(([,x])=>x&&x[r._k]===v)),p.split('/').at(-1)))}}),limitToLast:n=>{r._n=n;return r},
   once:ev=>{const rl=localStorage.getItem('mockrole'),dr=localStorage.getItem('mockdenyread');if(dr&&new RegExp(dr).test(p))return Promise.reject({code:'PERMISSION_DENIED'});if(rl&&rl!=='master'&&((MAP(p)==='users'&&!localStorage.getItem('mockowner'))||p==='settings/master'||(CLUBS()&&!localStorage.getItem('mockowner')&&/^clubs\/[^/]+\/users$/.test(p))))return Promise.reject({code:'PERMISSION_DENIED'});return Promise.resolve(snapOf(get(p),p.split('/').at(-1)))},
-  on:(ev,cb)=>{const l={cb,emit:()=>{let v=get(p);if(r._n&&v){const ks=Object.keys(v).filter(k=>v[k]!=null).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
+  on:(ev,cb)=>{const l={cb,emit:()=>{if(!up)return;let v=get(p);if(r._n&&v){const ks=Object.keys(v).filter(k=>v[k]!=null).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
   off:(ev,cb)=>{const i=listeners.findIndex(l=>l.cb===cb);if(i>=0)listeners.splice(i,1)}};return r}
 const user={email:sessionStorage.getItem('mockemail')||'me@test.com',uid:sessionStorage.getItem('mockuid')||'u1'};
 // sessionStorage 'mockout': start signed out; signing in or creating an account signs that email in (tests only)
@@ -36,7 +49,7 @@ Object.assign(user,{providerData:[{providerId:sessionStorage.getItem('mockprov')
   reauthenticateWithPopup:p=>{window.__pop=(window.__pop||[]).concat(p.providerId);return Promise.resolve({credential:{accessToken:'apple-token'}})},
   delete(){if(localStorage.getItem('mockdelfail')){localStorage.removeItem('mockdelfail');return Promise.reject({code:'auth/network-request-failed'})}localStorage.setItem('mockdeleted',user.uid);sessionStorage.setItem('mockout','1');setTimeout(()=>window.__authcb&&window.__authcb(null),10);return Promise.resolve()}});
 function signIn(em){user.emailVerified=!sessionStorage.getItem('mockunver');sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
-window.firebase={initializeApp(){},database:()=>({ref,goOffline(){window.__net=false},goOnline(){window.__net=true}}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},_delegate:{revokeAccessToken:t=>{localStorage.setItem('mockrevoked',t);return Promise.resolve()}},sendPasswordResetEmail(){return Promise.resolve()},signOut(){},
+window.firebase={initializeApp(){},database:()=>({ref,goOffline(){conn=false;window.__rtdb=false;netL.forEach(f=>f())},goOnline(){conn=true;window.__rtdb=true;netL.forEach(f=>f())}}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},_delegate:{revokeAccessToken:t=>{localStorage.setItem('mockrevoked',t);return Promise.resolve()}},sendPasswordResetEmail(){return Promise.resolve()},signOut(){},
   // Google and Apple (tests only). localStorage 'mockoa': JSON {email, name, isNew} or {code} to fail with
   signInWithPopup(p){const o=JSON.parse(localStorage.getItem('mockoa')||'{}');window.__pop=(window.__pop||[]).concat(p.providerId);if(o.code)return Promise.reject({code:o.code});sessionStorage.setItem('mockprov',p.providerId);user.providerData=[{providerId:p.providerId}];
     if(o.isNew!==false&&o.name){user.displayName=o.name;sessionStorage.setItem('mockname',o.name)}signIn(o.email||'g@x.org');return new Promise(r=>setTimeout(()=>r({user,additionalUserInfo:{isNewUser:o.isNew!==false}}),40))},

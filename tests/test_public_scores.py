@@ -59,7 +59,7 @@ async def main():
     check('no player is named on the first page',not any(n in t for n in A+B+['Shared Player','Private Person']),t)
     R=await g.evaluate('window.__rest')
     check('nothing private is asked for',R and all(x=='clubIndex' or x.startswith('clubs/mkcc/live') or x.startswith('clubs/mkcc/matches') or x=='clubs/mkcc/fixtures' for x in R),R)
-    check('no live database connection is used',await g.evaluate('window.__net')is False)
+    check('no live database connection is used',await g.evaluate('window.__rtdb')is False)
     keep=await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_pub_')).map(k=>localStorage.getItem(k)).join()");check('the copy on the phone names nobody',keep and not any(n in keep for n in A+B),keep[:200])
     # 2. balls arrive by themselves, and only the last few are fetched
     ev=base()['clubs']['mkcc']['matches']['lv']['ev'];score=lambda:g.evaluate("document.querySelector('#publive .ws b').textContent");s0=await score()
@@ -97,8 +97,8 @@ async def main():
     # 6. sign-in and sign-up
     await at(g,'#home');await g.click('.top a[href="#signin"]');await g.wait_for_timeout(300);check('sign-in opens, with a way back',await g.query_selector('#lf') and await g.evaluate("document.querySelector('.ovh .bk').getAttribute('href')")=='#home')
     await g.fill('#le','p@x.org');await g.fill('#lp','secret1');await g.evaluate("sessionStorage.setItem('mockuid','uP')");await g.click('#lf button[type=submit]');await g.wait_for_timeout(1200)
-    check('signing in turns the live connection on and leaves the public page',await g.evaluate('window.__net')is True and not await g.query_selector('#pub'))
-    g=await go('#signup');check('sign-up has the live connection',await g.evaluate('window.__net')is True and await g.query_selector('.suopt'))
+    check('signing in turns the live connection on and leaves the public page',await g.evaluate('window.__rtdb')is True and not await g.query_selector('#pub'))
+    g=await go('#signup');check('sign-up has the live connection',await g.evaluate('window.__rtdb')is True and await g.query_selector('.suopt'))
     g=await go(q='?join=mkcc');check('a join link still opens sign-up',await g.query_selector('#sf'))
     g=await go('#pm-mkcc.w',uid='uP');await g.wait_for_timeout(500);t=await txt(g);check('a shared match link works signed in','Banbury 1st XI' in t and not await g.query_selector('.outh'),t[:200])
     # 7. nothing to show, no signal
@@ -109,6 +109,10 @@ async def main():
     for e in lv['ev']:e['t']=NOW-2*864e5
     lv['created']=NOW-2*864e5;g=await go(d=d);check('a match left open days ago is not live','No match is live right now' in await txt(g))
     d=base();d['clubs']['mkcc']['live']['current']['matchId']='w';d['clubs']['mkcc']['matches']['w']['ev']=done([4,1],[1,0]);g=await go(d=d);t=await txt(g);check('a finished match moves to the results, once','No match is live' in t and t.count('Banbury 1st XI')==1,t)
+    # the live connection is off on purpose here, which must not look like a lost signal (ah43's strip)
+    g=await go();await g.wait_for_timeout(3600);check('no false "No signal" strip when signed out',await g.evaluate('window.__rtdb')is False and not await g.query_selector('#offn'))
+    await g.evaluate('__net(false)');await g.wait_for_timeout(300);check('a real lost signal is still said',await g.query_selector('#offn'))
+    await g.evaluate("__net(true);dispatchEvent(new Event('online'))");await g.wait_for_timeout(300);check('and the strip goes when the signal is back',not await g.query_selector('#offn'))
     # 8. layout
     bad=[]
     for vp in [(360,740),(820,1180),(1440,900)]:
