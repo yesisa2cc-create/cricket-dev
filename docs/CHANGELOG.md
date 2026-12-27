@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah51 – 27 Dec (Ahsan, Home panel as wide as the tiles)**
+- Built on ah50 (PR #87). On phones the coloured panel at the top of Home ran edge to edge while the tiles under it had a 16 px margin. It now has the same margin and the same corners as the tiles, with a small gap above. iPad and computer already lined up and are unchanged.
+- The **Club Profile % complete** card at the bottom of Home was held to 520 px, so it was narrower than the tiles on iPad and computer. It now fills the same width.
+- **No rules change of its own** (the version in the first line only). New test: `test_home_width.py`, eight screen sizes with and without a live match.
+
 **v1.32.1-ah50 – 27 Dec (Ahsan, privacy fixes from the review of PRs 70 to 86)**
 - Built on ah49 (PR #86). Fixes what the review of ah36 to ah49 found.
 - **Delete my account, email on matches**: `matches/<id>/by` held the email of whoever started the match, and anyone can read matches. It is now emptied (`delPaths()`).

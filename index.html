@@ -669,7 +669,7 @@ a.sm[href^="#"]:not(.btn){display:inline-flex;align-items:center;min-height:32px
 @media(max-width:350px){.appnav .lb{font-size:9.5px;letter-spacing:-.03em}}
 @media (min-width:768px) and (max-width:1100px){.anfg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* ---------- Home stage: one full-colour stage at the top holds the greeting, the Pitch Comedians badge and the match. The tile effect
-   rings now circle the badge instead of cutting across the buttons. On a phone it runs edge to edge. No entrance movement: Home is opened many times a day ---------- */
+   rings now circle the badge instead of cutting across the buttons. It is always as wide as the tiles under it. No entrance movement: Home is opened many times a day ---------- */
 :root{--ease:cubic-bezier(.23,1,.32,1)}
 .hst{--bx:78px;--by:82px;position:relative;display:flex;flex-direction:column;gap:18px;min-width:0;padding:22px 24px 24px;border-radius:28px;color:#fff;--mute:rgba(255,255,255,.78);--ink:#fff;--hsa:rgba(255,255,255,.15);
  --hsr:radial-gradient(circle at calc(100% - var(--bx)) var(--by),rgba(255,255,255,.12) 0 78px,rgba(255,255,255,.055) 78.5px 116px,transparent 116.5px);
@@ -701,7 +701,7 @@ html.tilec[data-fx=glow] .hst{--hsr:radial-gradient(circle at calc(100% - var(--
 .dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)){-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .14s var(--ease)}
 .dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)):active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)){transition:none}.dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)):active{transform:none;opacity:.8}}
-@media(max-width:767px){.dash{padding:0 0 24px}.dash>*{margin-inline:16px!important}.dash>.hmtop{margin-inline:0!important}.hmtop>.hmside{padding-inline:16px}.dash>.hmtop:first-child{margin-top:0}.dash>.hmtop:first-child .hst{border-radius:0 0 30px 30px;padding-top:26px;--by:80px}.hst{--bx:70px;padding:20px 20px 22px}
+@media(max-width:767px){.dash{padding:0 0 24px}.dash>*{margin-inline:16px!important}.dash>.hmtop:first-child{margin-top:12px}.hst{--bx:70px;--by:74px;padding:20px 20px 22px;border-radius:18px}.hst .dlive .dbtn>*{padding-inline:6px}
  .hmtop,.hmg{gap:16px;margin-top:16px}.hst .dhero .dwm{width:100px;height:100px}.hst .wxg{display:none}}
 @media(max-width:359px){.hst .dhero .dwm{width:88px;height:88px}.hst{--bx:64px;--by:70px}}
 @media(min-width:768px){.dash{padding:12px 12px 32px 0}.dash>.hmtop:first-child{margin-top:0}.hst .dhero .dwm{width:116px;height:116px}.hst{--bx:82px;--by:80px}.hst #dnext.hcd{padding:0}}
@@ -4066,7 +4066,8 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, and works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
+  {v:'1.32.1-ah51',t:'Home on a phone: the coloured panel at the top is now exactly as wide as the tiles under it.'},
+ {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, and works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
   {v:'1.32.1-ah49',t:'<b>Undo Last button fixed</b>: when you choose a batter or bowler while scoring, the button shows its arrow again instead of odd letters.'},
   {v:'1.32.1-ah48',t:'<b>All the new pieces together</b>: live scores without signing in, scoring with no signal, notifications, following, report and block, and deleting your account now work as one app. Wickets scored with no signal don\'t send a late notice. A notice from another of your clubs opens that club.'},
   {v:'1.32.1-ah46',t:'<b>Live scores without signing in</b>: the app now opens on live scores, fixtures and results, with <b>Sign in</b> at the top for everything else. Tap a match for its scorecard, or a club for its results and league table. Only clubs that choose to be public show. Admins turn it on in Club Profile, under <b>Open to the public</b>. Junior matches never show there, and availability, fines and contact details stay private.'},
@@ -5385,8 +5386,8 @@ function rHome(){
     <div class="hmg">${rows.map(([x,f])=>`<div class="hmt${f?' full':''}" data-tile="${x.k}">${x.h}</div>`).join('')}</div>
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
-    ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah50 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
+    ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah51 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
   </div>`;
 }
 function rMatches(){
