@@ -58,6 +58,7 @@ if(require.main===module){
   const A={Own:{uid:'uOwner',token:{email:'o@x'}},BA:{uid:'uBA',token:{email:'ba@x'}},BP:{uid:'uBP',token:{email:'bp@x'}},Q:{uid:'uQ',token:{email:'q@x'}},S:{uid:'uS',token:{email:'s@x'}},Y:{uid:'uY',token:{email:'y@x'}},M:{uid:'uM',token:{email:MAIL}},A:{uid:'uA',token:{email:'a@x'}},C:{uid:'uC',token:{email:'c@x'}},P:{uid:'uP',token:{email:'p@x'}},T:{uid:'uT',token:{email:'t@x'}},L:{uid:'uL',token:{email:'old@x'}},N:{uid:'uN',token:{email:'n@x'}},R:{uid:'uR',token:{email:'r@x'}},X:{uid:'uX',token:{email:'x@x'}},anon:null};
   Object.values(A).forEach(a=>{if(a)a.token.email_verified=true});// existing cases: confirmed emails
   A.V={uid:'uV',token:{email:'v@x',email_verified:false}};// new account, email not confirmed (1.32.1-ah28)
+  let PNN=0;
   const T=[ // [who, op, path, value, expected]
     ['V','w','users/uV',{email:'v@x',req:true},false],['X','w','users/uX',{email:'someone.else@x',req:true},false],['X','w','users/uX',{req:true},false],['X','w','users/uX',{email:'x@x',name:'X',at:1,req:true,want:'parent'},true],
     // take back your own unanswered request; not someone else's, and not once you have been approved or removed
@@ -332,10 +333,24 @@ if(require.main===module){
       ['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),true],['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:'yes'}),false],['P','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false],['BA','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false]])F(f,x);
     const g=JSON.parse(JSON.stringify(f));g.players={'pc-pla123':PL({clubs:{mkcc:'m1'}}),'pc-wil111':PL()};
     for(const x of [['A','w','players/pc-pla123/clubs/mkcc',null,true],['BA','w','players/pc-pla123/clubs/mkcc',null,false],['C','w','players/pc-pla123/clubs/mkcc',null,false],['A','w','players/pc-pla123/clubs/mkcc','m9',false],['A','w','players/pc-pla123',null,false],['P','w','players/pc-pla123',null,true],['Will','w','playerpics/pc-wil111',IMG,true],['Will','w','playerpics/pc-wil111','http://x/y.png',false],['Will','w','playerpics/pc-pla123',IMG,false],['P','r','playerpics/pc-wil111',null,true],['anon','r','playerpics/pc-wil111',null,false]])F(g,x)}
+  // phone notifications (1.32.1-ah45): your own switches and phones only; notices need the permission of that club; nobody reads the queue
+  const PH={t:'x'.repeat(40),k:'web',n:'iPhone',at:1},PS=(o)=>Object.assign({start:true,wkt:false,res:true,avail:true,d:{d1:PH}},o||{}),PQ=(o)=>Object.assign({c:'mkcc',k:'wkt',m:'abc',t:'Wicket!',b:'40-3',by:'uP',at:1},o||{});
+  const pu='clubs/mkcc/push/uP',busy=JSON.parse(JSON.stringify(db));busy.pushq={q1:PQ(),q2:PQ({by:'uA'})};busy.clubs.mkcc.push={uP:PS(),uR:PS()};busy.clubs.mkcc.asked={f1:{at:1,n:2}};
+  for(const [w,op,p,v,exp] of [['P','w',pu,PS(),true],['P','w',pu,null,true],['P','r',pu,null,true],['P','w',pu+'/wkt',true,true],['P','w',pu+'/wkt','yes',false],['P','w',pu+'/d/d2',PH,true],['P','w',pu+'/d/d1',null,true],['P','w',pu+'/d/d2',{t:'short',k:'web',at:1},false],
+    ['P','w',pu+'/d/d2',Object.assign({},PH,{k:'fax'}),false],['P','w',pu+'/d/d2',Object.assign({},PH,{x:1}),false],['P','w',pu,PS({m:true}),false],['P','w',pu,PS({mid:'m2'}),false],['M','w','clubs/mkcc/push/uM',PS({m:true}),true],
+    ['A','r',pu,null,false],['A','w',pu,PS(),false],['A','r','clubs/mkcc/push',null,false],['N','w','clubs/mkcc/push/uN',PS(),false],['X','w','clubs/mkcc/push/uX',PS(),false],['R','w','clubs/mkcc/push/uR',PS(),false],['R','w','clubs/mkcc/push/uR',null,true],['BP','w','clubs/mkcc/push/uBP',PS(),false],['anon','r',pu,null,false],
+    ['P','r','clubs/mkcc/asked',null,true],['N','r','clubs/mkcc/asked',null,false],['A','w','clubs/mkcc/asked/f1',{at:1,n:0},false],['P','r','pushinfo',null,true],['anon','r','pushinfo',null,false],['A','w','pushinfo',{at:1},false],
+    ['P','w','pushq/n1',PQ(),true],['P','w','pushq/n1',PQ({by:'uA'}),false],['T','w','pushq/n1',PQ({by:'uT'}),false],['N','w','pushq/n1',PQ({by:'uN'}),false],['BP','w','pushq/n1',PQ({by:'uBP'}),false],['BP','w','pushq/n1',PQ({by:'uBP',c:'bcc'}),true],['anon','w','pushq/n1',PQ(),false],
+    ['P','w','pushq/n1',PQ({k:'avail',fx:'f1'}),false],['C','w','pushq/n1',PQ({k:'avail',fx:'f1',by:'uC'}),true],['P','w','pushq/n1',PQ({k:'spam'}),false],['P','w','pushq/n1',PQ({t:'x'.repeat(81)}),false],['P','w','pushq/n1',PQ({b:'x'.repeat(161)}),false],['P','w','pushq/n1',PQ({auto:true}),false],
+    ['P','w','pushq/test-uP',PQ({k:'test'}),true],['P','w','pushq/test-uA',PQ({k:'test'}),false],['T','w','pushq/test-uT',PQ({k:'test',by:'uT'}),false],
+    ['P','w','pushq/q1',null,true],['P','w','pushq/q1',PQ({t:'Changed'}),true],['P','w','pushq/q2',null,false],['P','w','pushq/q2',PQ(),false],['A','w','pushq',null,false],['P','r','pushq',null,false],['A','r','pushq/q2',null,false],['S','w','pushq/n1',PQ({by:'uS',c:'susp'}),false]]){
+    const got=op==='r'?canRead(busy,A[w],p):canWrite(busy,A[w],p,v);PNN++;if(got!==exp){bad++;console.log('FAIL notifications',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  {const bz=JSON.parse(JSON.stringify(busy));bz.banned={uP:{n:'P',at:1},uC:{n:'C',at:1}};// shut out: nothing goes in the queue and nothing is turned on, but turning off still works (1.32.1-ah48)
+    for(const [w,p,v,exp] of [['P','pushq/n1',PQ(),false],['P','pushq/test-uP',PQ({k:'test'}),false],['C','pushq/n1',PQ({k:'avail',fx:'f1',by:'uC'}),false],['P',pu,PS(),false],['P',pu,null,true]]){const got=canWrite(bz,A[w],p,v);PNN++;if(got!==exp){bad++;console.log('FAIL notifications, shut out',w,p,'expected',exp,'got',got)}}}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+OSX.length+RPX.length+fn+4,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+OSX.length+RPX.length+fn+PNN+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }

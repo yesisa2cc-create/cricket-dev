@@ -24,6 +24,7 @@ Do them in this order:
      - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
      - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
+   - (ah45) **Rules change**: adds `push`, `asked`, `pushq` and `pushinfo` for phone notifications. Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah20) **Rules change**: adds `prefs/<uid>` (each person's favourites and menu tabs; only they can read or write it). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah22) **Rules change**: adds `clubs/<c>/hist`. It comes with the complete rules file, but stays empty on Live (see the next line).
    - (ah30) **Never load MKCC's Play-Cricket history on Live** until the ECB and the Cherwell Cricket League have agreed in writing and Ahsan has said so (GDPR and privacy, 26 Dec). The app keeps Club History, the player pages and their tiles shut in every club that a Master hasn't opened on Admin → Old Statistics (ah34), so there is nothing to do. After the release, check that Analytics on Live doesn't list Players, and that Club Analytics (built from matches scored in the app since ah33) has no **Old statistics** button.
@@ -40,6 +41,7 @@ Do them in this order:
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
 2. **Press Release to Live** for the new plain version. The 16 icon files are already on Live.
+   - (ah45) **Extra files needed**: also list `sw.js sw-push.js`. Without them nobody can turn notifications on.
    - (ah37) **Extra files needed**: list `signin-pitch.webp signin-grass.webp signin-ball.webp signin-badge.webp` in the extra files box. Without them signing in still works, but the picture beside it is missing.
    - (ah43) **Extra file needed**: add `sw.js` to the extra files box too. Without it the app can't open with no signal (scoring through a lost signal still works).
 3. **Straight away, sign in to the Live app as the Master:**
@@ -50,6 +52,7 @@ Do them in this order:
    - press **"Give profile IDs to N users"** (ah9)
    - (ah46) **Club Profile → Open to the public** for Milton Keynes CC, once the club agrees. Until a club is open, people who aren't signed in see "No scores to show yet" on the first page. Do this before sending the app to Apple.
 5. **Optional set-up, when convenient:**
+   - (ah45) the Live notification sender: a second Cloudflare Worker with Live's key, steps in `docs/NOTIFICATIONS.md`. Until then the app simply doesn't offer notifications
    - (ah42) **Sign in with Google**: in the Live Firebase console, Authentication → Sign-in method → add **Google**, choose a support email, save. Then Authentication → Settings → Authorised domains → add `yesisa2cc-create.github.io`. The button appears by itself. Until then only email shows.
    - (ah42) **Sign in with Apple, later**: built but hidden. It needs a paid Apple Developer account, then Apple's details in Firebase (Authentication → Sign-in method → Apple) and the same authorised domain. The button then appears by itself. Do it on Dev first.
    - Admin → **Membership** fees (ai9)

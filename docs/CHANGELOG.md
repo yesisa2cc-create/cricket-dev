@@ -53,6 +53,16 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `insLoad()`'s counting is now `insCollect()`, shared with the player page. `test_clubs.py` looks for the club step's new heading.
 - **Rules change**: new `follows`, `people`, `players`, `playerpics`; `members.l`; `clubIndex.fol`; `bio` in profiles. Until they are published (at the merge, on Dev) anyone but the Master sees "Saved on this phone only", and the choices go up by themselves later.
 - New file: `tests/test_follow.py`; `tests/rulecheck.js` has the new paths.
+**v1.32.1-ah45 – 27 Dec (Ahsan, phone notifications)**
+- Built on ah41 (PR #78), which holds ah42, ah39 and ah37. **Rules change**, a new sender to set up, and two new files beside `index.html`.
+- Me → Account Settings → **Notifications**: on or off for this device, four switches (match started, wickets, result, "Are you available?") and **Send me a test**. Hidden until the sender is running (`pushinfo`); a Master sees "Not ready yet". On an iPhone in Safari it explains Add to Home Screen.
+- `pnEvent()` runs after each ball (`push()`) and leaves a notice at `pushq/<id>` for matches with `match.pn`. New Match has a tick box for it, ticked for fixtures and tournament matches. `match.pns` remembers that the start was announced. `pnUndo()` takes back a notice that hasn't gone.
+- Availability → This week: **Ask the N who haven't answered** (`availAll` or `fixtures` permission), at most every 6 hours.
+- The sender, `tools/push/worker.mjs`, is a Cloudflare Worker separate from `pc-relay`, run every minute. It also asks once by itself, at 6 pm from 5 days before a fixture. Set-up and how it works: `docs/NOTIFICATIONS.md`. Keys live only in Cloudflare.
+- Uses Firebase Cloud Messaging, fetched only when someone turns notifications on. `sw.js` is the app's one service worker; `sw-push.js` holds only the notification part.
+- Rules: new `clubs/<c>/push/<uid>` (own only), `clubs/<c>/asked` and `pushinfo` (written by the sender only), `pushq` (match news needs `score` in that club; nobody can read it).
+- Signing out turns that device off; deleting an account (ah41) removes the choices and addresses. Privacy notice and Help updated.
+- New files: `sw.js`, `sw-push.js`, `tools/push/worker.mjs`, `docs/NOTIFICATIONS.md`, `tests/test_notifications.py`, `tests/test_push_unit.py`, `tests/push_unit.mjs`.
 
 **v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
 - Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.

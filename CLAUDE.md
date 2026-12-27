@@ -74,6 +74,8 @@ docs/DEVELOPER-GUIDE.md setup, architecture, data model, release steps
 docs/CHANGELOG.md       every version, v1.0 to now (technical)
 docs/RELEASE-NOTES.md   every version in plain words + what to install (rules? files?)
 docs/DEV-TESTING-GUIDE.md  how we build, test (previews, test areas) and release; can / can't; decisions and why
+sw.js, sw-push.js       the one service worker, and its notifications part (1.32.1-ah45)
+tools/push/worker.mjs   notification sender, a Cloudflare Worker (set-up: docs/NOTIFICATIONS.md)
 tests/                  Playwright tests against a fake in-browser database
 ```
 
@@ -127,6 +129,7 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 - **Special URL modes:** `?ov=1` is the stream overlay (`OVQ`; `ch=2` = Channel 2). `?watch=1` is the supporters' page (`WQ`, no sign-in). Both skip the normal app. Check them if you touch shared code.
 - **Signed-out pages (since 1.32.1-ah46):** `#home`, `#fc-<club>` and `#pm-<club>.<matchId>` work without signing in (`pubView()`). They read only through `pubGet()` (plain web requests), never `db`, because the live connection is off then and would use up Firebase's 100 connections. Show only clubs in `foClubs()`, leave junior matches out with `foJr()` / `foJrFx()`, and add nothing private.
 - **Errors:** uncaught errors show in a red bar (`showErr`). Leave it on; it is how testers report bugs.
+- **Service worker:** `sw.js` is the only one the app may have. Add to it, never register a second. Notifications (`pn…` functions) are raised in `pnEvent()` from `push()`; see `docs/NOTIFICATIONS.md`.
 - **Text:** plain, short UK English. The users are club cricketers on phones.
 - **Phone first:** design for a 400 px wide screen, big tap targets. Then make it fill an iPad and a computer (since 1.32.1-ah31): give the page `class="band fc"` (cards in two columns from 1,000 px) or `"band wf"` (one full-width column), never a fixed `max-width`. `tests/test_wide_screens.py` checks every page.
 
@@ -152,6 +155,8 @@ Line numbers drift as code is added. Search for the marker text, not the number.
 | `banned/<uid>` | `{n, why, at, by}`: shut out of the app; the rules refuse them in every club | own; Master | Master |
 | `leaving/<uid>` | `{c, at, mid, i, n, j}`: someone deleting their account (since 1.32.1-ah41): the club, and the squad name being taken out now (`i`, `n` = place and name in the squad list, `j` = junior id). Gone when it finishes | own | own; `mid` must be theirs or their junior's |
 | `settings/master` | Master check | Master | Master |
+| `pushq/<id>` | notices waiting for the notification sender (1.32.1-ah45): `{c (club), k start/wkt/res/avail/test, m (match) or fx (fixture), t, b, by, at}`; gone within minutes | nobody | `score` in that club (`avail`: `availAll` or `fixtures`; `test`: own); take back your own |
+| `pushinfo` | `{at}`: the sender is running | signed-in | only the sender |
 | `prefs/<uid>` | that person's own choices, JSON strings: `{favs, tabs, ptiles (My Profile tiles), htiles (Home tiles), at}`; `favs` `null` = the suggestions for their role | own | own |
 
 The club owner (`clubIndex.by`) can manage Admins in their club like the Master can. A suspended club is read-only. People ask to join (confirmed email needed, the club's admin approves) only while the club is `active` (since 1.32.1-ah28; join links are `?join=<clubId>`). Links for other clubs carry `?club=<id>` (no parameter = `mkcc`).
@@ -183,6 +188,8 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `ytnets/<id>` | nets streams planned in the app (1.32.1-ai36): `{date 'YYYY-MM-DD', time 'HH:MM', ch 1/2, priv public/unlisted, title ≤60, at, by}`; the scheduler makes each one as `ytsched/nt-<id>` | approved users | `stream` perm |
 | `hist/pub` | **Only in `test-ah`, or while `oldstats/<club>/ok/open` is true (hard rule 10).** Club history from the Play-Cricket files (1.32.1-ah22): `{meta{hash, at, by, fix, tot, n, seasons}, d{<table>: JSON string}}`. Under-18s and all opposition players are first name and last initial only. About 2.6 MB: read `hist/pub/meta` for totals, use `anLoad()` for the rest (it keeps a copy on the phone) | approved users while open; Master | club owner, users perm while open (deleting all of `hist`: always); Master |
 | `hist/club` | full junior names and the unmatched bowlers list | club owner, users perm while open; Master | as `hist/pub` |
+| `push/<uid>` | notifications (1.32.1-ah45): `{start, wkt, res, avail (booleans), d:{<device>:{t (address), k web/ios/android, n, at}}, m (Master)}` | own | own (approved); delete own always |
+| `asked/<fixtureId>` | `{at, n (people notified), auto}`: when players were last asked if they can play | approved users | only the sender |
 | `fines/<fineId>` | `{mid, name, amt, why, matchId, mtitle, date, paid, paidAt, at, by}` | club users | scorers |
 | `users/<uid>` | account: `r` = `admin`/`captain`/`player`/`removed`, `mid` = linked club member (legacy `ok:true`/`pl:true` = player), `want` = `player`/`parent`/`helper` as they asked | own record / master / admins | self-create once with a confirmed email (can't set role or link self), delete own unanswered request; master; admins (not Admin records, not the Master) |
 

@@ -1,10 +1,10 @@
-/* Pitch Comedians Pavilion · service worker (1.32.1-ah43): lets the scorer app open with no signal.
+/* Pitch Comedians Pavilion · service worker (1.32.1-ah43, ah48): lets the scorer app open with no signal.
    A service worker has to be its own file next to index.html. The page itself always comes from the network when there is one,
    so a new version shows straight away; the copy kept on the phone is only used when the network fails or takes over 5 seconds.
    It never touches match data, the stream overlay (?ov=1), the supporters' page (?watch=1), live/ or the previews (p/). */
 const ROOT = new URL('./', self.location).pathname, CACHE = 'pavilion|' + ROOT;
 const WAIT = 5000;
-try { importScripts('sw-push.js'); } catch (e) { /* only there once phone notifications are in */ }
+importScripts('sw-push.js');   // notifications. Not in a try: if it can't be fetched the browser keeps the old worker and tries again, rather than keeping one without it
 
 const FIXED = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.gstatic\.com\/)/;          // these never change at the same address
 const isCss = u => u.startsWith('https://fonts.googleapis.com/css');
