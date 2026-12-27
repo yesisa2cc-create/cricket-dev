@@ -16,7 +16,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Bar at the top of every signed-out page** (`appBar()`): hamburger, badge and name, and Sign in. The club and match pages no longer repeat the badge and Sign in under it.
 - With no public club: the badge, why it is empty, Sign in and Create an account, and what signing in gives.
 - `foSum()` rows also hold overs, team colours, who batted first and the competition, for the cards. They stay on the phone; nothing new is saved in the database.
-- **No rules change.** Tests: `test_public_scores.py` extended.
+- **No rules change of its own** (the version in the first line only). Tests: `test_public_scores.py` extended.
 
 **v1.32.1-ah53 – 27 Dec (Ahsan, the Me section reorganised)**
 - Built on ah52 (PR #89). Ahsan: Me should be about the person; admin pages behind one Admin entry; app settings out of Me; Help, FAQs, Privacy, Terms and About under a hamburger.
