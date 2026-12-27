@@ -275,10 +275,40 @@ if(require.main===module){
   for(const d of [sent,shut]){for(const w of ['A','C','P'])os(d,[w,'r','clubs/mkcc/hist/pub',null,false]);for(const w of ['M','A','P'])os(d,[w,'w','clubs/mkcc/hist/pub',HP(),false]);os(d,['M','w','clubs/mkcc/hist/pub/d/bat','{}',false]);
     os(d,['A','w','clubs/mkcc/hist',null,true]);os(d,['P','w','clubs/mkcc/hist',null,false])}
   for(const [d,w,op,p,v,exp] of OSX){const got=op==='r'?canRead(d,A[w],p):canWrite(d,A[w],p,v);if(got!==exp){bad++;console.log('FAIL old statistics',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  // Report and block (1.32.1-ah47)
+  const RPX=[],rp=(d,...a)=>RPX.push([d,...a]),RQ=(o)=>Object.assign({k:'player',t:'m9',n:'Sam',c:'mkcc',why:'photo',at:5,st:'open'},o||{}),who=(b,u)=>with2({reporters:{[b]:{r1:{u,at:5}}}});
+  const with2=(o)=>Object.assign(JSON.parse(JSON.stringify(db)),JSON.parse(JSON.stringify(o)));
+  // the sender's record: your own, once, and nobody but a Master reads it
+  rp(db,'P','w','reporters/mkcc/r1',{u:'uP',e:'p@x',at:5},true);rp(db,'P','w','reporters/mkcc/r1',{u:'uA',at:5},false);rp(db,'anon','w','reporters/mkcc/r1',{u:'uP',at:5},false);rp(db,'P','w','reporters/mkcc/r1',{u:'uP',at:5,x:1},false);
+  for(const w of ['P','A']){rp(who('mkcc','uP'),w,'w','reporters/mkcc/r1',null,false);rp(who('mkcc','uP'),w,'w','reporters/mkcc/r1',{u:'u'+w,at:6},false);for(const q of ['reporters','reporters/mkcc','reporters/mkcc/r1'])rp(who('mkcc','uP'),w,'r',q,null,false)}
+  rp(who('mkcc','uP'),'M','r','reporters',null,true);
+  // sending: needs that record; any login can, also without a club; not with an outcome already in it
+  rp(who('mkcc','uP'),'P','w','reports/mkcc/r1',RQ({note:'x'}),true);rp(who('mkcc','uX'),'X','w','reports/mkcc/r1',RQ(),true);rp(db,'P','w','reports/mkcc/r1',RQ(),false);rp(who('mkcc','uA'),'P','w','reports/mkcc/r1',RQ(),false);
+  for(const b of [{st:'done'},{act:'photo removed'},{doneBy:'A'},{why:'x'},{k:'x'},{c:'bcc'},{c:'nope'},{k:'club'},{n:'x'.repeat(81)},{note:'x'.repeat(501)},{at:'5'},{extra:1}])rp(who('mkcc','uP'),'P','w','reports/mkcc/r1',RQ(b),false);
+  rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({k:'club',t:'mkcc'}),true);rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({k:'club',c:'nope'}),false);
+  // reading and dealing with them
+  const rs=with2({reports:{mkcc:{r1:RQ(),r2:RQ({t:'mA'})},_team:{r3:RQ()}}});rs.clubs.mkcc.users.uA.mid='mA';
+  for(const [w,c,t] of [['M',true,true],['A',true,false],['C',false,false],['P',false,false],['X',false,false],['BA',false,false],['anon',false,false]]){rp(rs,w,'r','reports/mkcc',null,c);rp(rs,w,'r','reports/_team',null,t);rp(rs,w,'r','reports',null,w==='M');
+    rp(rs,w,'w','reports/mkcc/r1',RQ({st:'done',doneAt:9,doneBy:'A',act:'photo removed'}),c);rp(rs,w,'w','reports/_team/r3',RQ({st:'done'}),t)}
+  rp(rs,'A','w','reports/mkcc/r2',RQ({t:'mA',st:'done'}),false);rp(rs,'M','w','reports/mkcc/r2',RQ({t:'mA',st:'done'}),true);// not one about themselves
+  rp(rs,'A','w','reports/mkcc/r1',null,false);rp(rs,'M','w','reports/mkcc/r1',null,true);for(const b of [{n:'Bob'},{why:'other'},{note:'new'},{t:'m1'}])rp(rs,'A','w','reports/mkcc/r1',RQ(Object.assign({st:'done'},b)),false);
+  // a user manager may take a photo down, not put one up
+  rp(db,'A','w','clubs/mkcc/cards/m9/photo',null,true);const noSq=with2({});noSq.clubs.mkcc.roles.admin.p.squad=false;rp(noSq,'A','w','clubs/mkcc/cards/m9/photo',null,true);rp(noSq,'A','w','clubs/mkcc/cards/m9/photo','data:image/png;base64,x',false);
+  for(const w of ['P','BA'])rp(db,w,'w','clubs/mkcc/cards/m9/photo',null,false);
+  // blocks and terms: only me
+  for(const [q,v] of [['blocks/uP/mkcc~m9',{n:'Sam',at:1}],['terms/uP',{v:1,at:1}]]){for(const w of ['P','A','X','anon']){rp(db,w,'w',q,v,w==='P');rp(db,w,'r',q,null,w==='P')}rp(db,'P','w',q,{at:1},false);rp(db,'P','w',q,null,true)}
+  // shut out: only a Master does it, the person can see it, and every club then refuses them
+  for(const w of ['A','P'])rp(db,w,'w','banned/uP',{n:'P',at:1},false);rp(db,'M','w','banned/uP',{n:'P',at:1},true);
+  const bn=with2({banned:{uP:{n:'P',at:1},uA:{n:'A',at:1},uX:{n:'X',at:1},uM:{n:'M',at:1}},reporters:{mkcc:{r1:{u:'uP',at:5}}}});
+  rp(bn,'P','r','banned/uP',null,true);rp(bn,'C','r','banned/uP',null,false);rp(bn,'P','w','banned/uP',null,false);
+  for(const [w,o,q,v] of [['P','r','clubs/mkcc/avail'],['P','w','clubs/mkcc/matches/x',{a:2}],['P','w','clubs/mkcc/profiles/uP',PR()],['P','w','clubs/mkcc/cards/m1/photo',null],['P','w','reports/mkcc/r1',RQ()],['P','w','reporters/mkcc/r9',{u:'uP',at:1}],['A','r','clubs/mkcc/users'],['A','w','clubs/mkcc/users/uN',{email:'n@x',r:'player'}],['A','r','reports/mkcc'],
+    ['X','w','clubs/bcc/users/uX',{email:'x@x',req:true}],['X','w','clubIndex/xcc',{name:'X Club',by:'uX',email:'x@x',status:'pending',at:1}]]){rp(bn,w,o,q,v,false);const free=JSON.parse(JSON.stringify(bn));delete free.banned;if(!(q.startsWith('reports')&&o==='r'))rp(free,w,o,q,v,true)}
+  rp(bn,'M','w','clubs/mkcc/matches/x',{a:2},true);
+  for(const [d,w,op,q,v,exp] of RPX){const got=op==='r'?canRead(d,A[w],q):canWrite(d,A[w],q,v);if(got!==exp){bad++;console.log('FAIL report and block',w,op,q,JSON.stringify(v),'expected',exp,'got',got)}}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+OSX.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+OSX.length+RPX.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }

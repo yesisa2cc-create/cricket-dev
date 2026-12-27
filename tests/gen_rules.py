@@ -10,7 +10,9 @@ def LEG(club="$club"): return f"(!{RV(club)}.exists() && ({U(club)}.child('ok').
 def has(x,club="$club"): return f"({RV(club)}.exists() && {CL(club)}.child('roles').child({RV(club)}.val()).child('p').child('{x}').val() === true) || ({LEG(club)} && {CL(club)}.child('roles').child('player').child('p').child('{x}').val() === true)"
 APPROVED=f"({RV()}.exists() && {CL()}.child('roles').child({RV()}.val()).exists()) || {LEG()}"
 ST="root.child('clubIndex').child($club).child('status').val()"
-NOTSUSP=f"{ST} !== 'suspended'"
+# someone a Master has shut out of the app (1.32.1-ah47) can do nothing in any club; put NOTBAN on every write that isn't behind NOTSUSP
+NOTBAN="!root.child('banned').child(auth.uid).exists()"
+NOTSUSP=f"{ST} !== 'suspended' && {NOTBAN}"
 ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
@@ -25,7 +27,7 @@ VERIF="auth.token.email_verified === true"
 CLUBID="$club.matches(/^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/)"
 def USERS_IN(snap): # signed-in person may manage users in the club named by snap's 'c'
     c=f"{snap}.child('c').val()"
-    return f"({c} !== null && root.child('clubIndex').child({c}).child('status').val() !== 'suspended' && ({has('users',c)}))"
+    return f"({c} !== null && root.child('clubIndex').child({c}).child('status').val() !== 'suspended' && {NOTBAN} && ({has('users',c)}))"
 # Player profiles (1.32.1-ah9): the player and the club's user managers only; fixed choices; profile id must belong to this login
 def OPT(k,re): return f"(!newData.child('{k}').exists() || (newData.child('{k}').isString() && newData.child('{k}').val().matches({re})))"
 def STR(k,n): return f"(!newData.child('{k}').exists() || (newData.child('{k}').isString() && newData.child('{k}').val().length <= {n}))"
@@ -68,6 +70,17 @@ OSOK=(f"!newData.exists() || (newData.child('ask').isNumber() && newData.child('
 # the import can be open only when all five are ticked for the answers as they are now
 OSOPEN=f"newData.val() === false || (newData.val() === true && {' && '.join(f"newData.parent().child('{k}').val() === true" for k in OSK)} && newData.parent().child('ask').val() === root.child('oldstats').child($club).child('ask').child('at').val())"
 OSNODE=lambda ks: {**{k:{".validate":True} for k in ks},"$other":{".validate":False}}
+# Report and block (1.32.1-ah47). A report needs its sender's record first (reporters), so none is anonymous, but only Masters can read who sent it.
+# reports/<club>: that club's user managers read it and mark it dealt with, but not one about themselves; reports/_team: Masters only.
+RPT="root.child('reporters').child($box).child($id).child('u').val() === auth.uid"
+RPSAME=" && ".join(f"newData.child('{k}').val() === data.child('{k}').val()" for k in ['k','t','n','c','why','note','at'])
+RPA=f"({has('users','$box')}) && root.child('clubIndex').child($box).child('status').val() !== 'suspended' && {NOTBAN}"
+RPT_W=(f"auth != null && ((!data.exists() && newData.child('st').val() === 'open' && !newData.child('act').exists() && !newData.child('doneBy').exists() && {NOTBAN} && {RPT})"
+  f" || (data.exists() && newData.exists() && {RPA} && !(data.child('k').val() === 'player' && data.child('t').val() === {U('$box')}.child('mid').val()) && {RPSAME}))")
+RPT_V=("!newData.exists() || (newData.child('k').isString() && newData.child('k').val().matches(/^(player|club|tour)$/) && newData.child('why').isString() && newData.child('why').val().matches(/^(photo|junior|abuse|sexual|fake|copy|private|other)$/)"
+  " && newData.child('st').isString() && newData.child('st').val().matches(/^(open|done)$/) && newData.child('at').isNumber() && newData.child('t').isString() && newData.child('t').val().length <= 60 && newData.child('n').isString() && newData.child('n').val().length <= 80"
+  " && newData.child('c').isString() && root.child('clubIndex').child(newData.child('c').val()).exists() && ($box === '_team' || (newData.child('c').val() === $box && newData.child('k').val() !== 'club'))"
+  f" && {STR('note',500)} && {STR('act',200)} && {STR('doneBy',80)} && (!newData.child('doneAt').exists() || newData.child('doneAt').isNumber()))")
 HEX="/^#[0-9a-fA-F]{6}$/"
 CPUB_V=("!newData.exists() || ("
   f"{STR('bio',300)} && {OPT('c1',HEX)} && {OPT('c2',HEX)} && {STR('email',120)} && {STR('county',80)} && {STR('crest',200000)}"
@@ -89,7 +102,8 @@ club={
  "league":{".read":True,".write":APP},
  "cards":{".read":True,".write":A('squad'),"$member":{"m":{".write":A('score','stream','squad')},
    # one photo (1.32.1-ai7): a player may set or remove the career-card photo of their own linked squad name, from their profile
-   "photo":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
+   # user managers may take a photo down after a report (1.32.1-ah47), not put one up
+   "photo":{".write":f"(auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member) || (({A('users')}) && !newData.exists())",
      ".validate":"!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000)"}}},
  "sounds":{".read":True,".write":A('media')},
  "sponsors":{".read":True,".write":A('media')},
@@ -108,7 +122,7 @@ club={
  "treq":{".read":TOUR_HOST,
    "$tour":{".read":TQ_CO,".write":TQ_CO,
      "$uid":{".read":"auth != null && auth.uid === $uid",
-       "$rid":{".write":"auth != null && auth.uid === $uid && ("
+       "$rid":{".write":f"auth != null && auth.uid === $uid && {NOTBAN} && ("
            f"(newData.child('status').val() === 'pending' && (!data.exists() || data.child('status').val() === 'withdrawn' || data.child('status').val() === 'declined') && newData.child('code').val() === {TROOT}.child('join').val() && {TROOT}.child('joinOff').val() !== true)"
            " || (data.child('status').val() === 'pending' && newData.child('status').val() === 'withdrawn' && newData.child('team').val() === data.child('team').val()))",
          ".validate":"!newData.exists() || (newData.child('team').isString() && newData.child('team').val().length >= 2 && newData.child('team').val().length <= 60 && newData.child('status').val().matches(/^(pending|approved|declined|withdrawn)$/))"}}}},
@@ -167,7 +181,7 @@ club={
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
        f"(auth.uid === $uid && !data.exists() && {OWN} && !{CL()}.child('users').exists() && newData.child('r').val() === 'admin')"
-       f" || (auth.uid === $uid && !data.exists() && newData.exists() && {VERIF} && newData.child('email').val() === auth.token.email && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
+       f" || (auth.uid === $uid && !data.exists() && newData.exists() && {VERIF} && {NOTBAN} && newData.child('email').val() === auth.token.email && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
        # take back an unanswered request (1.32.1-ah28); sign-up codes are gone, so nobody can make themselves a player
        " || (auth.uid === $uid && data.exists() && !newData.exists() && !data.child('r').exists() && !data.child('ok').exists() && !data.child('pl').exists() && !data.child('owner').exists())"
        f" || (auth.uid === $uid && {NOTSUSP} && data.exists() && newData.child('r').val() === data.child('r').val() && newData.child('ok').val() === data.child('ok').val() && newData.child('pl').val() === data.child('pl').val() && newData.child('owner').val() === data.child('owner').val() && ({has('users')}))"
@@ -180,7 +194,7 @@ rules={"rules":{
  "settings":{"master":{".read":f"auth != null && {E}"}},
  "clubIndex":{".read":True,
    "$club":{".write":"auth != null && ("
-       f"(!data.exists() && {CLUBID} && {VERIF} && newData.child('email').val() === auth.token.email && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
+       f"(!data.exists() && {CLUBID} && {VERIF} && {NOTBAN} && newData.child('email').val() === auth.token.email && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
        f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && (({OWN}) || ({has('users')})))"
      ")",
      # club ID (1.32.1-ah10): must be reserved for this club in cids/ and never changes
@@ -210,6 +224,15 @@ rules={"rules":{
    "ok":{".read":CPRD,"open":{".read":APP,".validate":OSOPEN},".validate":OSOK,**{k:{".validate":True} for k in ['ask','who','note','at','by']+OSK},"$other":{".validate":False}},
    "gone":{".read":CPRD,"$pid":{".write":f"({CPRW}) && newData.val() === true",".validate":"newData.val() === true"}},
    "$other":{".validate":False}}},
+ "reports":{"$box":{".read":f"auth != null && {RPA}","$id":{".write":RPT_W,".validate":RPT_V,**{k:{".validate":True} for k in ['k','t','n','c','why','note','at','st','act','doneAt','doneBy']},"$other":{".validate":False}}}},
+ "reporters":{"$box":{"$id":{".write":f"auth != null && !data.exists() && newData.child('u').val() === auth.uid && {NOTBAN}",
+   ".validate":f"!newData.exists() || (newData.child('u').isString() && newData.child('at').isNumber() && {STR('e',120)})","u":{".validate":True},"e":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}}},
+ # who I have blocked, and the version of the terms I accepted: only me
+ "blocks":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid",
+   "$who":{".validate":f"!newData.exists() || ({TXT('n',1,80)} && newData.child('at').isNumber())"}}},
+ "terms":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid",".validate":"!newData.exists() || (newData.child('v').isNumber() && newData.child('at').isNumber())"}},
+ # shut out of the app: Masters only (the rule at the top); the person may see that they are
+ "banned":{"$uid":{".read":"auth != null && auth.uid === $uid"}},
  # each person's own choices (1.32.1-ah20, ah25, ah26)
  "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},
  "clubs":{"$club":club}
