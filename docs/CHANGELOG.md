@@ -28,6 +28,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Built on ah53 (PR #90). Ahsan picked "Match Cards" from three mockups, with Latest Results and Coming Up as swipe cards too.
 - **First page** (`rPub()`): Live Now, Latest Results and Coming Up are each a row of equal cards to swipe (`pbSec()`, `pbLive()`, `pbRes()`, `pbFx()`). Dots on a phone or iPad, arrows with a mouse. Buttons at the top (`PB.f`) show all, live, results, fixtures or one club; **See all** opens a row as a grid. Clubs are round badges that open the club's page.
 - Live cards show the innings break and what is needed; result cards show both scores with overs, the winner in bold. No player is named, as before.
+- The card at the bottom reads "Play, Score or Manage a Cricket Club?" (Ahsan's wording, 27 Dec).
 - Each part is redrawn only when it changed (`data-p`), so a new ball doesn't move a row someone is swiping.
 - **Bar at the top of every signed-out page** (`appBar()`): hamburger, badge and name, and Sign in. The club and match pages no longer repeat the badge and Sign in under it.
 - With no public club: the badge, why it is empty, Sign in and Create an account, and what signing in gives.
