@@ -4054,6 +4054,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah49',t:'<b>Undo Last button fixed</b>: when you choose a batter or bowler while scoring, the button shows its arrow again instead of odd letters.'},
   {v:'1.32.1-ah48',t:'<b>All the new pieces together</b>: live scores without signing in, scoring with no signal, notifications, following, report and block, and deleting your account now work as one app. Wickets scored with no signal don\'t send a late notice. A notice from another of your clubs opens that club.'},
   {v:'1.32.1-ah46',t:'<b>Live scores without signing in</b>: the app now opens on live scores, fixtures and results, with <b>Sign in</b> at the top for everything else. Tap a match for its scorecard, or a club for its results and league table. Only clubs that choose to be public show. Admins turn it on in Club Profile, under <b>Open to the public</b>. Junior matches never show there, and availability, fines and contact details stay private.'},
   {v:'1.32.1-ah47',t:'<b>Report and Block</b>: at the bottom of a player\'s page, the club page and a tournament you can report a photo or anything else that shouldn\'t be there. On a player\'s page you can also block them, so you don\'t see their photo or page. New short <b>Terms</b>: you accept them when you sign up, or the first time you add something. Admins see reports on Home and on Admin → <b>Reports</b>, and can take a photo down there.'},
@@ -4560,7 +4561,7 @@ function rPrivacy(){
   const top=user&&(approved()||(fan()&&!PVOTHER&&!evNo()))?head(`<h1 style="color:var(--topt,#fff)">Privacy Notice</h1>`):`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Privacy Notice</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
   app.innerHTML=top+`<div class="band fc" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
-  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah48).</p></div>
+  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah49).</p></div>
   ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
   ${sec('What we keep and why',ul([
     '<b>Your account:</b> email address, name and password sign-in (handled by Google Firebase; we never see your password). If you choose Google or Apple instead, they tell us your name and email address and nothing else, and Apple can hide your real email from us. So you can sign in and your club knows who you are.',
@@ -5357,7 +5358,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah48 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah49 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
   </div>`;
 }
 function rMatches(){
@@ -5867,7 +5868,7 @@ function picker(I){
   else opts=opts.filter(p=>p!==I.st&&p!==I.ns&&(!I.bt[p]||I.bt[p].how==='retired hurt'));
   const title=slot==='bo'?(I.lb?'New Over: Who Is Bowling?':'Opening Bowler'):(I.lb||I.w?'New Batter':slot==='st'?'Opening Batter on Strike':'Opening Batter at the Non-striker\'s End');
   return `<div class="card sheet"><h3>${title}</h3><div class="opts">${opts.map(p=>`<button class="k3d" data-a="pick" data-s="${slot}" data-v="${p}">${esc(nm(team,p))}${lim?` <span class="sm mute">${boOvers(I,p)}/${boCap(I,p)}</span>`:''}</button>`).join('')}</div>
-  ${capped.length?`<p class="sm mute">Bowled their overs: ${capped.map(p=>esc(nm(team,p))).join(', ')}.</p>`:''}${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?'<div class="row" style="margin-top:10px"><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>':''}</div>`;
+  ${capped.length?`<p class="sm mute">Bowled their overs: ${capped.map(p=>esc(nm(team,p))).join(', ')}.</p>`:''}${slot==='bo'&&I.lastBo!=null?`<p class="sm mute">${esc(nm(team,I.lastBo))} bowled the last over.</p>`:''}${match.ev.length?`<div class="row" style="margin-top:10px"><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:''}</div>`;
 }
 function sheetHtml(I){
   if(!sheet)return '';

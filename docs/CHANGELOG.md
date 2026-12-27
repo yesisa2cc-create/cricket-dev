@@ -8,6 +8,10 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah49 – 27 Dec (Ahsan, Undo Last symbol)**
+- Built on ah48 (PR #85). Fix: when choosing a batter or bowler, **Undo Last** showed the text `${KI.undo}` instead of its arrow (`picker()`: the button was in plain quotes, so the symbol was never filled in). Since ah27.
+- **No rules change** (only the version in the first line). New test: `test_button_symbols.py`, which opens each of those choices and looks for unfilled code on the page.
+
 **v1.32.1-ah48 – 27 Dec (Ahsan, everything joined into one build for testing)**
 - Holds ah46 (PR #84, which has #70, #74 to #78 and #81 to #83 in it), ah45 (PR #80, notifications) and ah44 (PR #79, links and media), on Dev's `main` at ai39. Why: a preview shows one build at a time, so these could not be tried together. Merging this one brings all of them.
 - **One service worker**: `swReg()` registers `sw.js` once and notifications use that registration. `sw.js` loads `sw-push.js` outside a `try`, so a failed download is tried again instead of leaving notifications out for good. Both files must be uploaded to Live.
