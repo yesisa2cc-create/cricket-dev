@@ -34,7 +34,7 @@ PROF_V=("!newData.exists() || ("
   " && (!data.child('pid').exists() || newData.child('pid').val() === data.child('pid').val())"
   f" && {STR('first',40)} && {STR('last',40)} && {OPT('dob','/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/')} && {OPT('gender','/^(m|f|o|x)$/')}"
   f" && {OPT('post','/^[A-Z0-9 ]{2,9}$/')} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')}"
-  f" && (!newData.child('hid').exists() || newData.child('hid').isBoolean()) && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')} && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().beginsWith('data:image/'))) && {STR('photo',300000)})")
+  f" && (!newData.child('hid').exists() || newData.child('hid').isBoolean()) && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')} && (!newData.child('photo').exists() || (newData.child('photo').isString() && newData.child('photo').val().beginsWith('data:image/'))) && {STR('photo',300000)} && {STR('bio',300)})")
 # Juniors (1.32.1-ah11): under-18s are added by a parent or guardian (no junior logins). Details: that guardian + Juniors/Users permission only.
 # Only the fields below may be stored (no photo, postcode, email or medical details). Profile id must be reserved to the guardian and never changes.
 JR_V=("!newData.exists() || ("
@@ -79,6 +79,8 @@ TROOT=f"{CL()}.child('tournaments').child($tour)"
 TQ_CO=f"({TOUR_HOST}) || (auth != null && {TROOT}.child('admins').child(auth.uid).exists())"
 TIMG="!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 300000)"
 IMG_OK="true"
+SELF="auth != null && auth.uid === $uid"
+PIDOWN="auth != null && root.child('pids').child($pid).child('u').val() === auth.uid"
 club={
  "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V},"priv":{".read":CPRD,".write":CPRW}},
  "live":{".read":True,".write":A('score','stream')},
@@ -186,6 +188,8 @@ rules={"rules":{
      # club ID (1.32.1-ah10): must be reserved for this club in cids/ and never changes
      ".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60 && newData.child('status').val().matches(/^(pending|active|suspended)$/) && newData.child('by').isString()"
        " && (!newData.child('short').exists() || (newData.child('short').isString() && newData.child('short').val().length <= 8))"
+       ""
+       " && (!newData.child('fol').exists() || newData.child('fol').isBoolean())"
        " && (!newData.child('cid').exists() || root.child('cids').child(newData.child('cid').val()).child('c').val() === $club)"
        " && (!data.child('cid').exists() || newData.child('cid').val() === data.child('cid').val()))"}},
  # club IDs cl-abc123 (1.32.1-ah10): unique across all clubs; the club owner or its user managers reserve one; never removed
@@ -200,7 +204,26 @@ rules={"rules":{
    ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && !newData.exists()))",
    ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
-   ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))"}},
+   ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))",
+   # l (1.32.1-ah40): every club this login has joined or asked; a club can only be added while they have a users record there
+   "l":{"$c":{".validate":"newData.isNumber() && (data.val() === newData.val() || root.child('clubs').child($c).child('users').child(auth.uid).exists())"}}}},
+ # following (1.32.1-ah40). follows = who this person follows; people = the profile of someone not in a club yet: their own eyes only
+ "follows":{"$uid":{".read":SELF,".write":SELF,
+   "c":{"$c":{".validate":"$c.matches(/^[a-z0-9-]{3,20}$/) && newData.isNumber()"}},
+   "p":{"$pid":{".validate":"$pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.isNumber()"}},
+   "$other":{".validate":False}}},
+ "people":{"$uid":{".read":SELF,".write":SELF,".validate":PROF_V,
+   **{k:{".validate":True} for k in ['first','last','dob','gender','post','prole','bat','bowl','bio','photo','pid','hid','at','by']},"$other":{".validate":False}}},
+ # players who let people follow them: any login may read. Only the owner of the profile id writes it, with a confirmed email or a club.
+ # clubs/<c> = their squad id there: it must be the one that club's admins linked; those admins can take it off again.
+ "players":{".read":"auth != null",
+   "$pid":{".write":f"{PIDOWN} && (!newData.exists() || {VERIF} || root.child('members').child(auth.uid).exists())",
+     ".validate":f"!newData.exists() || ({TXT('n',1,80)} && newData.child('adult').val() === true && newData.child('at').isNumber() && {STR('bio',300)} && {OPT('prole','/^(bat|bowl|ar|wkbat)$/')} && {OPT('bat','/^(rhb|lhb)$/')} && {OPT('bowl','/^(none|raf|ram|laf|lam|rob|rlb|lao|law)$/')})",
+     **{k:{".validate":True} for k in ['n','adult','at','bio','prole','bat','bowl']},
+     "clubs":{"$c":{".write":f"auth != null && data.exists() && !newData.exists() && ({has('users','$c')})",
+       ".validate":f"!newData.exists() || (newData.isString() && (newData.val() === data.val() || newData.val() === {U('$c')}.child('mid').val()))"}},
+     "$other":{".validate":False}}},
+ "playerpics":{"$pid":{".read":"auth != null",".write":f"{PIDOWN} && (!newData.exists() || root.child('players').child($pid).exists())",".validate":TIMG}},
  # the six checks before a club may load old statistics (1.32.1-ah34). ask = the club's five answers: its owner or user managers, club active,
  # not while the import is open. Every change carries a later time and the answers can't be deleted (then sent again with the old time), so ticks can't
  # pass to answers the Master hasn't seen. gone = ids of players whose names were taken out: only ever added to, so it outlives deleting hist. ok = the Master's ticks for exactly those answers and the sixth check, open: Master only (the rule at the
