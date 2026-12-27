@@ -558,6 +558,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .suopt{display:flex;align-items:center;gap:14px;min-height:76px;margin-top:12px;text-decoration:none;color:inherit}.suopt:hover{border-color:var(--navon)}
 .suopt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.suopt .ico{width:28px;height:28px;flex:none;color:var(--navon)}.suopt>span{flex:1}.suopt b{font-size:17px;display:block}.suopt i{font-style:normal;font-size:24px;color:var(--mute)}
 .pwr{position:relative}.pwr input{width:100%;padding-right:76px}.pwr button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:42px;padding:0 14px;background:none;border:0;color:var(--ink);font-size:14px}
+@media(min-width:900px){.band .delg{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.band .delg>div+div{padding-top:8px}}
 .ferr{color:var(--redt);font-size:14px;font-weight:700;margin:4px 0 0}.ferr:empty{display:none}
 .jnc{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.jnc input{width:22px;min-height:22px;flex:none}.jnc span span{display:block;font-weight:400}
 .jnc:has(input:checked){border-color:var(--navon);background:var(--navpill)}.jnl{font-weight:600;font-size:14px;margin:12px 0 0}.supg button.jnf{width:100%;background:none;color:var(--ink);text-align:left;font-weight:400;justify-content:space-between;box-shadow:none}.jnf i{font-size:22px;font-style:normal;color:var(--mute)}.jns{cursor:default;justify-content:space-between;border-color:var(--navon);background:var(--navpill)}.jnw{border:0;padding:0;margin:14px 0 0}.jnw legend{font-weight:600;font-size:14px;padding:0}
@@ -1100,7 +1101,7 @@ const mkccLike=()=>CLUB_ID==='mkcc'||!!TEST_AREA;// a test area is a copy of MKC
 function clubsReal(L){return (L||[]).filter(c=>!c.test)}// test areas never appear in club lists
 let CLUB_ID=TEST_AREA||CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
 let CLUBINFO=null,CLUBS=null,MYCLUB=null,CLUBERR='';
-const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids|prefs|oldstats|follows|people|players|playerpics)(\/|$)|^settings\/master$/;
+const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids|prefs|oldstats|follows|people|players|playerpics|leaving)(\/|$)|^settings\/master$/;
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
 function clubParam(){return CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):''}
@@ -1419,7 +1420,7 @@ function rNoClub(){
   ${c&&c.on===false?jcNote():''}
   ${go==='club'?regH+more('Join a club instead',joinH):joinH+more('Register a new club instead',regH,reg)}
   ${foIn()?'':'<p class="sulk"><button data-a="fango" class="lnkt">Not now. Set up my profile and follow clubs</button></p>'}
-  <div class="sufoot"><p>Signed in as <span class="uem">${esc(user.email||'')}</span></p><p><button data-a="signout" class="lnkt">Sign out</button></p></div></div>`});
+  <div class="sufoot"><p>Signed in as <span class="uem">${esc(user.email||'')}</span></p><p><button data-a="signout" class="lnkt">Sign out</button><a class="lnkt" href="#delete">Delete my account</a></p></div></div>`});
 }
 // People waiting, for those who can approve them; the Master also sees clubs waiting (1.32.1-ah28)
 const waitingN=()=>can('users')?USERS.filter(u=>userRole(u)==='pending'&&u.id!==(user&&user.uid)).length:0;
@@ -3268,7 +3269,7 @@ async function profEnsure(uid,rec,prof){
   const id=await pidMake(first,uid);if(!id)return '';
   if(!prof.first&&nm.first){prof.first=nm.first;if(nm.last&&!prof.last)prof.last=nm.last}
   prof.pid=id;await profWrite(uid,prof);return id}
-function profEnsureMe(){if(!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
+function profEnsureMe(){if(DEL.going||!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
   // set up before joining: that profile, with its ID, comes along (1.32.1-ah40)
   foLoad().then(()=>{const q=!MYPROF&&FO.ppl;return q&&q.pid?profWrite(user.uid,Object.assign({},q)).then(()=>q.pid):profEnsure(user.uid,Object.assign({},MYREC,{mid:MYMID}),MYPROF||q)}).then(id=>{if(id&&(view==='profile'||view==='home')&&!afBusy())render()}).catch(()=>{profEnsureMe.done=false})}
 async function pidsAssignAll(){
@@ -3773,6 +3774,7 @@ async function foClick(a,v,el){
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
   {v:'1.32.1-ah40',t:'<b>Follow clubs and players</b>, with or without a club of your own. New logins can set up their profile, playing style and a short bio straight away, follow clubs for their results, wins and losses and league tables, and follow players for their career figures. They can ask to join a club later. <b>Me</b> → <b>My Clubs</b> now lets you belong to more than one club. Clubs show only once an admin opens them on <b>Club Profile</b>, and players only once they switch on <b>Let people follow me</b> on My Profile. Under-18s never show.'},
+  {v:'1.32.1-ah41',t:'<b>Delete my account</b>: <b>Me</b> → Account Settings → <b>Delete my account</b>. It shows what goes and what the club keeps, asks for your password, and deletes your sign-in and details straight away. Your name on past scorecards becomes "Former player", unless you choose to leave it. Juniors you look after go too. If you own the club, you choose who takes over.'},
   {v:'1.32.1-ah42',t:'<b>Continue with Google</b>: sign in or sign up with your Google account, with no password to remember and no confirmation email. When you sign up it is on the email question. The club\'s admin still approves everyone. If you already have an account with the same Google email, it opens that account.'},
   {v:'1.32.1-ah39',t:'<b>League News on Home</b>: the latest headlines from the Cherwell Cricket League website. Tap one to open it there. They refresh by themselves a few times a day. If you have chosen your own Home tiles, add it with <b>Add or change tiles</b>.'},
   {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. To join, <b>search for your club</b> by name and tap it. The steps fit your screen without scrolling. The gold ring round the badge is whole again everywhere in the app.'},
@@ -3810,7 +3812,7 @@ const HELP_NEW=[
 // extra branches; items are [view, label, permission, what it does]. A view starting with @ is not a page (shown, not linked).
 const HELP_MORE={
   you:{id:'you',t:'You',ic:'👤',d:'Me in the menu: profile, settings, juniors, Help (and Admin for admins)',items:[
-    ['profile','My Profile','','Details, playing role, styles and your figures'],['account','Account Settings','','Password link, app colours, sign out'],['myjuniors','My Juniors','','Parents and guardians add under-18 players'],
+    ['profile','My Profile','','Details, playing role, styles and your figures'],['account','Account Settings','','Password link, app colours, sign out, delete my account'],['myjuniors','My Juniors','','Parents and guardians add under-18 players'],
     ['following','Following','','Clubs and players you follow'],['find','Find','','Clubs and players open to followers'],['myclubs','My Clubs','','Switch club or join another'],
     ['help','Help','','Questions, answers and this map'],['privacy','Privacy Notice','','What we keep and why'],['favs','Favourites','','Your shortcuts and menu tabs']]},
   watch:{id:'watch',t:'Watch and Share',ic:'📺',d:'Links that work without signing in',items:[
@@ -3853,11 +3855,13 @@ const HELP_FAQ={
     ['My child is under 18. Can they sign up?','Under-18s never get their own login. A parent or guardian taps <b>Create an account</b>, then <b>Add My Child</b>, and adds them on <b>My Juniors</b>. You choose three consents (photos, live stream, full name in public), all off until you tick them, and you can change them any time. Without the name consent, public pages show first name and last initial.'],
     ['Where do I see fines?','Match Centre → <b>Fines</b>, if your role can see them. Pay the club the usual way; whoever looks after fines marks them paid.'],
     ['Who can see my personal details?','Only you and your club admins see your date of birth, postcode and other private details. Scores, scorecards and match pages are public. See the <a href="#privacy">Privacy Notice</a>.'],
+    ['How do I delete my account?','<b>Me</b> → Account Settings → <a href="#delete">Delete my account</a>. You see what is deleted and what the club keeps, then type your password. It happens straight away and can\'t be undone. The page also works from a link, without the app on your phone.'],
     ['Can I put the app on my home screen?','Yes. iPhone, in Safari: Share → Add to Home Screen. Android, in Chrome: ⋮ → Add to Home screen. It then opens like an app.'],
     ['I see a red bar with an error.','That is an error report. Take a screenshot and send it to a club admin: it tells the Team what to fix.']
   ],
   ad:[
     ['How do I open our club to followers?','<b>Club Profile</b> → <b>Open to followers</b> (club owner and people who manage users). Anyone with a login can then find the club and see results, wins and losses, team figures and league tables. Junior matches are left out, and players are named only if they switched sharing on themselves. It starts off.'],
+    ['What happens when a member deletes their account?','They leave the squad list, and their profile, availability and membership payments go. Match scores stay, with "Former player" as the name unless they chose to leave it. Their fines stay without a name. Juniors they look after go too, so ask the family if the child is still playing. If the club\'s owner leaves, they pick an Admin to take over, or the Pitch Comedians team does.'],
     ['Can our club load its old statistics?','Yes, once six checks are met. Open <b>Admin</b> → <b>Old Statistics</b> and answer the first five: written permission from whoever holds the records, players told, under-18s protected, a written agreement with Pitch Comedians, and your country\'s law checked. Tap <b>Send for approval</b>. The sixth is a Master\'s approval, which opens the import for your club only. The import reads Play-Cricket\'s CSV files. If a Master closes it, the figures are hidden from everyone at once.'],
     ['{{How do I take a player out of the old statistics?}}','Admin → <b>Club History</b> → <b>Take a Player\'s Name Out</b>. Their figures still count for the club, as "Name removed", and the name stays out if you load the files again, even after deleting everything. <b>Delete old statistics</b> removes everything that was loaded.'],
     ['{{How do I link squad members to Play-Cricket?}}','Open <b>Admin</b> → <b>Club History</b>. Under <b>Link the squad to Play-Cricket</b>, type each member\'s name and pick their Play-Cricket player, or tap <b>Link</b> on a suggestion (only offered when exactly one player has the same name: check it is the same person). Linked players\' pages add the matches scored in the app, and a match that is also on Play-Cricket is counted once: the app compares the day, the players and the scores.'],
@@ -3951,6 +3955,146 @@ function rHelp(){
   app.innerHTML=top+`<div class="band wf" id="help">${tabs}${secs}${body}
   <p class="sm mute" style="margin:12px 4px 0">Still stuck? Ask a club admin${user&&approved()?'':', or <a href="#signin">sign in</a>'}. See the <a href="#privacy">Privacy Notice</a> for how we use your details.</p></div>`;
 }
+/* ---------- delete my account (1.32.1-ah41): the App Store and Google Play both ask for it, in the app and on a web link ---------- */
+// #delete works signed in or not, so its address is also the web link the stores want. Order: sign in again (delAuth), take the person out
+// of the club one squad name at a time (delPerson: juniors they look after, then themselves), hand the club over if they own it, delete everything
+// kept about their login in one go (delPaths), then the login itself. Each step can be run again, so a lost signal never leaves someone stuck.
+// ANYTHING NEW THAT IS SAVED ABOUT A PERSON must be added to delPerson() (kept under their squad name) or delPaths() (kept under their login),
+// and to the leaving rules in tests/gen_rules.py.
+const DEL={d:null,busy:false,going:false,step:'',msg:'',key:''};
+const delGet=p=>db.get(p).catch(()=>null);
+const delObj=x=>x&&typeof x==='object'?Object.entries(x).filter(([,v])=>v!=null):[];
+/** What this login has, read afresh: its club, squad name, juniors, and who could take over a club it owns. */
+async function delLoad(){
+  const uid=user.uid,m=await db.get('members/'+uid)||{};// l: every club they joined or asked (1.32.1-ah40)
+  const L=[...new Set([m.c,...Object.keys(m.l||{})].filter(clubIdOk))],C=[];for(const c of L)C.push(await delLoadClub(uid,c));
+  return {uid,clubs:C,jr:C.flatMap(c=>c.jr),me:C.some(c=>c.me)}}
+async function delLoadClub(uid,c){
+  const o={uid,c,me:null,jr:[],own:false,heirs:[],pid:''};
+  const P='@clubs/'+o.c+'/',ix=await db.get('clubIndex/'+o.c).catch(()=>null)||{},u=await db.get(P+'users/'+uid)||{},pr=await delGet(P+'profiles/'+uid);
+  o.cn=ix.name||'your club';o.ix=ix;o.own=ix.by===uid;o.pid=(pr&&pr.pid)||'';
+  const F=await delGet(P+'jflags')||{},J=await db.get(P+'juniors/'+uid)||{};
+  for(const [id,j] of delObj(J)){const f=F[id]||await delGet(P+'jflags/'+id)||{};
+    // another parent may have added the same child: then the squad name stays, with that parent's choices
+    const shared=f.mid&&delObj(F).some(([k,x])=>k!==id&&x.mid===f.mid&&x.g!==uid);o.jr.push({id,pid:j.pid||'',flag:!!f.g,mid:shared?'':f.mid||''})}
+  if(u.mid)o.me={mid:u.mid};
+  const ps=[o.me,...o.jr].filter(p=>p&&p.mid);
+  if(ps.length){const cm=await delGet(P+'club/main/members');
+    if(cm)ps.forEach(p=>{const e=delObj(cm).find(([,x])=>x.id===p.mid);if(e){p.i=e[0];p.n=e[1].name}});
+    else if(o.me)for(let i=0;i<250&&!o.me.i;i+=25)// access removed: the list is closed, but they may read their own entry
+      (await Promise.all([...Array(25)].map((_,k)=>delGet(P+'club/main/members/'+(i+k))))).forEach((x,k)=>{if(x&&x.id===o.me.mid){o.me.i=String(i+k);o.me.n=x.name}})}
+  if(o.own){const U=await delGet(P+'users')||{},R=await delGet(P+'roles')||{};
+    o.heirs=delObj(U).filter(([k,x])=>k!==uid&&x.r&&R[x.r]&&R[x.r].p&&R[x.r].p.users===true).map(([k,x])=>({id:k,n:x.name||x.email||'Admin',e:x.email||''}))}
+  return o}
+/** Sign in again, so nobody else holding the phone can do this. Open the pop-up first thing after the tap: Safari blocks a late one. */
+function delAuth(){
+  const ids=(user.providerData||[]).map(p=>p&&p.providerId),A=firebase.auth;
+  if(!delPop())return user.reauthenticateWithCredential(A.EmailAuthProvider.credential(user.email,$('#lp').value));
+  if(ids.includes('apple.com'))return user.reauthenticateWithPopup(new A.OAuthProvider('apple.com')).then(async r=>{
+    // Apple's rule (TN3194): cancel its sign-in token when the account goes. The compat SDK has no call of its own for it.
+    const t=r&&r.credential&&r.credential.accessToken,a=firebase.auth()._delegate;if(t&&a&&a.revokeAccessToken)DEL.apple=()=>a.revokeAccessToken(t)});
+  return user.reauthenticateWithPopup(new A.GoogleAuthProvider())}
+/** '' = this login has a password, else the name on the sign-in button */
+const delPop=()=>{const ids=((user&&user.providerData)||[]).map(p=>p&&p.providerId);return ids.includes('password')||!ids.length?'':ids.includes('apple.com')?'Apple':'Google'};
+/** One person out of the club: their name on scorecards and nets (unless kept), squad entry, card, availability, payments, and the name on fines. */
+async function delPerson(o,p,keep){
+  const P='@clubs/'+o.c+'/',lv={c:o.c,at:Date.now(),mid:p.mid};if(p.id)lv.j=p.id;if(p.i&&p.n){lv.i=p.i;lv.n=p.n}
+  await db.doc('leaving/'+o.uid).set(lv);
+  if(!keep){
+    const M=await db.get(P+'matches')||{},N=await db.get(P+'nets')||{},U={};let k=0;
+    const seen=x=>{const m=/^Former player ([0-9]+)$/.exec(x||'');if(m)k=Math.max(k,+m[1])};
+    const each=f=>{for(const [id,m] of delObj(M))for(const [t,T] of delObj(m.teams))for(const [i,n] of delObj(T.players))f(id,m,t,T,i,n);
+      for(const [id,s] of delObj(N))for(const [e,x] of delObj(s.ev))if(x.name)f(id,null,e,null,'',x.name)};
+    each((id,m,t,T,i,n)=>seen(n));const to='Former player '+(k+1);
+    each((id,m,t,T,i,n)=>{
+      if(!m){if(p.n&&n===p.n)U[P+'nets/'+id+'/ev/'+t+'/name']=to;return}
+      const own=((T.pids||{})[i])||'';
+      if(!/^Former player/.test(n)&&(own?own===p.mid:p.n&&n===p.n&&clubTeam(T)))U[P+'matches/'+id+'/teams/'+t+'/players/'+i]=to});
+    if(p.n)for(const [id,m] of delObj(M))for(const [f,x] of delObj(m.rep))if(typeof x==='string'&&x.includes(p.n))U[P+'matches/'+id+'/rep/'+f]=x.split(p.n).join('Former player');
+    const L=Object.entries(U);for(let i=0;i<L.length;i+=200)await db.update(Object.fromEntries(L.slice(i,i+200)))}
+  const G={},yr=new Date().getFullYear();if(p.i)G[P+'club/main/members/'+p.i]=null;G[P+'cards/'+p.mid]=null;
+  for(let y=2025;y<=yr+1;y++)G[P+'memb/'+y+'/'+p.mid]=null;
+  const fx=new Set([...delObj(await delGet(P+'fixtures')),...delObj(await delGet(P+'avail'))].map(e=>e[0]));fx.forEach(f=>{G[P+'avail/'+f+'/'+p.mid]=null});
+  if(!p.id)for(const [f] of delObj(await db.where(P+'fines','mid',p.mid)))G[P+'fines/'+f+'/name']='Former member';
+  else for(const [f,x] of delObj(await delGet(P+'fines')))if(x.mid===p.mid)G[P+'fines/'+f+'/name']='Former member';
+  await db.update(G)}
+/** Everything kept under the login itself: o = one club of theirs, or without a club what is shared between clubs. Each is deleted in one go, all or nothing. */
+async function delPaths(o){
+  const G={},uid=o.uid,em=user.email||'',P='@clubs/'+o.c+'/',mine=x=>!!em&&x===em;
+  if(!o.c){
+  // tournaments they run or asked to enter can be another club's
+  for(const [c] of delObj(await delGet('clubIndex')))for(const [t,T] of delObj(await delGet('@clubs/'+c+'/tournaments'))){const Q='@clubs/'+c+'/tournaments/'+t+'/';
+    if(T.admins&&T.admins[uid])G[Q+'admins/'+uid]=null;if(mine(T.by))G[Q+'by']='';if(T.uid===uid)G[Q+'uid']='';
+    for(const [a,x] of delObj(T.adj))if(mine(x.by))G[Q+'adj/'+a+'/by']='';G['@clubs/'+c+'/treq/'+t+'/'+uid]=null}
+    // following and public player pages (1.32.1-ah40): only when there is something, so this also works before that build is in
+    const pp=await delGet('@people/'+uid),ids=new Set(o.pids||[]);if(pp){G['@people/'+uid]=null;if(pp.pid)ids.add(pp.pid)}
+    for(const k of ['follows','terms','blocks'])if(await delGet('@'+k+'/'+uid))G['@'+k+'/'+uid]=null;// terms, blocks: 1.32.1-ah47, whose bans and safety reports are kept on purpose
+    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=null}
+    G['members/'+uid]=null;G['prefs/'+uid]=null;G['leaving/'+uid]=null;return G}
+    // their email as "added by" on other people's records
+    for(const [f,L] of delObj(await delGet(P+'avail')))for(const [m,x] of delObj(L))if(mine(x.by))G[P+'avail/'+f+'/'+m+'/by']='';
+    for(const k of ['fines','ytnets'])for(const [f,x] of delObj(await delGet(P+k)))if(mine(x.by))G[P+k+'/'+f+'/by']='';
+    const sb=await delGet(P+'settings/ytsb');if(sb&&mine(sb.by))G[P+'settings/ytsb/by']='';
+    for(const [m,x] of delObj(await delGet(P+'locks')))if(x.uid===uid)G[P+'locks/'+m]=null;
+    // the club's contact page, when their own sign-in email is on it
+    const pub=await delGet(P+'profile/pub')||{};for(const [i,x] of delObj(pub.contacts))if(mine(x.e))G[P+'profile/pub/contacts/'+i]=null;if(mine(pub.email))G[P+'profile/pub/email']=null;
+    for(const j of o.jr)if(j.flag)G[P+'jflags/'+j.id]=null;
+    if(await delGet(P+'push/'+uid))G[P+'push/'+uid]=null;// notification choices and phone tokens (1.32.1-ah45)
+    G[P+'juniors/'+uid]=null;G[P+'profiles/'+uid]=null;G[P+'users/'+uid]=null;return G}
+async function delRun(){
+  if(DEL.busy||!DEL.d)return;
+  const keep=!!($('#delkeep')||{}).checked,heir={},uid=user.uid,fk=favKey();document.querySelectorAll('[data-delheir]').forEach(x=>{heir[x.dataset.delheir]=x.value});
+  if(!delPop()&&!$('#lp').value){DEL.msg='Type your password.';delSay();$('#lp').focus();return}
+  DEL.apple=null;const auth=delAuth();DEL.busy=DEL.going=true;/* going: nothing may give them a new profile ID on the way out */DEL.msg='';delSay('Checking it\'s you…');let part='auth';
+  try{await auth;part='data';
+    const all=await delLoad(),pids=all.jr.map(j=>j.pid);delSay('Deleting your details…');
+    for(const o of all.clubs){const P='@clubs/'+o.c+'/';pids.push(o.pid);
+      for(const j of o.jr)if(j.mid)await delPerson(o,j,false);
+      if(o.me)await delPerson(o,o.me,keep);
+      await db.doc('leaving/'+uid).set({c:o.c,at:Date.now()});
+      // the club's contact list, where their own email is on it. Players can't read it, so they try each place: the rules let them take out only their own
+      let pv=false;try{pv=await db.get(P+'profile/priv')||{}}catch(e){}
+      for(const [x,v] of [['sec',pv&&pv.sec],...[...Array(20)].map((_,i)=>['offs/'+i,pv&&(pv.offs||{})[i]])])if(!pv||(v&&user.email&&v.e===user.email))await db.update({[P+'profile/priv/'+x]:null}).catch(()=>{});
+      if(o.own){const h=o.heirs.find(x=>x.id===heir[o.c]);await db.doc('clubIndex/'+o.c).set(Object.assign({},o.ix,{by:h?h.id:'',email:h?h.e:''}))}
+      await db.update(await delPaths(o))}
+    await db.doc('leaving/'+uid).set({at:Date.now()});await db.update(await delPaths({uid,pids:pids.filter(Boolean)}));
+    part='login';if(DEL.apple)await DEL.apple().catch(()=>{});
+    try{['pcs_club','pcs_keep','pcs_18','pcs_ev','pcs_jc','pcs_tm_'+uid,fk].forEach(k=>localStorage.removeItem(k));sessionStorage.clear();sessionStorage.setItem('pcs_deleted','1')}catch(e){}
+    // what later builds keep on this phone: notifications (ah45), balls not yet sent (ah43)
+    try{if(typeof pnForget==='function')await pnForget();if(typeof outWipe==='function')outWipe(uid)}catch(e){}
+    foReset();await hcClear();await user.delete()}// signing out reloads the page, which then says it is done
+  catch(e){const c=String(e&&(e.code||e.message)||e);try{sessionStorage.removeItem('pcs_deleted')}catch(x){}
+    DEL.busy=false;if(part==='auth')DEL.going=false;DEL.msg=part==='auth'?(/wrong-password|invalid-(login-)?credential/.test(c)?'That password isn\'t right. Try again, or use Forgot password? below.':/popup|cancel/.test(c)?'The sign-in window was closed, so nothing was deleted.':/too-many/.test(c)?'Too many tries. Wait a few minutes, then try again.':/user-mismatch/.test(c)?'That is a different account. Choose the one you use here.':/network/.test(c)?'No connection. Nothing was deleted.':'Could not check it\'s you ('+c+'). Nothing was deleted.')
+      :part==='login'?'Your details are deleted, but your sign-in is not yet. Check your signal and tap the button again.':'It stopped part-way ('+c+'). Check your signal and tap the button again to finish.';
+    delSay()}}
+function delSay(t){if(t!=null)DEL.step=t;const b=$('#delgo'),m=$('#delmsg');if(b){b.disabled=DEL.busy;b.textContent=DEL.busy?DEL.step:'Delete my account'}if(m)m.textContent=DEL.msg}
+function rDelete(){
+  if(DEL.busy)return;
+  let done=false;try{done=!user&&sessionStorage.getItem('pcs_deleted')==='1'}catch(e){}
+  if(done){suPage({k:'deleted',n:0,h:'Your account is deleted',s:'Your sign-in and your details are gone from Pitch Comedians Pavilion. Thanks for playing.',b:`<div class="supg" id="deldone"><div class="evbt"><a class="btn pri" href="#signin">Done</a></div>${suFoot(1)}</div>`});return}
+  const ul=(t,L)=>`<h3 style="margin:16px 0 4px">${t}</h3><ul style="margin:0;padding-left:20px">${L.filter(Boolean).map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
+  const d=DEL.d&&user&&DEL.d.uid===user.uid?DEL.d:null;
+  const lists=d&&!d.clubs.length?ul('What we delete',['Your sign-in and email address','Your favourites, and anything else saved under your sign-in']):ul('What we delete',['Your sign-in and email address','Your profile: date of birth, gender, postcode, playing styles and photo','Your place in the club squad, player card, availability and membership payments',
+      d&&!d.jr.length?'':(d?`<b>The ${d.jr.length===1?'junior':d.jr.length+' juniors'} you look after</b>: their details, your choices for them, their place in the squad and their name on scorecards`:'Juniors you look after: their details, your choices for them, their place in the squad and their name on scorecards'),'Your favourites and tournament entries'])
+    +ul('What the club keeps',['Match scores. Your runs and wickets still count, but your name becomes "Former player", unless you choose to leave it','Fines, without your name, so the club\'s money still adds up',d&&histOk()?'Old statistics the club loaded from elsewhere: ask a club admin to take your name out of those':'']);
+  if(!user){if($('#delacc')&&$('#lf'))return;
+    suPage({k:'delete',n:0,h:'Delete your account',s:'Sign in first, so we know it\'s you.',b:`<div class="supg" id="delacc"><form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
+    <label for="lp">Password</label>${pwBox('current-password','required minlength="6"')}<div class="evbt"><button class="pri" type="submit">Sign in and continue</button></div>${oaBox()}<p id="lmsg" class="sm" role="alert"></p>
+    <p class="sulk"><button type="button" data-a="forgotpw" class="lnkt">Forgot password?</button></p></form>${lists}${suFoot()}</div>`});return}
+  const wrap=b=>{if(approved())app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Delete My Account</h1><p style="color:var(--topm,#cfe3d8);margin:0">This can't be undone</p>`)+`<div class="band"><div class="card" id="delacc">${b}</div></div>`;
+    else suPage({k:'delete'+(d?'2':'1'),n:0,h:'Delete your account',s:'This can\'t be undone.',b:`<div class="supg" id="delacc">${b}${suFoot()}</div>`})};
+  if(role==='master'){wrap('<p id="delmaster" style="margin:0">This is the Masters\' login, which runs the app for every club, so it can\'t be deleted here.</p><div class="evbt"><a class="btn" href="#account">Back</a></div>');return}
+  if(!d){DEL.d=null;wrap(DEL.err?`<p style="margin:0">${esc(DEL.err)}</p><div class="evbt"><button data-a="delretry">Try again</button></div>`:'<p class="mute" style="margin:0">Checking what we keep about you…</p>');
+    if(!DEL.err&&!DEL.ld){DEL.ld=true;const uid=user.uid;delLoad().then(x=>{if(user&&user.uid===uid)DEL.d=x},()=>{DEL.err='We could not read your details. Check your signal.'}).then(()=>{DEL.ld=false;if(view==='delete')render()})}return}
+  if($('#delgo'))return;// a late update must not clear what is being typed
+  const pop=delPop();
+  wrap(`<p style="margin:0">You are deleting <b class="uem">${esc(user.email||'your account')}</b>.</p><div class="delg"><div>${lists}</div><div>
+  ${d.clubs.filter(c=>c.own).map(c=>`<label for="dh_${esc(c.c)}">Who takes over ${esc(c.cn)}?</label><select id="dh_${esc(c.c)}" data-delheir="${esc(c.c)}">${c.heirs.map(h=>`<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('')}<option value="">The Pitch Comedians team</option></select><p class="sm mute" style="margin:4px 0 0">You own this club in the app. Its matches, squad and other members stay.</p>`).join('')}
+  ${d.me?`<label class="item" style="display:flex;justify-content:flex-start;align-items:flex-start;gap:12px;cursor:pointer;margin-top:12px"><input type="checkbox" id="delkeep" style="width:24px;height:24px;min-height:24px;flex:none;margin:2px 0 0"><span><b>Leave my name on past scorecards</b><span class="sm mute" style="display:block;font-weight:500">You stay in the club's match records, which anyone can see. Everything else is still deleted.</span></span></label>`:''}
+  ${pop?`<p class="sm mute" style="margin:16px 0 0">${pop} will ask you to sign in once more.</p>`:`<label for="lp">Your password</label>${pwBox('current-password')}`}
+  <p id="delmsg" class="ferr" role="alert">${esc(DEL.msg)}</p>
+  <div class="evbt"><button class="dang" id="delgo" data-a="delgo">Delete my account</button><a class="btn" href="#${approved()?'account':'home'}">Keep my account</a></div>
+  ${pop?'':'<p class="sulk"><button type="button" data-a="delpw" class="lnkt">Forgot password?</button></p>'}</div></div>`)}
 /* ---------- privacy notice (1.32.1-ah11): open to everyone, signed in or not ---------- */
 function rPrivacy(){
   try{if(db)cpSub()}catch(e){}   // public club page: shows the club's contact email when it has one
@@ -3984,8 +4128,8 @@ function rPrivacy(){
   ${sec('Live stream and photos',`<p style="margin:0">Some matches are streamed live on YouTube with a scoreboard and computer commentary that reads out player names. YouTube's own privacy terms apply to watching there. If you don't want to be filmed, tell your captain. The scorer is warned about juniors without stream consent.</p><p style="margin:8px 0 0">If you add a photo to your profile, the same photo shows on your player page, your career card and the live stream scoreboard. You can change or remove it at any time in My Profile. A junior's photo is only shown when a parent or guardian has given photo consent.</p>`)}
   ${sec('Our reasons (lawful basis)',ul(['Running the club and its cricket, scoring and stats: the club\'s <b>legitimate interests</b>, kept to what members would expect.','Juniors\' full name in public, streaming and photos: the parent\'s or guardian\'s <b>consent</b>, which can be withdrawn at any time.','Letting people follow you: your <b>consent</b>, which you can withdraw at any time.','Safeguarding: the club\'s duty to keep children safe under ECB rules.']))}
   ${sec('Who can see it and where it\'s kept',`<p style="margin:0">Your details are stored in Google Firebase, which runs the database and sign-in. Google may process it outside the UK under its data protection terms. The database rules keep each club's data apart and let only the right people read private details. We don't share your data with anyone else, and we never sell it.</p>`)}
-  ${sec('How long we keep it',ul(['Account and profile: until you or your club delete the account.','Junior details: until the parent or guardian or the club deletes them, for example when the junior leaves or turns 18 and makes their own account.','Match scores: kept as the club\'s cricket records, like old scorebooks.']))}
-  ${sec('Your rights',`<p style="margin:0">You can ask to see, correct or delete your data, object to how it's used, or withdraw consent. You can change most things yourself on <a href="#profile">My Profile</a> and <a href="#myjuniors">My Juniors</a>; for anything else, ask your club's admins. If you're unhappy with the answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.</p>`)}
+  ${sec('How long we keep it',ul(['Account and profile: until you delete your account (<b>Me</b> → Account Settings → <a href="#delete">Delete my account</a>) or your club removes you.','Junior details: until the parent or guardian or the club deletes them, for example when the junior leaves or turns 18 and makes their own account.','Match scores: kept as the club\'s cricket records, like old scorebooks. If you delete your account, your name on them becomes "Former player", unless you choose to leave it.','Fines: the amount is kept without your name, so the club\'s money still adds up. Membership payments are deleted.']))}
+  ${sec('Your rights',`<p style="margin:0">You can ask to see, correct or delete your data, object to how it's used, or withdraw consent. You can change most things yourself on <a href="#profile">My Profile</a> and <a href="#myjuniors">My Juniors</a>, and <a href="#delete">delete your account</a> at any time; for anything else, ask your club's admins. If you're unhappy with the answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.</p>`)}
   ${sec('For young players',`<p style="margin:0">This app keeps your cricket scores. Your mum, dad or the grown-up who looks after you decides if your full name, photo or video can be shown. If anything here worries you, talk to them, your coach or the club's safeguarding officer.</p>`)}
   <div class="row" style="margin-top:12px">${user&&approved()?'<a class="btn" href="#home">Home</a>':'<a class="btn pri" href="#home">Back to sign in</a>'}</div></div>`;
 }
@@ -4313,7 +4457,8 @@ function rAccount(){
     <a class="btn" href="#profile" style="margin-top:12px">${ico('user')} Edit my details and photo</a></div>
   ${oaOnly().length?`<div class="card" style="margin-top:12px"><b>Signing in</b><p class="sm mute" style="margin:4px 0 0">You sign in with ${oaOnly().join(' and ')}, so there is no password here.</p></div>`:`<div class="card" style="margin-top:12px"><b>Password</b><p class="sm mute" style="margin:4px 0 8px">We email you a link to set a new password.</p><button data-a="acpw">${ico('key')} Email me a password link</button><p id="acmsg" class="sm mute" style="margin:8px 0 0"></p></div>`}
   <div class="card" style="margin-top:12px"><b>Look of the app</b><p class="sm mute" style="margin:4px 0 8px">Light or dark, colours and icon colour. Saved on this phone only.</p><a class="btn" href="#colours">${ico('palette')} App Colours</a></div>
-  <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div></div>`;
+  <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div>
+  ${role==='master'?'':`<div class="card" id="delcard" style="margin-top:12px"><b>Delete my account</b><p class="sm mute" style="margin:4px 0 8px">Deletes your sign-in and your details for good. You see what goes and what stays first.</p><a class="btn" href="#delete">Delete my account</a></div>`}</div>`;
 }
 function nav(){
   if(scoringMode())return `<div class="row smrow" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE <span style="white-space:nowrap">· ${ENVTAG()} CH ${myCh}</span></span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
@@ -4421,6 +4566,7 @@ function render(){
   if(!ready||!authReady){return}
   if(view==='privacy'){rPrivacy();return}
   if(view==='help'){rHelp();return}
+  if(view==='delete'&&(!user||role)){rDelete();return}
   if(!user){
     if(JOINQ&&view==='home'){view='signup-join';try{history.replaceState(null,'',location.pathname+location.search+'#signup-join')}catch(e){}}// a sign-up link opens the sign-up page
     if(view==='signup'||view.startsWith('signup-'))rSignup();else rLogin();return}
@@ -7183,7 +7329,7 @@ function suPage(o){
   B.dataset.k=o.k;SUV.lay(was!==o.k);SUV.watch();if(was===o.k)return;
   SUV.roll(o.n,fresh);if(fresh){requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('go')));return}
   B.classList.remove('in');void B.offsetWidth;B.classList.add('in');scrollTo(0,0);const h=B.querySelector('h1');if(h)h.focus({preventScroll:true})}
-const suFoot=w=>`<div class="sufoot"><p>${w?`<a href="${esc(wLink())}">Watch the live score</a>`:''}<a href="#help">Help</a><a href="#privacy">Privacy Notice</a></p><p class="crd">Ball photo: <a href="https://www.flickr.com/photos/meesterdickey/432953804" target="_blank" rel="noopener">Ryan Dickey</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, edited</p></div>`;
+const suFoot=w=>`<div class="sufoot"><p>${w?`<a href="${esc(wLink())}">Watch the live score</a>`:''}<a href="#help">Help</a><a href="#privacy">Privacy Notice</a>${user&&role&&view!=='delete'?'<a href="#delete">Delete my account</a>':''}</p><p class="crd">Ball photo: <a href="https://www.flickr.com/photos/meesterdickey/432953804" target="_blank" rel="noopener">Ryan Dickey</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, edited</p></div>`;
 const pwBox=(ac,x)=>`<div class="pwr"><input id="lp" type="password" autocomplete="${ac}" autocapitalize="none" spellcheck="false" ${x||''}><button type="button" data-a="pwshow" aria-controls="lp" aria-label="Show password">Show</button></div>`;
 const keepBox=()=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:24px;min-height:24px;flex:none"> <span>Keep me signed in on this device<span class="sm mute" style="display:block">Leave it off on a shared phone.</span></span></label>`;
 function rLogin(){
@@ -8390,6 +8536,9 @@ document.addEventListener('click',async e=>{
     case 'inscmp':INS.a=v;break;
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
     case 'chswitch':chSet(+v);location.reload();break;
+    case 'delgo':delRun();break;
+    case 'delretry':DEL.err='';render();break;
+    case 'delpw':{DEL.msg='Sending…';delSay();try{await firebase.auth().sendPasswordResetEmail(user.email);DEL.msg='We emailed you a link to set a new password. Then come back here.'}catch(x){DEL.msg='Could not send the email. Try again in a minute.'}delSay();break}
     case 'signout':firebase.auth().signOut();break;
     case 'profsave':await profSave(v);break;
     case 'fotog':case 'foref':case 'foshare':case 'foclub':case 'fango':case 'cluopen':case 'clubmore':case 'clucancel':await foClick(a,v,el);break;
@@ -8490,7 +8639,7 @@ function route(){
   if(view==='overlay'&&h!=='overlay'){ovBuilt=false;ovOn=false;location.reload();return}
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata')CLR=null;
-  if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
+  if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
   if(user||!SUVIEW.test(h))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
@@ -8500,6 +8649,8 @@ function mkDb(rt){
   return{
     doc:p=>({set:o=>rt.ref(CP(p)).set(JSON.parse(JSON.stringify(o))),onSnapshot:(fn,err)=>{const r=rt.ref(CP(p)),cb=s=>fn(snap(s));r.on('value',cb,err||(()=>{}));return()=>r.off('value',cb)}}),
     matchesList:fn=>{const q=rt.ref(CP('matches')).orderByChild('created').limitToLast(30),cb=s=>{const a=[];s.forEach(c=>{a.push(c.val())});fn(a.reverse())};q.on('value',cb,()=>{});return()=>q.off('value',cb)},
+    update:o=>rt.ref().update(Object.fromEntries(Object.entries(o).map(([p,v])=>[CP(p),v]))),// several paths at once: all or nothing
+    where:(p,k,v)=>rt.ref(CP(p)).orderByChild(k).equalTo(v).once('value').then(s=>s.val()),
     get:p=>rt.ref(CP(p)).once('value').then(s=>s.val()),
     matchesOf:(c,n)=>rt.ref('clubs/'+c+'/matches').orderByChild('created').limitToLast(n).once('value').then(s=>{const a=[];s.forEach(x=>{a.push(Object.assign({id:x.key},x.val()))});return a.sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,n)}),
     list:(path,fn,err)=>{rt.ref(CP(path)).on('value',s=>{const a=[];s.forEach(c=>{const v=c.val();if(v)a.push(Object.assign({},v,{id:c.key}))});fn(a)},err||(()=>{}))},

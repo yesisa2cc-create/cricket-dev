@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah40 – 27 Dec (Ahsan, follow clubs and players, with or without a club)**
-- Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.
+- Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in), ah41 (PR #78, delete my account) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.
 - **Accounts without a club**: a fourth choice at sign-up, **Just Follow for Now** (`SU_WAYS.follow`), and **Not now** on the club step. `rFan()` draws the few pages they can open: Following (their Home), Find, My Profile with a new **About me** bio, My Clubs, Account Settings, App Colours, Help, Privacy. People waiting for an admin can use them too. Nothing inside a club opens without that club's admin.
 - **Club page** `#fc-<clubId>` (`rFoClub()`, `foSum()`): record, results, team figures, league tables. It is worked out on the phone from the club's last 60 matches and kept for 30 minutes. Junior, unfinished and test matches are left out and nobody is named unless they share. Off until the owner or a user manager taps **Open to followers** on Club Profile (`clubIndex/<id>.fol`).
 - **Player page** `#fp-<pc-id>` (`rFoPlayer()`): name, photo, style, bio and career figures from clubs that are open. Off until the player turns on **Let people follow me** on My Profile; needs a date of birth showing 18 or over. Turned off, unlinked or removed by an admin, it goes.
@@ -28,6 +28,18 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
 - `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
 - **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
+
+**v1.32.1-ah41 – 27 Dec (Ahsan, delete my account)**
+- Built on ah42 (PR #77), which holds ah39 (PR #76) and ah37 (PR #75). Why: the App Store (guideline 5.1.1(v)) and Google Play both require people to be able to delete their account in the app, and Google also wants a web link. ah40 is following clubs and players, built separately; what it saves is already covered.
+- **Me → Account Settings → Delete my account** (`#delete`, `rDelete()`): lists what goes and what the club keeps, asks for the password, and deletes straight away. The same address works signed out, so `…/#delete` is the web link for the store listings. Also linked for people with no club, waiting, or removed.
+- **Scorecards** (Ahsan's choice, 27 Dec): the name becomes "Former player 1", with a number of their own, in matches, nets and match reports. A tick box leaves it. Figures don't change.
+- **Deleted**: login, `users`, `profiles`, `members`, `prefs`, `pids`, squad entry, career card, availability, membership payments, `treq`, tournament co-admin entry, scoring lock, their entry on the club's contact page, and their email wherever it was saved as "added by". **Kept without a name**: fines.
+- **Juniors** they look after are deleted too, with their squad entry and their name on scorecards. If another parent has added the same child, the child stays.
+- **Club owners** pick an Admin to take over, or the Pitch Comedians team (`clubIndex.by` is then empty). The Masters' login can't be deleted.
+- How: `delRun()` signs in again (`delAuth()`: password, or a Google or Apple pop-up, cancelling Apple's token), then `delPerson()` for each squad name, then `delPaths()` in one all-or-nothing write, then the login. A lost signal part-way is safe: tapping again finishes.
+- **Rules change**: new `leaving/<uid>`, and a "this is mine and I am leaving" rule on each path above. Nobody can use it on anyone else's details. It works in suspended clubs too.
+- The privacy notice, `privacy.html` and Help say how.
+- Tests: new `test_delete_account.py`, which replays every write against the rules (`tests/delete_rules.js`, also run by hand against Google's database emulator). `rulecheck.js` can now check several writes at once.
 
 **v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
 - Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
