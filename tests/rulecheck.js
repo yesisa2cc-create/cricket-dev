@@ -3,15 +3,15 @@
 const fs=require('fs');
 // The file starts with a /* Version ... */ comment (Firebase accepts comments); strip it before JSON.parse.
 const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
-class Snap{constructor(v,up){this.v=v===undefined?null:v;this.up=up}parent(){return new Snap(this.up)}
-  child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
+class Snap{constructor(v,up){this.v=v===undefined?null:v;this.up=up}parent(){return this.up instanceof Snap?this.up:new Snap(this.up)}
+  child(p){if(typeof p!=='string')throw new Error('child(non-string)');let s=this;for(const k of p.split('/').filter(Boolean)){const v=(s.v&&typeof s.v==='object')?s.v[k]:null;s=new Snap(v===undefined?null:v,s)}return s}
   hasChildren(k){const o=this.v;return !!o&&typeof o==='object'&&(k||[]).every(x=>o[x]!==undefined&&o[x]!==null)}val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
-String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
+String.prototype.contains=function(x){return this.includes(x)};String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
 function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:null;if(v===undefined)return null}return v===undefined?null:v}
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
 function ev(expr,ctx){
   const vars=Object.keys(ctx.vars);
-  try{const f=new Function('root','data','newData','auth','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1')+')');
+  try{const f=new Function('root','data','newData','auth','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1').replace(/\.replace\(/g,'.replaceAll(')+')');
     return f(ctx.root,ctx.data,ctx.newData,ctx.auth,Date.now(),...vars.map(v=>ctx.vars[v]))===true}catch(e){return false}}
 // walk rules along path collecting matching nodes
 function nodes(path){const out=[{r:rules,vars:{},depth:0}];let cur=rules,vars={};
@@ -19,11 +19,11 @@ function nodes(path){const out=[{r:rules,vars:{},depth:0}];let cur=rules,vars={}
     if(nx===undefined){const wk=Object.keys(cur).find(x=>x.startsWith('$'));if(wk){nx=cur[wk];v[wk]=k}}
     cur=nx;vars=v;if(cur)out.push({r:cur,vars,depth:i+1})}
   return out}
-function canWrite(db,auth,pathStr,val){
-  const path=pathStr.split('/').filter(Boolean),after=set(db,path,val);
+function canWrite(db,auth,pathStr,val,all){
+  const path=pathStr.split('/').filter(Boolean),after=all||set(db,path,val);
   const N=nodes(path);let ok=false;
   for(const n of N){const p=path.slice(0,n.depth);
-    if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,p)),newData:new Snap(get(after,p)),auth,vars:n.vars});if(r){ok=true;break}}}
+    if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(db).child(p.join('/')),newData:new Snap(after).child(p.join('/')),auth,vars:n.vars});if(r){ok=true;break}}}
   if(!ok)return false;
   // validate at target path and descendants written (only target node checks needed for our rules)
   for(const n of N){if(n.depth!==path.length)continue;const e=n.r['.validate'];if(e&&!ev(e,{root:new Snap(db),data:new Snap(get(db,path)),newData:new Snap(get(after,path),get(after,path.slice(0,-1))),auth,vars:n.vars}))return false}
@@ -32,8 +32,12 @@ function canWrite(db,auth,pathStr,val){
     let c=at.r[k];const vars=Object.assign({},at.vars);if(c===undefined){const wk=Object.keys(at.r).find(x=>x.startsWith('$'));if(wk){c=at.r[wk];vars[wk]=k}}
     const e=c&&c['.validate'];if(e===undefined)continue;const was=get(db,path);if((typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap((was||{})[k],was),newData:new Snap(now_[k],now_),auth,vars}))!==true)return false}
   return true}
+// Several paths written at once (update): each is checked against the data before, and what all of them leave behind. Returns the new data, or null.
+function canUpdate(db,auth,o){
+  let after=db;for(const [p,v] of Object.entries(o))after=set(after,p.split('/').filter(Boolean),v);
+  return Object.entries(o).every(([p,v])=>canWrite(db,auth,p,v,after))?after:null}
 function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);for(const n of nodes(path)){const e=n.r['.read'];if(e===undefined)continue;const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,path.slice(0,n.depth))),newData:null,auth,vars:n.vars});if(r)return true}return false}
-module.exports={canWrite,canRead};
+module.exports={canUpdate,canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
   const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false},o);

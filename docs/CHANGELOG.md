@@ -8,6 +8,47 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah45 – 27 Dec (Ahsan, phone notifications)**
+- Built on ah41 (PR #78), which holds ah42, ah39 and ah37. **Rules change**, a new sender to set up, and two new files beside `index.html`.
+- Me → Account Settings → **Notifications**: on or off for this device, four switches (match started, wickets, result, "Are you available?") and **Send me a test**. Hidden until the sender is running (`pushinfo`); a Master sees "Not ready yet". On an iPhone in Safari it explains Add to Home Screen.
+- `pnEvent()` runs after each ball (`push()`) and leaves a notice at `pushq/<id>` for matches with `match.pn`. New Match has a tick box for it, ticked for fixtures and tournament matches. `match.pns` remembers that the start was announced. `pnUndo()` takes back a notice that hasn't gone.
+- Availability → This week: **Ask the N who haven't answered** (`availAll` or `fixtures` permission), at most every 6 hours.
+- The sender, `tools/push/worker.mjs`, is a Cloudflare Worker separate from `pc-relay`, run every minute. It also asks once by itself, at 6 pm from 5 days before a fixture. Set-up and how it works: `docs/NOTIFICATIONS.md`. Keys live only in Cloudflare.
+- Uses Firebase Cloud Messaging, fetched only when someone turns notifications on. `sw.js` is the app's one service worker; `sw-push.js` holds only the notification part.
+- Rules: new `clubs/<c>/push/<uid>` (own only), `clubs/<c>/asked` and `pushinfo` (written by the sender only), `pushq` (match news needs `score` in that club; nobody can read it).
+- Signing out turns that device off; deleting an account (ah41) removes the choices and addresses. Privacy notice and Help updated.
+- New files: `sw.js`, `sw-push.js`, `tools/push/worker.mjs`, `docs/NOTIFICATIONS.md`, `tests/test_notifications.py`, `tests/test_push_unit.py`, `tests/push_unit.mjs`.
+
+**v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
+- Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
+- **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.
+- **Apple is built but hidden** until it is switched on in Firebase, which needs a paid Apple Developer account. No code change is needed then: `oaCheck()` asks the site's own Firebase project which providers are on, and whether the site's address is an authorised domain, and shows the buttons that will work (kept on the phone as `pcs_oa`). The Dev site always shows Google.
+- A new Google or Apple login that starts on the sign-in page is asked its name and 18 or over first (`rOaNew()`, before `rNoClub()`). `pcs_18` on the phone remembers which login has answered.
+- Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
+- `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
+- **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
+
+**v1.32.1-ah41 – 27 Dec (Ahsan, delete my account)**
+- Built on ah42 (PR #77), which holds ah39 (PR #76) and ah37 (PR #75). Why: the App Store (guideline 5.1.1(v)) and Google Play both require people to be able to delete their account in the app, and Google also wants a web link. ah40 is following clubs and players, built separately; what it saves is already covered.
+- **Me → Account Settings → Delete my account** (`#delete`, `rDelete()`): lists what goes and what the club keeps, asks for the password, and deletes straight away. The same address works signed out, so `…/#delete` is the web link for the store listings. Also linked for people with no club, waiting, or removed.
+- **Scorecards** (Ahsan's choice, 27 Dec): the name becomes "Former player 1", with a number of their own, in matches, nets and match reports. A tick box leaves it. Figures don't change.
+- **Deleted**: login, `users`, `profiles`, `members`, `prefs`, `pids`, squad entry, career card, availability, membership payments, `treq`, tournament co-admin entry, scoring lock, their entry on the club's contact page, and their email wherever it was saved as "added by". **Kept without a name**: fines.
+- **Juniors** they look after are deleted too, with their squad entry and their name on scorecards. If another parent has added the same child, the child stays.
+- **Club owners** pick an Admin to take over, or the Pitch Comedians team (`clubIndex.by` is then empty). The Masters' login can't be deleted.
+- How: `delRun()` signs in again (`delAuth()`: password, or a Google or Apple pop-up, cancelling Apple's token), then `delPerson()` for each squad name, then `delPaths()` in one all-or-nothing write, then the login. A lost signal part-way is safe: tapping again finishes.
+- **Rules change**: new `leaving/<uid>`, and a "this is mine and I am leaving" rule on each path above. Nobody can use it on anyone else's details. It works in suspended clubs too.
+- The privacy notice, `privacy.html` and Help say how.
+- Tests: new `test_delete_account.py`, which replays every write against the rules (`tests/delete_rules.js`, also run by hand against Google's database emulator). `rulecheck.js` can now check several writes at once.
+
+**v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
+- Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
+- New Home tile **League News** (`news` in `HT`), wide and in the usual tiles after Coming Up. The first headline is the big one, up to four more sit beside it (below it on a phone). Each opens the league's page, PDF or booking form in a new tab. People who have already chosen their own tiles add it from **Add or change tiles**.
+- `nwParse()` reads the links between the "News" heading and the next heading on the league's front page, which has no feed and no dates. Headline and link only: no story text or pictures are copied. **Added 27 Dec** is the day the app first saw a headline; headlines there the first time carry no date.
+- `nwGo()` reads the page through the existing relay (no relay change) when the saved copy is over 6 hours old and someone opens Home, and saves it for the whole club. If the page can't be read or its News heading goes, the last headlines stay. Nothing shows until there is something to show.
+- Cherwell League clubs only (`nwOk()`).
+- Data: new `clubs/<club>/league/news` `{at, items:[{t, u, d}]}`. The existing `league` rule covers it, so the rules are the same as ah37; only the version in the first line changes.
+- New files: `tests/test_league_news.py`, `tests/fixtures_lg/home.html` (made to match the league's front page).
+
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
 - Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
 - **Signing up is an over**: one short question for each ball: what brings you here, name (with 18 or over), email, password, confirm the email, your club. A ball rolls in for each. Then "That's the over. All done from you" while the club's admin decides. The rules are the same as ah28: everyone confirms their email, no club codes, the admin approves everyone.
