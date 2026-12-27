@@ -19,8 +19,7 @@ async def main():
     await A.goto(U+'#home');await A.wait_for_timeout(200)
     await A.evaluate("localStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','uN');sessionStorage.setItem('mockemail','new@x')"%json.dumps(json.dumps(legacy)))
     await A.reload();await A.wait_for_timeout(900)
-    t=await A.evaluate("document.body.innerText")
-    check('new account sees choose-club screen','Ask to Join a Club' in t)
+    check('new account sees choose-club screen',await A.is_visible('#jn_q') and bool(await A.query_selector('#regcard')))
     await A.evaluate("document.querySelector('#regcard').closest('details').open=true");await A.select_option('#rpos','Chair');await A.check('#rauth')
     await A.fill('#rname','Bletchley Town CC');await A.fill('#rshort','btcc');await A.fill('#rgname','Manor Fields');await A.fill('#rgpost','mk22hb');await A.fill('#remail','sec@btcc.org');await A.click('[data-a=clubreg]');await A.wait_for_timeout(1200)
     d=await db()
@@ -60,6 +59,6 @@ async def main():
     check('Master now viewing BTCC users','new@x' in t)
     # overlay / watch links carry the club
     check('overlay and watch links carry ?club=btcc',all('club=btcc' in x for x in lk))
-    print('passed',sum(1 for _,c in ok if c),'of',len(ok))
+    f=[n for n,c in ok if not c];print('passed',len(ok)-len(f),'of',len(ok));print('FAILED:',', '.join(f) if f else 'none')
     print(errs);await b.close()
 asyncio.run(main())

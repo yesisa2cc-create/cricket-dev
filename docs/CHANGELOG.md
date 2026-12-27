@@ -8,8 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
+- Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
+- **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.
+- **Apple is built but hidden** until it is switched on in Firebase, which needs a paid Apple Developer account. No code change is needed then: `oaCheck()` asks the site's own Firebase project which providers are on, and whether the site's address is an authorised domain, and shows the buttons that will work (kept on the phone as `pcs_oa`). The Dev site always shows Google.
+- A new Google or Apple login that starts on the sign-in page is asked its name and 18 or over first (`rOaNew()`, before `rNoClub()`). `pcs_18` on the phone remembers which login has answered.
+- Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
+- `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
+- **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
+
 **v1.32.1-ah41 – 27 Dec (Ahsan, delete my account)**
-- Built on ah39 (PR #76), which holds ah37 (PR #75). Why: the App Store (guideline 5.1.1(v)) and Google Play both require people to be able to delete their account in the app, and Google also wants a web link. ah40 is following clubs and players, ah42 is Google and Apple sign-in, both built separately.
+- Built on ah42 (PR #77), which holds ah39 (PR #76) and ah37 (PR #75). Why: the App Store (guideline 5.1.1(v)) and Google Play both require people to be able to delete their account in the app, and Google also wants a web link. ah40 is following clubs and players, built separately; what it saves is already covered.
 - **Me → Account Settings → Delete my account** (`#delete`, `rDelete()`): lists what goes and what the club keeps, asks for the password, and deletes straight away. The same address works signed out, so `…/#delete` is the web link for the store listings. Also linked for people with no club, waiting, or removed.
 - **Scorecards** (Ahsan's choice, 27 Dec): the name becomes "Former player 1", with a number of their own, in matches, nets and match reports. A tick box leaves it. Figures don't change.
 - **Deleted**: login, `users`, `profiles`, `members`, `prefs`, `pids`, squad entry, career card, availability, membership payments, `treq`, tournament co-admin entry, scoring lock, their entry on the club's contact page, and their email wherever it was saved as "added by". **Kept without a name**: fines.

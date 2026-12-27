@@ -16,8 +16,8 @@ class Db{constructor(d){this.d=clone(d)}
 const optional=o=>Object.keys(o).every(k=>/profile\/priv\/(sec|offs\/\d+)$/.test(k));   // tries places it can't see: a no is fine
 (async()=>{
   for(const r of runs){const a={uid:r.uid,token:{email:r.email,email_verified:true}},D=await new Db(r.db).init();
-    // 1.32.1-ah40's follow and public player records have their own rules, in that build
-    for(const w of r.writes){const o=Object.fromEntries(Object.entries(w).filter(([k])=>!/^(follows|people|players|playerpics)\//.test(k)));if(!Object.keys(o).length)continue;
+    // 1.32.1-ah40's follow and public player records, and ah45's notifications and ah47's terms and blocks, have their own rules, in those builds
+    for(const w of r.writes){const o=Object.fromEntries(Object.entries(w).filter(([k])=>!/^(terms|blocks|follows|people|players|playerpics)\/|\/push\//.test(k)));if(!Object.keys(o).length)continue;
       if(!await D.write(a,o)&&!optional(o)){let w1=[];if(!EMU)w1=Object.keys(o).filter(k=>!R.canUpdate(D.d,a,{[k]:o[k]}));no(r.uid,'refused',(w1.length?w1:Object.keys(o)).slice(0,6).join(' '))}}}
   // someone who has started leaving, trying to touch other people. Their role here may do nothing, so only the leaving rules can say yes
   runs[0].db.clubs.mkcc.roles.player.p={};
