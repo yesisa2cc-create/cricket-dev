@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah55 – 27 Dec (Ahsan, the whole menu slides in)**
+- Built on ah54 (PR #91), so merging this one brings ah53 and ah54 in too.
+- **One sliding menu on every screen** (`drwBody()`): Home, Match Centre, Analytics, Media, Settings, More, with Me at the bottom. More (the information pages, `HB`) and Me (`avRows()`) open inside it, with a way back. The sections there are always the three, whatever tabs a person picked for the phone's bottom bar. Signed out it lists the information pages only, as before.
+- **The icon rail (iPad) and side menu (computer) are gone**, so pages use the whole width. `.appnav` is the phone's bottom bar only; it stays in the page, hidden, from 768 px up because the layouts look for it. The computer's lists of section pages and favourites went with it: section pages are on the section's own page, favourites on Home.
+- **One bar at the top** (`appBar()`): the coloured bar of ah54, signed in too, with the gear at the right. It stays in view on an iPad or computer. Header tile, cards and bar line up at the same edges (`--pi`).
+- Every menu row is one class, `.drr`: 15 px, weight 600, 24 px icon, and the same tile for the page you are on.
+- **About**: the text about the app is out until Ahsan writes it. Version, contact and credits stay (the ball photo's licence needs its credit).
+- Upload CSV on Fixtures lines up with the buttons beside it.
+- **No rules change of its own** (the version in the first line only). Tests: `test_app_bar.py`, `test_nav_layout.py`, `test_me_menu.py`, `test_favourites.py`.
+
 **v1.32.1-ah54 – 27 Dec (Ahsan, new first page when signed out)**
 - Built on ah53 (PR #90). Ahsan picked "Match Cards" from three mockups, with Latest Results and Coming Up as swipe cards too.
 - **First page** (`rPub()`): Live Now, Latest Results and Coming Up are each a row of equal cards to swipe (`pbSec()`, `pbLive()`, `pbRes()`, `pbFx()`). Dots on a phone or iPad, arrows with a mouse. Buttons at the top (`PB.f`) show all, live, results, fixtures or one club; **See all** opens a row as a grid. Clubs are round badges that open the club's page.

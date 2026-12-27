@@ -53,12 +53,11 @@ async def main():
     await pg.goto(U+'#avail');await pg.wait_for_timeout(400)
     chk('third tab is now the favourite, current on its page',await pg.evaluate(tabs)=='Home,Match Centre,Analytics,Who can play*,Me',await pg.evaluate(tabs))
     await pg.screenshot(path='fav_tabs_phone.png')
-    # desktop side menu lists favourites
-    await pg.set_viewport_size({'width':1280,'height':800});await pg.goto(U+'#fixtures');await pg.wait_for_timeout(500)
-    side=await pg.evaluate("[...document.querySelectorAll('.appnav .sidefav a')].map(a=>a.textContent).join(',')")
-    chk('desktop side menu lists favourites',side.startswith('Score,Who can play,Fixtures,Compare Players'),side)
-    await pg.screenshot(path='fav_desktop.png')
-    await pg.set_viewport_size({'width':400,'height':860})
+    # the sliding menu always has the three sections, whatever tabs were picked
+    await pg.click('[data-a=drw]');await pg.wait_for_timeout(300)
+    side=await pg.evaluate("[...document.querySelectorAll('.drl .drr')].map(a=>a.textContent).join(',')")
+    chk('the sliding menu keeps the three sections',side=='Home,Match Centre,Analytics,Media,Settings,More',side)
+    await pg.keyboard.press('Escape')
     # follows you: a new phone (localStorage cleared apart from the database) loads them from the account
     db=await pg.evaluate("localStorage.getItem('mockdb')")
     await pg.evaluate("localStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(db))

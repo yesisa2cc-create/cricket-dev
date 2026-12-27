@@ -32,7 +32,7 @@ Sizes: 320, 360, 390 and 430 px phones, iPad Air 2 both ways up (768 x 1024 and 
 | LAY-08 | Layout | No word is split over two lines by a squeezed column | test_app_layout |
 | LAY-09 | Layout | The header always says something, also after leaving scoring mode | test_app_layout |
 | RES-01 | Responsive | Buttons and links are at least 24 px each way (A to Z letters excepted) | test_app_layout |
-| RES-02 | Responsive | Bottom bar on phones, side rail on tablets, side menu on computers | test_nav_layout |
+| RES-02 | Responsive | Bottom bar on phones; the same sliding menu and top bar on every screen | test_nav_layout |
 | LOK-01 | Look | Writing meets WCAG AA contrast (writing over a photo isn't measured) | test_app_layout |
 | LOK-02 | Look | Light, Dark, Follow phone and the ten themes | test_theme_mode, test_themes |
 | FIG-01 | Figures | No page shows NaN, undefined or null | test_app_layout |

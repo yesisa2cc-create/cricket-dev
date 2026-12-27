@@ -1,4 +1,4 @@
-"""New main menu (1.32.1-ah18): phone bottom bar (<768 px), tablet icon rail, desktop side menu (>=1100 px),
+"""Main menu: bottom bar on a phone (<768 px), no fixed menu on an iPad or computer (1.32.1-ah55: see test_app_bar.py for the sliding menu),
 Phosphor icons, the Pitch Comedians mark as Home, and Me (profile menu) holding the Admin pages.
 Checks every width for sideways scrolling, and that the overlay, supporters' page and scorecard are left alone."""
 import asyncio,json,os,pathlib
@@ -39,12 +39,15 @@ async def main():
         await pg.evaluate("location.hash=%s"%json.dumps(v));await pg.wait_for_timeout(250);o=max(o,await pg.evaluate(over))
       check(o<=0,'%d px: no sideways scroll on 12 pages (%s)'%(w,o))
       if kind=='phone':check(bx[1]+bx[3]>=h-30 and bx[2]==w and bx[3]<100,'%d px: bottom bar %s'%(w,bx))
-      elif kind=='tablet':check(bx[0]==12 and bx[1]==12 and bx[2]==88 and bx[3]>=h-60,'%d px: floating icon rail %s'%(w,bx))
-      else:check(bx[0]==12 and bx[1]==12 and bx[2]==244,'%d px: floating side menu %s'%(w,bx))
+      else:check(bx[2]==0 and bx[3]==0 and await pg.evaluate("getComputedStyle(document.body).paddingLeft")=='0px','%d px: no fixed menu, no space kept for one %s'%(w,bx))
       await pg.evaluate("location.hash='#fixtures'");await pg.wait_for_timeout(300)
-      sub=await pg.evaluate("getComputedStyle(document.querySelector('.appnav .sidesub')).display")
       chips=await pg.evaluate("getComputedStyle(document.querySelector('.top .subnav')).display")
-      check((sub!='none')==(kind=='desktop') and chips=='none','%d px: section pages in side menu on desktop only, never as chips in the header (side %s, chips %s)'%(w,sub,chips))
+      check(chips=='none','%d px: section pages never as chips in the header'%w)
+      if kind!='phone':
+        ed=await pg.evaluate("(()=>{const L=q=>document.querySelector(q).getBoundingClientRect(),t=L('#app>.top'),c=[...document.querySelectorAll('#app .card')].map(e=>e.getBoundingClientRect()).find(r=>r.width),b=document.querySelector('.abb').getBoundingClientRect();return [t.left-c.left,t.right-c.right,b.left+9-t.left].map(Math.round)})()")
+        check(all(abs(x)<=2 for x in ed),'%d px: bar, header tile and cards line up %s'%(w,ed))
+        await pg.evaluate("location.hash='#help'");await pg.wait_for_timeout(300);await pg.evaluate("scrollTo(0,600)");await pg.wait_for_timeout(150)
+        check(await pg.evaluate("document.querySelector('.abar').getBoundingClientRect().top")==0,'%d px: the bar stays in view'%w);await pg.evaluate("location.hash='#fixtures'");await pg.wait_for_timeout(300)
       hd=await pg.evaluate("(()=>{const t=document.querySelector('#app>.top'),c=getComputedStyle(t);return [parseFloat(c.borderTopLeftRadius),parseFloat(c.marginTop),(()=>{const b=t.querySelector('[data-a=navback]');return b&&b.offsetParent?1:0})()]})()")
       check(hd[0]>=20 and hd[1]>=12 and hd[2]==(0 if kind=='phone' else 1),'%d px: page header is a rounded tile; Back button only off phones %s'%(w,hd))
       await pg.evaluate("location.hash='#mc'");await pg.wait_for_timeout(300)

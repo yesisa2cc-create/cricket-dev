@@ -1,6 +1,6 @@
-"""The hamburger, the gear and the Me menu (1.32.1-ah53): the hamburger holds Help, FAQs, What's New, Privacy, Terms and
-About (signed in or not) and slides in from the left on a phone; the gear opens App Settings. Phones have both in a strip on top, an
-iPad and a computer have both at the foot of the side menu and no strip. Me is only about the person, with one Admin entry."""
+"""The top bar and the sliding menu (1.32.1-ah55), the same on a phone, iPad and computer: hamburger, badge, name and gear;
+the menu has Home, Match Centre, Analytics, Media, Settings and More, with Me at the bottom. More (Help, FAQs, What's New, Privacy,
+Terms, About) and Me open inside it. Signed out it has the information pages only. Me is only about the person, with one Admin entry."""
 import asyncio,json,os,pathlib
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -27,38 +27,51 @@ async def main():
     go=lambda pg,h:pg.evaluate("h=>{location.hash=h}",h)
     h1=lambda pg:pg.evaluate("(document.querySelector('#app h1')||{}).textContent")
     me=lambda pg:pg.evaluate("[...document.querySelectorAll('.appnav .avdd a')].map(a=>a.getAttribute('href'))")
+    MAIN=['Home','Match Centre','Analytics','Media','Settings','More','Me']
     HB=['Help','FAQs',"What's New",'Privacy Notice','Terms of Use','About Pitch Comedians Pavilion']
     OPEN="!!document.querySelector('#drw.on')";BTN='[data-a=drw]:visible'
+    OPEN="!!document.querySelector('#drw.on')";BTN='#app [data-a=drw]'
+    ROWS="s=>[...document.querySelectorAll(s)].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [(a.querySelector('b')||a.querySelector('span:not(.pcmark,.avp)')||a).innerText.trim(),!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})"
     async def widths(w,h):
-      pg=await page(w,h);bad=[];ph=w<768
+      pg=await page(w,h);bad=[]
       for v in ['#home','#mc','#fixtures','#users','#account','#settings','#help','#terms','#about','#analytics']:
         await go(pg,v);await pg.wait_for_timeout(250)
-        r=await pg.evaluate("""ph=>{const vis=e=>e&&e.getClientRects().length,B=[...document.querySelectorAll('[data-a=drw],a[href="#settings"].abb,a[href="#settings"].nx')].filter(vis).map(e=>e.getBoundingClientRect()),
-          t=document.querySelector('#app>.top,.hst').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect(),me=document.querySelector('.appnav details.avw').getBoundingClientRect();
-          return B.length===2&&B.every(r=>r.width>=44&&r.height>=44&&Math.abs(r.width-B[0].width)<1&&Math.abs(r.height-B[0].height)<1&&r.left>=0&&r.right<=innerWidth)&&document.documentElement.scrollWidth<=innerWidth
-            &&(ph?B[0].left<B[1].left&&B.every(r=>r.bottom<=t.top):B.every(r=>r.right<=n.right&&r.bottom<=me.top+1)&&me.bottom<=n.bottom&&!vis(document.querySelector('.abar'))&&t.top<=14)}""",ph)
+        r=await pg.evaluate("""()=>{const B=[...document.querySelectorAll('.abar .abb')].map(e=>e.getBoundingClientRect()),a=document.querySelector('#app .abar').getBoundingClientRect(),t=document.querySelector('#app>.top,.hst').getBoundingClientRect();
+          return B.length===2&&B.every(r=>r.width===44&&r.height===44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=t.top)&&B[0].left<B[1].left&&a.left===0&&Math.round(a.right)===document.documentElement.clientWidth&&document.documentElement.scrollWidth<=innerWidth}""")
         if not r:bad.append(v)
-      check(f'{w} px: hamburger and gear '+('on top, clear of the page' if ph else 'at the foot of the side menu, no strip on top'),not bad,bad)
-      await pg.click(BTN);await pg.wait_for_timeout(400)
-      L=await pg.evaluate("[...document.querySelectorAll('.drp a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [a.innerText.trim(),!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})")
-      check(f'{w} px: all six can be seen and tapped',[x[0] for x in L]==HB and all(x[1] for x in L),L)
-      b_=await pg.evaluate("(()=>{const r=document.querySelector('.drp').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect();return [r.left,r.top,r.height,r.right,n.right]})()")
-      check(f'{w} px: a full-height panel at the left edge, with the page showing beside it',b_[0]==0 and b_[1]==0 and b_[2]==h and b_[3]<=w*.8 and (ph or b_[3]>=b_[4]),b_)
-      Z="""s=>[...new Set([...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).map(e=>{const c=getComputedStyle(e);return c.fontSize+' '+c.fontWeight+' '+Math.round(e.closest('a,button').querySelector('svg').getBoundingClientRect().width)}))]"""
-      z=await pg.evaluate(Z,'.drp a span')
-      if w>=1100:z+=await pg.evaluate(Z,'.appnav :is(a,button).it:not(.ithome) .lb')
-      await pg.evaluate("document.querySelector('.appnav details.avw').open=true");z+=await pg.evaluate(Z,'.appnav .avdd :is(a,button) b');await pg.evaluate("document.querySelector('.appnav details.avw').open=false")
-      check(f'{w} px: menu rows are one size everywhere',set(z)=={'15px 600 24'},z)
+      check(f'{w} px: the bar with hamburger and gear on top of every page',not bad,bad)
+      SZ="[...document.querySelectorAll('.drr')].map(e=>{const c=getComputedStyle(e.querySelector('b')||e),i=e.firstElementChild.getBoundingClientRect();return [c.fontSize,c.fontWeight,c.fontFamily.split(',')[0],Math.round(i.width),Math.round(e.getBoundingClientRect().width),getComputedStyle(e).borderTopRightRadius].join(' ')})"
+      TILE="(()=>{const L=[...document.querySelectorAll('.drr.on')],c=L[0]&&getComputedStyle(L[0]);return [L.map(e=>(e.querySelector('b')||e.querySelector('span:not(.pcmark,.avp)')).innerText.trim()).join(),c&&c.backgroundImage+c.color]})()"
+      z=[];tiles=[]
+      await go(pg,'#fixtures');await pg.wait_for_timeout(250);await pg.click(BTN);await pg.wait_for_timeout(400)
+      L=await pg.evaluate(ROWS,'.drl .drr,.drf .drr');check(f'{w} px: Home, the sections, Settings, More, and Me, all in view',[x[0] for x in L]==MAIN and all(x[1] for x in L),L)
+      b_=await pg.evaluate("(()=>{const r=document.querySelector('.drp').getBoundingClientRect(),m=document.querySelector('.drf').getBoundingClientRect();return [r.left,r.top,r.height,r.right,m.bottom]})()")
+      check(f'{w} px: full height at the left edge, Me at its foot, the page showing beside it',b_[0]==0 and b_[1]==0 and b_[2]==h and b_[3]<=w*.85 and b_[4]==h,b_)
+      z+=await pg.evaluate(SZ);tiles.append(await pg.evaluate(TILE))
+      await pg.click('.drp [data-dr=more]');await pg.wait_for_timeout(350);L=await pg.evaluate(ROWS,'.drl .drr')
+      check(f'{w} px: More opens the six pages inside the menu',[x[0] for x in L]==['More']+HB and all(x[1] for x in L) and await pg.evaluate(OPEN),L);z+=(await pg.evaluate(SZ))[1:]
+      await pg.click('.drp [data-dr=""]');await pg.wait_for_timeout(250);check(f'{w} px: and back',[x[0] for x in await pg.evaluate(ROWS,'.drl .drr,.drf .drr')]==MAIN)
+      await pg.click('.drp [data-dr=me]');await pg.wait_for_timeout(350);L=await pg.evaluate("[...document.querySelectorAll('.drl .drr')].map(a=>a.getAttribute('href')||a.dataset.a||'back')")
+      check(f'{w} px: Me opens inside the menu',L==['back','#profile','#following','#myclubs','#myjuniors','#favs','#account','#admin','signout'],L);z+=(await pg.evaluate(SZ))[1:]
+      check(f'{w} px: every row has one text size, weight, font, icon size, width and corner',len(set(z))==1 and z[0].startswith('15px 600'),sorted(set(z)))
       await pg.evaluate("render()");check(f'{w} px: a redraw of the page leaves it open',await pg.evaluate(OPEN))
       await pg.mouse.click(w-15,h//2);await pg.wait_for_timeout(350);check(f'{w} px: tapping the page closes it',not await pg.evaluate(OPEN) and not await pg.is_visible('.drp'))
+      for v,pgs in [('#terms','more'),('#favs','me'),('#settings','')]:
+        await go(pg,v);await pg.wait_for_timeout(200);await pg.click(BTN);await pg.wait_for_timeout(300);tiles.append(await pg.evaluate(TILE))
+        if pgs:await pg.click(f'.drp [data-dr={pgs}]');await pg.wait_for_timeout(300);tiles.append(await pg.evaluate(TILE))
+        await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
+      check(f'{w} px: the page you are on has the same tile everywhere',[t[0] for t in tiles]==['Match Centre','More','Terms of Use','Me','Favourites','Settings'] and len({t[1] for t in tiles})==1,tiles)
       await pg.context.close()
     async def master():
       pg=await page()
       for t,h,want in [('Help','#help','map'),('FAQs','#help','faq'),("What's New",'#help','new'),('Privacy Notice','#privacy',''),('Terms of Use','#terms',''),('About Pitch Comedians Pavilion','#about','')]:
-        await pg.click(BTN);await pg.click(f'.drp a:has(span:text-is("{t}"))');await pg.wait_for_timeout(250)
+        await pg.click(BTN);await pg.click('.drp [data-dr=more]');await pg.click(f'.drp a:has(span:text-is("{t}"))');await pg.wait_for_timeout(250)
         on=await pg.evaluate("(document.querySelector('[data-a=helpsec].on')||{dataset:{v:''}}).dataset.v")
         check(t+' opens and the menu closes',await pg.evaluate("location.hash")==h and on==want and not await pg.evaluate(OPEN),[await pg.evaluate("location.hash"),on])
-      check('About shows the version',await pg.evaluate("document.querySelector('#about').innerText.includes(HELPMAP.newest())"))
+      t=await pg.evaluate("document.querySelector('#about').innerText");check('About: version, contact and credits, no text about the app',await pg.evaluate("HELPMAP.newest()") in t and 'Get in touch' in t and 'four friends' not in t,t)
+      for t,h in [('Home','#home'),('Match Centre','#mc'),('Analytics','#stats'),('Media','#media'),('Settings','#settings')]:
+        await pg.click(BTN);await pg.click(f'.drp a:has(span:text-is("{t}"))');await pg.wait_for_timeout(250);check(t+' opens from the menu',await pg.evaluate("location.hash")==h and not await pg.evaluate(OPEN))
+      await go(pg,'#about')
       await pg.click(BTN);await pg.keyboard.press('Escape');check('Escape closes it, back on the button',not await pg.evaluate(OPEN) and await pg.evaluate("document.activeElement.dataset.a")=='drw')
       await pg.click(BTN);await pg.wait_for_timeout(350);await pg.evaluate("""()=>{const d=document.querySelector('.drp'),t=x=>new Touch({identifier:1,target:d,clientX:x,clientY:300});d.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(250)]}));d.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[t(120)]}))}""")
       check('a swipe to the left closes it',not await pg.evaluate(OPEN))
@@ -83,7 +96,8 @@ async def main():
       await go(pg,'#clubprofile');await pg.wait_for_timeout(250);check('and no Admin menu button on the club page',not await pg.query_selector('.admup'))
       await go(pg,'#account');await pg.wait_for_timeout(250);check('Delete my account is in Account Settings',await pg.is_visible('#delcard'));await pg.context.close()
     async def others():
-      pg=await page(out=True);check('signed out: the hamburger is there, the gear is not',await pg.is_visible(BTN) and not await pg.query_selector('a[href="#settings"]'))
+      pg=await page(out=True);await pg.click(BTN);await pg.wait_for_timeout(300);L=[x[0] for x in await pg.evaluate(ROWS,'.drr')];check('signed out: the menu has the six information pages',L==HB,L);await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
+      check('signed out: the hamburger is there, the gear is not',await pg.is_visible(BTN) and not await pg.query_selector('a[href="#settings"]'))
       for h,t in [('#about','About'),('#terms','Terms of Use'),('#privacy','Privacy Notice'),('#help','Help')]:
         await go(pg,h);await pg.wait_for_timeout(200);check(f'signed out: {t} opens with the hamburger',await h1(pg)==t and await pg.is_visible(BTN),await h1(pg))
       await pg.context.close()
