@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah54 – 27 Dec (Ahsan, new first page when signed out)**
+- Built on ah53 (PR #90). Ahsan picked "Match Cards" from three mockups, with Latest Results and Coming Up as swipe cards too.
+- **First page** (`rPub()`): Live Now, Latest Results and Coming Up are each a row of equal cards to swipe (`pbSec()`, `pbLive()`, `pbRes()`, `pbFx()`). Dots on a phone or iPad, arrows with a mouse. Buttons at the top (`PB.f`) show all, live, results, fixtures or one club; **See all** opens a row as a grid. Clubs are round badges that open the club's page.
+- Live cards show the innings break and what is needed; result cards show both scores with overs, the winner in bold. No player is named, as before.
+- Each part is redrawn only when it changed (`data-p`), so a new ball doesn't move a row someone is swiping.
+- **Bar at the top of every signed-out page** (`appBar()`): hamburger, badge and name, and Sign in. The club and match pages no longer repeat the badge and Sign in under it.
+- With no public club: the badge, why it is empty, Sign in and Create an account, and what signing in gives.
+- `foSum()` rows also hold overs, team colours, who batted first and the competition, for the cards. They stay on the phone; nothing new is saved in the database.
+- **No rules change.** Tests: `test_public_scores.py` extended.
+
 **v1.32.1-ah53 – 27 Dec (Ahsan, the Me section reorganised)**
 - Built on ah52 (PR #89). Ahsan: Me should be about the person; admin pages behind one Admin entry; app settings out of Me; Help, FAQs, Privacy, Terms and About under a hamburger.
 - **Me** (`avMenu()`): My Profile, Following, My Clubs, My Juniors, Favourites, Account Settings, one **Admin** entry (opens `#admin`, only for people with an admin page) and Sign out. Admin pages show an **Admin menu** button in their header, because phones in a browser have no Back button.

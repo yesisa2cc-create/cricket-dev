@@ -50,10 +50,33 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .thpre{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.thpre button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}.thpre button.on{border:2px solid var(--pri,var(--tile));padding:9px}.thpre b{font-size:14px}.thpsw{display:flex;gap:4px}.thpsw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.35)}
 .thsw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px;max-width:360px}.thsw button{width:100%;aspect-ratio:1;min-height:40px;padding:0;border-radius:10px;border:2px solid var(--line)}.thsw button.on{outline:3px solid var(--gold);outline-offset:2px}input[type=color]{padding:2px;height:52px;cursor:pointer}
 .wcard .wl{display:flex;align-items:center;gap:10px;padding:5px 0}.wcard .wn{flex:1;font-weight:700}.wcard .ws{font-size:18px}
-.outh{display:flex;align-items:center;gap:12px}.outh img{width:56px;height:56px;border-radius:50%;flex:none}.outh>div{flex:1;min-width:0}.outh h1{color:var(--topt,#fff);margin:0;overflow-wrap:break-word}.outh p{color:var(--topm,#cfe3d8);margin:4px 0 0}.outh .btn{flex:none}@media(max-width:480px){.outh{flex-wrap:wrap}.outh img{width:48px;height:48px}.outh h1{font-size:24px}.outh p{display:none}}
-.pubm{display:block;color:inherit;text-decoration:none;margin-top:12px}a.fors{color:inherit;text-decoration:none}a.hrs.fors{grid-template-columns:30px minmax(0,1fr) auto}.hrs.fors>.go{width:auto;height:auto;font-family:inherit;font-style:normal;font-weight:400;font-size:24px;color:var(--mute);background:none}.pubf{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.pubf+.pubf{margin-top:0}.pubf b,.pubf .sm{display:block}
-@media(max-width:999px){#pub>.card+.card,#foclubpg>.card+.card{margin-top:14px}}@media(max-width:480px){#foclubpg .cw .foh{flex-wrap:wrap}#foclubpg .cw .fob{width:100%}}
-.top .outh .btn{background:var(--topt,#fff);color:var(--top,#0b3b2c);border-color:transparent}.fob.btn{display:inline-flex;align-items:center;justify-content:center}#pmvid .evbt{margin-top:12px}@media(min-width:560px){#pubjoin .evbt,#pmvid .evbt,.pmv{grid-template-columns:1fr 1fr}}
+.outh{display:flex;align-items:center;gap:12px}.outh>div{flex:1;min-width:0}.outh h1{color:var(--topt,#fff);margin:0;overflow-wrap:break-word}.outh p{color:var(--topm,#cfe3d8);margin:4px 0 0}@media(max-width:480px){.outh h1{font-size:24px}.outh p{display:none}}
+.pubm{display:block;color:inherit;text-decoration:none;margin-top:12px}a.fors{color:inherit;text-decoration:none}a.hrs.fors{grid-template-columns:30px minmax(0,1fr) auto}.hrs.fors>.go{width:auto;height:auto;font-family:inherit;font-style:normal;font-weight:400;font-size:24px;color:var(--mute);background:none}
+@media(max-width:999px){#foclubpg>.card+.card{margin-top:14px}}@media(max-width:480px){#foclubpg .cw .foh{flex-wrap:wrap}#foclubpg .cw .fob{width:100%}}
+.fob.btn{display:inline-flex;align-items:center;justify-content:center}#pmvid .evbt{margin-top:12px}@media(min-width:560px){#pmvid .evbt,.pmv{grid-template-columns:1fr 1fr}}
+/* signed out (1.32.1-ah54): the coloured bar, and the first page as swipe cards */
+.abar.out{margin:0;padding:10px max(12px,env(safe-area-inset-left));gap:6px;background:var(--top,var(--g));color:var(--topt,#fff)}.abar.out+.top{margin-top:0}.abar.out+.top>.band{padding-top:4px}
+.abar.out .abb{color:inherit}.abar.out .abt{display:flex;align-items:center;gap:10px;color:inherit;padding:2px}.abar.out .abt span{overflow:hidden;text-overflow:ellipsis}.abar.out .abt img{width:40px;height:40px;border-radius:50%;flex:none}
+@media(max-width:380px){.abar.out{padding-inline:8px;gap:2px}.abar.out .abt{gap:7px;font-size:16px}.abar.out .abt img{width:34px;height:34px}.abar.out .absi{padding-inline:12px}}.abar.out .absi{flex:none;min-height:44px;background:#c79a52;color:#141e2e;border-color:transparent;font-weight:700}@media(min-width:768px){.abar.out{--pi:calc(max(4vw,14px) + max(0px,(100vw - 1240px)/2));padding-inline:calc(var(--pi) - 9px) var(--pi)}}@media(min-width:1280px){.abar.out{--pi:calc(max(2.6vw,14px) + max(0px,(100vw - 1680px)/2))}}
+#pub{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}#pub>[data-p]:empty{display:none}#pub>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.pbchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,14px));padding:2px max(4vw,14px)}.pbchips button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}.pbchips .on{background:var(--top,var(--g));color:var(--topt,#fff);border-color:light-dark(transparent,rgba(255,255,255,.35))}
+.pbh{display:flex;align-items:center;gap:8px;min-height:44px}.pbh h2{margin:0;font:800 19px/1.2 var(--head);flex:1}.pbh>svg{width:22px;height:22px;fill:var(--navon);flex:none}.pbh .pbdot{width:10px;height:10px;border-radius:50%;background:#d0212f;margin:0 5px;flex:none}
+.pbh button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font-size:14px;font-weight:600;text-decoration:underline}.pbh .pbar{display:none;width:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);padding:0;place-items:center;text-decoration:none}.pbar svg{width:18px;height:18px;fill:currentColor}.pbar:first-of-type svg{transform:scaleX(-1)}.pbar:disabled{opacity:.4}
+.pbrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(318px,84vw),1fr);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-1*max(4vw,14px));padding:2px max(4vw,14px) 10px;scroll-padding-inline:max(4vw,14px)}.pbrow::-webkit-scrollbar,.pbchips::-webkit-scrollbar{display:none}.pbrow>*{scroll-snap-align:start}
+@media(min-width:768px){.pbchips{margin-inline:-4px;padding-inline:4px}.pbrow{grid-auto-columns:minmax(calc((100% - 12px)/2),1fr);margin-inline:-4px;padding-inline:4px;scroll-padding-inline:4px}}@media(min-width:1000px){.pbrow{grid-auto-columns:minmax(calc((100% - 24px)/3),1fr)}}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+#pub .pbc{margin:0;padding:15px 16px;display:flex;flex-direction:column;gap:11px;color:inherit;text-decoration:none;border-radius:18px;min-width:0}.pbt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px;font-size:13px;color:var(--mute)}.pbt>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbp{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.4;background:light-dark(#e6eaf1,rgba(255,255,255,.12));color:var(--ink)}.pbp.on{background:#c8202f;color:#fff}.pbp.on::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pmBlink 1.4s infinite}
+.pbl{display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.25;min-height:36px}.pbl.dim{color:var(--mute);font-weight:500}.pbl .badge{flex:none}.pbl>span:nth-child(2){flex:1;min-width:0;overflow-wrap:break-word}.pbs{flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap}.pbs small{font-size:13px;font-weight:400;color:var(--mute)}.pbs b{font:700 25px/1 var(--num);font-variant-numeric:tabular-nums}
+.pbf{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;font-size:14px;font-weight:600;line-height:1.4}.pbf.w{color:light-dark(#1d6b3f,#5cc98f)}
+#pub .pbx{flex-direction:row;align-items:center;gap:14px}.pbd{flex:none;width:56px;border-radius:12px;overflow:hidden;text-align:center;background:light-dark(#e6eaf1,rgba(255,255,255,.1));font-size:12px;line-height:1.4}.pbd i{display:block;font-style:normal;font-weight:700;background:#b98f4a;color:#141e2e;padding:2px 0}.pbd b{display:block;font:700 26px/1.1 var(--num);padding-top:3px}.pbd span{display:block;padding-bottom:4px}.pbx>div:last-child{min-width:0}.pbx strong{display:block;line-height:1.3}.pbx .sm{display:block;margin-top:3px}
+.pbdots{display:flex;justify-content:center;gap:6px;min-height:6px}.pbdots i{width:6px;height:6px;border-radius:9px;background:light-dark(#b0b8c4,#56627a)}.pbdots .on{width:18px;background:var(--navon)}
+@media(hover:hover) and (pointer:fine){.pbsw .pbh .pbar{display:grid}.pbdots{display:none}}
+.pbcl{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}.pbcl a{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;font-size:13px;font-weight:600;line-height:1.25;overflow-wrap:break-word}.pbcl a>span:first-child{padding:3px;border-radius:50%;border:2.5px solid #b98f4a;display:grid}.pbcl a>span:last-child{max-width:100%}
+#pubjoin{margin:0}#pubjoin .evbt,.pbno .evbt{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}#pubjoin .evbt .btn,.pbno .evbt .btn{padding-inline:6px;text-align:center;display:grid;place-items:center}
+.pbno{text-align:center;padding:26px 20px 20px}.pbno img{width:120px;height:120px;border-radius:50%}.pbno h2{margin:12px 0 6px;font-size:24px}.pbno p{max-width:440px;margin:0 auto}.pbno .evbt{max-width:440px;margin-inline:auto}.pbget{display:grid;gap:10px;margin-top:12px}.pbget>div{display:flex;align-items:center;gap:13px;padding:13px;border-radius:14px;background:light-dark(#e6eaf1,rgba(255,255,255,.08))}.pbget svg{width:26px;height:26px;fill:var(--navon);flex:none}.pbget b,.pbget .sm{display:block}
+.pbfoot{display:flex;justify-content:center;gap:16px;font-size:14px;color:var(--mute)}.pbfoot a{padding:12px 6px}
+@media(min-width:768px){#pub{grid-template-columns:auto minmax(0,1fr)}#pub>*{grid-column:1/-1}#pub>[data-p=clubs]:not(:empty){order:1;grid-column:1;align-self:stretch;max-width:46vw}#pub>[data-p=clubs]:not(:empty)~[data-p=join]{grid-column:2}#pub>[data-p=join],#pub>.pbfoot{order:2}[data-p=join]>.card{height:100%}.pbget{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .wlink{color:inherit;text-decoration:none;display:block}.wlive{color:light-dark(#c62828,#ff8a80);font-weight:800;font-size:13px;letter-spacing:.05em;animation:pmBlink 1.4s infinite}
 .wres{display:block;color:inherit;text-decoration:none;margin-top:8px}.wvid{position:relative;padding-top:56.25%;margin-top:10px;border-radius:10px;overflow:hidden;background:#000}.wvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .wfl{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.wov{font-weight:700;color:var(--mute)}.c4t{color:light-dark(#1565c0,#90caf9)}.c6t{color:light-dark(#6a1b9a,#ce93d8)}.cWt{color:light-dark(#c62828,#ff8a80)}
@@ -3941,7 +3964,7 @@ function foSum(id,ML,mids){const c=foClubOf(id)||{},rx=[c.short,c.name].filter(B
   ML=ML.filter(m=>m&&!m.noStats&&(m.teams||[]).length===2&&(m.ev||[]).some(e=>e.k==='ball')&&!foJr(m,id));
   for(const m of ML){const ti=m.teams.findIndex(ours);if(ti<0)continue;let S2;try{S2=compute(m)}catch(e){continue}if(!S2.done||!S2.result)continue;
     const sc=k=>{const I=S2.inn.find(x=>x.bat===k);return I?[I.runs,I.w]:null};
-    rows.push({id:m.id,at:m.created||0,sea:new Date(m.created||0).getFullYear(),tm:m.teams[ti].name||'',opp:m.teams[1-ti].name||'',ti:m.title||'',o:aaResult(m,S2,ti),res:S2.result,a:sc(ti),b:sc(1-ti)})}
+    rows.push({id:m.id,at:m.created||0,sea:new Date(m.created||0).getFullYear(),tm:m.teams[ti].name||'',opp:m.teams[1-ti].name||'',ti:m.title||'',o:aaResult(m,S2,ti),res:S2.result,a:sc(ti),b:sc(1-ti),ov:[ti,1-ti].map(k=>{const I=S2.inn.find(x=>x.bat===k);return I?ovs(I.lb):''}),col:[m.teams[ti].col||'',m.teams[1-ti].col||''],f:S2.inn[0]&&S2.inn[0].bat!==ti?1:0,cp:(m.meta&&m.meta.competition)||''})}
   rows.sort((a,b)=>b.at-a.at);
   const P=insCollect(ML,ours,(m,t,p)=>{const x=t.pids&&t.pids[p];return x&&mids.includes(x)?{id:x,name:''}:null}),recs={};mids.forEach(x=>{recs[x]=P[x]?P[x].recs:[]});
   return {rows,recs}}
@@ -4100,7 +4123,7 @@ async function foClick(a,v,el){
       if(v!==MYCLUB)await memSet(MYCLUB,'',v);else{const n=Object.keys(MYCLUBS).find(c=>c!==v)||'';await memSet(n,'',v);if(n)clubSwitch(n);else location.reload();return}FO.mine=null;toast('Request cancelled');render()}catch(x){toast('Not allowed or no connection')}}
 }
 /* ---------- end following ---------- */
-/* ---------- signed out: live scores, fixtures and results (1.32.1-ah46) ----------
+/* ---------- signed out: live scores, fixtures and results (1.32.1-ah46; first page as swipe cards since ah54) ----------
    #home when nobody is signed in, #fc-<club> (the club page of ah40) and #pm-<club>.<matchId> (one match, signed in or not).
    Only clubs open to the public (clubIndex/<club>.fol) are ever read, junior matches and fixtures are left out, and players, availability,
    fines and contacts are never asked for. Read with plain web requests (pubGet): those don't count towards Firebase's limit of
@@ -4153,32 +4176,66 @@ const pubDue=()=>Date.now()-PB.at>=(view.startsWith('pm-')?15000:30000)-500;
 setInterval(()=>{if(authReady&&!OVQ&&!WQ&&!TQ&&!cfgMissing&&pubDue())pubTick()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authReady&&!OVQ&&!WQ&&!TQ&&!cfgMissing&&pubDue())pubTick()});
 
-/** The top of every signed-out page: Back (not on the first page), the title and Sign in */
-const outHead=(t,s)=>appBar()+`<div class="top"><div class="band">${nav()}<div class="outh"><img src="${PCLOGO}" alt="Pitch Comedians"><div><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div><a class="btn pri" href="#signin">Sign in</a></div></div></div>`;
+/** The top of a signed-out page that isn't the first one: the bar with Sign in (appBar), then Back and the title */
+const outHead=(t,s)=>appBar()+`<div class="top"><div class="band">${nav()}<div class="outh"><div><h1>${t}</h1>${s?`<p>${s}</p>`:''}</div></div></div></div>`;
 const pmKey=v=>{const s=v.slice(3),i=s.indexOf('.');return i<0?['','']:[s.slice(0,i),s.slice(i+1)]};
 const pmHref=(c,id)=>'#pm-'+encodeURIComponent(c+'.'+id);
 const wScore=m=>[m.batFirst,1-m.batFirst].map(t=>{const J=S.inn.find(x=>x.bat===t);
   return `<div class="wl">${badge(tn(t),m.teams[t].col,26)}<span class="wn">${esc(tn(t))}</span><span class="ws">${J?`<b>${J.runs}-${J.w}</b> <span class="sm mute">(${ovs(J.lb)} ov)</span>`:'<span class="sm mute">Yet to bat</span>'}</span></div>`}).join('');
 const pubFxDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+/* The first page, as swipe cards (1.32.1-ah54, Ahsan's pick "Match Cards"). PB.f = the filter: '' all, 'live', 'res', 'fx' or 'c:<club>'.
+   Each part is redrawn only when it changed, so a new ball never moves a row someone is swiping. */
+const pbTeam=(n,col,s,ov,dim)=>`<div class="pbl${dim?' dim':''}">${badge(n,col,28)}<span>${esc(n)}</span><span class="pbs">${s?`${ov?`<small>(${ov} ov)</small>`:''}<b>${s[0]}${s[1]<10?'/'+s[1]:''}</b>`:'<small>Yet to bat</small>'}</span></div>`;
+const pbCard=(href,top,pill,a,b,foot,w)=>`<a class="card pbc" href="${href}"><div class="pbt"><span>${esc(top)}</span>${pill}</div>${a}${b}<div class="pbf${w?' w':''}">${esc(foot)}</div></a>`;
+/** A live match. Only called inside inMatch(). */
+function pbLive(c,m){
+  const st=wStatus(m,S),I1=S.inn[0],sec=S.inn.length>1&&S.inn[1],begun=sec&&(sec.lb||sec.runs),brk=!!I1&&(st.txt==='Innings break'||(st.pre&&!!sec)),two=1-m.batFirst;
+  const row=(t,dim)=>{const J=S.inn.find(x=>x.bat===t),on=J&&(t===m.batFirst||begun);return pbTeam(tn(t),m.teams[t].col,on?[J.runs,J.w]:null,on?ovs(J.lb):'',dim)};
+  return pbCard(pmHref(c.id,m.id),(m.meta&&m.meta.competition)||m.title||c.name,brk?'<span class="pbp">Innings break</span>':st.live?'<span class="pbp on">LIVE</span>':'<span class="pbp">Starting soon</span>',
+    row(m.batFirst,begun),row(two),brk?`${tn(two)} need ${S.target||I1.runs+1} to win`:st.txt.replace(' · starting soon',''))}
+function pbRes(r){const T=[[r.tm,r.a],[r.opp,r.b]],row=i=>pbTeam(T[i][0],(r.col||[])[i],T[i][1],(r.ov||[])[i],r.o===(i?'won':'lost'));
+  return pbCard(pmHref(r.c,r.id),[new Date(r.at).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),r.cp].filter(Boolean).join(' · '),'<span class="pbp">Result</span>',row(r.f?1:0),row(r.f?0:1),r.res,r.o==='won'||r.o==='lost')}
+function pbFx(f,today){const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o),t=f.date===today;
+  return `<div class="card pbc pbx"><div class="pbd"><i>${g({month:'short'})}</i><b>${d.getDate()}</b><span>${t?'Today':g({weekday:'short'})}</span></div><div><strong>${esc(fxLine(f))}</strong><span class="sm mute">${esc([f.time,f.venue,f.comp].filter(Boolean).join(' · '))}</span><span class="sm mute">${esc(f.cn)}</span></div></div>`}
+/** One part of the page: a heading and its cards, in a row to swipe, or all of them in a grid when it is the filter picked */
+function pbSec(k,ic,t,L,none){
+  const all=PB.f===k,few=L.length<2;if(!L.length&&!none)return '';
+  return `<div class="pbh">${ic?ph(ic):'<span class="pbdot"></span>'}<h2>${t}</h2>${!all&&!few&&k!=='live'?`<button data-a="pubf" data-v="${k}" aria-label="All: ${t}">See all</button>`:''}${all||few?'':`<button class="pbar" data-a="pubgo" data-v="-1" aria-label="${t}: back">${ph('caret-right')}</button><button class="pbar" data-a="pubgo" data-v="1" aria-label="${t}: more">${ph('caret-right')}</button>`}</div>
+  ${L.length?`<div class="${all?'pbgrid':'pbrow'}">${(all?L:L.slice(0,12)).join('')}</div>${all||few?'':'<div class="pbdots" aria-hidden="true"></div>'}`:`<div class="card" style="margin:0"><span class="mute">${none}</span></div>`}`}
+/** After drawing or a change of size: which rows can be swiped, and where each one is */
+function pbOv(){document.querySelectorAll('#pub .pbrow').forEach(e=>{const max=e.scrollWidth-e.clientWidth,on=max>4,p=e.parentElement,step=e.children.length>1?e.children[1].offsetLeft-e.children[0].offsetLeft:1;
+  p.classList.toggle('pbsw',on);if(on)e.tabIndex=0;else e.removeAttribute('tabindex');
+  const D=p.querySelector('.pbdots'),n=on?Math.max(2,Math.round(max/step)+1):0,at=e.scrollLeft>=max-4?n-1:Math.min(n-1,Math.round(e.scrollLeft/step));
+  if(D){if(D.children.length!==n)D.innerHTML='<i></i>'.repeat(n);[...D.children].forEach((x,i)=>x.classList.toggle('on',i===at))}
+  const B=p.querySelectorAll('.pbar');if(B[1]){B[0].disabled=e.scrollLeft<4;B[1].disabled=e.scrollLeft>=max-4}})}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('pbrow'))pbOv()},true);
+addEventListener('resize',()=>{if($('#pub'))pbOv()});
 /** #home, signed out */
 function rPub(){
-  const C=CLUBS?foClubs():null,today=new Date().toLocaleDateString('en-CA'),live=[],done=[];
-  for(const c of C||[])for(const id of PB.live[c.id]||[]){const o=PB.m[c.id+'.'+id];if(!o)continue;inMatch(o.d,()=>{if(S.done&&S.result){const r=foSum(c.id,[o.d],[]).rows[0];if(r)done.push(Object.assign({c:c.id},r))}
-    else{const st=wStatus(o.d,S);live.push(`<a class="card wcard pubm" href="${pmHref(c.id,id)}"><div class="row" style="justify-content:space-between;align-items:center"><span class="sm mute">${esc(o.d.title||c.name)}</span>${st.live?'<span class="wlive">● LIVE</span>':''}</div>${wScore(o.d)}<div class="sm" style="margin-top:6px;font-weight:600">${esc(st.txt)}</div></a>`)}})}
+  const C=CLUBS?foClubs():null,today=new Date().toLocaleDateString('en-CA'),live=[],done=[];let f=PB.f||'';
+  if(C&&f.startsWith('c:')&&!C.some(c=>'c:'+c.id===f))f=PB.f='';
+  const inC=id=>!f.startsWith('c:')||f==='c:'+id;
+  for(const c of C||[])for(const id of PB.live[c.id]||[]){const o=PB.m[c.id+'.'+id];if(!o)continue;inMatch(o.d,()=>{if(S.done&&S.result){const r=foSum(c.id,[o.d],[]).rows[0];if(r)done.push(Object.assign({c:c.id},r))}else live.push([c.id,pbLive(c,o.d)])})}
   const on=new Set((C||[]).flatMap(c=>(PB.live[c.id]||[]).map(id=>c.id+'.'+id))),
-    res=done.concat((C||[]).flatMap(c=>((PB.club[c.id]||{}).rows||[]).filter(r=>!on.has(c.id+'.'+r.id)).map(r=>Object.assign({c:c.id},r)))).sort((a,b)=>b.at-a.at).slice(0,10),
-    fx=(C||[]).flatMap(c=>((PB.club[c.id]||{}).fx||[]).filter(f=>f.date>=today&&!(f.matchId&&on.has(c.id+'.'+f.matchId))).map(f=>Object.assign({c:c.id,cn:c.name},f))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,6),
-    wait=!PB.ok&&!PB.err,no=t=>`<p class="sm mute" style="margin:6px 0 0">${t}</p>`;
-  let body;
-  if(PB.err&&!live.length&&!res.length&&!fx.length)body=`<div class="card cw"><b>Could not load the scores</b>${no('Check your connection.')}<div class="evbt" style="margin-top:12px"><button data-a="pubref">Try again</button></div></div>`;
-  else if(C&&!C.length)body=`<div class="card cw"><b>No scores to show yet</b>${no("Each club chooses whether its scores are public. When a club opens them, they appear here. Sign in to see your own club.")}</div>`;
-  else body=`<div class="card cw" id="publive"><b>Live Now</b>${live.join('')||no(wait?'Looking for live matches…':'No match is live right now.')}</div>
-  <div class="card" id="pubfx"><b>Coming Up</b>${fx.map(f=>`<div class="pubf"><b>${esc(fxLine(f))}</b><span class="sm mute">${esc([pubFxDay(f.date),f.time,f.comp].filter(Boolean).join(' · '))}</span><span class="sm mute">${esc(f.cn)}</span></div>`).join('')||no(wait?'Loading…':'No fixtures are listed.')}</div>
-  <div class="card" id="pubres"><b>Latest Results</b>${res.map(r=>foRow(r,r.c)).join('')||no(wait?'Loading…':'No results yet.')}</div>
-  <div class="card" id="pubclubs"><b>Clubs</b>${(C||[]).slice(0,30).map(c=>`<div class="fori"><a href="#fc-${esc(c.id)}">${badge(c.name,'#0b4169',40)}<span><b>${esc(c.name)}</b><span class="sm mute">Results, figures and league table</span></span></a></div>`).join('')||no('Loading…')}</div>`;
-  app.innerHTML=outHead('Live Scores','Fixtures and results from clubs on Pitch Comedians')+`<div class="band fc" id="pub">${body}
-  <div class="card" id="pubjoin"><b>Play, score or help at a club?</b>${no('Sign in for availability, scoring, your own figures and more.')}<div class="evbt" style="margin-top:12px"><a class="btn pri" href="#signin">Sign in</a><a class="btn" href="#signup">Create an account</a></div></div>
-  <p class="sm mute cw" style="text-align:center"><a href="#help">Help</a> · <a href="#privacy">Privacy Notice</a> · <a href="#terms">Terms</a></p></div>`;
+    res=done.concat((C||[]).flatMap(c=>((PB.club[c.id]||{}).rows||[]).filter(r=>!on.has(c.id+'.'+r.id)).map(r=>Object.assign({c:c.id},r)))).filter(r=>inC(r.c)).sort((a,b)=>b.at-a.at).slice(0,40),
+    fx=(C||[]).flatMap(c=>((PB.club[c.id]||{}).fx||[]).filter(f=>f.date>=today&&!(f.matchId&&on.has(c.id+'.'+f.matchId))).map(f=>Object.assign({c:c.id,cn:c.name},f))).filter(x=>inC(x.c)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,60),
+    wait=!PB.ok&&!PB.err,see=k=>!f||f===k||f.startsWith('c:'),L=live.filter(x=>inC(x[0])).map(x=>x[1]),H={chips:'',live:'',clubs:'',res:'',fx:'',join:''};
+  const chip=(v,t)=>`<button data-a="pubf" data-v="${esc(v)}" class="${f===v?'on':''}" aria-pressed="${f===v}">${t}</button>`,
+    two='<div class="evbt"><a class="btn pri" href="#signin">Sign in</a><a class="btn" href="#signup">Create an account</a></div>';
+  if(PB.err&&!live.length&&!res.length&&!fx.length&&!f)H.live=`<div class="card pbno" style="margin:0"><h2 style="margin-top:0">Could not load the scores</h2><p class="mute">Check your connection.</p><div class="evbt" style="grid-template-columns:1fr"><button data-a="pubref">Try again</button></div></div>`;
+  else if(C&&!C.length){
+    H.live=`<div class="card pbno" style="margin:0"><img src="${PCLOGO}" alt="Pitch Comedians"><h2>No scores to show yet</h2><p class="mute">Each club chooses whether its scores are public. When a club opens them, its matches appear here.</p>${two}</div>`;
+    H.join=`<div class="card" id="pubjoin"><b>What You Get When You Sign In</b><div class="pbget">${[[PG_ICO.score,'Score a match','Ball by ball, from your phone'],[PG_ICO.fixtures,'Fixtures and availability','Tell your captain if you can play'],[SEC_ICO.stats,'Your own figures','Runs, wickets and form, match by match']].map(([i,t,d])=>`<div>${ph(i)}<span><b>${t}</b><span class="sm mute">${d}</span></span></div>`).join('')}</div></div>`}
+  else{
+    H.chips=`<div class="pbchips" role="group" aria-label="Show">${chip('','All')}${chip('live','Live'+(live.length?` (${live.length})`:''))}${chip('res','Results')}${chip('fx','Fixtures')}${(C||[]).length>1?C.map(c=>chip('c:'+c.id,esc(c.name))).join(''):''}</div>`;
+    if(see('live'))H.live=pbSec('live','','Live Now',L,wait?'Looking for live matches…':'No match is live right now.');
+    if(see('res'))H.res=pbSec('res','check-circle','Latest Results',res.map(pbRes),f&&!wait?'No results yet.':'');
+    if(see('fx'))H.fx=pbSec('fx','calendar-dots','Coming Up',fx.map(x=>pbFx(x,today)),f&&!wait?'No fixtures are listed.':'');
+    if(!f&&C)H.clubs=`<div class="card" style="margin:0;height:100%"><b>Clubs</b><div class="pbcl" style="margin-top:12px">${C.slice(0,30).map(c=>`<a href="#fc-${esc(c.id)}"><span>${badge(c.name,'#0b4169',60)}</span><span>${esc(c.name)}</span></a>`).join('')}</div></div>`;
+    H.join=`<div class="card" id="pubjoin"><b>Play, score or help at a club?</b><p class="sm mute" style="margin:6px 0 0">Sign in for availability, scoring, your own figures and more.</p>${two}</div>`}
+  if(!$('#pub'))app.innerHTML=appBar()+`<main class="band wf" id="pub"><h1>Live Scores</h1>${Object.keys(H).map(k=>`<div data-p="${k}"></div>`).join('')}<div class="pbfoot"><a href="#help">Help</a><a href="#privacy">Privacy Notice</a><a href="#terms">Terms</a></div></main>`;
+  for(const k in H){const e=$(`#pub>[data-p=${k}]`);if(e._h===H[k])continue;const q='.pbrow,.pbchips,.pbcl',o=e.querySelector(q),x=o?o.scrollLeft:0,same=e._f===f;e._h=H[k];e._f=f;e.innerHTML=H[k];const n=e.querySelector(q);if(n&&x&&(same||k==='chips'))n.scrollLeft=x}
+  pbOv();
 }
 /** #pm-<club>.<match>: score, scorecard, ball by ball. The video sits apart, so a new ball doesn't restart it. */
 function rPubMatch(){
@@ -4201,6 +4258,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah54',t:'<b>New first page when you aren\'t signed in</b>: live matches, latest results and coming fixtures are now cards you swipe through. The buttons at the top show only live matches, results, fixtures or one club. <b>Sign in</b> is always at the top right.'},
   {v:'1.32.1-ah53',t:'<b>Me is now about you</b>: your profile, who you follow, your clubs, your juniors, your favourites and your account settings. For admins it has one <b>Admin</b> entry, which opens the Admin menu, instead of a long list. <b>App Settings</b> (light or dark, colours, notifications) has its own <b>gear</b>. <b>Help, FAQs, What\'s New, Privacy Notice, Terms of Use and About</b> are under the <b>☰</b> button. On a phone both are at the top of every page, and ☰ slides a panel in from the left. On an iPad or computer they are at the bottom of the side menu.'},
   {v:'1.32.1-ah52',t:'<b>IDs instead of emails</b>: nobody\'s email is saved where the public can read it any more. The only emails shown are the contacts a club puts on its own profile. Everyone gets an ID as soon as they have an account, each match lists the IDs of the people who scored it, and matches and tournaments show an ID of their own. Admins can open any of them on <b>Look Up an ID</b>.'},
   {v:'1.32.1-ah51',t:'Home on a phone: the coloured panel at the top is now exactly as wide as the tiles under it.'},
@@ -5084,9 +5142,10 @@ function avMenu(){
 /** What the hamburger lists. On phones it slides in from the left (as on Cricinfo); beside the side menu of an iPad or computer it opens as a card. */
 const HB=[['help-map','question','Help'],['help-faq','lifebuoy','FAQs'],['help-new','sparkle',"What's New"],['privacy','lock-key','Privacy Notice'],['terms','shield','Terms of Use'],['about','info','About Pitch Comedians Pavilion']];
 const setOn=()=>view==='settings'||view==='colours',hbOn=()=>['help','privacy','terms','about'].includes(view);
-/** Phones, and everyone signed out: the strip at the top of every page. Signed out there is no gear. */
+/** Phones, and everyone signed out: the strip at the top of every page. Signed out it is a coloured bar with the badge and Sign in, and no gear. */
 function appBar(){
   if(scoringMode())return '';
+  if(!user)return `<div class="abar out"><button class="abb" data-a="drw" aria-label="Menu: Help, FAQs, Privacy, Terms and About" aria-haspopup="dialog">${ph('list')}</button><a class="abt" href="#home"><img src="${PCLOGO}" alt=""><span>Pitch Comedians</span></a><a class="btn absi" href="#signin">Sign in</a></div>`;
   return `<div class="abar"><button class="abb" data-a="drw" aria-label="Menu: Help, FAQs, Privacy, Terms and About" aria-haspopup="dialog">${ph('list')}</button><a class="abt" href="#home">Pitch Comedians</a>${user&&role?`<a class="abb${setOn()?' cur':''}" href="#settings" aria-label="App Settings" title="App Settings">${ph('gear')}</a>`:''}</div>`;
 }
 /** iPad and computer: the same two at the foot of the side menu, above Me (hidden on phones) */
@@ -5583,7 +5642,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah53 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah54 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -9016,7 +9075,7 @@ document.addEventListener('click',async e=>{
   const a=el.dataset.a,v=el.dataset.v,I=S&&S.cur;
   if(rbClick(el,a,v))return;
   if(WQ){wClick(el,a,v);return}
-  if(a==='pmtab'){PB.tab[$('#pubm').dataset.k]=v;render();return}if(a==='pmvid'){PB.vid[v]=!PB.vid[v];render();return}if(a==='pubref'){PB.err=PB.ok=false;PB.at=0;pubTick();render();return}
+  if(a==='pmtab'){PB.tab[$('#pubm').dataset.k]=v;render();return}if(a==='pmvid'){PB.vid[v]=!PB.vid[v];render();return}if(a==='pubf'){PB.f=v===PB.f?'':v;render();const b=[...document.querySelectorAll('.pbchips button')].find(x=>x.dataset.v===PB.f);if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})}return}if(a==='pubgo'){const e=el.closest('[data-p]').querySelector('.pbrow');e.scrollBy({left:v*e.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}if(a==='pubref'){PB.err=PB.ok=false;PB.at=0;pubTick();render();return}
   if((TM_ACT.has(a)||(a==='foshare'&&v))&&tmNeed()&&!await tmAsk())return;
   const now=Date.now();
   switch(a){
