@@ -13,11 +13,23 @@ function setp(p,v){p=MAP(p);try{data=JSON.parse(localStorage.getItem(KEY)||'{}')
 function snapOf(v,key){return{exists:()=>v!==undefined&&v!==null,val:()=>v===undefined?null:JSON.parse(JSON.stringify(v)),key,forEach:fn=>{if(v&&typeof v==='object')Object.keys(v).forEach(k=>v[k]!=null&&fn(snapOf(v[k],k)))}}}
 function fire(){listeners.forEach(l=>l.emit())}
 addEventListener('storage',e=>{if(e.key===KEY){data=load();fire()}});
-function ref(p){const r={
+// No signal (1.32.1-ah43): __net(false) cuts this page off, __net(true) brings it back. Like Firebase: reads and writes wait (and are lost if the page
+// closes), listeners stop, and '.info/connected' says which. localStorage 'mockoffline' = '1' starts the next page with no signal.
+let up=!localStorage.getItem('mockoffline'),waiting=[];const whenUp=()=>up?Promise.resolve():new Promise(r=>waiting.push(r));
+Object.defineProperty(navigator,'onLine',{get:()=>up,configurable:true});
+window.__net=on=>{up=on;if(on){localStorage.removeItem('mockoffline');data=load();const w=waiting;waiting=[];w.forEach(f=>f())}else localStorage.setItem('mockoffline','1');netL.forEach(f=>f());if(on)setTimeout(fire,20)};
+const netL=[],NETREF={on:(ev,cb)=>{const f=()=>cb(snapOf(up,'connected'));netL.push(f);setTimeout(f,5);return cb},off(){},once:()=>Promise.resolve(snapOf(up,'connected'))};
+function ref(p){if(p==='.info/connected')return NETREF;const r=ref0(p);return Object.assign(r,wait(r))}
+const wait=r=>{const s=r.set,o=r.once;return{set:v=>up?s(v):whenUp().then(()=>s(v)),once:e=>up?o(e):whenUp().then(()=>o(e))}};
+function ref0(p){const r={
+  // like Firebase: fn gets what is there now, returning undefined changes nothing. __txlost: saved, but the reply never arrives (tests only)
+  transaction:fn=>whenUp().then(()=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});
+    data=load();const c=get(p),v=fn(c===undefined?null:clean(c));if(v===undefined)return{committed:false,snapshot:snapOf(get(p))};setp(p,v);
+    if(window.__txlost)return Promise.reject(new Error('disconnect'));return{committed:true,snapshot:snapOf(get(p))}}),
   set:v=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});setp(p,v);return Promise.resolve()},   // mockdenywrite: a regex of paths the fake database refuses (tests only)
   orderByChild:()=>r,limitToLast:n=>{r._n=n;return r},
   once:ev=>{const rl=localStorage.getItem('mockrole');if(rl&&rl!=='master'&&(MAP(p)==='users'||p==='settings/master'||(CLUBS()&&/^clubs\/[^/]+\/users$/.test(p))))return Promise.reject({code:'PERMISSION_DENIED'});return Promise.resolve(snapOf(get(p),p.split('/').at(-1)))},
-  on:(ev,cb)=>{const l={cb,emit:()=>{let v=get(p);if(r._n&&v){const ks=Object.keys(v).filter(k=>v[k]!=null).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
+  on:(ev,cb)=>{const l={cb,emit:()=>{if(!up)return;let v=get(p);if(r._n&&v){const ks=Object.keys(v).filter(k=>v[k]!=null).sort((a,b)=>(v[a].created||0)-(v[b].created||0)).slice(-r._n);const o={};ks.forEach(k=>o[k]=v[k]);v=o}cb(snapOf(v,p.split('/').at(-1)))}};listeners.push(l);setTimeout(l.emit,10);return cb},
   off:(ev,cb)=>{const i=listeners.findIndex(l=>l.cb===cb);if(i>=0)listeners.splice(i,1)}};return r}
 const user={email:sessionStorage.getItem('mockemail')||'me@test.com',uid:sessionStorage.getItem('mockuid')||'u1'};
 // sessionStorage 'mockout': start signed out; signing in or creating an account signs that email in (tests only)

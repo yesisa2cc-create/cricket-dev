@@ -693,6 +693,7 @@ html.tilec[data-fx=glow] .hst{--hsr:radial-gradient(circle at calc(100% - var(--
 .lvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;align-items:end}.lvg>:last-child{align-self:start}}
 @media(min-width:1280px){.pad button{height:74px}}@media(min-width:1700px){.pad button{height:88px;font-size:30px}}   /* wider screen, wider keys: keep them in proportion */
 @media(min-width:1500px){.lvg{grid-template-columns:repeat(3,minmax(0,1fr))}}.lviz{margin-top:14px}
+#offn{background:#fff6e5;color:#5a3a00;border:1px solid #b26a00;border-radius:10px;padding:8px 12px;margin:0 0 12px;font:500 14px/1.35 var(--ui);text-align:left}#offn.fx{position:fixed;left:8px;right:8px;top:8px;z-index:50;margin:0}
 </style>
 <script>/* 1.32.1-ah25: older Safari (iPadOS/iOS 15 to 17.4) can't read light-dark() or color-mix(), so cards, tiles and backgrounds lost their colours.
    On those browsers only, this turns them into plain colours for the current light or dark mode, and again when the mode or theme changes. */
@@ -735,7 +736,6 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=null,user=null,role=null,USERS=[],usersOn=false,authReady=false,cfgMissing=false,live={},match=null,S=null,unsubMatch=null,unsubList=null,matches=[],teams=[],view='home',sheet=null,curId=null,ready=false;
-let saving=false,dirty=false;
 const ovs=lb=>{const o=Math.floor(lb/6),b=lb%6;return b?o+'.'+b:String(o)};
 const nmm=(m,t,p)=>(m.teams[t].players[p])||('Player '+(p+1));
 const nm=(t,p)=>nmm(match,t,p);
@@ -901,14 +901,163 @@ function compute(m){
 }
 
 /* ---------- data ---------- */
-async function save(){
-  if(!db||!match)return;
-  if(saving){dirty=true;return}
-  saving=true;
-  try{do{dirty=false;await db.doc('matches/'+match.id).set(JSON.parse(JSON.stringify(match)))}while(dirty);lockTouch()}
-  catch(e){const c=String(e&&(e.code||e.message)||'error');toast(/PERMISSION/i.test(c)?(LOCK&&!lockMine()?'Not saved: '+(LOCK.name||'someone')+' took over scoring on another phone':'Not saved: your role does not include scoring'):'Not saved ('+c+'). Check your connection.')}
-  saving=false;
-}
+/** Every change to a match goes through here: kept on this phone first, then sent (see "no signal" below).
+    soft = made by the app itself (Follow Play-Cricket): if it can't be saved, the online match simply stays. */
+function save(soft){if(!db||!match)return;outPut(match,soft?{soft:1}:null);outSend(match.id)}
+/* ---------- no signal (1.32.1-ah43): balls kept on this phone until they are online, and the app opens without a connection ---------- */
+// OFF = no connection for 3 seconds (at once in flight mode). EVER = connected at some point since the app was opened.
+let OFF=false,EVER=false,NETUP=false,offT=null;const OFFQ=[];
+function netSet(up){NETUP=up;clearTimeout(offT);
+  if(up){EVER=true;const was=OFF;OFF=false;OFFQ.length=0;if(was){offNote();if(view==='score')onData()}outAll();return}
+  offT=setTimeout(()=>{if(NETUP||OFF)return;OFF=true;OFFQ.splice(0).forEach(f=>f());whoKept();
+    setTimeout(offMatch,600);offNote()},navigator.onLine===false?0:3000)}
+/** Opened with no signal: if the phone has no copy of what the channel shows, go on with the match it last scored. */
+function offMatch(){if(!OFF)return;if(!curId&&!netsOn()){const e=Object.values(OUT).filter(e=>Date.now()-e.at<864e5).sort((a,b)=>b.at-a.at)[0];if(e){live=Object.assign({},live,{matchId:e.id});subMatch(e.id)}}if(!ready){ready=true;render()}}
+/** Run f if there is no signal, now or as soon as it goes. */
+function offDo(f){if(OFF)f();else OFFQ.push(f)}
+
+// 1. Match changes. One entry per match in localStorage, written on every tap, so it survives the app being closed:
+//    {id, u (login), m (the match as on this phone), b (the online copy it started from), sig (event logs already sent, in case the reply was lost),
+//     n (changes), at, off (made without signal), posts (other writes of a new match), ok (delivered; kept as this phone's latest copy)}
+const OUT={},SRV={},SENDP={};let HELD=[],OUTERR=false,LVP=null,LVN=null,BYE=false;const LVB={};
+const outBase=()=>location.pathname.replace(/[^/]*$/,'')+'|'+CLUB_ID+'|',outK=id=>'pcs_out|'+outBase()+id,heldK=h=>'pcs_held|'+outBase()+h.id+'|'+h.at;
+const outClone=x=>x==null?null:JSON.parse(JSON.stringify(x));
+/** One text for a value whatever order its keys are in, leaving out what the database leaves out (nothing, empty lists). */
+function outCanon(x){if(x===null||x===undefined)return '';if(typeof x!=='object')return JSON.stringify(x);return (t=>t?'{'+t+'}':'')(Object.keys(x).sort().map(k=>{const v=outCanon(x[k]);return v&&JSON.stringify(k)+':'+v}).filter(Boolean).join(','))}
+const outEv=m=>m&&m.ev?(Array.isArray(m.ev)?m.ev:Object.values(m.ev)).filter(Boolean):[];
+/** Short fingerprint of a match's event log. */
+function outSig(m){const s=outCanon(outEv(m));let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)+'.'+s.length}
+const outBalls=m=>outEv(m).filter(e=>e.k==='ball').length,nBalls=n=>n+' ball'+(n===1?'':'s');
+function outStore(e){if(BYE)return;const put=()=>localStorage.setItem(outK(e.id),JSON.stringify(e));
+  try{put();OUTERR=false}catch(x){Object.values(OUT).forEach(o=>{if(o.ok&&o!==e)outDrop(o.id)});try{put();OUTERR=false}catch(y){OUTERR=true}}}
+function outDrop(id){delete OUT[id];try{localStorage.removeItem(outK(id))}catch(e){}}
+function outPut(m,o){let e=OUT[m.id];const fresh=!e||e.ok;
+  if(fresh)e=OUT[m.id]={id:m.id,u:user?user.uid:'',b:SRV[m.id]||null,sig:[],n:e?e.n:0,t0:Date.now(),soft:!!(o&&o.soft)};
+  if(!(o&&o.soft))e.soft=false;if(o&&o.posts){e.posts=o.posts;e.fresh=1}if(OFF)e.off=1;
+  e.m=outClone(m);e.n++;e.at=Date.now();outStore(e);if(fresh)setTimeout(offNote,4500);offNote()}
+const outWaiting=()=>Object.values(OUT).filter(e=>!e.ok);
+/** Balls on this phone that are not online yet. */
+const outCount=()=>outWaiting().reduce((n,e)=>n+Math.max(0,outBalls(e.m)-outBalls(e.b)),0);
+/** Reads what an earlier visit left on this phone. */
+function outLoad(){if(!user||outLoad.u===user.uid)return;outLoad.u=user.uid;const P='pcs_out|'+outBase(),H='pcs_held|'+outBase(),week=Date.now()-7*864e5;
+  try{for(const k of Object.keys(localStorage)){if(!k.startsWith(P)&&!k.startsWith(H))continue;
+    let e=null;try{e=JSON.parse(localStorage.getItem(k))}catch(x){}if(!e||e.u!==user.uid)continue;
+    if(k.startsWith(H)){if(!HELD.some(h=>h.id===e.id&&h.at===e.at))HELD.push(e);continue}
+    if(k===outK('~live')){if(!LVP)LVP=e;continue}
+    if(e.ok&&e.at<week){localStorage.removeItem(k);continue}
+    if(OUT[e.id])continue;e.off=e.ok?0:1;e.fresh=0;OUT[e.id]=e;if(e.ok&&!SRV[e.id])SRV[e.id]=e.m}}catch(x){}
+  if(LVP&&LVP.p===LP()){live=outClone(LVP.v);if((live.matchId||null)!==curId)subMatch(live.matchId)}
+  const e=curId&&OUT[curId];if(e&&(!e.ok||OFF&&!match))outShow(curId)}
+function outShow(id){const e=OUT[id];if(!e)return;match=norm(e.m);S=compute(match);onData()}
+function outAll(){if(OFF||!user||!approved()||outLoad.u!==user.uid)return;Promise.all(outWaiting().map(e=>outSend(e.id))).then(outLiveSend,()=>{})}
+/** Sends a match's waiting changes. One at a time per match; resolves to 'ok', 'held', 'denied' or 'gone'. */
+function outSend(id){return SENDP[id]||(SENDP[id]=outRun(id).catch(x=>{console.warn('Sending stopped:',x);return 'error'}).then(r=>{delete SENDP[id];offNote();return r}))}
+async function outRun(id){
+  for(let wait=1500;;){
+    let e=OUT[id];if(!e||e.ok)return 'ok';if(BYE)return 'gone';
+    let L=null;
+    if(e.off){L=await db.get('locks/'+id).catch(()=>null);// waits for a connection. Has someone else taken over scoring since?
+      if(L&&L.uid!==user.uid&&Date.now()-(L.at||0)<LOCK_MS)return outHold(id,L.name||'someone')}
+    const n=e.n,sent=outClone(e.m),b=e.b,mine=outSig(sent),was=outSig(b),evc=mine!==was||e.sig.length>0;let r;
+    try{r=await db.tx('matches/'+id,cur=>{
+      if(cur===null)return b?null:sent;// null: the match was deleted online, leave it so
+      const now=outSig(cur);if(evc&&now!==mine&&now!==was&&!e.sig.includes(now))return;// scored somewhere else too: change nothing
+      const v=Object.assign({},cur);for(const k of new Set([...Object.keys(sent),...Object.keys(b||{})]))if(k==='ev'?evc:outCanon(sent[k])!==outCanon(b&&b[k])){if(sent[k]==null)delete v[k];else v[k]=sent[k]}
+      if(evc&&!e.sig.includes(mine)){e.sig.push(mine);outStore(e)}
+      return v})}
+    catch(x){if(/PERMISSION/i.test(String(x&&(x.code||x.message))))return outHold(id,LOCK&&!lockMine()?LOCK.name||'someone':'',true);
+      await new Promise(f=>setTimeout(f,wait));wait=Math.min(wait*2,15000);continue}
+    if(!r.ok||r.v==null)return outHold(id,'');
+    wait=1500;SRV[id]=r.v;let done=false;try{done=!!compute(norm(outClone(r.v))).done}catch(x){}
+    const lk=curId===id?LOCK:L;
+    try{if(done){if(lk&&lk.uid===user.uid){await db.doc('locks/'+id).set(null);if(curId===id)LOCK=null}}
+      else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(now&&now.uid!==user.uid&&Date.now()-(now.at||0)<LOCK_MS)throw 0;/* someone took over just now: leave it theirs */const l={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
+      else if(curId===id)lockTouch()}catch(x){}
+    for(const [p,v] of e.posts||[])try{if(e.off&&p.startsWith('fixtures/')&&await db.get(p))continue;await db.doc(p).set(v)}catch(x){}// a fixture someone else has started since keeps their match
+    if(curId===id&&match&&match.id===id){const v=norm(r.v);for(const k of Object.keys(v))if(k!=='ev'&&outCanon(match[k])===outCanon(sent[k]))match[k]=v[k]}
+    e.b=r.v;e.sig=[];e.posts=null;e.fresh=0;
+    if(e.n===n){const kept=e.off;Object.assign(e,{ok:1,off:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);return 'ok'}
+    outStore(e)}}
+/** The balls can't go in as they are. They are set aside on this phone (never thrown away) and the online match shows; the scorer picks which one stays. */
+async function outHold(id,who,denied){
+  let srv=null;try{srv=await db.get('matches/'+id);if(!who){const L=await db.get('locks/'+id);if(L&&L.uid!==user.uid&&Date.now()-(L.at||0)<LOCK_MS)who=L.name||'someone'}}catch(x){}
+  const e=OUT[id];if(!e)return 'gone';
+  if(denied&&e.fresh){outDrop(id);return 'denied'}
+  const balls=outSig(e.m)!==outSig(e.b)&&outSig(e.m)!==outSig(srv)&&!e.soft;
+  if(balls){const h={id,u:e.u,at:Date.now(),m:e.m,n:Math.max(0,outBalls(e.m)-outBalls(e.b)),who:who||'',no:denied&&!who?1:0,tc:outCanon(e.m.teams)!==outCanon(e.b&&e.b.teams)?1:0};
+    HELD.push(h);try{localStorage.setItem(heldK(h),JSON.stringify(h))}catch(x){try{outDrop(id);localStorage.setItem(heldK(h),JSON.stringify(h))}catch(y){OUTERR=true}}}
+  outDrop(id);SRV[id]=srv;
+  if(curId===id){sheet=null;match=srv?norm(srv):null;S=match?compute(match):null}
+  if(!e.soft)toast(balls?(who?who+' took over scoring on another phone. ':'')+'Your last balls were not sent. They are safe on this phone: see the Score page':who?'Not saved: '+who+' took over scoring on another phone':denied?'Not saved: your role does not include scoring':'Not saved: the match changed on another phone',6000);
+  render();return balls?'held':'denied'}
+const outMine=()=>HELD.filter(h=>user&&h.u===user.uid),outHeldNow=()=>outMine().some(h=>h.id===curId);
+function outSc(m){try{const c=compute(norm(outClone(m))),I=c.cur,t=m.teams[I.bat];return `${esc(t.short||t.name)} ${I.runs}/${I.w} <span class="mute">(${ovs(I.lb)} ov)</span>${c.inn.length>1?' <span class="sm mute">2nd innings</span>':''}`}catch(e){return '–'}}
+/** Home and Score: balls that were set aside, and a match whose channel was taken while there was no signal. */
+function outCards(){const box=x=>`<div class="card outc" style="border:2px solid #b26a00;margin:0 0 14px;text-align:left">${x}</div>`;
+  return outMine().map(h=>{const on=curId===h.id&&match?match:SRV[h.id]||matches.find(x=>x.id===h.id),k=h.id+'|'+h.at;
+    return box(`<h3 style="margin-top:0">Which score is right?</h3><p>${esc((h.m.teams||[]).map(t=>t.name).join(' v '))}. ${h.no?'Your role no longer includes scoring, so':h.who?`${esc(h.who)} took over scoring on another phone, so`:on?'This match was also scored on another phone, so':'This match was deleted online, so'} the last ${h.n===1?'ball':h.n?nBalls(h.n):'changes'} from this phone ${h.n===1?'was':'were'} not sent.</p>
+    <div class="grid2"><div><span class="sm mute">On this phone</span><br><b>${outSc(h.m)}</b></div><div><span class="sm mute">Online now</span><br><b>${on?outSc(on):'Nothing'}</b></div></div>
+    <div class="k3g" style="margin-top:12px"><button class="k3d" data-a="outonline" data-v="${esc(k)}">Keep the Online Score</button>${can('score')?`<button class="k3d" data-a="outmine" data-v="${esc(k)}">Use This Phone's Score</button>`:''}</div>`)}).join('')+
+  (LVN?box(`<h3 style="margin-top:0">Your match is saved, but not on the stream</h3><p>${esc(LVN.t)} was started with no signal. ${esc(chName(LVN.c))} was given to something else in the meantime.</p><div class="k3g"><button class="k3d" data-a="golivematch" data-v="${esc(LVN.id)}">Show My Match</button><button class="k3d" data-a="lvnx">Leave It</button></div>`):'')}
+async function outPick(k,mine){const h=HELD.find(x=>x.id+'|'+x.at===k);if(!h)return;if(OFF){toast('No signal. Choose once this phone is back online');return}
+  const forget=()=>{HELD=HELD.filter(x=>x!==h);try{localStorage.removeItem(heldK(h))}catch(x){}};
+  if(!mine){forget();toast('Kept the online score');return}
+  try{const srv=await db.get('matches/'+h.id);const l={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+h.id).set(l);
+    if(curId===h.id){LOCK=l;lockAt=l.at}SRV[h.id]=srv;outDrop(h.id);const m=Object.assign(outClone(srv)||outClone(h.m),{ev:h.m.ev},h.tc?{teams:h.m.teams}:{});/* names only if they were changed here: an old copy must not bring back a name removed online */if(h.m.hands)m.hands=h.m.hands;
+    if(curId===h.id){match=norm(m);S=compute(match)}outPut(m);
+    if(await outSend(h.id)==='ok'){forget();scoreExit=false;toast('This phone\'s score is now online')}}catch(x){toast('Could not send it. Try again in a moment')}}
+
+// 2. What the channel shows, when it is changed with no signal: {p (live path), base (what it showed before), v}
+const liveKey=d=>d&&d.mode==='nets'&&d.netsId?'n:'+d.netsId:'m:'+(d&&d.matchId||'');
+function liveSeen(p,s){if(!s.metadata.kept||LVB[p]===undefined)LVB[p]=liveKey(s.exists?s.data():null)}
+function outLive(v){const p=LP();LVP={p,u:user?user.uid:'',base:LVP&&LVP.p===p?LVP.base:LVB[p]||'m:',v:outClone(v)};try{localStorage.setItem(outK('~live'),JSON.stringify(LVP))}catch(e){}}
+async function outLiveSend(){const q=LVP;if(!q||OFF||outLiveSend.on)return;const id=q.v.matchId;if(id&&OUT[id]&&!OUT[id].ok)return;outLiveSend.on=true;
+  try{const cur=await db.get(q.p),same=liveKey(cur)===q.base,mineNow=liveKey(cur)===liveKey(q.v);let to=cur||{};
+    if(same||mineNow){to=mineNow?Object.assign({},cur,q.v):q.v;['card5','bowl5','card'].forEach(k=>{if(cur&&cur[k]!=null&&mineNow)to[k]=cur[k];else delete to[k]});await db.doc(q.p).set(to)}
+    else if(id){const m=match&&match.id===id?match:matches.find(x=>x.id===id);LVN={id,c:q.p.endsWith('ch2')?2:1,t:m?m.teams.map(t=>t.name).join(' v '):'Your match'}}
+    if(LVP===q){LVP=null;try{localStorage.removeItem(outK('~live'))}catch(e){}
+      if(q.p===LP()){live=outClone(to);if((live.matchId||null)!==curId)subMatch(live.matchId);render()}}}
+  catch(e){console.warn('Live channel not updated:',e)}outLiveSend.on=false}
+
+// 3. The rest of the club's data, as last seen, so pages work with no signal (IndexedDB). Only what scoring needs: nobody's contact
+//    details, payments, availability or juniors' records. Removed at sign-out and when someone is no longer approved.
+const KEEPP=/^(live\/(current|ch2)|club\/main|fixtures|teams|roles|settings\/(dls|pc)|clubIndex\/[^/]+|logos|profile\/pub|jflags|tournaments|matches(\/[^/]+)?|locks\/[^/]+)$/;
+const keepOk=p=>!WQ&&!OVQ&&!TQ&&KEEPP.test(p),keepK=p=>outBase()+p.replace(/^(matches|locks)\/.*/,'$1/one');// one match and one lock are enough
+let KP={},keepT=null;const KAT={};
+function keepPut(p,v){if(BYE)return;KP[p]=v;if(!keepT)keepT=setTimeout(keepFlush,1000)}
+function keepFlush(all){clearTimeout(keepT);keepT=null;if(BYE||!role){if(!BYE&&Object.keys(KP).length)keepT=setTimeout(keepFlush,1000);return}if(!approved()){KP={};return}
+  const now=Date.now(),L=Object.entries(KP).filter(([p])=>all===true||p!=='matches'||now-(KAT[p]||0)>60000);// the match list changes with every ball: once a minute will do
+  L.forEach(([p])=>{delete KP[p];KAT[p]=now});if(Object.keys(KP).length)keepT=setTimeout(keepFlush,30000);
+  if(L.length)return hcDo('readwrite',s=>{let q;L.forEach(([p,v])=>{q=s.put({p,at:now,v},keepK(p))});return q},'pcs_keep')}
+addEventListener('pagehide',()=>keepFlush(true));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepFlush(true)});
+const keepGet=p=>hcDo('readonly',s=>s.get(keepK(p)),'pcs_keep').then(r=>r&&r.p===p?r:null);
+/** end = signing out: nothing more is written before the page reloads. */
+function keepClear(end){if(end)BYE=true;KP={};return hcDo('readwrite',s=>s.clear(),'pcs_keep')}
+const keepSnap=(v,key)=>({key,exists:()=>v!=null,val:()=>outClone(v),forEach:f=>{if(v&&typeof v==='object')Object.keys(v).forEach(k=>{f(keepSnap(v[k],k))})}});
+// The last role the database confirmed for this login, used only until it can be asked again. The database still checks every write.
+const whoK=()=>'pcs_who|'+outBase();
+function whoSave(){try{localStorage.setItem(whoK(),JSON.stringify({u:user.uid,role,my:MYCLUB,mid:MYMID,rec:MYREC,roles:UROLES}))}catch(e){}}
+function whoClear(){try{localStorage.removeItem(whoK())}catch(e){}}
+function whoKept(){if(!user||role||!OFF)return;let w=null;try{w=JSON.parse(localStorage.getItem(whoK())||'null')}catch(e){}if(!w||w.u!==user.uid)return;
+  if(w.roles)UROLES=w.roles;MYCLUB=w.my||null;MYMID=w.mid||null;MYREC=w.rec||null;role=w.role;clubInfoSub();privSub();outLoad();pcMaybe();setTimeout(offMatch,600);render()}
+/** Everything this phone keeps for one login (for account deletion). */
+function outWipe(uid){for(const k of Object.keys(localStorage))if(/^pcs_(out|held|who)\|/.test(k)){let e=null;try{e=JSON.parse(localStorage.getItem(k))}catch(x){}if(!e||e.u===uid)localStorage.removeItem(k)}
+  Object.keys(OUT).forEach(id=>{if(OUT[id].u===uid)delete OUT[id]});HELD=HELD.filter(h=>h.u!==uid);if(LVP&&LVP.u===uid)LVP=null;return keepClear()}
+
+/** The strip at the top of the page: no signal, or balls still on their way. */
+function offNote(){if(WQ||OVQ||TQ||view==='overlay')return;let d=document.getElementById('offn');const w=outWaiting(),n=outCount(),slow=w.some(e=>Date.now()-e.t0>4000);let h='';
+  if(OUTERR&&w.length)h='<b>Keep the app open.</b> This phone has no room to keep unsent balls if it closes.';
+  else if(OFF)h=!user?'<b>No signal.</b> Signing in needs a connection. Any balls kept on this phone are safe.':`<b>No signal.</b> ${n?`${nBalls(n)} kept on this phone. ${n===1?'It sends':'They send'} by ${n===1?'itself':'themselves'} when the signal is back.`:w.length?'Your changes are kept on this phone and send when the signal is back.':view==='score'||view==='new'?'You can still score: every ball is kept on this phone.':'You are seeing what this phone last saved.'}`;
+  else if(slow)h=n?`Sending ${nBalls(n)}…`:'Sending your changes…';
+  if(!h||!ready||!authReady){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='offn';d.setAttribute('role','status')}
+  const to=app.querySelector('.band:not(.top .band)');d.className=to?'':'fx';if(to){if(d.parentNode!==to||to.firstChild!==d)to.prepend(d)}else if(d.parentNode!==document.body)document.body.append(d);
+  if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}}
+
+// 4. Opening the app with no signal: sw.js keeps the page itself, Firebase and the fonts.
+function swReg(){if(WQ||OVQ||TQ||!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const warm=()=>r.active&&r.active.postMessage({t:'warm',u:performance.getEntriesByType('resource').map(x=>x.name)});
+    if(document.readyState==='complete')setTimeout(warm,3000);else addEventListener('load',()=>setTimeout(warm,3000))}).catch(e=>console.warn('Opening with no signal is not set up on this browser:',e))}
 /* ---------- live ball-by-ball visuals (1.32.1-ah25) ---------- */
 // Shot zones from the batter's point of view: angle in degrees, 0 = straight back past the bowler, clockwise towards the off side (for a right-hander)
 // key, area name (shots saved before 1.32.1-ah27 had only this), angle, position inside the circle, deep position
@@ -985,11 +1134,12 @@ function LV_DEMO(){const mk=(team,ov,wk,seed)=>{const shots=[];let s=seed;const 
   return [mk(0,[6,4,9,3,11,7,5,12,8,10],[0,1,0,0,0,1,0,0,2,0],7),mk(1,[3,8,5,7,2,13,6,9,4],[0,0,1,0,1,0,0,1,1],11)]}
 function push(ev){if(!match)return;
   if(!lockMine()){if(!lockFree()){toast('Being scored on another phone by '+(LOCK.name||'someone'));render();return}lockClaim()}
-  const _pS=S;match.ev.push(ev);S=compute(match);try{cardDetect(_pS,S)}catch(e){}sheet=null;save();if(S.done)lockRelease();render();
+  const _pS=S;match.ev.push(ev);S=compute(match);if(!OFF)try{cardDetect(_pS,S)}catch(e){}sheet=null;save();render();
   if(stCfg.crowd&&!live.muteX&&(ev.k==='ball'||ev.k==='end')){crowdInit(stCfg.cvol);const f=S.feed[S.feed.length-1];if(f&&f.i===match.ev.length-1)crowdEvent(f,stCfg)}
   if(stCfg.dev&&!live.muteC&&(ev.k==='ball'||ev.k==='end')){const f=S.feed[S.feed.length-1];if(f&&f.i===match.ev.length-1){ensureCtx();commentate(f,Object.assign({},stCfg,{voice:true}))}}}
 async function setLive(patch){
   live=Object.assign({},live,patch);
+  if(OFF){outLive(live);render();return}
   try{await db.doc(LP()).set(live)}catch(e){toast('Could not update live settings')}
   render();
 }
@@ -1005,17 +1155,23 @@ const myName=()=>memName(MYMID)||(user&&user.email||'').split('@')[0]||'someone'
 const lockMine=()=>!!(LOCK&&user&&LOCK.uid===user.uid);
 const lockFree=()=>!LOCK||lockMine()||Date.now()-(LOCK.at||0)>LOCK_MS;
 const lockAgo=()=>{const m=Math.round((Date.now()-(LOCK&&LOCK.at||0))/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
-async function lockClaim(){if(!db||!match||!user)return false;const L={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
-async function lockRelease(){if(!db||!match||!lockMine())return;try{await db.doc('locks/'+match.id).set(null);LOCK=null}catch(e){}}
+async function lockClaim(){if(!db||!match||!user)return false;const L={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
 function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.now();const L=Object.assign({},LOCK,{at:lockAt});db.doc('locks/'+match.id).set(L).then(()=>{LOCK=L}).catch(()=>{})}
-function subMatch(id){
-  if(unsubMatch){unsubMatch();unsubMatch=null}
+/** Who is scoring. Asked again once someone has signed in: the database refuses it before that. */
+function lockSub(id){
   if(unsubLock){unsubLock();unsubLock=null}LOCK=null;
   if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{LOCK=s.exists?s.data():null;if((view==='score'||view==='home')&&!afBusy())render()},()=>{});
+}
+function subMatch(id){
+  if(unsubMatch){unsubMatch();unsubMatch=null}
+  lockSub(id);
   curId=id||null;
   if(!id){match=null;S=null;onData();return}
+  const e0=OUT[id];if(e0&&(!e0.ok||OFF))outShow(id);
   unsubMatch=db.doc('matches/'+id).onSnapshot(s=>{
-    if(saving||s.metadata.hasPendingWrites)return;
+    const e=OUT[id],k=s.metadata.kept;
+    if(e&&!e.ok||k&&e&&e.at>=k)return;// this phone has balls to send, or a newer copy: outRun compares them with the online match
+    SRV[id]=s.exists?outClone(s.data()):null;if(e&&!k&&outSig(e.m)!==outSig(SRV[id]))outDrop(id);
     match=s.exists?norm(s.data()):null;
     S=match?compute(match):null;
     onData();
@@ -1209,7 +1365,7 @@ async function roleCheck(){
     try{const R=await db.get('roles');if(R&&Object.keys(R).length){UROLES=Object.fromEntries(Object.entries(R).filter(([k,v])=>v&&typeof v==='object'));rolesLoaded=true}}catch(x){}
     if(UROLES[r]){role=r;rolesSub();if(can('users'))usersSub();return}
   }
-  if(!meErr)hcClear();// not (or no longer) approved here: no copy of the club's old statistics stays on the phone
+  if(!meErr){hcClear();keepClear();whoClear()}// not (or no longer) approved here: no copy of the club's old statistics stays on the phone
   // the club declined or removed the request: back to choosing a club
   if(!me&&!meErr&&MYCLUB){try{await db.doc('members/'+user.uid).set(null)}catch(x){}MYCLUB=null;ASKGONE=true;SUNAME=String(user.displayName||'').slice(0,80);clubsSub();role='noclub';return}
   role=r==='removed'?'removed':'pending';
@@ -2386,8 +2542,8 @@ function anMeta(){if(!histOk()){HA.meta=false;return}const g=HA.gen;HA.meta=null
 function anReset(){HA.gen++;AA={D:null,at:0,busy:false,club:'',err:''};HA.pub=HA.meta=undefined;HA.D=null;HA.err=''}
 // The copy on this phone (IndexedDB, too big for localStorage), one per site address and club. Removed at sign-out. Any failure just means loading it again.
 const hcKey=club=>location.pathname+'|'+club;
-function hcDo(mode,fn){return new Promise(res=>{const T=setTimeout(()=>res(null),2000),end=v=>{clearTimeout(T);res(v===undefined?null:v)};
-  try{const o=indexedDB.open('pcs_hist',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>end(null);
+function hcDo(mode,fn,dbn){return new Promise(res=>{const T=setTimeout(()=>res(null),2000),end=v=>{clearTimeout(T);res(v===undefined?null:v)};
+  try{const o=indexedDB.open(dbn||'pcs_hist',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>end(null);
     o.onsuccess=()=>{const d=o.result;try{const tx=d.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=()=>{d.close();end(q&&q.result)};tx.onerror=tx.onabort=()=>{d.close();end(null)}}catch(e){d.close();end(null)}}}catch(e){end(null)}})}
 const hcGet=club=>hcDo('readonly',s=>s.get(hcKey(club))),hcPut=(club,p)=>hcDo('readwrite',s=>s.put(p,hcKey(club))),hcClear=()=>hcDo('readwrite',s=>s.clear());
 /* ---------- club analytics from matches scored in the app (1.32.1-ah33) ---------- */
@@ -2971,6 +3127,7 @@ function privSub(){// needs sign-in: squads, club members, relay address
   db.teams(a=>{teams=a;refreshSquadSel()});
   clubSub();
   cardsSub();afSub();profSub();cpSub();jrSub();osSub();
+  if(curId)lockSub(curId);
   db.doc('settings/pc').onSnapshot(s=>{const d=s.exists?s.data():{};PC.cfg.worker=d.worker||''},()=>{});
 }
 function onData(){if(view==='tournaments'||view.startsWith('tour')||TQ)return;if(/^pl(-|$)/.test(view)&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){render();return}if(['new','dls','sounds','club','fixtures','nets','sponsors','logos','players','compare','profile','clubprofile','clubsetup'].includes(view)||view.startsWith('profile-')||view.startsWith('player-')||view.startsWith('netsum-')||view.startsWith('analysis'))return;if(view==='overlay')ovUpdate();else if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))render()}
@@ -3540,6 +3697,7 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah43',t:'<b>Scoring works with no signal</b>: if the signal drops, keep scoring. Every ball is kept on your phone, even if the app closes, and sends by itself when the signal is back. A strip at the top says how many balls are waiting. The app also <b>opens with no signal</b> on a phone that has used it before, and you can start a match. If someone else carried on scoring in the meantime, nothing is overwritten: the app shows both scores and you choose.'},
   {v:'1.32.1-ah42',t:'<b>Continue with Google</b>: sign in or sign up with your Google account, with no password to remember and no confirmation email. When you sign up it is on the email question. The club\'s admin still approves everyone. If you already have an account with the same Google email, it opens that account.'},
   {v:'1.32.1-ah39',t:'<b>League News on Home</b>: the latest headlines from the Cherwell Cricket League website. Tap one to open it there. They refresh by themselves a few times a day. If you have chosen your own Home tiles, add it with <b>Add or change tiles</b>.'},
   {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. To join, <b>search for your club</b> by name and tap it. The steps fit your screen without scrolling. The gold ring round the badge is whole again everywhere in the app.'},
@@ -3588,6 +3746,9 @@ const HELP_MORE={
 };
 const HELP_FAQ={
   pl:[
+    ['What happens if I lose signal while scoring?','Keep scoring. Every ball is kept on your phone, even if the app closes, and sends by itself when the signal is back. The strip at the top says how many balls are waiting. Until then, supporters and the stream see the last score that was sent.'],
+    ['Can I open the app with no signal?','Yes, on a phone that has opened it with a connection before and is still signed in (tick <b>Keep me signed in</b>). You can score, start a match and see fixtures and recent matches as they were last time. Signing in, nets sessions and most changes need a connection. On an iPhone, add the app to your Home Screen: Safari may clear a site\'s copy after a week without use.'],
+    ['Why does it ask "Which score is right?"','Someone scored the same match on another phone while yours had no signal. Nothing has been overwritten. Look at both scores and pick one: the other is deleted.'],
     ['Can I sign in with Google?','Yes, if you see a <b>Google</b> button on the sign-in page: tap it. To sign up, tap <b>Create an account</b>, answer the first two questions, then tap <b>Google</b> instead of typing your email. If your account here uses the same email, Google opens that account. In the browser inside WhatsApp or Facebook, Google may refuse: open the app in Safari or Chrome.'],
     ['How do I show the bowling figures on the stream?','While scoring, scroll to the <b>Stream</b> tile and tap <b>Bowling Card (5 s)</b>. It shows on the stream for 5 seconds and goes by itself. <b>Batting Card (5 s)</b> does the same for the batting. Both are also at the top of the Scorecard tab.'],
     ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The wagon wheel only shows shots where the scorer tapped where the ball went.'],
@@ -3721,14 +3882,14 @@ function rPrivacy(){
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Privacy Notice</h1>`):`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Privacy Notice</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
   app.innerHTML=top+`<div class="band fc" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
-  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah42).</p></div>
+  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah43).</p></div>
   ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
   ${sec('What we keep and why',ul([
     '<b>Your account:</b> email address, name and password sign-in (handled by Google Firebase; we never see your password). If you choose Google or Apple instead, they tell us your name and email address and nothing else, and Apple can hide your real email from us. So you can sign in and your club knows who you are.',
     '<b>Your profile</b> (only if you fill it in): date of birth, gender, postcode, playing role, batting and bowling style, photo. Only you and your club\'s admins can see these.',
     '<b>Cricket records:</b> the teams, scores and ball-by-ball events of matches and nets, your availability and club fines. Match scores and player names in them are public, like a scorecard in the paper. Availability and fines are seen by your club only.',
     '<b>Juniors (under 18):</b> name, date of birth, optional gender, the parent\'s or guardian\'s name, relationship and phone, and their consent choices. See below.',
-    '<b>On your phone only:</b> settings such as app colours, your stream channel and "keep me signed in"'+(histOk()?', and a copy of the club\'s old statistics, removed when you sign out':'')+'. These stay in your browser; we don\'t use cookies for tracking or adverts.']))}
+    '<b>On your phone only:</b> settings such as app colours, your stream channel and "keep me signed in"'+(histOk()?', and a copy of the club\'s old statistics, removed when you sign out':'')+', and copies of the matches, fixtures, squad names and your role, so the app works with no signal. The copies go when you sign out; balls that have not been sent yet stay until they are. These stay in your browser; we don\'t use cookies for tracking or adverts.']))}
   ${histOk()?sec('Old statistics',`<p style="margin:0">${cn} has loaded figures from before it used this app. Everyone approved in the club can see them. Under-18s the files identify, and all opposition players, show as first name and last initial. If you object, or want your name taken out, ask a club admin.</p>`):''}
   ${sec('Players under 18',`<p style="margin:0">We follow ECB safeguarding guidance for junior cricket and the ICO's Children's Code.</p>`+ul([
     'Under-18s don\'t have their own login. A parent or legal guardian adds them and the club contacts the parent or guardian, never the child.',
@@ -4103,7 +4264,7 @@ function favLoad(){if(FAVLD||!user)return;FAVLD=1;FAVST='wait';const uid=user.ui
 function favWait(){favLoad();if(FAVST!=='wait')return false;toast('Your saved choices are still loading. Try again in a moment.');return true}
 /** Forget one person's choices and the club history when they sign out or someone else signs in (1.32.1-ah30). */
 // The caller then loads the page afresh (1.32.1-ah35): half-filled forms, the last person's profile and juniors, and every live read made as them go with it.
-function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;anReset();osReset();hcClear()}
+function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;anReset();osReset();hcClear();keepClear(1);whoClear()}
 function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
   if(FAVST!=='ok'){toast('Saved on this phone only: your account could not be read.');return}   // never save over choices we haven't seen
@@ -4165,7 +4326,8 @@ function packOne(c){const g=c.parentElement;if(!g||getComputedStyle(g).gridAutoR
 function packAll(){document.querySelectorAll('.band.fc').forEach(b=>b.classList.toggle('one',[...b.children].filter(c=>c.matches('.card:not(.cw)')).length===1));document.querySelectorAll('.dsh.angrid>.card,.dsh.dpack>.card,.band.fc>*').forEach(c=>{if(!c._pk){c._pk=1;if(PACK_RO)PACK_RO.observe(c)}packOne(c)})}
 if(typeof MutationObserver==='function'){const ap=document.getElementById('app');if(ap)new MutationObserver(packAll).observe(ap,{childList:true,subtree:true})}
 addEventListener('resize',packAll);
-function render(){
+function render(){render0();offNote()}
+function render0(){
   if(WQ){wRender();return}
   if(TQ&&view!=='overlay'){if(ready)rTourPub();return}
   document.body.className=view==='overlay'?'ov':'ui';
@@ -4182,7 +4344,7 @@ function render(){
   if(view.startsWith('tjoin-')&&role==='noclub'&&oaNew()){rOaNew();return}
   if(view.startsWith('tjoin-')){rTourJoin();return}
   if((role==='noclub'||role==='pending')&&view.startsWith('tour-')){rTours();return}
-  if(!role){app.innerHTML=`<div class="band"><p class="mute">Checking your access…</p></div>`;return}
+  if(!role){app.innerHTML=`<div class="band"><p class="mute">${OFF?'This phone needs a connection once, to check your access. After that the app opens with no signal too.':'Checking your access…'}</p></div>`;return}
   if(role==='noclub'&&oaNew()){rOaNew();return}
   if(role==='noclub'){rNoClub();return}
   if(role==='pending'||role==='removed'){rPending();return}
@@ -4403,14 +4565,14 @@ function rHome(){
   const blank=HTED?[]:T.filter(x=>!x.h&&HT_PL[x.k]&&!ptMine());
   const nv=nav();app.innerHTML=`${nv.replace('<div class="tnav"></div>','')?`<div class="top"><div class="band">${nv}</div></div>`:''}${appNav()}
   <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="max-width:640px;margin:0 0 14px">${taCard()}</div>`:''}
-    ${HTED?htEditor():''}${evCard()}
+    ${HTED?htEditor():''}${evCard()}${outCards()}
     <div class="hmtop${side.length?' two':''}"><section class="hst"><div class="dhero"><div class="dhi"><h1 class="hello"><span>${dGreet()}${first?',':''}</span>${first?` <b>${esc(first)}</b>`:''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}</p><div class="hchips"><div id="dwx" class="dwx">${wxHtml()}</div><button class="htb" data-a="hted" aria-label="Change Home tiles" title="Change Home tiles">${edIco()}</button></div></div><img src="${PCLOGO}" alt="Pitch Comedians" class="dwm" width="104" height="104"></div>
     ${waitCard()}${live?dLive(m,inPlay,sc):dCount(nx,up,res[0],sc)}</section>${side.length?`<div class="hmside">${side.map(x=>`<div class="hmt" data-tile="${x.k}">${x.h}</div>`).join('')}</div>`:''}</div>
     <div class="hmg">${rows.map(([x,f])=>`<div class="hmt${f?' full':''}" data-tile="${x.k}">${x.h}</div>`).join('')}</div>
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah42 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah43 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -4817,7 +4979,7 @@ function fillTeam(k,id){
 }
 let CHWARN='';
 async function createMatch(){
-  {const tch=+((($('#lch')||{}).value)||myCh)===2?2:1;let L=null;try{L=await db.get(tch===2?'live/ch2':'live/current')}catch(x){}
+  if(!OFF){const tch=+((($('#lch')||{}).value)||myCh)===2?2:1;let L=null;try{L=await db.get(tch===2?'live/ch2':'live/current')}catch(x){}
    const key=L&&L.matchId?L.matchId+':'+tch:'';
    if(key&&CHWARN!==key){const m=matches.find(x=>x.id===L.matchId);let live=false;try{live=!!(m&&!compute(norm(JSON.parse(JSON.stringify(m)))).done&&Date.now()-(m.created||0)<12*3600e3)}catch(x){}
      if(live){let lk=null;try{lk=await db.get('locks/'+m.id)}catch(x){}CHWARN=key;const w=$('#chwarn');
@@ -4844,15 +5006,21 @@ async function createMatch(){
   try{jrMaskTeams(match.teams)}catch(e){}   // juniors without full name consent: first name + last initial in the public match
   try{match.meta=matchMeta(match)}catch(e){}   // match fields for analytics, alongside the existing ones (1.32.1-ah25)
   S=compute(match);const M0=match;
+  // everything a new match writes, in order. Kept on the phone first, so a match can be started with no signal too (1.32.1-ah43)
+  const posts=[];
+  if(NEWFIX){const f=FIX.find(x=>x.id===NEWFIX);if(f){posts.push(['fixtures/'+f.id+'/matchId',id]);f.matchId=id}}
+  if(M0.tour)posts.push(['tournaments/'+M0.tour.t+'/fx/'+M0.tour.f+'/matchId',id]);
+  if($('#savesq').checked)for(const t of [A,Bt]){if(t.club)continue;posts.push(['teams/'+(t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team'),t])}
   try{
-    await db.doc('matches/'+id).set(M0);CHWARN='';
-    try{const L={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+id).set(L);LOCK=L;lockAt=L.at}catch(x){}
-    if(NEWFIX){try{const f=FIX.find(x=>x.id===NEWFIX);if(f){await db.doc('fixtures/'+f.id+'/matchId').set(id);f.matchId=id}}catch(x){}NEWFIX=null}
-    if(M0.tour){try{await db.doc('tournaments/'+M0.tour.t+'/fx/'+M0.tour.f+'/matchId').set(id)}catch(x){}NEWTOUR=null}
-    if($('#savesq').checked){for(const t of [A,Bt]){if(t.club)continue;const slug=t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team';await db.doc('teams/'+slug).set(t)}}
+    SRV[id]=null;outPut(M0,{posts,fresh:1});
+    const r=await Promise.race([outSend(id),new Promise(r=>setTimeout(r,OFF?0:8000,'later'))]);
+    if(r==='denied')throw {code:'PERMISSION_DENIED'};
+    const e=OUT[id],sent=r==='ok';if(e&&!e.ok){e.fresh=0;e.off=1;outStore(e)}
+    CHWARN='';NEWFIX=null;NEWTOUR=null;if(!matches.some(x=>x.id===id))matches.unshift(M0);
     const chg=M0.ch!==myCh;if(chg)chSet(M0.ch);
-    live={matchId:id,streamStart:null,show:'',pcUrl:M0.pcUrl||null,pcMode:'score',theme:chg?null:(live.theme||null)};await db.doc(LP()).set(live);
-    if(chg){location.hash='score';location.reload();return}
+    live={matchId:id,streamStart:null,show:'',pcUrl:M0.pcUrl||null,pcMode:'score',theme:chg?null:(live.theme||null)};
+    if(sent&&!OFF)await db.doc(LP()).set(live);else outLive(live);
+    if(chg){if(!sent||OFF)liveSub();else{location.hash='score';location.reload();return}}
     subMatch(id);location.hash='score';
   }catch(e){toast('Could not create the match ('+(e&&e.code||'error')+')')}
 }
@@ -5551,7 +5719,7 @@ async function pcPoll(){
     const now=Date.now(),evs=pcInfer(PC.data,d).map((e,i)=>Object.assign(e,{id:now.toString(36)+i,t:now}));
     const ev=PC.ev.concat(evs).slice(-30);
     await db.doc('live/pc').set({d,at:now,err:'',ev});
-    if(evs.length&&match){for(const e of evs)match.ev.push({k:'pc',t:e.t,ty:e.ty,who:e.who,txt:e.txt,sc:e.sc,ov:e.ov});S=compute(match);save()}
+    if(evs.length&&match){for(const e of evs)match.ev.push({k:'pc',t:e.t,ty:e.ty,who:e.who,txt:e.txt,sc:e.sc,ov:e.ov});S=compute(match);save(1)}
   }catch(e){try{await db.doc('live/pc').set({d:PC.data,at:PC.at,err:String(e.message||e).slice(0,160),ev:PC.ev})}catch(x){}}
   PC.busy=false;
 }
@@ -5604,6 +5772,7 @@ function scHead(){const vs=`<span class="vst">${esc(tn(0))}</span> <span class="
   const same=!t||[tn(0)+' v '+tn(1),tn(1)+' v '+tn(0)].some(x=>k(x)===k(t));
   return head(`<h1 class="mtt" style="color:var(--topt,#fff)">${same?vs:esc(t)}</h1>${same?'':`<p class="mvs" style="color:var(--topm,#cfe3d8)">${vs}</p>`}`)}
 function rScore(){
+  if(outHeldNow()){app.innerHTML=(match?scHead():head('<h1 style="color:var(--topt,#fff)">Not Sent</h1>'))+`<div class="band wf">${outCards()}${match&&S&&S.cur?liveInfoHtml(S.cur):''}</div>`;return}
   if(match&&S&&S.cur&&!S.done&&!lockFree()){
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 Being scored on another phone by ${esc(LOCK.name||'someone')}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
@@ -7561,7 +7730,7 @@ function netsPicker(){
 }
 const LIVEALL={1:null,2:null};let liveAllOn=false,NTWARN='',OVTAG=null;
 const ENVTAG=()=>(window.APP_ENV==='dev'||/cricket-dev/i.test(location.pathname))?'DEV':'LIVE';
-function liveAllSub(){if(liveAllOn||!db||OVQ)return;liveAllOn=true;[[1,'live/current'],[2,'live/ch2']].forEach(([c,p])=>db.doc(p).onSnapshot(s=>{LIVEALL[c]=s.exists?(s.data()||{}):{};chRefresh()},()=>{}))}
+function liveAllSub(){if(liveAllOn||!db||OVQ)return;liveAllOn=true;[[1,'live/current'],[2,'live/ch2']].forEach(([c,p])=>db.doc(p).onSnapshot(s=>{liveSeen(p,s);LIVEALL[c]=s.exists?(s.data()||{}):{};chRefresh()},()=>{}))}
 function chRefresh(){document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
 function ntBusyHtml(){const busy=chBusy(myCh);return busy?`<div class="card" style="border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin-bottom:12px">⚠️ <b>${esc(chName(myCh))} is showing ${busy}.</b> Starting nets takes over that stream.</div>`:''}
 function chShows(c){const L=LIVEALL[c];if(!L)return 'checking…';if(L.mode==='nets')return 'a NETS session';
@@ -7821,6 +7990,7 @@ document.addEventListener('click',async e=>{
     case 'pcview':PCV=v==='1';render();break;
     case 'pccopy':{try{await navigator.clipboard.writeText(pcSheetText());toast('Copied. Paste it into WhatsApp or Notes')}catch(x){toast('Could not copy')}break}
     case 'locktake':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to take over';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Take over scoring'}},4000);break}
+      if(OFF){toast('No signal. You can take over once this phone is back online, so you start from the latest ball',5000);break}
       if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;render()}break}
     case 'navback':navBack();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Exit scoring mode'}},3000);break}scoreExit=true;render();break}
@@ -8140,7 +8310,9 @@ document.addEventListener('click',async e=>{
     case 'inscmp':INS.a=v;break;
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
     case 'chswitch':chSet(+v);location.reload();break;
-    case 'signout':firebase.auth().signOut();break;
+    case 'signout':{const n=outCount();if(n&&el.dataset.sure!=='1'){el.dataset.sure='1';toast(nBalls(n)+' not sent yet. They stay on this phone and send when you sign in here again. Tap Sign out again to go ahead',7000);break}firebase.auth().signOut();break}
+    case 'outmine':case 'outonline':{if(el.dataset.sure!=='1'){el.dataset.sure='1';const t=el.textContent;el.textContent=a==='outmine'?'Tap again: replaces the online score':'Tap again: deletes this phone\'s balls';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent=t}},4000);break}el.disabled=true;await outPick(v,a==='outmine');render();break}
+    case 'lvnx':LVN=null;render();break;
     case 'profsave':await profSave(v);break;
     case 'pftab':PF.tab=v;render();break;
     case 'pfcid':PF.cid=!PF.cid;render();break;
@@ -8205,7 +8377,7 @@ document.addEventListener('click',async e=>{
     case 'mbcsv':{const b=new Blob(['\ufeff'+mbCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-membership-'+MB.season+'.csv';document.body.appendChild(a);a.click();a.remove();break}
     case 'finecopy':{const txt=finesText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp')}catch(x){if(navigator.share){try{await navigator.share({text:txt})}catch(y){}}else toast('Could not copy')}break}
     case 'finecsv':{const b=new Blob(['\ufeff'+finesCsv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(CLUB.short||'club')+'-fines-'+(FN.season||'all')+'.csv';document.body.appendChild(a);a.click();a.remove();break}
-    case 'rolerecheck':role=null;render();await roleCheck();if(approved()){privSub();pcMaybe()};render();break;
+    case 'rolerecheck':role=null;render();await roleCheck();if(approved()){whoSave();privSub();pcMaybe();outLoad();outAll()};render();break;
     case 'userset':await userSetRole(el.dataset.k,v);break;
     case 'userappr':{const sel=document.querySelector(`[data-uappr="${el.dataset.k}"]`);if(sel&&sel.value)await userSetRole(el.dataset.k,sel.value);break}
     case 'rolesel':RP.sel=v;render();break;
@@ -8221,7 +8393,7 @@ document.addEventListener('click',async e=>{
   }
 });
 function showErr(msg){try{let d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b3001b;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.35 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent='Something went wrong (tap to hide). Please screenshot this:\n'+String(msg).slice(0,600)}catch(e){}}
-if(!OVQ){addEventListener('error',e=>{if(/^Script error\.?$/i.test(e.message||'')||!e.lineno||(e.filename&&e.filename.split('#')[0].split('?')[0]!==location.href.split('#')[0].split('?')[0]))return;showErr((e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').split('\n').slice(0,4).join('\n'))});addEventListener('unhandledrejection',e=>{const r=e.reason,m=String((r&&r.message)||r||'');if(/in-progress transaction|Indexed ?Database server lost|^IDB|IndexedDB/i.test(m)){console.warn('Ignored browser storage hiccup (iOS Safari):',m);return}showErr('Promise: '+((r&&(r.stack||r.message))||r))})}// 1.32.1-ai37: a known iOS Safari storage bug (used only by Firebase sign-in) no longer shows the red bar
+if(!OVQ){addEventListener('error',e=>{if(/^Script error\.?$/i.test(e.message||'')||!e.lineno||(e.filename&&e.filename.split('#')[0].split('?')[0]!==location.href.split('#')[0].split('?')[0]))return;showErr((e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').split('\n').slice(0,4).join('\n'))});addEventListener('unhandledrejection',e=>{const r=e.reason,m=String((r&&r.message)||r||'');if(/in-progress transaction|Indexed ?Database server lost|^IDB|IndexedDB/i.test(m)){console.warn('Ignored browser storage hiccup (iOS Safari):',m);return}if(r&&r.code==='no-signal')return;showErr('Promise: '+((r&&(r.stack||r.message))||r))})}// 1.32.1-ai37: a known iOS Safari storage bug (used only by Firebase sign-in) no longer shows the red bar
 (function(){try{if(OVQ)return;const dev=window.APP_ENV==='dev'||/cricket-dev/i.test(location.pathname)||/[?&]env=dev/.test(location.search),aud=/[?&]watch=1/.test(location.search);
   const col=dev?(aud?'yellow':'red'):(aud?'green':'blue'),nm=(dev?'PC DEV':'PC')+(aud?' Live Score':' Pavilion');
   const set=(sel,attr,val)=>{let el=document.querySelector(sel);if(!el){el=document.createElement(sel.startsWith('meta')?'meta':'link');if(sel.startsWith('meta'))el.name=sel.match(/name="([^"]+)"/)[1];else el.rel=sel.match(/rel="([^"]+)"/)[1];document.head.appendChild(el)}el.setAttribute(attr,val)};
@@ -8243,33 +8415,12 @@ function route(){
   if(user||!SUVIEW.test(h))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
-
-function mkDb(rt){
-  const snap=s=>({exists:s.exists(),data:()=>s.val(),metadata:{hasPendingWrites:false}});
-  return{
-    doc:p=>({set:o=>rt.ref(CP(p)).set(JSON.parse(JSON.stringify(o))),onSnapshot:(fn,err)=>{const r=rt.ref(CP(p)),cb=s=>fn(snap(s));r.on('value',cb,err||(()=>{}));return()=>r.off('value',cb)}}),
-    matchesList:fn=>{const q=rt.ref(CP('matches')).orderByChild('created').limitToLast(30),cb=s=>{const a=[];s.forEach(c=>{a.push(c.val())});fn(a.reverse())};q.on('value',cb,()=>{});return()=>q.off('value',cb)},
-    get:p=>rt.ref(CP(p)).once('value').then(s=>s.val()),
-    list:(path,fn,err)=>{rt.ref(CP(path)).on('value',s=>{const a=[];s.forEach(c=>{const v=c.val();if(v)a.push(Object.assign({},v,{id:c.key}))});fn(a)},err||(()=>{}))},
-    teams:fn=>{rt.ref(CP('teams')).on('value',s=>{const a=[];s.forEach(c=>{a.push(Object.assign({id:c.key},c.val()))});fn(a)},()=>{})}
-  };
-}
-(async()=>{
-  view=OVQ?'overlay':(location.hash||'#home').slice(1)||'home';
-  const cfg=window.FIREBASE_CONFIG;
-  if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){cfgMissing=true;ready=true;render();return}
-  firebase.initializeApp(cfg);
-  db=mkDb(firebase.database());
-  clubInfoSub();
-  if(JOINQ&&!OVQ&&!WQ)jcFind();
-  if(WQ){wBoot();return}
-  if(TQ){ready=true;authReady=true;tourSub();render();return}
-  if(!OVQ)liveAllSub();
-  const timer=setTimeout(()=>{if(!ready){ready=true;render()}},10000);
-  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;if(user&&(!u||user.uid!==u.uid)){acctReset();await hcClear();location.reload();return}user=u;role=null;authReady=true;render();if(u){await roleCheck();if(approved()){privSub();pcMaybe()}}render()});else authReady=true;
-  db.doc(LP()).onSnapshot(s=>{
-    clearTimeout(timer);
-    live=s.exists?JSON.parse(JSON.stringify(s.data()||{})):{};
+/** What this phone's channel shows. Called again if a match is started on the other channel with no signal. */
+let unsubLive=null;
+function liveSub(){
+  if(unsubLive)unsubLive();const p=LP();
+  unsubLive=db.doc(p).onSnapshot(s=>{
+    liveSeen(p,s);live=LVP&&LVP.p===p?outClone(LVP.v):s.exists?JSON.parse(JSON.stringify(s.data()||{})):{};
     const first=!ready;ready=true;
     pcMaybe();
     netsSubTo(netsOn()?live.netsId:null);
@@ -8279,6 +8430,46 @@ function mkDb(rt){
     else if(view==='overlay')ovUpdate();
     if(view==='overlay')pcardCheck();
   },()=>{ready=true;render()});
+}
+
+function mkDb(rt){
+  const snap=(s,at)=>({exists:s.exists(),data:()=>s.val(),metadata:{hasPendingWrites:false,kept:at||0}});
+  /** Listen to q (at path p). fn(snapshot, at): at is 0 for the database, or when the copy on this phone was saved, if there is no signal. */
+  const on=(p,q,fn,err)=>{const k=keepOk(p);let got=false,off=false;
+    const cb=s=>{got=true;if(k)keepPut(p,s.val());fn(s,0)};q.on('value',cb,err||(()=>{}));
+    if(k)offDo(()=>{if(got||off)return;keepGet(p).then(r=>{if(r&&!got&&!off)fn(keepSnap(r.v),r.at)})});
+    return()=>{off=true;q.off('value',cb)}};
+  const rows=s=>{const a=[];s.forEach(c=>{const v=c.val();if(v)a.push([c.key,v])});return a};
+  return{
+    doc:p=>({set:o=>{
+        // opened with no signal and not connected since: what is on screen may be old, so it must not be saved over the online copy later
+        if(OFF&&!EVER){toast('No signal, so that was not saved. Try again when you are back online',4000);return Promise.reject({code:'no-signal',message:'No signal'})}
+        return rt.ref(CP(p)).set(JSON.parse(JSON.stringify(o)))},
+      onSnapshot:(fn,err)=>on(p,rt.ref(CP(p)),(s,at)=>fn(snap(s,at)),err)}),
+    matchesList:fn=>on('matches',rt.ref(CP('matches')).orderByChild('created').limitToLast(30),s=>fn(rows(s).map(r=>r[1]).sort((a,b)=>(b.created||0)-(a.created||0)))),
+    get:p=>rt.ref(CP(p)).once('value').then(s=>s.val()),
+    list:(path,fn,err)=>{on(path,rt.ref(CP(path)),s=>fn(rows(s).map(([k,v])=>Object.assign({},v,{id:k}))),err)},
+    teams:fn=>{on('teams',rt.ref(CP('teams')),s=>fn(rows(s).map(([k,v])=>Object.assign({id:k},v))))},
+    /** Change p only if fn agrees with what is online at that moment. Resolves to {ok, v (what is online now)}. */
+    tx:(p,fn)=>rt.ref(CP(p)).transaction(fn,undefined,false).then(r=>({ok:r.committed,v:r.snapshot?r.snapshot.val():null})),
+    net:fn=>{rt.ref('.info/connected').on('value',s=>fn(!!s.val()))}
+  };
+}
+(async()=>{
+  view=OVQ?'overlay':(location.hash||'#home').slice(1)||'home';swReg();
+  const cfg=window.FIREBASE_CONFIG;
+  if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){cfgMissing=true;ready=true;render();return}
+  firebase.initializeApp(cfg);
+  db=mkDb(firebase.database());
+  clubInfoSub();
+  if(JOINQ&&!OVQ&&!WQ)jcFind();
+  if(WQ){wBoot();return}
+  if(TQ){ready=true;authReady=true;tourSub();render();return}
+  if(!OVQ)liveAllSub();
+  db.net(netSet);
+  setTimeout(()=>{if(!ready){ready=true;render()}},10000);
+  if(view!=='overlay')firebase.auth().onAuthStateChanged(async u=>{if(u&&user&&u.uid===user.uid&&role){user=u;return}if(roleBusy&&u&&user&&u.uid===user.uid)return;if(user&&(!u||user.uid!==u.uid)){acctReset();await Promise.all([hcClear(),keepClear(1)]);location.reload();return}user=u;role=null;authReady=true;render();if(u){if(OFF)whoKept();await roleCheck();if(approved()){whoSave();privSub();pcMaybe();outLoad();outAll()}}render()});else authReady=true;
+  liveSub();
   pcSub();
   sponSub();
   logosSub();
@@ -8291,7 +8482,7 @@ function mkDb(rt){
   render();
 })();
 // Tests and older add-ons call these by name, as when they were global (1.32.1-ah25). Add new functions here if a test needs them.
-Object.assign(window,{nwOk,nwParse,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockRelease,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
+Object.assign(window,{acctReset,outWipe,outAll,outCount,outSig,swReg,keepFlush,nwOk,nwParse,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
 })();
 </script>
 </body>
