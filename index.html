@@ -89,7 +89,7 @@ body.wq .lnk{pointer-events:none}
 .pftabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .pfsec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:0 0 10px}
 .pft{border-radius:12px;background:var(--bg);border-top:4px solid var(--c);text-align:center;padding:10px 4px 4px}
-.pft h4{margin:0 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--c)}
+.pft h4{margin:0 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
 .pft div{padding:6px 2px}.pft b{display:block;font:800 26px/1.05 'Barlow Condensed',sans-serif;color:var(--ink)}.pft span{font-size:12px;color:var(--mute)}
 .pfseg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 10px}
 .pfseg button{min-height:34px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:var(--mute);font-weight:700;font-size:14px}
@@ -287,9 +287,10 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .htadd{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.htadd button{display:flex;justify-content:flex-start;gap:12px;align-items:center;text-align:left;min-height:60px;padding:8px 12px}.htadd button svg{width:24px;height:24px;flex:none;fill:currentColor}.htadd span span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 @media(min-width:768px) and (max-width:1099px){.appnav .it .lb{white-space:normal;text-align:center;line-height:1.15}}
 /* following (1.32.1-ah40) */
-.foh{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:48px}.foh>span:not(.avp){flex:1;min-width:0;overflow-wrap:break-word}.foh b,.foh .sm,.fori b,.fori .sm{display:block}.foh>i{font-style:normal;font-size:24px;color:var(--mute)}.foh>img,.foh>svg,.foh .avp{flex:none}
+:is(#following,#foclubpg,#foplayer,#myclubs)>*+*{margin-top:12px}@media(min-width:640px) and (max-height:520px){.such{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center}.such>:not(.suopt){grid-column:1/-1}}.foq{display:inline-flex;align-items:center;min-height:40px}
+.foh{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:48px}.foh>.fox{flex:1;min-width:0;overflow-wrap:break-word}.foh b,.foh .sm,.fori b,.fori .sm{display:block}.foh>i{font-style:normal;font-size:24px;color:var(--mute)}.foh>img,.foh>svg,.foh .avp{flex:none}
 .fob{flex:none;width:112px;min-height:44px;padding:0 6px;font-size:14px;font-weight:700}
-.fori{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fori:first-of-type{border-top:0}.fori>a,.fori>.foa{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}.fori>a>span:last-child,.foa>span:last-child{min-width:0;overflow-wrap:break-word}
+.fori{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fori:first-of-type{border-top:0}.fori>a,.fori>.foa{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}.fori .fox{min-width:0;overflow-wrap:break-word}
 .hrs.fors{padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.fors+.fors{margin-top:0}.fors b,.fors .sm{display:block}.fors .sm .mute{display:inline}.hrs.fof{display:flex;gap:6px;margin-top:12px}
 .dkp.fok{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.fosel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.fosel select{width:100%;min-width:0;min-height:44px}
 .fo2{display:grid;gap:14px;margin-top:14px}@media(min-width:768px){.fo2{grid-template-columns:1fr 1fr;align-items:start}}.fot{width:100%;margin-top:8px}.fot .me td{background:var(--navpill)}
@@ -3653,37 +3654,37 @@ const foIni=n=>String(n||'?').split(/\s+/).filter(Boolean).map(w=>w[0]).join('')
 const foLet={won:'W',lost:'L',drawn:'D',tied:'T',nr:'–'},foWord={won:'Won',lost:'Lost',drawn:'Drawn',tied:'Tied',nr:'No result'};
 const foSq=o=>`<i class="${o==='won'?'w':o==='lost'?'l':''}" role="img" aria-label="${foWord[o]}">${foLet[o]}</i>`;
 const foDay=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-const foRow=r=>`<div class="hrs fors">${foSq(r.o)}<div><b>v ${esc(r.opp)}</b><span class="sm mute">${esc([foDay(r.at),r.tm].filter(Boolean).join(' · '))}</span><span class="sm">${esc(r.res)}${r.a&&r.b?` <span class="mute">(${r.a[0]}-${r.a[1]} v ${r.b[0]}-${r.b[1]})</span>`:''}</span></div></div>`;
+const foRow=r=>`<div class="hrs fors">${foSq(r.o)}<div><b>v ${esc(r.opp)}</b><span class="sm mute">${esc([foDay(r.at),r.tm].filter(Boolean).join(' · '))}</span><span class="sm">${esc(r.res)}${r.a&&r.b?` <span class="mute" style="white-space:nowrap">(${r.a[0]}-${r.a[1]} v ${r.b[0]}-${r.b[1]})</span>`:''}</span></div></div>`;
 const foHead=(t,s)=>head(`<h1 style="color:var(--topt,#fff)">${t}</h1>${s?`<p style="color:var(--topm,#cfe3d8);margin:0">${s}</p>`:''}`);
 const foNote=t=>`<div class="card"><p class="mute" style="margin:0">${t}</p></div>`;
 const foLocal=()=>FO.st==='local'?'<div class="card note" id="folocal">Saved on this phone only for now: your account could not be reached.</div>':'';
 function rFollowing(){clubsSub();foPlayers();
   const C=Object.keys(FO.c),P=Object.keys(FO.p),f=fan(),named=!!(MYPROF&&MYPROF.first);
   const club=id=>{const c=foClubOf(id);if(CLUBS===null)return foNote('Loading…');
-    if(!c||!foOpen(id))return `<div class="card foc"><div class="foh"><span><b>${esc(c?c.name:id)}</b><span class="sm mute">No longer open to followers</span></span>${foBtn('c',id,c?c.name:id)}</div></div>`;
+    if(!c||!foOpen(id))return `<div class="card foc"><div class="foh"><span class="fox"><b>${esc(c?c.name:id)}</b><span class="sm mute">No longer open to followers</span></span>${foBtn('c',id,c?c.name:id)}</div></div>`;
     const x=foClub(id),R=(x&&x.rows)||[],s=R.length?R[0].sea:0,w=foWL(R.filter(r=>r.sea===s));
-    return `<div class="card foc"><a class="foh" href="#fc-${esc(id)}">${crestTag(x&&x.pub&&x.pub.crest,c.name,44)}<span><b>${esc(c.name)}</b><span class="sm mute">${R.length?`${s}: won ${w.won}, lost ${w.lost} of ${w.p}`:!x||x.busy?'Loading…':x.err?'Could not load the results':'No results yet'}</span></span><i aria-hidden="true">›</i></a>
+    return `<div class="card foc"><a class="foh" href="#fc-${esc(id)}">${crestTag(x&&x.pub&&x.pub.crest,c.name,44)}<span class="fox"><b>${esc(c.name)}</b><span class="sm mute">${R.length?`${s}: won ${w.won}, lost ${w.lost} of ${w.p}`:!x||x.busy?'Loading…':x.err?'Could not load the results':'No results yet'}</span></span><i aria-hidden="true">›</i></a>
       ${R.length?`<div class="hrs fof">${R.slice(0,5).map(r=>foSq(r.o)).join('')}<span class="sm mute">Newest first</span></div>${foRow(R[0])}`:''}</div>`};
   const player=pid=>{const p=(FO.pl||{})[pid];if(!FO.pl)return foNote('Loading…');
-    if(!p)return `<div class="card foc"><div class="foh"><span><b>${esc(pid)}</b><span class="sm mute">${FO.plErr?'Could not load this player':'No longer shares their figures'}</span></span>${foBtn('p',pid,pid)}</div></div>`;
+    if(!p)return `<div class="card foc"><div class="foh"><span class="fox"><b>${esc(pid)}</b><span class="sm mute">${FO.plErr?'Could not load this player':'No longer shares their figures'}</span></span>${foBtn('p',pid,pid)}</div></div>`;
     const r=foRecs(p),A=insAgg(r.L),pic=foPic(pid),l=r.L[r.L.length-1];
-    return `<div class="card foc"><a class="foh" href="#fp-${esc(pid)}">${avPic({photo:pic,ini:foIni(p.n)},44)}<span><b>${esc(p.n)}</b><span class="sm mute">${esc(foStyle(p)||'Player')}</span></span><i aria-hidden="true">›</i></a>
+    return `<div class="card foc"><a class="foh" href="#fp-${esc(pid)}">${avPic({photo:pic,ini:foIni(p.n)},44)}<span class="fox"><b>${esc(p.n)}</b><span class="sm mute">${esc(foStyle(p)||'Player')}</span></span><i aria-hidden="true">›</i></a>
       ${A.m?`<div class="dkp fok"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div><p class="sm" style="margin:10px 0 0"><b>Last match</b> v ${esc(l.opp)}: ${[l.bat?l.bat.r+(l.bat.out?'':'*')+' ('+l.bat.b+')':'did not bat',l.bowl&&l.bowl.b?l.bowl.w+'/'+l.bowl.r:''].filter(Boolean).join(', ')}</p>`:`<p class="sm mute" style="margin:10px 0 0">${r.busy?'Loading figures…':'No figures to show yet.'}</p>`}</div>`};
   const todo=f?`<div class="card cw" id="fostart"><b>${named?'Your account':'Welcome. Start here'}</b>
-    ${[['profile','user-circle',named?'My Profile':'Set up my profile','Photo, playing role, styles and bio'],['find','magnifying-glass','Find clubs and players','Follow results and careers'],role==='noclub'?['joinclub','users-three','Join or register a club','Ask when you are ready. You can be in more than one']:['myclubs','hourglass-medium','My Clubs',role==='pending'?clubName()+' has your request':'Join another club']].map(([h,i,t,d])=>`<a class="suopt fol" href="#${h}">${ph(i,false,'ico')}<span><b>${t}</b><span class="sm mute">${esc(d)}</span></span><i aria-hidden="true">›</i></a>`).join('')}</div>`:'';
+    ${[['profile','user-circle',named?'My Profile':'Set up my profile','Photo, playing role, styles and bio'],['find','magnifying-glass','Find clubs and players','Follow results and careers'],role==='noclub'?['joinclub','users-three','Join or register a club','Ask when you are ready. You can be in more than one']:['myclubs','hourglass-medium','My Clubs',role==='pending'?clubName()+' has your request':'Join another club']].map(([h,i,t,d])=>`<a class="suopt fol" href="#${h}">${ph(i,false,'ico')}<span class="fox"><b>${t}</b><span class="sm mute">${esc(d)}</span></span><i aria-hidden="true">›</i></a>`).join('')}</div>`:'';
   app.innerHTML=foHead('Following','Clubs and players you follow')+`<div class="band fc" id="following">${foLocal()}${todo}
   ${C.map(club).join('')}${P.map(player).join('')}
   ${C.length+P.length?'':`<div class="card"><b>You don't follow anyone yet</b><p class="sm mute" style="margin:4px 0 0">Follow a club for its results, wins and losses and league table, or a player for their career figures.</p></div>`}
   ${f?'':'<div class="card"><div class="evbt" style="margin-top:0"><a class="btn pri" href="#find">Find clubs and players</a></div></div>'}</div>`}
-const foRowC=c=>`<div class="fori"><a href="#fc-${esc(c.id)}">${badge(c.name,'#0b4169',40)}<span><b>${esc(c.name)}</b><span class="sm mute">${esc(c.short||'')}</span></span></a>${foBtn('c',c.id,c.name)}</div>`;
-const foRowP=([pid,p])=>`<div class="fori"><a href="#fp-${esc(pid)}">${avPic({ini:foIni(p.n)},40)}<span><b>${esc(p.n)}</b><span class="sm mute">${esc([foStyle(p),Object.keys(p.clubs||{}).map(c=>(foClubOf(c)||{}).name).filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Player')}</span></span></a>${foBtn('p',pid,p.n)}</div>`;
+const foRowC=c=>`<div class="fori"><a href="#fc-${esc(c.id)}">${badge(c.name,'#0b4169',40)}<span class="fox"><b>${esc(c.name)}</b><span class="sm mute">${esc(c.short||'')}</span></span></a>${foBtn('c',c.id,c.name)}</div>`;
+const foRowP=([pid,p])=>`<div class="fori"><a href="#fp-${esc(pid)}">${avPic({ini:foIni(p.n)},40)}<span class="fox"><b>${esc(p.n)}</b><span class="sm mute">${esc([foStyle(p),Object.keys(p.clubs||{}).map(c=>(foClubOf(c)||{}).name).filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'Player')}</span></span></a>${foBtn('p',pid,p.n)}</div>`;
 /** The two lists on Find and the list on Join another club, filled in again as the person types */
 function foLists(){const q=FO.q.trim(),cl=$('#fo_c'),pl=$('#fo_p'),j=$('#fo_j'),more=n=>n>30?'<p class="sm mute">Keep typing to narrow it down.</p>':'';
   if(cl){const L=foClubs().filter(c=>!q||clubHit(c,q));cl.innerHTML=CLUBS===null?'<p class="sm mute">Loading…</p>':L.slice(0,30).map(foRowC).join('')+more(L.length)||`<p class="sm mute">${q?'No club with that name is open to followers.':'No club is open to followers yet. Each club decides in its Club Profile.'}</p>`}
   if(pl){const w=clubWords(q),L=Object.entries(FO.pl||{}).filter(([k,p])=>!q||k===q.toLowerCase()||w.every(t=>clubWords(p.n).some(m=>m.startsWith(t)))).sort((a,b)=>a[1].n.localeCompare(b[1].n));
     pl.innerHTML=!FO.pl?'<p class="sm mute">Loading…</p>':FO.plErr&&!L.length?'<p class="sm mute">Players could not be loaded. Try again later.</p>':L.slice(0,30).map(foRowP).join('')+more(L.length)||`<p class="sm mute">${q?'No player with that name shares their figures.':'No player shares their figures yet. Adults turn it on in My Profile.'}</p>`}
   if(j){const m=FO.mq.trim(),L=m?clubsReal(CLUBS).filter(c=>c.status==='active'&&c.id!==MYCLUB&&!MYCLUBS[c.id]&&clubHit(c,m)):[];
-    j.innerHTML=!m?'':L.slice(0,8).map(c=>`<div class="fori"><span class="foa">${badge(c.name,'#0b4169',40)}<span><b>${esc(c.name)}</b><span class="sm mute">${esc(c.short||'')}</span></span></span><button class="fob pri" data-a="clubmore" data-v="${esc(c.id)}" aria-label="Ask to join ${esc(c.name)}">Ask to join</button></div>`).join('')||'<p class="sm">No other club with that name.</p>'}}
+    j.innerHTML=!m?'':L.slice(0,8).map(c=>`<div class="fori"><span class="foa">${badge(c.name,'#0b4169',40)}<span class="fox"><b>${esc(c.name)}</b><span class="sm mute">${esc(c.short||'')}</span></span></span><button class="fob pri" data-a="clubmore" data-v="${esc(c.id)}" aria-label="Ask to join ${esc(c.name)}">Ask to join</button></div>`).join('')||'<p class="sm">No other club with that name.</p>'}}
 function rFind(){clubsSub();foPlayers();
   app.innerHTML=foHead('Find','Clubs and players you can follow')+`<div class="band wf" id="find">${foLocal()}<div class="card"><label for="fo_q" style="margin-top:0">Search</label><input id="fo_q" type="search" autocomplete="off" placeholder="Club, player or profile ID" value="${esc(FO.q)}"></div>
   <div class="fo2"><div class="card"><b>Clubs</b><div id="fo_c"></div></div><div class="card"><b>Players</b><div id="fo_p"></div></div></div></div>`;foLists()}
@@ -3695,7 +3696,7 @@ function rFoClub(id){clubsSub();const c=foClubOf(id);
   const sel=(k,L,v,t)=>`<select data-fosel="${k}" data-v="${esc(id)}" aria-label="${t}"><option value="">${t}</option>${L.map(y=>`<option ${String(v||'')===String(y)?'selected':''}>${esc(y)}</option>`).join('')}</select>`,kp=(n,t)=>`<div><b>${n}</b><span>${t}</span></div>`;
   const our=String((x&&x.our)||c.name).toLowerCase().replace(/ c\.?c\.?$/,'');
   app.innerHTML=foHead(esc(c.name),'Results and figures')+`<div class="band fc" id="foclubpg">
-  <div class="card cw"><div class="foh">${crestTag(pub.crest,c.name,64)}<span><b style="font-size:20px">${esc(c.name)}</b>${pub.bio?`<span class="sm mute">${esc(pub.bio)}</span>`:''}</span>${foBtn('c',id,c.name)}</div></div>
+  <div class="card cw"><div class="foh">${crestTag(pub.crest,c.name,64)}<span class="fox"><b style="font-size:20px">${esc(c.name)}</b>${pub.bio?`<span class="sm mute">${esc(pub.bio)}</span>`:''}</span>${foBtn('c',id,c.name)}</div></div>
   ${!x||(x.busy&&!x.rows)?foNote('Working out the results…'):x.err&&!x.rows?`<div class="card"><p style="margin:0">Could not load the results. Check your connection.</p><div class="evbt"><button data-a="foref" data-v="${esc(id)}">Try again</button></div></div>`:!all.length?foNote('No finished matches yet. Results appear here once the club scores a match in the app.'):`
   <div class="card"><b>Record</b><div class="fosel">${sel('s',seas,F.s,'All seasons')}${sel('t',tms,F.t,'All teams')}</div>
     ${R.length?`<div class="dkp fok">${kp(w.p,'Played')}${kp(w.won,'Won')}${kp(w.lost,'Lost')}${w.drawn?kp(w.drawn,'Drawn'):''}${w.tied?kp(w.tied,'Tied'):''}${w.nr?kp(w.nr,'No result'):''}${kp(dec?Math.round(w.won*100/dec)+'%':'–','Win rate')}${kp(sum('a',0),'Runs scored')}${kp(sum('b',1),'Wickets taken')}${kp(top?top.a[0]+'-'+top.a[1]:'–','Highest total')}</div>`:'<p class="sm mute">No matches for this choice.</p>'}</div>
@@ -3709,7 +3710,7 @@ function rFoPlayer(pid){clubsSub();foPlayers();const p=(FO.pl||{})[pid];
   const r=foRecs(p),A=insAgg(r.L),pic=foPic(pid),cn=Object.keys(p.clubs||{}).filter(foOpen);
   app.innerHTML=foHead('Player')+`<div class="band fc" id="foplayer">
   <div class="pfh cw"><div class="in"><div class="ph">${pic?`<img src="${esc(pic)}" alt="">`:`<span class="ini">${esc(foIni(p.n))}</span>`}</div><div style="min-width:0"><div class="nm">${esc(p.n)}</div><div class="chips">${foStyle(p).split(' · ').filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
-    ${cn.length?`<div class="club">${cn.map(c=>`<a href="#fc-${esc(c)}">${esc(foClubOf(c).name)}</a>`).join('')}</div>`:''}
+    ${cn.length?`<div class="club">${cn.map(c=>`<a href="#fc-${esc(c)}" class="foq">${esc(foClubOf(c).name)}</a>`).join('')}</div>`:''}
     <div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>
     <div class="foot"><span class="pid"><small>Profile ID</small><b>${esc(pid)}</b></span>${foBtn('p',pid,p.n)}</div></div>
   ${p.bio?`<div class="card"><b>About</b><p style="margin:4px 0 0">${esc(p.bio)}</p></div>`:''}
@@ -3730,7 +3731,7 @@ function foMine(force){if(FO.mine&&!force)return;FO.mine=FO.mine||{};const L=new
 function rMyClubs(){clubsSub();foMine();const M=FO.mine||{},L=Object.keys(M),T={pending:'Waiting for the admin',removed:'Access removed',gone:'Request declined','':'Could not check'};
   app.innerHTML=foHead('My Clubs','Clubs you belong to or have asked to join')+`<div class="band fc" id="myclubs">
   <div class="card"><b>Your clubs</b>${L.map(c=>{const n=(foClubOf(c)||{}).name||(c===CLUB_ID?clubName():c),s=M[c],inn=!(s in T),cur=c===CLUB_ID&&approved();
-    return `<div class="fori"><span class="foa">${badge(n,'#0b4169',40)}<span><b>${esc(n)}</b><span class="sm mute">${cur?'Open now':T[s]||'Member'}</span></span></span>${inn&&!cur?`<button class="fob pri" data-a="cluopen" data-v="${esc(c)}">Open</button>`:s==='pending'?`<button class="fob" data-a="clucancel" data-v="${esc(c)}">Cancel</button>`:''}</div>`}).join('')||'<p class="sm mute">You are not in a club yet.</p>'}</div>
+    return `<div class="fori"><span class="foa">${badge(n,'#0b4169',40)}<span class="fox"><b>${esc(n)}</b><span class="sm mute">${cur?'Open now':T[s]||'Member'}</span></span></span>${inn&&!cur?`<button class="fob pri" data-a="cluopen" data-v="${esc(c)}">Open</button>`:s==='pending'?`<button class="fob" data-a="clucancel" data-v="${esc(c)}">Cancel</button>`:''}</div>`}).join('')||'<p class="sm mute">You are not in a club yet.</p>'}</div>
   ${TEST_AREA?'<div class="card note">On a preview you only work in your test area, so joining more clubs is switched off here.</div>':`<div class="card"><b>${L.length?'Join another club':'Join a club'}</b><label for="fo_mq">Club name</label><input id="fo_mq" type="search" autocomplete="off" value="${esc(FO.mq)}" placeholder="Type the club's name"><label for="fo_w">I am a</label><select id="fo_w">${Object.entries(WANTS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div id="fo_j"></div><p class="ferr" id="fo_m" role="alert"></p><p class="sm mute" style="margin:10px 0 0">The club's admin approves you. Each club keeps its own squad, availability and payments; you switch between clubs here.</p></div>`}</div>`;foLists()}
 /** The pages someone without a club can open. False = show the choose-a-club or waiting page */
 function rFan(){
@@ -7130,7 +7131,7 @@ function rLogin(){
 const suHave='<p class="sulk"><a class="lnkt" href="#signin">I already have an account</a></p>';
 function rSignup(){
   const w=suWay(),jr=w==='junior';
-  if(!w){suPage({k:'choose',n:1,h:'What brings you here?',back:'#signin',b:`<div class="supg" id="signup">
+  if(!w){suPage({k:'choose',n:1,h:'What brings you here?',back:'#signin',b:`<div class="supg such" id="signup">
     ${Object.entries(SU_WAYS).map(([k,x])=>`<a class="suopt" href="#signup-${k}">${ph(x.i,false,'ico')}<span><b>${x.t}</b><span class="sm mute">${x.d}</span></span><i aria-hidden="true">›</i></a>`).join('')}
     ${suHave}${suFoot(1)}</div>`});return}
   // a step opened out of turn (after a reload, say) goes back to the first one still to fill in

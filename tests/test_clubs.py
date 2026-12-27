@@ -20,7 +20,7 @@ async def main():
     await A.evaluate("localStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',%s);localStorage.setItem('mockrole','x');sessionStorage.setItem('mockuid','uN');sessionStorage.setItem('mockemail','new@x')"%json.dumps(json.dumps(legacy)))
     await A.reload();await A.wait_for_timeout(900)
     t=await A.evaluate("document.body.innerText")
-    check('new account sees choose-club screen','Ask to Join a Club' in t)
+    check('new account sees choose-club screen','Which club is yours?' in t)
     await A.evaluate("document.querySelector('#regcard').closest('details').open=true");await A.select_option('#rpos','Chair');await A.check('#rauth')
     await A.fill('#rname','Bletchley Town CC');await A.fill('#rshort','btcc');await A.fill('#rgname','Manor Fields');await A.fill('#rgpost','mk22hb');await A.fill('#remail','sec@btcc.org');await A.click('[data-a=clubreg]');await A.wait_for_timeout(1200)
     d=await db()

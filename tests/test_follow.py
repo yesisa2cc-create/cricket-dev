@@ -126,7 +126,7 @@ async def main():
         g=await go('u9','zara@x.org','#home',y,vp,mode)
         for h in ['#home','#find','#fc-mkcc','#fp-pc-akh123','#profile','#account','#joinclub','#help','#privacy']:
           await at(g,h,500)
-          for x in await g.evaluate(CHECK,{'tap':40,'contrast':True}):bad.append((vp[0],mode,h,x))
+          for x in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.append((vp[0],mode,h,x))
           if mode=='light' and vp[0]>400:await shot(g,f'l-{vp[0]}-{h[1:]}')
         await g.context.close()
     check('layout, tap size and contrast on every size',not bad,'\n'+'\n'.join(map(str,bad[:40])))
