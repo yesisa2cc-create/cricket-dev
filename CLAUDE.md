@@ -147,7 +147,7 @@ The club owner (`clubIndex.by`) can manage Admins in their club like the Master 
 | `matches/<id>` | a match: `teams[]` (`name`, `players[]`, `pids[]`), settings, `ev[]` event log, `yt` YouTube link, `created`, `hands` (`{'<team>_<player>': 'L'|'R'}`, batting hands picked while scoring, 1.32.1-ah27), `meta` (1.32.1-ah25: `{season, team_id, team_category, game_type, competition, rule_type, pc_match_id}`; older matches: worked out by `matchMeta(m)`) | public | approved users |
 | `nets/<id>` | nets sessions | public | approved users |
 | `cards/<memberId>` | career card: photo, style, starting figures | public | approved users |
-| `league` | cached Cherwell League data | public | approved users |
+| `league` | cached Cherwell League data; `league/news` `{at, items:[{t headline, u link, d first seen or 0}]}` is Home's League News (1.32.1-ah39) | public | approved users |
 | `teams/<id>` | saved squads | signed-in + approved | approved users |
 | `club/main` | MKCC name, short, teams, `members[]` (`id`, `name`, `role`, `team`, `pc` = their Play-Cricket player id, 1.32.1-ah24) | signed-in + approved | master |
 | `sounds`, `fixtures`, `sponsors`, `logos`, `settings/dls` | content (fixtures: `{date, time, team, venue, opp, overs, comp, rules, tier, pc, yt, ytAuto, matchId, lg}`; `lg` = league division id when imported from the league site, 1.32.1-ai32) | public | master |
