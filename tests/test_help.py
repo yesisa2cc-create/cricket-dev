@@ -53,7 +53,7 @@ async def main():
     check('picture menu marked on its pages',await pg.evaluate("!!document.querySelector('summary.avb.cur')"))
     await pg.screenshot(path='help_account.png',full_page=True)
     await go('#home')
-    check('home has a Help tile, and Help is in the hamburger',await pg.evaluate("!!document.querySelector('.hubt[href=\"#help\"]')&&!!document.querySelector('.hbdd a[href=\"#help-map\"]')"))
+    check('home has a Help tile, and the hamburger is there',await pg.evaluate("!!document.querySelector('.hubt[href=\"#help\"]')&&!!document.querySelector('[data-a=drw]')"))
     await go('#help')
     check('Help opens on the FAQs',await pg.evaluate(faqs)>=12 and await pg.evaluate("!document.querySelector('svg.spd g.hub')"))
     check('master sees both tabs',await pg.evaluate("document.querySelectorAll('[data-a=helptab]').length")==2)

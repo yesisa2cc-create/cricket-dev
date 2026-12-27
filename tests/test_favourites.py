@@ -23,7 +23,7 @@ async def main():
     await pg.goto(U+'#home');await pg.evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(DB)))
     await pg.reload();await pg.wait_for_timeout(900)
     favs="[...document.querySelectorAll('#homefavs .fv:not(.add) span')].map(x=>x.textContent).join(',')"
-    tabs="[...document.querySelectorAll('.appnav .it')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
+    tabs="[...document.querySelectorAll('.appnav .it:not(.nx)')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
     prefs="JSON.parse(localStorage.getItem('mockdb')).prefs"
     chk('scorer starts with New match, Score, Fixtures',await pg.evaluate(favs)=='New Match,Score,Fixtures',await pg.evaluate(favs))
     # star on a page header

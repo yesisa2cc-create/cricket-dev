@@ -1,5 +1,6 @@
-"""The strip at the top of every page and the Me menu (1.32.1-ah53): the hamburger holds Help, FAQs, What's New, Privacy,
-Terms and About (signed in or not), the gear opens App Settings, and Me is only about the person, with one Admin entry."""
+"""The hamburger, the gear and the Me menu (1.32.1-ah53): the hamburger holds Help, FAQs, What's New, Privacy, Terms and
+About (signed in or not) and slides in from the left on a phone; the gear opens App Settings. Phones have both in a strip on top, an
+iPad and a computer have both at the foot of the side menu and no strip. Me is only about the person, with one Admin entry."""
 import asyncio,json,os,pathlib
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
@@ -27,28 +28,36 @@ async def main():
     h1=lambda pg:pg.evaluate("(document.querySelector('#app h1')||{}).textContent")
     me=lambda pg:pg.evaluate("[...document.querySelectorAll('.appnav .avdd a')].map(a=>a.getAttribute('href'))")
     HB=['Help','FAQs',"What's New",'Privacy Notice','Terms of Use','About Pitch Comedians Pavilion']
+    OPEN="!!document.querySelector('#drw.on')";BTN='[data-a=drw]:visible'
     async def widths(w,h):
-      pg=await page(w,h);bad=[]
+      pg=await page(w,h);bad=[];ph=w<768
       for v in ['#home','#mc','#fixtures','#users','#account','#settings','#help','#terms','#about','#analytics']:
         await go(pg,v);await pg.wait_for_timeout(250)
-        r=await pg.evaluate("""()=>{const B=[...document.querySelectorAll('.abar .abb')].map(e=>e.getBoundingClientRect()),t=document.querySelector('#app>.top,.hst').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect();
-          return B.length===2&&B.every(r=>r.width>=44&&r.width===B[0].width&&r.height===B[0].height&&r.left>=0&&r.right<=innerWidth&&r.bottom<=t.top)&&B[0].left<B[1].left&&(innerWidth<768||B[0].left>=n.right)&&document.documentElement.scrollWidth<=innerWidth}""")
+        r=await pg.evaluate("""ph=>{const vis=e=>e&&e.getClientRects().length,B=[...document.querySelectorAll('[data-a=drw],a[href="#settings"].abb,a[href="#settings"].nx')].filter(vis).map(e=>e.getBoundingClientRect()),
+          t=document.querySelector('#app>.top,.hst').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect(),me=document.querySelector('.appnav details.avw').getBoundingClientRect();
+          return B.length===2&&B.every(r=>r.width>=44&&r.height>=44&&Math.abs(r.width-B[0].width)<1&&Math.abs(r.height-B[0].height)<1&&r.left>=0&&r.right<=innerWidth)&&document.documentElement.scrollWidth<=innerWidth
+            &&(ph?B[0].left<B[1].left&&B.every(r=>r.bottom<=t.top):B.every(r=>r.right<=n.right&&r.bottom<=me.top+1)&&me.bottom<=n.bottom&&!vis(document.querySelector('.abar'))&&t.top<=14)}""",ph)
         if not r:bad.append(v)
-      check(f'{w} px: hamburger left, gear right, same size, clear of the page and menu',not bad,bad)
-      await pg.click('.hbw summary');await pg.wait_for_timeout(150)
-      L=await pg.evaluate("[...document.querySelectorAll('.hbdd a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [a.querySelector('b').textContent,!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})")
+      check(f'{w} px: hamburger and gear '+('on top, clear of the page' if ph else 'at the foot of the side menu, no strip on top'),not bad,bad)
+      await pg.click(BTN);await pg.wait_for_timeout(400)
+      L=await pg.evaluate("[...document.querySelectorAll('.drp a')].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [a.innerText.trim(),!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})")
       check(f'{w} px: all six can be seen and tapped',[x[0] for x in L]==HB and all(x[1] for x in L),L)
+      b_=await pg.evaluate("(()=>{const r=document.querySelector('.drp').getBoundingClientRect(),n=document.querySelector('.appnav').getBoundingClientRect();return [r.left,r.top,r.height,r.right,n.right]})()")
+      check(f'{w} px: '+('a full-height panel at the left edge, with the page showing beside it' if ph else 'a card beside the side menu'),(b_[0]==0 and b_[1]==0 and b_[2]==h and b_[3]<=w*.8) if ph else b_[0]>=b_[4],b_)
+      await pg.evaluate("render()");check(f'{w} px: a redraw of the page leaves it open',await pg.evaluate(OPEN))
+      await pg.mouse.click(w-15,h//2);await pg.wait_for_timeout(350);check(f'{w} px: tapping the page closes it',not await pg.evaluate(OPEN) and not await pg.is_visible('.drp'))
       await pg.context.close()
     async def master():
       pg=await page()
       for t,h,want in [('Help','#help','map'),('FAQs','#help','faq'),("What's New",'#help','new'),('Privacy Notice','#privacy',''),('Terms of Use','#terms',''),('About Pitch Comedians Pavilion','#about','')]:
-        await pg.click('.hbw summary');await pg.click(f'.hbdd a:has(b:text-is("{t}"))');await pg.wait_for_timeout(250)
+        await pg.click(BTN);await pg.click(f'.drp a:has(span:text-is("{t}"))');await pg.wait_for_timeout(250)
         on=await pg.evaluate("(document.querySelector('[data-a=helpsec].on')||{dataset:{v:''}}).dataset.v")
-        check(t+' opens and the menu closes',await pg.evaluate("location.hash")==h and on==want and await pg.evaluate("!document.querySelector('.hbw[open]')"),[await pg.evaluate("location.hash"),on])
+        check(t+' opens and the menu closes',await pg.evaluate("location.hash")==h and on==want and not await pg.evaluate(OPEN),[await pg.evaluate("location.hash"),on])
       check('About shows the version',await pg.evaluate("document.querySelector('#about').innerText.includes(HELPMAP.newest())"))
-      await pg.click('.hbw summary');await pg.keyboard.press('Escape');check('Escape closes it',await pg.evaluate("!document.querySelector('.hbw[open]')"))
-      await pg.click('.hbw summary');await pg.click('#about');check('tapping elsewhere closes it',await pg.evaluate("!document.querySelector('.hbw[open]')"))
-      await pg.click('.abar a[href="#settings"]');await pg.wait_for_timeout(250);check('the gear opens App Settings','App Settings' in await h1(pg))
+      await pg.click(BTN);await pg.keyboard.press('Escape');check('Escape closes it, back on the button',not await pg.evaluate(OPEN) and await pg.evaluate("document.activeElement.dataset.a")=='drw')
+      await pg.click(BTN);await pg.wait_for_timeout(350);await pg.evaluate("""()=>{const d=document.querySelector('.drp'),t=x=>new Touch({identifier:1,target:d,clientX:x,clientY:300});d.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(250)]}));d.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[t(120)]}))}""")
+      check('a swipe to the left closes it',not await pg.evaluate(OPEN))
+      await pg.click('.abar a[href="#settings"]');await pg.wait_for_timeout(250);check('the gear opens App Settings, with notifications','App Settings' in await h1(pg) and await pg.is_visible('#settings :is(#pncard,#pnnone)'))
       await pg.click('#settings [data-a=thmode][data-v=dark]');await pg.wait_for_timeout(200)
       check('dark mode from App Settings, staying on the page',await pg.evaluate("JSON.parse(localStorage.getItem('pcs_theme')).mode")=='dark' and await pg.evaluate("!!document.querySelector('#settings [data-v=dark].on')"))
       await pg.click('#settings a[href="#colours"]');await pg.wait_for_timeout(250);check('App Colours opens, gear marked',await pg.evaluate("!!document.querySelector('.abb.cur[href=\"#settings\"]')&&!!document.querySelector('#thmodecard')"))
@@ -69,18 +78,18 @@ async def main():
       await go(pg,'#clubprofile');await pg.wait_for_timeout(250);check('and no Admin menu button on the club page',not await pg.query_selector('.admup'))
       await go(pg,'#account');await pg.wait_for_timeout(250);check('Delete my account is in Account Settings',await pg.is_visible('#delcard'));await pg.context.close()
     async def others():
-      pg=await page(out=True);check('signed out: the hamburger is there, the gear is not',await pg.is_visible('.hbw summary') and not await pg.query_selector('a[href="#settings"]'))
+      pg=await page(out=True);check('signed out: the hamburger is there, the gear is not',await pg.is_visible(BTN) and not await pg.query_selector('a[href="#settings"]'))
       for h,t in [('#about','About'),('#terms','Terms of Use'),('#privacy','Privacy Notice'),('#help','Help')]:
-        await go(pg,h);await pg.wait_for_timeout(200);check(f'signed out: {t} opens with the hamburger',await h1(pg)==t and await pg.is_visible('.hbw summary'),await h1(pg))
+        await go(pg,h);await pg.wait_for_timeout(200);check(f'signed out: {t} opens with the hamburger',await h1(pg)==t and await pg.is_visible(BTN),await h1(pg))
       await pg.context.close()
       pg=await page(role='pending',hash='#following')
-      check('waiting for approval: gear and hamburger work',await pg.is_visible('.hbw summary') and await pg.is_visible('.abar a[href="#settings"]'))
+      check('waiting for approval: gear and hamburger work',await pg.is_visible(BTN) and await pg.is_visible('.abar a[href="#settings"]'))
       await pg.click('.abar a[href="#settings"]');await pg.wait_for_timeout(250);check('App Settings opens for them too','App Settings' in (await h1(pg) or ''));await pg.context.close()
       pg=await page()
       for q in ['?ov=1','?watch=1']:
         await pg.goto(U+q);await pg.wait_for_timeout(900);check(q+' has no strip',not await pg.query_selector('.abar'))
       await pg.context.close()
-    await asyncio.gather(widths(360,740),widths(820,1180),widths(1366,860),master(),player(),others())
+    await asyncio.gather(widths(360,740),widths(820,1180),widths(1024,660),widths(1366,860),master(),player(),others())
     await b.close()
   print('FAILED:',', '.join(fails) if fails else 'none');print('page errors',errs)
 asyncio.run(main())

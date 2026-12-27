@@ -31,7 +31,7 @@ async def main():
       return pg
     box="(()=>{const r=document.querySelector('.appnav').getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]})()"
     over="document.documentElement.scrollWidth-innerWidth"
-    labels="[...document.querySelectorAll('.appnav .it')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
+    labels="[...document.querySelectorAll('.appnav .it:not(.nx)')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
     for w,h,kind in [(360,780,'phone'),(390,844,'phone'),(768,1024,'tablet'),(1024,768,'tablet'),(1280,800,'desktop'),(1440,900,'desktop')]:
       pg=await page(w,h,hash='#fixtures')
       bx=await pg.evaluate(box);o=0

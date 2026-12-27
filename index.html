@@ -123,14 +123,25 @@ body.wq .lnk{pointer-events:none}
 .top nav .avdd a span,.avdd .avout span{display:flex;flex-direction:column;font-weight:400}.top nav .avdd a:hover,.avdd .avout:hover,.top nav .avdd a.on{background:light-dark(#eef4f0,#1c2b24)}
 .avdd .avout{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px;color:var(--red)}
 .ico{width:20px;height:20px;flex:none;fill:currentColor}
-/* top strip (1.32.1-ah53): the hamburger (Help, FAQs, Privacy, Terms, About) at the left, App Settings at the right, on every page */
-.abar{display:flex;align-items:center;gap:8px;margin:10px 12px 0;position:relative;z-index:45}.abar+.top{margin-top:8px}
-.abb{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--tline);color:var(--navon);box-shadow:0 1px 2px var(--tshc);cursor:pointer;list-style:none;text-decoration:none;-webkit-tap-highlight-color:transparent}.abb::-webkit-details-marker{display:none}
-.abb svg{width:24px;height:24px;fill:currentColor}.abb.cur,.hbw[open]>.abb{background:var(--navpill)}.abb:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.abt{flex:1;min-width:0;text-align:center;font:700 15px/1.2 'Archivo',var(--ui);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:12px 0}
-.hbw{position:relative;flex:none}.hbdd{position:absolute;left:0;top:calc(100% + 8px);width:min(310px,calc(100vw - 24px));max-height:calc(100vh - 160px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:6px}
-.hbdd a{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 10px;border-radius:10px;color:var(--ink);font-size:15px;text-decoration:none}.hbdd a span{display:flex;flex-direction:column}.hbdd a:hover,.hbdd a.on{background:light-dark(#eef4f0,#1c2b24)}html.tilec .hbdd a:hover,html.tilec .hbdd a.on{background:var(--tsi)}.hbdd .ico{color:var(--navon)}
-@media(min-width:768px){body:has(.appnav) .abar{margin-right:12px}}
+/* the hamburger and the gear (1.32.1-ah53). Phones: a flat strip on top, and the hamburger slides a panel in from the left. iPad and computer: both sit at the foot of the side menu, so there is no strip */
+.abar{display:flex;align-items:center;gap:2px;margin:6px 8px 0;position:relative;z-index:45}.abar+.top{margin-top:6px}
+.abb{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.abb svg{width:26px;height:26px;fill:currentColor}.abb.cur{background:var(--navpill);color:var(--navon)}.abb:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+.abt{flex:1;min-width:0;font:800 18px/1.2 var(--head);letter-spacing:-.015em;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:11px 4px}
+.drw{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .26s}.drw.on{visibility:visible;transition-delay:0s}
+.drbk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s}.drw.on .drbk{opacity:1}
+.drp{position:absolute;top:0;bottom:0;left:0;width:min(300px,78vw);overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-shadow:0 0 40px rgba(0,0,0,.3);transform:translateX(-105%);transition:transform .26s cubic-bezier(.32,.72,0,1);touch-action:pan-y;outline:0}.drw.on .drp{transform:none}
+.drp h2{margin:0;padding:6px 10px 14px;font-size:20px}.drp a{display:flex;gap:16px;align-items:center;min-height:52px;padding:4px 10px;border-radius:12px;color:var(--ink);font-size:16px;font-weight:600;line-height:1.25;text-decoration:none}.drp a svg{width:24px;height:24px;fill:currentColor}.drp a:hover,.drp a.on{background:var(--navpill)}.drp a.on{color:var(--navon)}
+.appnav .it.nx{display:none}
+@media(min-width:768px){body:has(.appnav) .abar{display:none}
+ .appnav .navend{display:flex;flex-direction:column;gap:2px;flex:none;padding-top:8px}.appnav .it.nx{display:flex;width:100%;border:0;padding:0;font-family:inherit}.appnav .it.nx:not(.cur){background:none}
+ .appnav .navtop{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.appnav .navtop>*{flex:none}.appnav.appnav{overflow:visible}
+ /* beside the side menu it opens as a small card, like Me */
+ body:has(.appnav) .drbk{background:none}body:has(.appnav) .drp{top:auto;bottom:12px;left:112px;width:290px;max-height:calc(100vh - 24px);padding:12px 8px;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.25);transform:translateX(-10px);opacity:0;transition:transform .18s,opacity .18s}body:has(.appnav) .drw.on .drp{transform:none;opacity:1}
+ body:has(#pvstrip):has(.appnav) .drp{bottom:32px}}
+@media(max-width:767px){.appnav :is(.navend,.navtop){display:contents}}
+@media(min-width:1100px){body:has(.appnav) .drp{left:268px}.appnav .it.nx{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.drw,.drbk,.drp{transition:none!important}}
 .admup{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:36px;margin:8px 0 0;padding:0 14px 0 10px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;background:var(--navpill);color:var(--navon)}.admup svg{width:18px;height:18px;fill:currentColor}
 html.tiled .admup{background:color-mix(in srgb,var(--tink) 14%,transparent);color:var(--tink)}
 @media(max-width:999px){:is(#settings,#about,#account)>.card+.card{margin-top:12px}}#settings .hseg button{padding:0 2px;white-space:nowrap}
@@ -336,7 +347,7 @@ body:has(.appnav) #app>.top .tnav .fstar{color:var(--navon);background:var(--nav
 .fv svg{width:26px;height:26px;fill:currentColor}.fv span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap;padding:0 4px}.fvedit{display:inline-grid;place-items:center;min-width:40px;min-height:40px;padding:0;border-radius:12px;color:var(--mute);text-decoration:none}.fvedit svg{width:22px;height:22px;fill:currentColor}
 .fv.add{background:none;border:1.5px dashed var(--line);color:var(--mute)}
 .favrow{display:flex;gap:6px;align-items:center}.favrow button{min-width:40px;padding:0 8px}.favrow button svg{width:18px;height:18px;fill:currentColor}
-.appnav .sidefav{display:none}
+.appnav .sidefav{display:none}.sidefav .avsec{border-top:0!important;margin-top:0!important}
 @media(min-width:1100px){.appnav .sidefav{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
  .appnav .sidefav a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:14px}.appnav .sidefav a svg{width:18px;height:18px;fill:currentColor}
  .appnav .sidefav a.cur{color:var(--ink);font-weight:700}.appnav .sidefav a:hover{background:light-dark(#eef4f0,#1c2b24)}}
@@ -4073,7 +4084,7 @@ function rFan(){
 function rFoView(){const v=view;if(v==='following')rFollowing();else if(v==='find')rFind();else if(v==='myclubs'||v==='joinclub')rMyClubs();else if(v.startsWith('fc-'))rFoClub(v.slice(3));else if(v.startsWith('fp-'))rFoPlayer(v.slice(3));else if(v.startsWith('pm-'))rPubMatch();else return false;return true}
 /** The menu for someone without a club */
 function fanNav(){const T=[[role==='noclub'?'home':'following','star','Following',view==='following'||view==='home'],['find','magnifying-glass','Find',view==='find'||/^f[cp]-/.test(view)],role==='noclub'?['joinclub','users-three','Join a Club',false]:['home','hourglass-medium','My Request',false]];
-  return `<nav class="appnav" aria-label="Main menu">${T.map(([h,i,t,on])=>`<a href="#${h}" class="it${on?' cur':''}"${on?' aria-current="page"':''}><span class="pill">${ph(i,on)}</span><span class="lb">${t}</span></a>`).join('')}${avMenu()}</nav>`}
+  return `<nav class="appnav" aria-label="Main menu"><div class="navtop">${T.map(([h,i,t,on])=>`<a href="#${h}" class="it${on?' cur':''}"${on?' aria-current="page"':''}><span class="pill">${ph(i,on)}</span><span class="lb">${t}</span></a>`).join('')}</div>${navEnd()}</nav>`}
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='fo_q'){FO.q=t.value;foLists()}else if(t.id==='fo_mq'){FO.mq=t.value;foLists()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.fosel){(FO.sea[d.v]=FO.sea[d.v]||{})[d.fosel]=e.target.value;render()}});
 /** Buttons on these pages, called from the click handler */
@@ -4190,7 +4201,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah53',t:'<b>Me is now about you</b>: your profile, who you follow, your clubs, your juniors, your favourites and your account settings. For admins it has one <b>Admin</b> entry, which opens the Admin menu, instead of a long list. <b>App Settings</b> (light or dark, colours) has its own <b>gear</b> at the top right of every page. <b>Help, FAQs, What\'s New, Privacy Notice, Terms of Use and About</b> are under the <b>☰</b> button at the top left, signed in or not.'},
+  {v:'1.32.1-ah53',t:'<b>Me is now about you</b>: your profile, who you follow, your clubs, your juniors, your favourites and your account settings. For admins it has one <b>Admin</b> entry, which opens the Admin menu, instead of a long list. <b>App Settings</b> (light or dark, colours, notifications) has its own <b>gear</b>. <b>Help, FAQs, What\'s New, Privacy Notice, Terms of Use and About</b> are under the <b>☰</b> button. On a phone both are at the top of every page, and ☰ slides a panel in from the left. On an iPad or computer they are at the bottom of the side menu.'},
   {v:'1.32.1-ah52',t:'<b>IDs instead of emails</b>: nobody\'s email is saved where the public can read it any more. The only emails shown are the contacts a club puts on its own profile. Everyone gets an ID as soon as they have an account, each match lists the IDs of the people who scored it, and matches and tournaments show an ID of their own. Admins can open any of them on <b>Look Up an ID</b>.'},
   {v:'1.32.1-ah51',t:'Home on a phone: the coloured panel at the top is now exactly as wide as the tiles under it.'},
   {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, new matches no longer carry it at all (a Master can clear it from old ones on Clear Test Data), and it works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
@@ -4242,8 +4253,8 @@ const HELP_MORE={
   you:{id:'you',t:'Me',ic:'👤',d:'Your picture in the menu: everything about you, and Admin for admins',items:[
     ['profile','My Profile','','Details, playing role, styles and your figures'],['following','Following','','Clubs and players you follow'],['find','Find','','Clubs and players open to the public'],['myclubs','My Clubs','','Switch club or join another'],
     ['myjuniors','My Juniors','','Parents and guardians add under-18 players'],['favs','Favourites','','Your shortcuts and menu tabs'],['account','Account Settings','','Personal information, password, notifications, delete my account']]},
-  app:{id:'app',t:'App Settings and Information',ic:'⚙️',d:'The gear and the ☰ menu at the top of every page',items:[
-    ['settings','App Settings','','The gear: light or dark, weather, version'],['colours','App Colours','','Themes and your own colours'],['help','Help and FAQs','','Questions, answers and this map'],
+  app:{id:'app',t:'App Settings and Information',ic:'⚙️',d:'The gear and the ☰ menu',items:[
+    ['settings','App Settings','','The gear: light or dark, notifications, weather, version'],['colours','App Colours','','Themes and your own colours'],['help','Help and FAQs','','Questions, answers and this map'],
     ['privacy','Privacy Notice','','What we keep and why'],['terms','Terms of Use','','The rules for using the app'],['about','About','','What the app is, and contact']]},
   watch:{id:'watch',t:'Watch and Share',ic:'📺',d:'Links that work without signing in',items:[
     ['@pub','Live Scores, Signed Out','','The first page of the app: public clubs\' scores, fixtures and results'],['@watch',"Supporters' Page",'','Live score for anyone: the /live link'],['@tour','Tournament Page','','Public table and fixtures'],
@@ -4263,7 +4274,7 @@ const HELP_FAQ={
     ['How do I follow a club or a player?','Open <b>Find</b> (members: <b>Me</b> → <b>Following</b>), search by name and tap <b>Follow</b>. A club shows its results, wins and losses, team figures and league tables. A player shows their career figures from matches scored in the app. Can\'t find one? The club or the player hasn\'t opened their page.'],
     ['How do I let people follow me?','<b>Me</b> → <b>My Profile</b> → <b>Let people follow me</b>. It is for adults only, so your date of birth must be on your profile. People with a login then see your name, photo, playing style, bio and figures. They never see your date of birth, postcode, email or availability. Turn it off at any time and your page goes.'],
     ['Can I belong to more than one club?','Yes. <b>Me</b> → <b>My Clubs</b> → <b>Join another club</b>, then wait for that club\'s admin. Your profile and its ID go with you. Tap <b>Open</b> to switch between your clubs; each keeps its own squad, availability and payments.'],
-    ['How do I get notifications?','Tap <b>Me</b> → <b>Account Settings</b> → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device. If you belong to more than one club, turn them on in each: open the club from <b>My Clubs</b> first. Tapping a notice opens the club it came from.'],
+    ['How do I get notifications?','Tap the <b>gear</b> (App Settings) → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device. If you belong to more than one club, turn them on in each: open the club from <b>My Clubs</b> first. Tapping a notice opens the club it came from.'],
     ['Can I sign in with Google?','Yes, if you see a <b>Google</b> button on the sign-in page: tap it. To sign up, tap <b>Create an account</b>, answer the first two questions, then tap <b>Google</b> instead of typing your email. If your account here uses the same email, Google opens that account. In the browser inside WhatsApp or Facebook, Google may refuse: open the app in Safari or Chrome.'],
     ['How do I show the bowling figures on the stream?','While scoring, scroll to the <b>Stream</b> tile and tap <b>Bowling Card (5 s)</b>. It shows on the stream for 5 seconds and goes by itself. <b>Batting Card (5 s)</b> does the same for the batting. Both are also at the top of the Scorecard tab.'],
     ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The wagon wheel only shows shots where the scorer tapped where the ball went.'],
@@ -4274,7 +4285,7 @@ const HELP_FAQ={
     ['Can I change the tiles on Home?','Yes. At the bottom of Home tap <b>Add or change tiles</b> (or the pencil by the greeting on a tablet or computer). Pick another tile from a list to swap it, use the arrows to move it, <b>Half</b> or <b>Wide</b> for its size, the bin to remove it, or tap one under <b>Add a Tile</b>. The big tile at the top always stays. It is saved to your account, so it follows you to any phone or computer.'],
     ['Where does the League News on Home come from?','The headlines come from the Cherwell Cricket League\'s own website, and tapping one opens it there. The app looks for new ones every few hours. The league doesn\'t date its news, so <b>Added</b> is the day the app first saw a headline. Home shows it unless you have chosen your own tiles: then tap <b>Add or change tiles</b> and pick <b>League News</b>. Clubs in other leagues don\'t see it.'],
     ['How do I add a favourite?','Tap the <b>star</b> at the top of any page, or the small star on a page tile. Your favourites show on Home (and in the side menu on a computer). Tap <b>Me</b> → <b>Favourites</b> to rename, reorder or remove them, or to change the three menu tabs. They are saved to your account.'],
-    ['Can I use the app in dark mode?','Yes. Tap the <b>gear</b> at the top right (App Settings) and choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>. Under <b>App Colours</b>, tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
+    ['Can I use the app in dark mode?','Yes. Tap the <b>gear</b> (App Settings) and choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>. Under <b>App Colours</b>, tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
     ['Where has the menu gone?','It moved. On a phone the main menu is the <b>bar at the bottom</b>: Home (the logo), Match Centre, Analytics, Media and <b>Me</b>. On a tablet it runs down the left as icons; on a computer it is a side menu that also lists the pages of the section you are in. <b>← Back</b> is still at the top left.'],
     ['How do I join my club?','On the sign-in page tap <b>Create an account</b>, then <b>Join My Club</b>. Open the link we email you to confirm your address. Then search for your club by name and tap it, say if you are a player, a parent or a helper, and tap <b>Send request</b>. The club\'s admin approves you and picks your role. If your club shared a join link, your club is already picked.'],
     ['Why does signing up say "Ball 1 of 6"?','Creating an account is six short steps, like the six balls of an over: what brings you here, your name, your email, a password, confirming your email, and your club. The back arrow, or your phone\'s own Back, goes one step back and keeps what you typed. After the sixth, the club\'s admin lets you in.'],
@@ -4284,7 +4295,7 @@ const HELP_FAQ={
     ['I forgot my password.','On the sign-in screen tap <b>Forgot password?</b> and we email you a link to set a new one. Signed in already? <b>Me</b> → Account Settings → <b>Email me a password link</b>.'],
     ['How do I say if I can play?','Match Centre → <b>Availability</b>. For each fixture pick Yes, No, Yes (H) or Back-up. You can change it any time. Home asks you about the next fixture too.'],
     ['How many players are available for the next match?','Home shows it on the next fixture and on each fixture under Coming Up: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups are not counted. Tap the button to open Availability, then <b>This week</b> for the names.'],
-    ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. It has <b>My Profile</b> (details, photo, styles and figures), <b>Following</b>, <b>My Clubs</b>, My Juniors, Favourites, <b>Account Settings</b> (personal information, password, notifications, delete my account) and <b>Sign out</b>. Colours and light or dark are in <b>App Settings</b>, the gear at the top right. Add a photo in My Profile and it shows there instead of your initials.'],
+    ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. It has <b>My Profile</b> (details, photo, styles and figures), <b>Following</b>, <b>My Clubs</b>, My Juniors, Favourites, <b>Account Settings</b> (personal information, password, notifications, delete my account) and <b>Sign out</b>. Colours and light or dark are in <b>App Settings</b>, the gear: top right on a phone, in the side menu on an iPad or computer. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
     ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. You get it as soon as you have an account. It is on your profile, and you can hide it there. If you score a match, that match lists your ID.'],
     ['Who can see my email?','You and the admins of your club. It is never shown to other players or the public. The only emails people can see are the contacts a club chooses to put on its own profile.'],
@@ -4388,7 +4399,7 @@ function rHelp(){
       <p class="sm mute" style="margin:0 0 6px">${sel?'Tap a page to open it. Tap the middle to go back to the whole app.':isAd?'A spider diagram of everything in the app. Tap a branch to see its pages and who can use them.':'A spider diagram of what players can use. Tap a branch to see its pages.'}</p>
       ${map}<div class="hlist">${list}</div>${sel?'<button data-a="helpnode" data-v="" style="margin-top:10px">← Whole app</button>':''}</div>
     <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px;font-size:20px">How to Read the Map</h2>
-      <p style="margin:0 0 8px">The app sits in the middle. Each leg leads to a branch, and each branch leads to its pages. The branches are the same as the main menu: <b>Home</b>, the sections, and <b>Me</b> (your picture), which is about you and has the Admin menu for admins. At the top of every page, <b>☰</b> opens Help, FAQs, Privacy, Terms and About, and the <b>gear</b> opens App Settings.</p>
+      <p style="margin:0 0 8px">The app sits in the middle. Each leg leads to a branch, and each branch leads to its pages. The branches are the same as the main menu: <b>Home</b>, the sections, and <b>Me</b> (your picture), which is about you and has the Admin menu for admins. <b>☰</b> opens Help, FAQs, Privacy, Terms and About, and the <b>gear</b> opens App Settings: at the top of the page on a phone, at the bottom of the side menu on an iPad or computer.</p>
       <div class="hkeys">${key('hub','The middle: the app, or the branch you opened')}${key('br','A branch: tap it to see its pages')}${key('pg','A page you can open: tap it to go there')}${key('off','A page that needs a permission you haven\'t got')}${key('info','A link outside the app, such as the supporters\' page')}</div></div>`;
   }else{
     body=`<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What's New</h2>${HELP_NEW.map(x=>({v:x.v,t:histTxt(x.t)})).filter(x=>x.t).slice(0,12).map(x=>`<p style="margin:8px 0"><span class="sm mute">${esc(x.v)}</span><br>${x.t}</p>`).join('')}</div>`;
@@ -5070,15 +5081,28 @@ function avMenu(){
     ${adm?`<a href="#admin" class="avadm${inAd?' on':''}">${ph('toolbox',false,'ico')}<span><b>Admin</b><span class="sm mute">Run the club: the Admin menu</span></span></a>`:''}
     <button data-a="signout" class="avout">${ico('power')}<span><b>Sign out</b></span></button></div></details>`;
 }
-/** The strip at the top of every page: the hamburger (about the app), the app's name (Home) and the gear (App Settings, signed in only). */
-const HB=[['help-map','question','Help','A map of the app and its pages'],['help-faq','lifebuoy','FAQs','Common questions, answered'],['help-new','sparkle',"What's New",'The latest changes'],
-  ['privacy','lock-key','Privacy Notice','What we keep and why'],['terms','shield','Terms of Use','The rules for using the app'],['about','info','About Pitch Comedians Pavilion','What it is, version and contact']];
+/** What the hamburger lists. On phones it slides in from the left (as on Cricinfo); beside the side menu of an iPad or computer it opens as a card. */
+const HB=[['help-map','question','Help'],['help-faq','lifebuoy','FAQs'],['help-new','sparkle',"What's New"],['privacy','lock-key','Privacy Notice'],['terms','shield','Terms of Use'],['about','info','About Pitch Comedians Pavilion']];
+const setOn=()=>view==='settings'||view==='colours',hbOn=()=>['help','privacy','terms','about'].includes(view);
+/** Phones, and everyone signed out: the strip at the top of every page. Signed out there is no gear. */
 function appBar(){
   if(scoringMode())return '';
-  const at=view==='help'?'help-'+helpSec:view,set=view==='settings'||view==='colours';
-  return `<div class="abar"><details class="hbw"><summary class="abb" aria-label="Menu: Help, FAQs, Privacy, Terms and About">${ph('list')}</summary><div class="hbdd">${HB.map(([h,k,t,d])=>`<a href="#${h}" class="${at===h?'on':''}">${ph(k,false,'ico')}<span><b>${t}</b><span class="sm mute">${d}</span></span></a>`).join('')}</div></details>
-    <a class="abt" href="#home">Pitch Comedians Pavilion</a>${user&&role?`<a class="abb${set?' cur':''}" href="#settings" aria-label="App Settings" title="App Settings">${ph('gear')}</a>`:'<span class="abb" style="visibility:hidden" aria-hidden="true"></span>'}</div>`;
+  return `<div class="abar"><button class="abb" data-a="drw" aria-label="Menu: Help, FAQs, Privacy, Terms and About" aria-haspopup="dialog">${ph('list')}</button><a class="abt" href="#home">Pitch Comedians</a>${user&&role?`<a class="abb${setOn()?' cur':''}" href="#settings" aria-label="App Settings" title="App Settings">${ph('gear')}</a>`:''}</div>`;
 }
+/** iPad and computer: the same two at the foot of the side menu, above Me (hidden on phones) */
+const navEnd=()=>`<div class="navend"><button class="it nx${hbOn()?' cur':''}" data-a="drw" aria-haspopup="dialog" aria-label="More: Help, FAQs, Privacy, Terms and About"><span class="pill">${ph('list')}</span><span class="lb">More</span></button><a class="it nx${setOn()?' cur':''}" href="#settings" aria-label="App Settings"><span class="pill">${ph('gear')}</span><span class="lb">Settings</span></a>${avMenu()}</div>`;
+/** The panel lives outside #app, so a new ball or any other redraw behind it can't close it. */
+let DRF=null;
+function drwOpen(){
+  let d=$('#drw');if(!d){d=document.createElement('div');d.id='drw';d.className='drw';document.body.append(d);d.addEventListener('click',e=>{if(!e.target.closest('.drp')||e.target.closest('a'))drwClose()});
+    let x0=null;d.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});d.addEventListener('touchend',e=>{if(x0!=null&&x0-e.changedTouches[0].clientX>50)drwClose();x0=null},{passive:true})}
+  const at=view==='help'?'help-'+helpSec:view;DRF=document.activeElement;
+  d.innerHTML=`<div class="drbk"></div><nav class="drp" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1"><h2>${user&&role&&innerWidth>=768?'More':'Menu'}</h2>${HB.map(([h,k,t])=>`<a href="#${h}" class="${at===h?'on':''}">${ph(k)}<span>${t}</span></a>`).join('')}</nav>`;
+  void d.offsetWidth;d.classList.add('on');d.querySelector('.drp').focus({preventScroll:true})}
+function drwClose(){const d=$('#drw');if(!d||!d.classList.contains('on'))return;d.classList.remove('on');if(DRF&&DRF.isConnected)try{DRF.focus({preventScroll:true})}catch(e){}DRF=null}
+document.addEventListener('keydown',e=>{const d=$('#drw');if(!d||!d.classList.contains('on'))return;if(e.key==='Escape'){drwClose();return}
+  if(e.key==='Tab'){const L=[...d.querySelectorAll('a')],i=L.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===L.length-1){e.preventDefault();L[e.shiftKey?L.length-1:0].focus()}}});
+addEventListener('hashchange',drwClose);
 /** Header of the information pages, which open signed in or not */
 const infoTop=(t,s)=>user&&(approved()||(fan()&&!PVOTHER&&!evNo()))?head(`<h1 style="color:var(--topt,#fff)">${t}</h1>${s?`<p style="color:var(--topm,#cfe3d8);margin:0">${s}</p>`:''}`)
   :`${appBar()}<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">${t}</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
@@ -5094,15 +5118,16 @@ function rAbout(){
 /** App Settings (the gear): how the app looks and works on this device. What is about the person is in Me → Account Settings. */
 function rSettings(){
   const md=thMode(thGet()),wx=(()=>{try{return localStorage.getItem('pcs_wxask')}catch(e){return ''}})();
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${ph('gear',false,'h1ic')}App Settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">How the app looks and works on this device</p>`)+`<div class="band fc" id="settings">
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${ph('gear',false,'h1ic')}App Settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">Look, notifications and this device</p>`)+`<div class="band fc" id="settings">
   <div class="card"><b>Light or Dark</b><div class="hseg" role="group" aria-label="Light or dark" style="margin:10px 0 0">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>${thHex(thGet().bg)?'<p class="sm mute" style="margin:8px 0 0">You have picked a background colour in App Colours, so that decides light or dark.</p>':''}</div>
   <div class="card"><b>App Colours</b><p class="sm mute" style="margin:4px 0 10px">Ready-made themes, or your own tile, icon and text colours.</p><a class="btn" href="#colours">${ico('palette')} Choose colours</a></div>
+  ${pnCard('Notifications')}
   ${fan()?'':`<div class="card"><b>Weather on Home</b><p class="sm mute" style="margin:4px 0 0">${wx==='yes'?'Shows the weather where you are.':wx==='no'?'Your phone didn\'t share your location, so Home shows the club ground. Allow location for this site in your phone\'s settings, then try again.':'Shows the weather at the club ground.'}</p>${wx==='yes'?'':`<button data-a="wxask" style="margin-top:10px">Use my location</button>`}</div>`}
   <div class="card"><b>App Version</b><p class="sm mute" style="margin:4px 0 10px">You have ${esc(HELP_NEW[0].v)}.</p><a class="btn" href="#help-new">${ph('sparkle',false,'ico')} See what's new</a></div></div>`;
 }
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='plshpd')PLS.shp=e.target.open;if(e.target&&e.target.dataset&&e.target.dataset.mc){PLS.mc=PLS.mc||{};PLS.mc[e.target.dataset.mc]=e.target.open}},true);// 1.32.1-ah25: Player shape details stay open across tab switches
-document.addEventListener('click',e=>{document.querySelectorAll('details:is(.avw,.hbw)[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.removeAttribute('open')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details:is(.avw,.hbw)[open]').forEach(d=>{d.removeAttribute('open');const x=d.querySelector('summary');if(x)x.focus()})});
+document.addEventListener('click',e=>{document.querySelectorAll('details.avw[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.removeAttribute('open')})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.avw[open]').forEach(d=>{d.removeAttribute('open');const x=d.querySelector('summary');if(x)x.focus()})});
 function rAccount(){
   const a=avInfo(),p=MYPROF||{};
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Account Settings</h1><p style="color:var(--topm,#cfe3d8);margin:0">Your details, sign-in and what we send you</p>`)+`<div class="band fc" id="account">
@@ -5142,7 +5167,7 @@ const pnApple=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platf
 const pnInstalled=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 /** What this phone can do: 'ok', 'home' (iPhone: add to the Home Screen first), 'no' (this browser can't), 'blocked' (turned off in the phone's settings). */
 function pnCan(){if(pnApple()&&!pnInstalled())return 'home';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return 'no';return Notification.permission==='denied'?'blocked':'ok'}
-const pnDraw=()=>{if(['account','avail','availweek'].includes(view)&&!afBusy())render()};
+const pnDraw=()=>{if(['account','settings','avail','availweek'].includes(view)&&!afBusy())render()};
 function pnSub(){if(PN.sub||!db||!user||!approved())return;PN.sub=true;
   db.doc('@pushinfo').onSnapshot(s=>{const was=PN.on;PN.on=!!s.exists;if(was!==PN.on)pnDraw()},()=>{PN.on=false});
   db.doc(pnPath()).onSnapshot(s=>{PN.me=s.exists?s.data():null;pnDraw();pnFresh()},()=>{PN.me=null});
@@ -5173,9 +5198,9 @@ async function pnFresh(){const day=todayISO()+CLUB_ID;if(!pnHere()||pnGet('day')
   try{const t=await pnToken(),c=PN.me&&PN.me.d&&PN.me.d[pnDev()];if(t&&c&&c.t!==t)await db.doc(pnPath()+'/d/'+pnDev()).set(Object.assign({},c,{t,at:Date.now()}))}catch(e){}}
 async function pnSet(k,v){if(!PN.me||!PNK.some(x=>x[0]===k))return;const was=PN.me[k];PN.me[k]=v;try{await db.doc(pnPath()+'/'+k).set(v)}catch(e){if(PN.me)PN.me[k]=was;toast('Not saved. Check your connection');render()}}
 /** Account Settings: the notifications card. */
-function pnCard(){
+function pnCard(ttl='Communication Preferences'){
   const em='<p class="sm mute" style="margin:10px 0 0">We only send emails to confirm your address and to set a password.</p>';
-  if(!PN.on)return isMaster()&&PN.on===false?`<div class="card" id="pncard" style="margin-top:12px"><b>Communication Preferences</b><p class="sm mute" style="margin:4px 0 0">Phone notifications are not ready yet: the sender hasn't been set up. Only Masters see this. The steps are in <b>docs/NOTIFICATIONS.md</b>.</p>${em}</div>`:`<div class="card" id="pnnone"><b>Communication Preferences</b><p class="sm mute" style="margin:4px 0 0">Phone notifications aren't available ${fan()?'until you are in a club':'yet'}.</p>${em}</div>`;
+  if(!PN.on)return isMaster()&&PN.on===false?`<div class="card" id="pncard" style="margin-top:12px"><b>${ttl}</b><p class="sm mute" style="margin:4px 0 0">Phone notifications are not ready yet: the sender hasn't been set up. Only Masters see this. The steps are in <b>docs/NOTIFICATIONS.md</b>.</p>${em}</div>`:`<div class="card" id="pnnone"><b>${ttl}</b><p class="sm mute" style="margin:4px 0 0">Phone notifications aren't available ${fan()?'until you are in a club':'yet'}.</p>${em}</div>`;
   const c=pnCan(),on=pnHere(),n=pnPhones(),p=t=>`<p class="sm" style="margin:8px 0 0">${t}</p>`;
   const how=c==='home'?p('On an iPhone or iPad, notifications only work from the app on your Home Screen. In Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. Open the app from there, sign in and come back to this page.')
     :c==='no'?p('This browser can\'t show notifications. Try Chrome on Android or a computer, or Safari on an iPhone.')
@@ -5183,9 +5208,9 @@ function pnCard(){
     :on?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button data-a="pntest">Send me a test</button><button data-a="pnoff">Turn off here</button></div>`
     :`<button class="pri" data-a="pnon" style="margin-top:10px" ${PN.busy?'disabled':''}>${ph('bell',false,'ico')} ${PN.busy||'Turn on for this device'}</button>`;
   const sw=n?PNK.map(([k,t,d])=>`<label class="pnsw" style="display:flex;gap:12px;align-items:center;min-height:52px;margin:0;border-top:1px solid var(--line);font-weight:500"><input type="checkbox" data-pn="${k}" ${PN.me[k]?'checked':''} style="width:24px;min-height:24px;flex:none"><span><b>${t}</b><span class="sm mute" style="display:block">${d}</span></span></label>`).join(''):'';
-  return `<div class="card" id="pncard" style="margin-top:12px"><b>Communication Preferences</b><p class="sm mute" style="margin:4px 0 0">Phone notifications: ${on?'on for this device'+(n>1?' and '+(n-1)+' more':''):n?'on for '+n+' other device'+(n===1?'':'s')+', not this one':'news about '+esc(clubName())+'\'s matches, even when the app is closed'}.</p>${how}${sw?`<div style="margin-top:12px">${sw}</div>`:''}${em}</div>`}
+  return `<div class="card" id="pncard" style="margin-top:12px"><b>${ttl}</b><p class="sm mute" style="margin:4px 0 0">Phone notifications: ${on?'on for this device'+(n>1?' and '+(n-1)+' more':''):n?'on for '+n+' other device'+(n===1?'':'s')+', not this one':'news about '+esc(clubName())+'\'s matches, even when the app is closed'}.</p>${how}${sw?`<div style="margin-top:12px">${sw}</div>`:''}${em}</div>`}
 /** Availability page: a way in for people who haven't turned them on here. */
-const pnHint=()=>PN.on&&PN.me!==undefined&&!pnHere()&&pnCan()!=='no'?`<p class="sm" id="pnhint" style="margin:12px 0 0"><a href="#account">${ph('bell',false,'ico')} Get asked on your phone: turn on notifications</a></p>`:'';
+const pnHint=()=>PN.on&&PN.me!==undefined&&!pnHere()&&pnCan()!=='no'?`<p class="sm" id="pnhint" style="margin:12px 0 0"><a href="#settings">${ph('bell',false,'ico')} Get asked on your phone: turn on notifications</a></p>`:'';
 /** A tapped notice opens #pn-<club>__<page>, because it can come from another of my clubs (1.32.1-ah48). */
 async function pnOpen(){const [,c,h]=/^pn-([a-z0-9-]+)__([\w-]+)$/.exec(view)||[],to=(x,t)=>{location.replace('#'+x);if(t)toast(t,5000)};
   if(!c)return to('home');if(c===CLUB_ID||TEST_AREA)return to(h);if(pnOpen.on)return;
@@ -5275,7 +5300,7 @@ function appNav(){
   const cur=secOf(view),sub=subOf(view);
   const tab=(h,icon,t,on)=>`<a href="#${h}" class="it${on?' cur':''}"${on?' aria-current="page"':''}><span class="pill">${icon}</span><span class="lb">${esc(t)}</span></a>`;
   // Home is the Pitch Comedians mark with "Home" (under it on phones and the tablet rail, beside it on desktop; Ahsan, 21 Dec)
-  let out=`<nav class="appnav" aria-label="Main menu"><a href="#home" class="it ithome${view==='home'?' cur':''}"${view==='home'?' aria-current="page"':''}><span class="pill"><span class="pcmark" role="img" aria-label="Pitch Comedians"></span></span><span class="lb">Home</span></a>`;
+  let out=`<nav class="appnav" aria-label="Main menu"><div class="navtop"><a href="#home" class="it ithome${view==='home'?' cur':''}"${view==='home'?' aria-current="page"':''}><span class="pill"><span class="pcmark" role="img" aria-label="Pitch Comedians"></span></span><span class="lb">Home</span></a>`;
   const FL=favList(),FT=favTabs(),favOn=FT.some(id=>!SECS.some(x=>x.id===id)&&id===view);
   for(const id of FT){
     const S=SECS.find(x=>x.id===id);
@@ -5286,7 +5311,7 @@ function appNav(){
     if(cur===id){out+=`<div class="sidesub">${L.map(([h,t])=>`<a href="#${h}" class="${sub===h?'cur':''}">${ph(PG_ICO[h]||'caret-right')}${esc(t)}</a>`).join('')}</div>`}
   }
   if(FL.length)out+=`<div class="sidefav"><div class="avsec">Favourites</div>${FL.slice(0,10).map(f=>`<a href="${esc(f.h)}" class="${'#'+view===f.h?'cur':''}">${ph(favIcon(f.h))}${esc(f.t)}</a>`).join('')}<a href="#favs" class="sm">${ph('pencil-simple-line')}Edit favourites</a></div>`;
-  return out+avMenu()+'</nav>';
+  return out+'</div>'+navEnd()+'</nav>';
 }
 function rHub(id){
   const S=SECS.find(x=>x.id===id),L=secItems(S);
@@ -5550,7 +5575,7 @@ function rHome(){
   const rows=[];for(let i=0;i<rest.length;i++){const x=rest[i];if(x.z==='h'&&rest[i+1]&&rest[i+1].z==='h'){rows.push([x,0],[rest[++i],0])}else rows.push([x,1])}
   const blank=HTED?[]:T.filter(x=>!x.h&&HT_PL[x.k]&&!ptMine());
   const nv=nav();app.innerHTML=`${appBar()}${nv.replace('<div class="tnav"></div>','')?`<div class="top"><div class="band">${nv}</div></div>`:''}${appNav()}
-  <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="max-width:640px;margin:0 0 14px">${taCard()}</div>`:''}
+  <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="margin:0 0 14px">${taCard()}</div>`:''}
     ${HTED?htEditor():''}${evCard()}${outCards()}
     <div class="hmtop${side.length?' two':''}"><section class="hst"><div class="dhero"><div class="dhi"><h1 class="hello"><span>${dGreet()}${first?',':''}</span>${first?` <b>${esc(first)}</b>`:''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}</p><div class="hchips"><div id="dwx" class="dwx">${wxHtml()}</div><button class="htb" data-a="hted" aria-label="Change Home tiles" title="Change Home tiles">${edIco()}</button></div></div><img src="${PCLOGO}" alt="Pitch Comedians" class="dwm" width="104" height="104"></div>
     ${waitCard()}${repCard()}${live?dLive(m,inPlay,sc):dCount(nx,up,res[0],sc)}</section>${side.length?`<div class="hmside">${side.map(x=>`<div class="hmt" data-tile="${x.k}">${x.h}</div>`).join('')}</div>`:''}</div>
@@ -9360,6 +9385,7 @@ document.addEventListener('click',async e=>{
     case 'lvnx':LVN=null;render();break;
     case 'profsave':await profSave(v);break;
     case 'fotog':case 'foref':case 'foshare':case 'foclub':case 'fango':case 'cluopen':case 'clubmore':case 'clucancel':await foClick(a,v,el);break;
+    case 'drw':drwOpen();break;
     case 'acedit':PF.uid=user.uid;PF.d={};PF.tab='ed';break;// the link itself opens My Profile
     case 'pftab':PF.tab=v;render();break;
     case 'pfcid':PF.cid=!PF.cid;render();break;

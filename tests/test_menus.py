@@ -24,7 +24,7 @@ async def main():
       await pg.evaluate("localStorage.setItem('mockdb',%s)"%json.dumps(json.dumps(d)))
       if r!='master':await pg.evaluate("localStorage.setItem('mockrole','x')")
       await pg.reload();await pg.wait_for_timeout(900)
-    nav="[...document.querySelectorAll('.appnav .it')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
+    nav="[...document.querySelectorAll('.appnav .it:not(.nx)')].map(a=>((a.querySelector('.lb')||{}).textContent||a.getAttribute('aria-label'))+(a.classList.contains('cur')?'*':'')).join(',')"
     sub="[...document.querySelectorAll('.subnav a')].map(a=>a.textContent+(a.classList.contains('cur')?'*':'')).join(',')"
     tiles="[...document.querySelectorAll('.hubt b')].map(x=>x.textContent).join(',')"
     hasBack="!!document.querySelector('[data-a=navback]')"
