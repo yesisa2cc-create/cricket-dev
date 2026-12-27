@@ -15,7 +15,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - A new Google or Apple login that starts on the sign-in page is asked its name and 18 or over first (`rOaNew()`, before `rNoClub()`). `pcs_18` on the phone remembers which login has answered.
 - Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
 - `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
-- **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing.
+- **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
 
 **v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
 - Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
