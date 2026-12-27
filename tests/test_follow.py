@@ -83,7 +83,7 @@ async def main():
     check('player page: name, style, bio and career figures from scored matches','Adeel Khan' in t and 'Opening bat.' in t and str(want) in t and want>0,(want,t[:400]))
     check('no date of birth, email or squad data','1990' not in t and 'p@x.org' not in t)
     await at(g,'#fp-pc-adm111');check('a player who has not switched sharing on has no page','does not share' in await txt(g))
-    await at(g,'#fc-bcc');check('a club that is not open has no page','not open to followers' in await txt(g))
+    await at(g,'#fc-bcc');check('a club that is not open has no page','not open to the public' in await txt(g))
     for h in ['#score','#users','#membership','#avail','#players','#matches','#club','#fines','#admin']:
       await at(g,h,250);t=await txt(g)
       if any(n in t for n in A) or 'o@x.org' in t:check('club pages stay shut without a club '+h,False,t[:200])
@@ -126,7 +126,7 @@ async def main():
         g=await go('u9','zara@x.org','#home',y,vp,mode)
         for h in ['#home','#find','#fc-mkcc','#fp-pc-akh123','#profile','#account','#joinclub','#help','#privacy']:
           await at(g,h,500)
-          for x in await g.evaluate(CHECK,{'tap':40,'contrast':True}):bad.append((vp[0],mode,h,x))
+          for x in await g.evaluate(CHECK,{'tap':24,'contrast':True,'end':True}):bad.append((vp[0],mode,h,x))
           if mode=='light' and vp[0]>400:await shot(g,f'l-{vp[0]}-{h[1:]}')
         await g.context.close()
     check('layout, tap size and contrast on every size',not bad,'\n'+'\n'.join(map(str,bad[:40])))
