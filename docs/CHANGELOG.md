@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah46 – 27 Dec (Ahsan, live scores without signing in)**
+- Built on ah40 (following clubs and players) and ah42 (PR #77). Why: Apple wants public content open to everyone, and sign-in was the first screen.
+- **First page when signed out** (`rPub()`, `#home`): Live Now, Coming Up, Latest Results and Clubs, with Sign in at the top. A match opens `#pm-<club>.<matchId>` (`rPubMatch()`: Live, Scorecard, Summary, Highlights and the YouTube video), and a club opens ah40's page `#fc-<club>`. Every other page still asks to sign in, and join links still open sign-up.
+- **Only clubs with `clubIndex/<club>.fol` on**, the same switch as following. Its card in Club Profile now says **Open to the public** and what that shows. Players who share their figures are still only shown to people with a login.
+- **Junior matches and fixtures are left out** (`foJr()`, `foJrFx()`: match category, or U13 / Under 13 / junior / colts in a team name, title or competition), as are matches left out of career stats, and matches with no ball for 12 hours are not called live.
+- **Doesn't use Firebase's 100 connections**: signed-out pages read with plain web requests (`pubGet()`), which Firebase doesn't count, and the live connection is off (`netCheck()`) until someone signs in or signs up. Before this, everyone on the sign-in page held one. Scores refresh every 30 seconds, one match every 15. Only the last few balls are fetched each time (`pubMatch()`). Fixtures and results are kept on the phone for 30 minutes, without player names. The supporters' page (`?watch=1`) still uses a live connection.
+- The first page asks up to 30 public clubs for live matches, and shows fixtures and results from the first 8 by name.
+- `wBody()`, `wScore()` and `wFrame()` are now shared with the supporters' page. Batters' names there are no longer buttons that do nothing.
+- **No rules change** (only the version in the first line): everything read was already public. Tests: new `test_public_scores.py`; `mockfb.js` answers plain web requests for public paths only.
+
 **v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
 - Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
 - **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.

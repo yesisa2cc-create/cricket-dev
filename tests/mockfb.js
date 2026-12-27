@@ -29,10 +29,21 @@ Object.assign(user,{emailVerified:!sessionStorage.getItem('mockunver'),displayNa
   sendEmailVerification(o){const n=Date.now(),last=window.__vat||0;if(sessionStorage.getItem('mockmailfail'))return Promise.reject({code:'auth/network-request-failed'});
     if(n-last<60000)return Promise.reject({code:'auth/too-many-requests'});window.__vat=n;if(o&&o.url)return Promise.reject({code:'auth/unauthorized-continue-uri'});window.__vmail=(window.__vmail||0)+1;return Promise.resolve()}});
 function signIn(em){user.emailVerified=!sessionStorage.getItem('mockunver');sessionStorage.removeItem('mockout');user.email=em;sessionStorage.setItem('mockemail',em);setTimeout(()=>window.__authcb&&window.__authcb(user),10)}
-window.firebase={initializeApp(){},database:()=>({ref}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},signOut(){},
+window.firebase={initializeApp(){},database:()=>({ref,goOffline(){window.__net=false},goOnline(){window.__net=true}}),auth:Object.assign(()=>({onAuthStateChanged:cb=>{window.__authcb=cb;setTimeout(()=>cb(cur()),5)},setPersistence(){window.__sp=(window.__sp||0)+1;setTimeout(()=>window.__authcb&&window.__authcb(cur()&&Object.assign({},user)),20);return Promise.resolve()},signOut(){},
   // Google and Apple (tests only). localStorage 'mockoa': JSON {email, name, isNew} or {code} to fail with
   signInWithPopup(p){const o=JSON.parse(localStorage.getItem('mockoa')||'{}');window.__pop=(window.__pop||[]).concat(p.providerId);if(o.code)return Promise.reject({code:o.code});sessionStorage.setItem('mockprov',p.providerId);user.providerData=[{providerId:p.providerId}];
     if(o.isNew!==false&&o.name){user.displayName=o.name;sessionStorage.setItem('mockname',o.name)}signIn(o.email||'g@x.org');return new Promise(r=>setTimeout(()=>r({user,additionalUserInfo:{isNewUser:o.isNew!==false}}),40))},
   signInWithEmailAndPassword(em){if(!cur())signIn(em);return Promise.resolve()},
   createUserWithEmailAndPassword(em,pw){window.__made=(window.__made||0)+1;if(/^taken@/.test(em))return Promise.reject({code:'auth/email-already-in-use'});if(/^offline@/.test(em))return Promise.reject({code:'auth/network-request-failed'});sessionStorage.setItem('mockunver','1');signIn(em);return Promise.resolve({user})}}),{GoogleAuthProvider:class{constructor(){this.providerId='google.com'}setCustomParameters(){}addScope(){}},OAuthProvider:class{constructor(id){this.providerId=id}setCustomParameters(){}addScope(){}},Auth:{Persistence:{LOCAL:'local',SESSION:'session'}}})};
+// plain web requests to the database (1.32.1-ah46): what a signed-out visitor uses. window.__rest lists the paths asked for;
+// 'mockrestfail' makes them fail. Only what the rules let anyone read is answered.
+const PUBLIC=/^(clubIndex|clubs\/[^/]+\/(live|matches|fixtures|league|nets|cards|profile\/pub)(\/.*)?)$/,realFetch=window.fetch;window.__rest=[];
+window.fetch=(u,o)=>{const x=String(u);if(!x.startsWith('https://mock.invalid/'))return realFetch.call(window,u,o);
+  const U=new URL(x),p=decodeURIComponent(U.pathname.slice(1)).replace(/\.json$/,''),q=U.searchParams;window.__rest.push(p+U.search);
+  if(localStorage.getItem('mockrestfail'))return Promise.reject(new TypeError('Failed to fetch'));
+  if(!PUBLIC.test(p))return Promise.resolve({ok:false,status:401,json:()=>Promise.resolve({error:'Permission denied'})});
+  data=load();let v=clean(get(p));
+  if(v&&q.get('orderBy')==='"$key"'){const from=+JSON.parse(q.get('startAt'));v=Object.fromEntries(Object.entries(v).filter(([k])=>+k>=from));if(!Object.keys(v).length)v=null}
+  else if(v&&q.get('limitToLast')){const by=JSON.parse(q.get('orderBy'));v=Object.fromEntries(Object.entries(v).sort((a,b)=>(a[1][by]||0)-(b[1][by]||0)).slice(-q.get('limitToLast')))}
+  return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(v)})};
 })();

@@ -43,6 +43,7 @@ Do them in this order:
 4. **Users page:**
    - tap **Share join link** and post it in the club WhatsApp (ah28; there are no club codes any more)
    - press **"Give profile IDs to N users"** (ah9)
+   - (ah46) **Club Profile → Open to the public** for Milton Keynes CC, once the club agrees. Until a club is open, people who aren't signed in see "No scores to show yet" on the first page. Do this before sending the app to Apple.
 5. **Optional set-up, when convenient:**
    - (ah42) **Sign in with Google**: in the Live Firebase console, Authentication → Sign-in method → add **Google**, choose a support email, save. Then Authentication → Settings → Authorised domains → add `yesisa2cc-create.github.io`. The button appears by itself. Until then only email shows.
    - (ah42) **Sign in with Apple, later**: built but hidden. It needs a paid Apple Developer account, then Apple's details in Firebase (Authentication → Sign-in method → Apple) and the same authorised domain. The button then appears by itself. Do it on Dev first.
