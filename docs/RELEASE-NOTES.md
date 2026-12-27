@@ -41,6 +41,7 @@ Do them in this order:
    - (ai36) **Rules change**: adds `ytnets` (nets streams scheduled in the app). Covered by the same complete `database.rules.json` publish.
    - (ai31) **Rules change**: adds `settings/ytsb` (standby stream Public/Unlisted). Publish the complete `database.rules.json` to Live before `index.html`.
    - (ai29) Nothing to do on Live for the YouTube "ready on the key" change: the scheduler only runs against the Dev database for now. Before Live uses the scheduler, add a Live run of `yt-schedule.yml` (Live database service account secret).
+   - (ah50) **After the release**, once MKCC's data has been moved into its club: sign in as Master, open Admin → Clear Test Data → **Scorers' Emails on Old Matches**, tap **Look for Emails**, then **Clear Emails**. Only the email goes; it can't be undone. Do the same once on Dev after the merge. Don't press the red Back up and clear button for this.
 2. **Press Release to Live** for the new plain version. The 16 icon files are already on Live.
    - (ah43, ah45, ah48) **Extra files needed**: list `sw.js sw-push.js`, always both. With only one of them, neither opening with no signal nor notifications works (scoring through a lost signal still does).
    - (ah37) **Extra files needed**: list `signin-pitch.webp signin-grass.webp signin-ball.webp signin-badge.webp` in the extra files box. Without them signing in still works, but the picture beside it is missing.

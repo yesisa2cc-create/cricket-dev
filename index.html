@@ -1676,6 +1676,27 @@ function rRoles(){
   <div class="card" style="margin-top:12px"><p class="sm" style="margin:0">Ticks save straight away and apply on each person's next tap. The database enforces the same ticks, so an unticked feature is blocked, not just hidden. Viewing scores, results, stats, analysis, fixtures and your own availability is open to every approved role. The Master always has everything; the Admin role always keeps "Approve users and assign roles".${M?'':' You can only tick features your own role has.'}</p></div></div>`;
 }
 async function roleWrite(id,o){try{await db.doc('roles/'+id).set(o);UROLES[id]=o;return true}catch(e){toast('Not allowed or no connection');render();return false}}
+/* ---------- scorers' emails on old matches (master only, 1.32.1-ah50) ---------- */
+// Matches saved before 1.32.1-ah50 hold the email of whoever started them (matches/<id>/by), and anyone can read a match.
+// Looks in every club, test areas too, and in the old top-level matches from before clubs. Only that one field is removed.
+let SE={};// {busy, n (matches), c (clubs), at:[paths], done, err}
+async function seFind(){
+  const out=[],C=Object.keys(await db.get('@clubIndex')||{});let c=0;
+  for(const p of ['@matches',...C.map(x=>'@clubs/'+x+'/matches')]){const k=out.length;
+    for(const [id,m] of Object.entries(await db.get(p)||{}))if(m&&typeof m==='object'&&m.by)out.push(p+'/'+id+'/by');
+    if(out.length>k)c++}
+  return {at:out,n:out.length,c}}
+async function seLook(){if(!isMaster()||SE.busy)return;SE={busy:'Looking…'};render();try{SE=await seFind()}catch(e){SE={err:String(e&&(e.code||e.message)||e)}}render()}
+async function seClear(){
+  if(!isMaster()||SE.busy||!SE.n)return;const L=SE.at;SE={busy:'Clearing…'};render();
+  try{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(p=>db.doc(p).set(null)));
+    const x=await seFind();SE=x.n?x:{done:L.length}}
+  catch(e){SE={err:'Stopped part-way: '+String(e&&(e.code||e.message)||e)+'. Look again to finish.'}}
+  render()}
+function seCard(){if(!isMaster())return '';const ms=n=>n+' match'+(n===1?'':'es');
+  const b=SE.busy?`<p class="mute" style="margin:0">${SE.busy}</p>`:SE.n?`<p style="margin:0 0 10px"><b>${ms(SE.n)}</b> in ${SE.c} club${SE.c===1?'':'s'} still ${SE.n===1?'has':'have'} an email. This can't be undone.</p><button class="pri" data-a="seclear">Clear Emails from ${ms(SE.n)}</button>`
+    :(SE.done?`<p style="margin:0 0 10px"><b>Done.</b> Cleared from ${ms(SE.done)}.</p>`:SE.n===0?'<p style="margin:0 0 10px"><b>No emails left</b> on saved matches.</p>':SE.err?`<p style="margin:0 0 10px">${esc(SE.err)}</p>`:'')+'<button data-a="selook">Look for Emails</button>';
+  return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Scorers' Emails on Old Matches</h3><p class="sm">Older matches hold the email of whoever started them, where anyone can read it. This removes only the email, in every club. Scores, names and everything else stay.</p>${b}</div>`}
 /* ---------- clear test data (master only) ---------- */
 let CLR=null;
 const clrKeepTeamIdx=i=>/\b(1st|2nd|first|second)\b/i.test(String(CLUB.teams[i]||''));
@@ -1715,7 +1736,7 @@ function rClear(){
       <p class="sm mute" style="margin:6px 0 0">Ticked: career figures start from zero and count only matches scored in the app (you can still type figures on a career card by hand later). Leave it unticked to keep them.</p></div>
     <div class="card" style="margin-top:12px"><p style="margin-top:0">A backup file is downloaded to this device first. Type <b>CLEAR</b> to confirm.</p><input id="clr_ok" placeholder="Type CLEAR" autocomplete="off">
       <div class="row" style="margin-top:10px"><button class="pri" data-a="clrgo" style="background:#c62828;border-color:#c62828;color:#fff">Back up and clear</button><a class="btn" href="#home">Cancel</a></div></div>`;
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band wf">${body}</div>`;
+  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Clear Test Data</h1><p style="color:var(--topm,#cfe3d8);margin:0">This is the ${env} site. Use once before the season starts.</p>`)+`<div class="band wf">${body}${seCard()}</div>`;
 }
 async function clrGo(){
   if((($('#clr_ok')||{}).value||'').trim().toUpperCase()!=='CLEAR'){toast('Type CLEAR to confirm');return}
@@ -4066,7 +4087,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, new matches no longer carry it at all, and it works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
+  {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, new matches no longer carry it at all (a Master can clear it from old ones on Clear Test Data), and it works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
   {v:'1.32.1-ah49',t:'<b>Undo Last button fixed</b>: when you choose a batter or bowler while scoring, the button shows its arrow again instead of odd letters.'},
   {v:'1.32.1-ah48',t:'<b>All the new pieces together</b>: live scores without signing in, scoring with no signal, notifications, following, report and block, and deleting your account now work as one app. Wickets scored with no signal don\'t send a late notice. A notice from another of your clubs opens that club.'},
   {v:'1.32.1-ah46',t:'<b>Live scores without signing in</b>: the app now opens on live scores, fixtures and results, with <b>Sign in</b> at the top for everything else. Tap a match for its scorecard, or a club for its results and league table. Only clubs that choose to be public show. Admins turn it on in Club Profile, under <b>Open to the public</b>. Junior matches never show there, and availability, fines and contact details stay private.'},
@@ -9153,6 +9174,8 @@ document.addEventListener('click',async e=>{
     case 'stcopy':{const L=ovLink();try{await navigator.clipboard.writeText(L);toast('Link copied')}catch(x){const ta=$('#st_link');ta.select();toast('Select and copy the link')}break}
     case 'stcopyw':{try{await navigator.clipboard.writeText(wLink());toast("Supporters' link copied")}catch(x){$('#st_watch').select();toast('Select and copy the link')}break}
     case 'clrgo':clrGo();break;
+    case 'selook':seLook();break;
+    case 'seclear':seClear();break;
     case 'histsave':hiSave();break;
     case 'higone':{const m=/ · (\S+)$/.exec(($('#higi')||{}).value||'');if(!m||!HA.D||!HA.D.players[m[1]]){toast('Pick the player from the list');break}hiForget(m[1]);break}
     case 'oswipe':if(v==='yes')hiWipe();else{OS.sure=v==='ask'?'wipe':'';render()}break;
@@ -9283,7 +9306,7 @@ function route(){
   const h=OVQ?'overlay':(location.hash||'#home').slice(1)||'home';
   if(view==='overlay'&&h!=='overlay'){ovBuilt=false;ovOn=false;location.reload();return}
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
-  if(h==='cleardata'&&view!=='cleardata')CLR=null;
+  if(h==='cleardata'&&view!=='cleardata'){CLR=null;SE={}}
   if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','terms','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
   if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
