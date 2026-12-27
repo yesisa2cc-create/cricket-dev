@@ -9,7 +9,7 @@ Newest first. Add a line for every change you make: version, date, what changed.
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
 **v1.32.1-ah40 – 27 Dec (Ahsan, follow clubs and players, with or without a club)**
-- Built on ah39 (PR #76, League News) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.
+- Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.
 - **Accounts without a club**: a fourth choice at sign-up, **Just Follow for Now** (`SU_WAYS.follow`), and **Not now** on the club step. `rFan()` draws the few pages they can open: Following (their Home), Find, My Profile with a new **About me** bio, My Clubs, Account Settings, App Colours, Help, Privacy. People waiting for an admin can use them too. Nothing inside a club opens without that club's admin.
 - **Club page** `#fc-<clubId>` (`rFoClub()`, `foSum()`): record, results, team figures, league tables. It is worked out on the phone from the club's last 60 matches and kept for 30 minutes. Junior, unfinished and test matches are left out and nobody is named unless they share. Off until the owner or a user manager taps **Open to followers** on Club Profile (`clubIndex/<id>.fol`).
 - **Player page** `#fp-<pc-id>` (`rFoPlayer()`): name, photo, style, bio and career figures from clubs that are open. Off until the player turns on **Let people follow me** on My Profile; needs a date of birth showing 18 or over. Turned off, unlinked or removed by an admin, it goes.
@@ -19,6 +19,15 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `insLoad()`'s counting is now `insCollect()`, shared with the player page. `test_clubs.py` looks for the club step's new heading.
 - **Rules change**: new `follows`, `people`, `players`, `playerpics`; `members.l`; `clubIndex.fol`; `bio` in profiles. Until they are published (at the merge, on Dev) anyone but the Master sees "Saved on this phone only", and the choices go up by themselves later.
 - New file: `tests/test_follow.py`; `tests/rulecheck.js` has the new paths.
+
+**v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
+- Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
+- **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.
+- **Apple is built but hidden** until it is switched on in Firebase, which needs a paid Apple Developer account. No code change is needed then: `oaCheck()` asks the site's own Firebase project which providers are on, and whether the site's address is an authorised domain, and shows the buttons that will work (kept on the phone as `pcs_oa`). The Dev site always shows Google.
+- A new Google or Apple login that starts on the sign-in page is asked its name and 18 or over first (`rOaNew()`, before `rNoClub()`). `pcs_18` on the phone remembers which login has answered.
+- Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
+- `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
+- **No rules change** (only the version in the first line). Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing. `test_clubs.py` still looked for ah37's old club page heading and failed without the PR check noticing: it now looks for the search box, and prints `FAILED:` so the check stops on it.
 
 **v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
 - Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
