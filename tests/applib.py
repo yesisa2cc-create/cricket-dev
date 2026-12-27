@@ -54,7 +54,7 @@ async def seed(pg,mode='light',live=True,db=None):
   await pg.wait_for_timeout(500);return err
 def pages(pid):
   """Every page a signed-in Master can open. pid = a player in the history."""
-  return ['home','mc','stats','media','admin','new','score','card','report','matches','fixtures','tournaments','avail','availweek','fines','nets','dls','hl','stream','ytstreams','sponsors','logos','sounds','colours',
+  return ['home','mc','stats','media','admin','new','score','card','report','matches','fixtures','tournaments','avail','availweek','fines','nets','dls','hl','stream','ytstreams','sponsors','logos','sounds','colours','settings','about',
    'analytics','pl','pl-'+pid,'players','compare','analysis','clubprofile','users','membership','roles','club','juniors','oldstats','histimport','cleardata','profile','account','myjuniors','favs','help','privacy','past-md']
 # ---------- checks run inside the page. Each returns a list of plain-words problems. ----------
 CHECK=r"""(opt)=>{

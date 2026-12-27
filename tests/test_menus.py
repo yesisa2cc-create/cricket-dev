@@ -55,7 +55,7 @@ async def main():
     # deep pages get the right section and Back
     pages={'#players':'Analytics','#compare':'Analytics','#analysis':'Analytics','#users':'Me','#roles':'Me','#club':'Me','#cleardata':'Me',
       '#matches':'Match Centre','#card':'Match Centre','#report':'Match Centre','#dls':'Match Centre','#nets':'Match Centre','#new':'Match Centre','#fines':'Match Centre',
-      '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media','#colours':'Media'}
+      '#hl':'Media','#stream':'Media','#logos':'Media','#sounds':'Media'}
     bad=[]
     for k,v in pages.items():
       await go(k);n=await pg.evaluate(nav);bk=await pg.evaluate(hasBack)

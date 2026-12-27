@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah53 – 27 Dec (Ahsan, the Me section reorganised)**
+- Built on ah52 (PR #89). Ahsan: Me should be about the person; admin pages behind one Admin entry; app settings out of Me; Help, FAQs, Privacy, Terms and About under a hamburger.
+- **Me** (`avMenu()`): My Profile, Following, My Clubs, My Juniors, Favourites, Account Settings, one **Admin** entry (opens `#admin`, only for people with an admin page) and Sign out. Admin pages show an **Admin menu** button in their header, because phones in a browser have no Back button.
+- **Top strip** (`appBar()`, from `head()`, `outHead()`, `infoTop()` and `rHome()`): hamburger at the left (`HB`), the app's name (goes Home), gear at the right. Not in scoring mode, on the overlay or on the supporters' page. Signed out it has no gear.
+- **App Settings** (`#settings`, `rSettings()`): light or dark, App Colours, weather on Home, app version. App Colours (`#colours`) is no longer in Media or Account Settings; old links and favourites to it still work.
+- **Account Settings**: new Personal Information card (name, email, date of birth, postcode, with Edit), and Notifications is now Communication Preferences.
+- **About** (`#about`, `rAbout()`, signed in or not). Terms is now called Terms of Use. `#help-faq`, `#help-map` and `#help-new` open one part of Help. The Help, Privacy and Terms links at the bottom of Home have gone.
+- **No rules change of its own** (the version in the first line only). Nothing new is saved.
+- Tests: new `test_app_bar.py`; `test_help.py`, `test_nav_layout.py`, `test_menus.py`, `test_membership.py` and `applib.py` follow the new menu.
+
 **v1.32.1-ah52 – 27 Dec (Ahsan, IDs instead of emails)**
 - Built on ah51 (PR #88). Ahsan: emails are personal data and must not be public, except the contacts a club puts on its profile; everyone, every match and every tournament has an ID, and a match lists its scorers by ID.
 - **No email in public records**: `clubIndex/<club>` no longer holds the owner's email (`ciRec()`; the Masters' club list reads it from the club's private user list), and tournaments (`by`, `adj/<id>/by`, a co-admin's name) hold an ID or a name. Availability, fines, nets streams, standby privacy, juniors' consents and the scoring lock also save the ID (`myId()`); records of those saved before keep the email, which only club members can read.
