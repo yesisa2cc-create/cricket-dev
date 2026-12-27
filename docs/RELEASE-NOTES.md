@@ -44,6 +44,8 @@ Do them in this order:
    - tap **Share join link** and post it in the club WhatsApp (ah28; there are no club codes any more)
    - press **"Give profile IDs to N users"** (ah9)
 5. **Optional set-up, when convenient:**
+   - (ah42) **Sign in with Google**: in the Live Firebase console, Authentication → Sign-in method → add **Google**, choose a support email, save. Then Authentication → Settings → Authorised domains → add `yesisa2cc-create.github.io`. The button appears by itself. Until then only email shows.
+   - (ah42) **Sign in with Apple, later**: built but hidden. It needs a paid Apple Developer account, then Apple's details in Firebase (Authentication → Sign-in method → Apple) and the same authorised domain. The button then appears by itself. Do it on Dev first.
    - Admin → **Membership** fees (ai9)
    - **Club profile** to 100% (ah10)
    - give a treasurer role the **Membership** permission (ai9)

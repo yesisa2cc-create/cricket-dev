@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
+- Built on ah37 (PR #75). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
+- **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.
+- **Apple is built but hidden** until it is switched on in Firebase, which needs a paid Apple Developer account. No code change is needed then: `oaCheck()` asks the site's own Firebase project which providers are on, and whether the site's address is an authorised domain, and shows the buttons that will work (kept on the phone as `pcs_oa`). The Dev site always shows Google.
+- A new Google or Apple login that starts on the sign-in page is asked its name and 18 or over first (`rOaNew()`, before `rNoClub()`). `pcs_18` on the phone remembers which login has answered.
+- Account Settings says how you sign in, instead of offering a password link to someone who has no password. Privacy notice and Help updated.
+- `oaGo()` opens the pop-up straight after the tap, because Safari blocks it otherwise. Not checked with real Google or Apple accounts yet.
+- **No rules change.** Tests: new `test_google_apple.py` (a pretend sign-in), and `test_signup_fit.py` now runs with both buttons showing.
+
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
 - Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
 - **Signing up is an over**: one short question for each ball: what brings you here, name (with 18 or over), email, password, confirm the email, your club. A ball rolls in for each. Then "That's the over. All done from you" while the club's admin decides. The rules are the same as ah28: everyone confirms their email, no club codes, the admin approves everyone.
