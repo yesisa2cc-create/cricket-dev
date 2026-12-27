@@ -1413,7 +1413,7 @@ const CLUBST={active:'Active',pending:'Waiting for approval',suspended:'Suspende
 /* ---------- test areas (1.32.1-ai35): each developer's preview has its own copy of the Dev club ---------- */
 const TA_FROM='mkcc';
 const TA_COPY=['club','fixtures','logos','sponsors','sounds','cards','teams','league','profile/pub','settings/pc','settings/dls','settings/memb','roles'];// roles last: replaces any default roles the app seeded into the empty area
-const TA_CLEAR=['matches','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
+const TA_CLEAR=['matches','starters','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
 let TA={st:'',at:0,busy:false,err:''};// st: '' unknown, 'empty', 'ready'
 async function taCheck(){if(!TEST_AREA||!db||TA.busy)return;try{const x=await db.get('@clubIndex/'+TEST_AREA);TA.st=x&&x.test?'ready':'empty';TA.at=(x&&x.at)||0;TA.by=(x&&x.email)||''}catch(e){TA.st='empty'}if(view==='home')render()}
 async function taSetup(){
@@ -1728,7 +1728,7 @@ async function clrGo(){
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const got=await saveFile(blob,'pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json');
     if(got!=='saved'&&got!=='shared'){CLR.busy=false;render();toast('Nothing was cleared, because the backup file was not saved. Try again and pick somewhere to save it.',8000);return}
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
-    await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
+    await db.doc('matches').set(null);await db.doc('starters').set(null).catch(()=>{});await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
     const gone=CLR.memGo.length;let oldTxt='';
     CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
     if(old){// old statistics (1.32.1-ai39)
@@ -4066,7 +4066,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, and works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
+  {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, new matches no longer carry it at all, and it works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
   {v:'1.32.1-ah49',t:'<b>Undo Last button fixed</b>: when you choose a batter or bowler while scoring, the button shows its arrow again instead of odd letters.'},
   {v:'1.32.1-ah48',t:'<b>All the new pieces together</b>: live scores without signing in, scoring with no signal, notifications, following, report and block, and deleting your account now work as one app. Wickets scored with no signal don\'t send a late notice. A notice from another of your clubs opens that club.'},
   {v:'1.32.1-ah46',t:'<b>Live scores without signing in</b>: the app now opens on live scores, fixtures and results, with <b>Sign in</b> at the top for everything else. Tap a match for its scorecard, or a club for its results and league table. Only clubs that choose to be public show. Admins turn it on in Club Profile, under <b>Open to the public</b>. Junior matches never show there, and availability, fines and contact details stay private.'},
@@ -4448,7 +4448,7 @@ async function delLoad(){
   const uid=user.uid,m=await db.get('members/'+uid)||{};// l: every club they joined or asked (1.32.1-ah40)
   const L=[...new Set([m.c,...Object.keys(m.l||{})].filter(clubIdOk))],C=[];
   // and any club that still has something of theirs after an admin deleted their login there (1.32.1-ah50)
-  const X=Object.keys(await delGet('clubIndex')||{}).filter(c=>clubIdOk(c)&&!L.includes(c)),has=await Promise.all(X.map(async c=>(await Promise.all(['profiles','juniors','exlinks','push'].map(k=>delGet('@clubs/'+c+'/'+k+'/'+uid)))).some(Boolean)));
+  const X=Object.keys(await delGet('clubIndex')||{}).filter(c=>clubIdOk(c)&&!L.includes(c)),has=await Promise.all(X.map(async c=>(await Promise.all(['profiles','juniors','exlinks','push'].map(k=>delGet('@clubs/'+c+'/'+k+'/'+uid)).concat(db.where('@clubs/'+c+'/starters','u',uid).catch(()=>null)))).some(x=>x&&(typeof x!=='object'||Object.keys(x).length))));
   X.forEach((c,i)=>{if(has[i])L.push(c)});for(const c of L)C.push(await delLoadClub(uid,c));
   return {uid,clubs:C,jr:C.flatMap(c=>c.jr),me:C.some(c=>c.me)}}
 async function delLoadClub(uid,c){
@@ -4515,7 +4515,8 @@ async function delPaths(o){
     for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=null}
     G['members/'+uid]=null;G['prefs/'+uid]=null;G['leaving/'+uid]=null;return G}
     // their email as "added by" on other people's records
-    for(const [m] of delObj(await db.where(P+'matches','by',em).catch(()=>null)))G[P+'matches/'+m+'/by']='';// whoever started the match (1.32.1-ah50)
+    for(const [m] of delObj(await db.where(P+'matches','by',em).catch(()=>null)))G[P+'matches/'+m+'/by']='';// their email on matches started before 1.32.1-ah50
+    for(const [m,x] of delObj(await delBy(P+'starters','u',uid)))if(x.u===uid)G[P+'starters/'+m]=null;
     let av=null;try{av=await db.get(P+'avail')}catch(e){av={};await Promise.all(delObj(await delGet(P+'fixtures')).map(async([f])=>{av[f]=await delBy(P+'avail/'+f,'by',em)}))}
     for(const [f,L] of delObj(av))for(const [m,x] of delObj(L))if(mine(x.by))G[P+'avail/'+f+'/'+m+'/by']='';
     for(const k of ['fines','ytnets'])for(const [f,x] of delObj(await delBy(P+k,'by',em)))if(mine(x.by))G[P+k+'/'+f+'/by']='';
@@ -5813,7 +5814,7 @@ async function createMatch(){
   const pcu=($('#pcurl')&&$('#pcurl').value.trim())||'';
   scoreExit=false;scTab='live';scInn=null;
   const RU=CCL.make(($('#rules')||{}).value||'',($('#tier')||{}).value||'');
-  match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],ball:(($('#ballt')||{}).value)||'leather',toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),by:(user&&user.email)||'',yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
+  match={id,title:$('#title').value.trim(),created:Date.now(),pcUrl:/^https:\/\/[^ ]*play-cricket\.com\//i.test(pcu)?pcu:'',fixtureId:NEWFIX||'',overs:Math.max(1,+$('#overs').value||20),maxBo:Math.max(0,Math.floor(+(($('#maxbo')||{}).value)||0)),wdR:+$('#wdR').value,nbR:+$('#nbR').value,freeHit:$('#fh').checked,teams:[A,Bt],ball:(($('#ballt')||{}).value)||'leather',toss:{w:tw,el},ch:(+(($('#lch')||{}).value||myCh)===2?2:1),yt:(ytId((($('#nyt')||{}).value||'').trim())?(($('#nyt')||{}).value||'').trim():''),batFirst:el==='bat'?tw:1-tw,ev:[]};
   if(NEWTOUR)match.tour=NEWTOUR;
   if(($('#pnm')||{}).checked)match.pn=true;
   {const F=!RU&&fmtOf(($('#rules')||{}).value);if(F)match.fmt=F}
@@ -5824,7 +5825,7 @@ async function createMatch(){
   try{match.meta=matchMeta(match)}catch(e){}   // match fields for analytics, alongside the existing ones (1.32.1-ah25)
   S=compute(match);const M0=match;
   // everything a new match writes, in order. Kept on the phone first, so a match can be started with no signal too (1.32.1-ah43)
-  const posts=[];
+  const posts=[['starters/'+id,{u:user?user.uid:'',at:M0.created}]];// who started it: their login id, kept apart because anyone can read a match (1.32.1-ah50)
   if(NEWFIX){const f=FIX.find(x=>x.id===NEWFIX);if(f){posts.push(['fixtures/'+f.id+'/matchId',id]);f.matchId=id}}
   if(M0.tour)posts.push(['tournaments/'+M0.tour.t+'/fx/'+M0.tour.f+'/matchId',id]);
   if($('#savesq').checked)for(const t of [A,Bt]){if(t.club)continue;posts.push(['teams/'+(t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team'),t])}

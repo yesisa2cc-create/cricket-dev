@@ -17,6 +17,7 @@ def base():
    'clubs':{'oth':{'tournaments':{'tt01':{'name':'Other Cup','at':1,'admins':{'uP':{'name':'Pat','at':1},'uQ':{'name':'Q','at':1}}}},'treq':{'tt01':{'uP':{'olney':{'team':'Olney','email':ME,'status':'pending','at':1}}}}},
     'mkcc':{'roles':{'admin':R('Admin',1,'users','score','squad'),'player':R('Player',3,'score','stream')},
      'users':{'uO':{'email':'o@x.org','name':'Olive Own','r':'admin','owner':True,'at':1},'uA':{'email':'a@x.org','name':'Ann Admin','r':'admin','at':1},'uP':{'email':ME,'name':'Pat Hill','r':'player','mid':'m2','at':1},'uR':{'email':'r@x.org','r':'removed','ok':False,'at':1},'uB':{'email':'b@x.org','r':'player','at':1}},
+     'starters':{'a1':{'u':'uP','at':1},'a3':{'u':'uR','at':1}},
      'exlinks':{'uR':{'m':'m4','at':1},'uG':{'m':'m6','at':1}},
      'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'],'members':[{'id':'m1','name':'Olive Own'},{'id':'m2','name':'Pat Hill'},{'id':'m3','name':'Sam Hill'},{'id':'m4','name':'Rob Gone'},{'id':'m5','name':'Tia Two'},{'id':'m6','name':'Gus Gone'},{'id':'m7','name':'Kid Gone'}]}},
      'profiles':{'uP':{'first':'Pat','last':'Hill','dob':'1990-01-01','pid':'pc-pat123','at':1},'uG':{'first':'Gus','last':'Gone','dob':'1980-02-02','post':'MK1 1AA','at':1}},
@@ -41,7 +42,7 @@ async def main():
     async def page(uid='uP',em=ME,h='#delete',d=None,out=False,role='x',w=390,**ss):
       c=await b.new_context(viewport={'width':w,'height':844});g=await c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:errs.append(str(e)))
       await g.goto(U+'#privacy')
-      await g.evaluate("([d,s,r,n])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',d);localStorage.setItem('mockrole',r);localStorage.setItem('mocklog','[]');if(n==='NONE'&&r==='x')localStorage.setItem('mockowner','1');localStorage.setItem('mockdenyread',n);for(const k in s)sessionStorage.setItem(k,s[k])}",[json.dumps(d or base()),dict({'mockuid':uid,'mockemail':em},**({'mockout':'1'} if out else {}),**ss),role,('profile/priv$|/users$|/juniors$|mkcc/fines$'+('|/exlinks$|/avail$|/locks$|/ytnets$|/ytsb$|/jflags$|/club/main/members$' if uid in ('uR','uG') else '')) if role=='x' and uid!='uO' else 'NONE'])
+      await g.evaluate("([d,s,r,n])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',d);localStorage.setItem('mockrole',r);localStorage.setItem('mocklog','[]');if(n==='NONE'&&r==='x')localStorage.setItem('mockowner','1');localStorage.setItem('mockdenyread',n);for(const k in s)sessionStorage.setItem(k,s[k])}",[json.dumps(d or base()),dict({'mockuid':uid,'mockemail':em},**({'mockout':'1'} if out else {}),**ss),role,('profile/priv$|/users$|/juniors$|mkcc/fines$'+('|/exlinks$|/starters$|/avail$|/locks$|/ytnets$|/ytsb$|/jflags$|/club/main/members$' if uid in ('uR','uG') else '')) if role=='x' and uid!='uO' else 'NONE'])
       await g.goto('about:blank');await g.goto(U+h);await g.wait_for_timeout(700);g.who=(uid,em,d or base());return g
     def prune(v):# like Firebase: nothing is stored for null or an empty list
       if isinstance(v,dict):v={k:prune(x) for k,x in v.items()};return {k:x for k,x in v.items() if x not in (None,{},[])}
@@ -73,7 +74,7 @@ async def main():
     check('nothing left of them anywhere',not left,left)
     n=[k['matches']['a1']['teams'][0]['players'],k['matches']['a2']['teams'][0]['players'],k['matches']['a3']['teams'][0]['players']]
     check('scorecards: a number of their own each, figures and others untouched',n[0][0]=='Olive Own' and n[0][1]==n[1][0] and n[0][1]!=n[0][2] and all(x.startswith('Former player ') for x in n[0][1:]) and n[1][1]=='Former player 4' and n[0][1] not in ('Former player 4',) and n[2][0]=='Olive Own' and n[2][1]=='Rob Gone',n)
-    check('matches they started no longer carry their email, others keep theirs',k['matches']['a1'].get('by','')=='' and k['matches']['a3']['by']=='r@x.org')
+    check('matches they started no longer carry their email, others keep theirs',k['matches']['a1'].get('by','')=='' and k['matches']['a3']['by']=='r@x.org' and k['starters']=={'a3':{'u':'uR','at':1}},k.get('starters'))
     check('an opponent with the same name is left alone',k['matches']['a1']['teams'][1]['players']==['Pat Hill','Z Opp'])
     check('match report too',k['matches']['a1']['rep']=={'potm':'Former player','notes':'Former player was superb'},k['matches']['a1']['rep'])
     check('nets',k['nets']['n1']['ev'][0]['name']==n[0][1] and k['nets']['n1']['ev'][2]['name']=='Olive Own')
