@@ -102,7 +102,7 @@ body.wq .lnk{pointer-events:none}
 .pfseg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 10px}
 .pfseg button{min-height:34px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:var(--mute);font-weight:700;font-size:14px}
 .pfseg button.on{background:var(--g);color:#fff}
-.pfdot{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.pfdot{width:44px;aspect-ratio:1;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;flex:0 1 44px;min-width:0}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
 /* top live block */
 .top{background:var(--top,var(--g));color:var(--topt,#fff)}
@@ -376,6 +376,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .hl{padding:0;margin:0}
 .ts{font:700 17px 'Barlow Condensed';display:inline-block;min-width:76px;color:var(--g2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90vw}
+.idr{display:grid;gap:14px;margin-top:14px}.idr h3{margin:18px 0 0}.idc{margin-top:12px;font-size:14px;line-height:1.9;overflow-wrap:anywhere}
 .list .item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 /* ---------- overlay ---------- */
 body.ov{background:var(--ovbg,transparent);overflow:hidden;height:100vh}
@@ -986,6 +987,7 @@ async function outRun(id){
       if(cur===null)return b?null:sent;// null: the match was deleted online, leave it so
       const now=outSig(cur);if(evc&&now!==mine&&now!==was&&!e.sig.includes(now))return;// scored somewhere else too: change nothing
       const v=Object.assign({},cur);for(const k of new Set([...Object.keys(sent),...Object.keys(b||{})]))if(k==='ev'?evc:outCanon(sent[k])!==outCanon(b&&b[k])){if(sent[k]==null)delete v[k];else v[k]=sent[k]}
+      if(cur.scorers||sent.scorers)v.scorers=Object.assign({},sent.scorers,cur.scorers);// everyone who scored it, whichever phone sends last
       if(evc&&!e.sig.includes(mine)){e.sig.push(mine);outStore(e)}
       return v})}
     catch(x){if(/PERMISSION/i.test(String(x&&(x.code||x.message))))return outHold(id,LOCK&&!lockMine()?LOCK.name||'someone':'',true);
@@ -994,7 +996,7 @@ async function outRun(id){
     wait=1500;SRV[id]=r.v;let done=false;try{done=!!compute(norm(outClone(r.v))).done}catch(x){}
     const lk=curId===id?LOCK:L;
     try{if(done){if(lk&&lk.uid===user.uid){await db.doc('locks/'+id).set(null);if(curId===id)LOCK=null}}
-      else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(now&&now.uid!==user.uid&&Date.now()-(now.at||0)<LOCK_MS)throw 0;/* someone took over just now: leave it theirs */const l={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
+      else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(now&&now.uid!==user.uid&&Date.now()-(now.at||0)<LOCK_MS)throw 0;/* someone took over just now: leave it theirs */const l={uid:user.uid,name:myName(),id:myId(),at:Date.now()};await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
       else if(curId===id)lockTouch()}catch(x){}
     for(const [p,v] of e.posts||[])try{if(e.off&&p.startsWith('fixtures/')&&await db.get(p))continue;await db.doc(p).set(v)}catch(x){}// a fixture someone else has started since keeps their match
     if(curId===id&&match&&match.id===id){const v=norm(r.v);for(const k of Object.keys(v))if(k!=='ev'&&outCanon(match[k])===outCanon(sent[k]))match[k]=v[k]}
@@ -1025,8 +1027,9 @@ function outCards(){const box=x=>`<div class="card outc" style="border:2px solid
 async function outPick(k,mine){const h=HELD.find(x=>x.id+'|'+x.at===k);if(!h)return;if(OFF){toast('No signal. Choose once this phone is back online');return}
   const forget=()=>{HELD=HELD.filter(x=>x!==h);try{localStorage.removeItem(heldK(h))}catch(x){}};
   if(!mine){forget();toast('Kept the online score');return}
-  try{const srv=await db.get('matches/'+h.id);const l={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};await db.doc('locks/'+h.id).set(l);
-    if(curId===h.id){LOCK=l;lockAt=l.at}SRV[h.id]=srv;outDrop(h.id);const m=Object.assign(outClone(srv)||outClone(h.m),{ev:h.m.ev},h.tc?{teams:h.m.teams}:{});/* names only if they were changed here: an old copy must not bring back a name removed online */if(h.m.hands)m.hands=h.m.hands;
+  try{const srv=await db.get('matches/'+h.id);const l={uid:user.uid,name:myName(),id:myId(),at:Date.now()};await db.doc('locks/'+h.id).set(l);
+    if(curId===h.id){LOCK=l;lockAt=l.at}SRV[h.id]=srv;outDrop(h.id);const m=Object.assign(outClone(srv)||outClone(h.m),{ev:h.m.ev},h.tc?{teams:h.m.teams}:{});/* names only if they were changed here: an old copy must not bring back a name removed online */if(h.m.hands)m.hands=h.m.hands;if(srv)m.scorers=Object.assign({},m.scorers);else delete m.scorers;scorerAdd(m);// the rules let a phone add only its own ID
+   
     if(curId===h.id){match=norm(m);S=compute(match)}outPut(m);
     if(await outSend(h.id)==='ok'){forget();scoreExit=false;toast('This phone\'s score is now online')}}catch(x){toast('Could not send it. Try again in a moment')}}
 
@@ -1162,7 +1165,7 @@ function LV_DEMO(){const mk=(team,ov,wk,seed)=>{const shots=[];let s=seed;const 
   return [mk(0,[6,4,9,3,11,7,5,12,8,10],[0,1,0,0,0,1,0,0,2,0],7),mk(1,[3,8,5,7,2,13,6,9,4],[0,0,1,0,1,0,0,1,1],11)]}
 function push(ev){if(!match)return;
   if(!lockMine()){if(!lockFree()){toast('Being scored on another phone by '+(LOCK.name||'someone'));render();return}lockClaim()}
-  const _pS=S;match.ev.push(ev);S=compute(match);if(!OFF)try{cardDetect(_pS,S)}catch(e){}try{pnEvent(_pS,S,ev)}catch(e){}sheet=null;save();render();
+  const _pS=S;match.ev.push(ev);S=compute(match);if(!OFF)try{cardDetect(_pS,S)}catch(e){}try{pnEvent(_pS,S,ev)}catch(e){}sheet=null;scorerAdd(match);save();render();
   if(stCfg.crowd&&!live.muteX&&(ev.k==='ball'||ev.k==='end')){crowdInit(stCfg.cvol);const f=S.feed[S.feed.length-1];if(f&&f.i===match.ev.length-1)crowdEvent(f,stCfg)}
   if(stCfg.dev&&!live.muteC&&(ev.k==='ball'||ev.k==='end')){const f=S.feed[S.feed.length-1];if(f&&f.i===match.ev.length-1){ensureCtx();commentate(f,Object.assign({},stCfg,{voice:true}))}}}
 async function setLive(patch){
@@ -1179,11 +1182,11 @@ function norm(d){
   return m;
 }
 let LOCK=null,unsubLock=null,lockAt=0;const LOCK_MS=45*60*1000;
-const myName=()=>memName(MYMID)||(user&&user.email||'').split('@')[0]||'someone';
+const myName=()=>memName(MYMID)||(MYREC&&MYREC.name)||myId()||'someone';
 const lockMine=()=>!!(LOCK&&user&&LOCK.uid===user.uid);
 const lockFree=()=>!LOCK||lockMine()||Date.now()-(LOCK.at||0)>LOCK_MS;
 const lockAgo=()=>{const m=Math.round((Date.now()-(LOCK&&LOCK.at||0))/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
-async function lockClaim(){if(!db||!match||!user)return false;const L={uid:user.uid,name:myName(),email:user.email||'',at:Date.now()};if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
+async function lockClaim(){if(!db||!match||!user)return false;const L={uid:user.uid,name:myName(),id:myId(),at:Date.now()};if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
 function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.now();const L=Object.assign({},LOCK,{at:lockAt});db.doc('locks/'+match.id).set(L).then(()=>{LOCK=L}).catch(()=>{})}
 /** Who is scoring. Asked again once someone has signed in: the database refuses it before that. */
 function lockSub(id){
@@ -1283,6 +1286,8 @@ const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids|prefs|oldstats|reports|re
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
 function clubParam(){return CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):''}
+/** A club's public record as it may be saved: never with the owner's email that builds before 1.32.1-ah52 put there. */
+const ciRec=(c,x)=>{const o=Object.assign({},c,x);delete o.id;delete o.email;return o};
 const isOwner=()=>!!(user&&CLUBINFO&&CLUBINFO.by===user.uid);
 const canManageAdmins=()=>isMaster()||isOwner();
 function clubSwitch(c){try{localStorage.setItem('pcs_club',c)}catch(e){}if(location.search)location.replace(location.pathname+location.hash);else location.reload()}
@@ -1347,13 +1352,13 @@ async function clubRegister(name,short,x){
   if(taken){for(let i=2;i<50;i++){try{taken=await db.get('clubIndex/'+id+'-'+i)}catch(e){taken=null}if(!taken){id=id+'-'+i;break}}}
   if(!clubIdOk(id))return 'That short name can\'t be used. Try another.';
   const P='@clubs/'+id+'/';
-  try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,email:user.email||'',at:Date.now(),status:'pending'});
+  try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,at:Date.now(),status:'pending'});
     await db.doc(P+'roles').set(DEF_ROLES);
     await db.doc(P+'users/'+user.uid).set({email:user.email||'',name:SUNAME,at:Date.now(),r:'admin',owner:true});
     await db.doc(P+'club/main').set({name,short,col:'#0b4169',teams:['1st XI','2nd XI'],members:[]});
     await db.doc('members/'+user.uid).set({c:id,at:Date.now()});
     // club ID, then the club profile (the owner may write it while the club is pending)
-    const cid=await cidMake(id,short,name);if(cid){try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,email:user.email||'',at:Date.now(),status:'pending',cid})}catch(e){}}
+    const cid=await cidMake(id,short,name);if(cid){try{await db.doc('clubIndex/'+id).set({name,short,by:user.uid,at:Date.now(),status:'pending',cid})}catch(e){}}
     if(x){const pub={grounds:[{n:x.gname,post:x.gpost}],at:Date.now(),by:user.uid};if(x.crest)pub.crest=x.crest;
       const me={e:x.email};if(SUNAME)me.n=SUNAME;if(x.phone)me.p=x.phone;const isSec=!x.pos||x.pos==='Club Secretary',sec=isSec?me:{},offs=isSec?[]:[Object.assign({t:x.pos},me)];
       try{await db.doc(P+'profile/pub').set(pub);await db.doc(P+'profile/priv').set({sec,offs,at:Date.now(),by:user.uid})}catch(e){}}
@@ -1364,7 +1369,7 @@ async function clubMigrate(prog){
   for(const k of LEGACY_KEYS){let v=null;try{v=await db.get('@'+k)}catch(e){}
     if(k==='settings'&&v)delete v.master;
     if(v!=null){await db.doc('@clubs/'+DEF_CLUB+'/'+k).set(v);out.keys++}if(prog)prog(k)}
-  await db.doc('clubIndex/'+DEF_CLUB).set({name:'Milton Keynes CC',short:'MKCC',by:user.uid,email:user.email||'',at:Date.now(),status:'active'});
+  await db.doc('clubIndex/'+DEF_CLUB).set({name:'Milton Keynes CC',short:'MKCC',by:user.uid,at:Date.now(),status:'active'});
   const U=await db.get('@clubs/'+DEF_CLUB+'/users')||{};
   for(const uid of Object.keys(U)){try{await db.doc('members/'+uid).set({c:DEF_CLUB,at:Date.now()});out.users++}catch(e){}}
   let J=null;try{J=await db.get('@clubs/'+DEF_CLUB+'/settings/join')}catch(e){}
@@ -1395,7 +1400,7 @@ async function roleCheck(){
     clubsSub();rolesSub();usersSub();rbSub();return}
   if(!MYCLUB){let su=null;try{su=JSON.parse(sessionStorage.getItem('pcs_su')||'null');if(su&&su.em&&su.em!==String(user.email||'').toLowerCase())su=null;else sessionStorage.removeItem('pcs_su')}catch(x){}
     SUNAME=String(su&&su.nm||user.displayName||'').slice(0,80);jcFind();await fol;
-    clubsSub();role='noclub';return}
+    clubsSub();role='noclub';idEnsure();return}
   const r=me?userRole(me):'pending';
   if(r!=='pending'&&r!=='removed'){
     try{const R=await db.get('roles');if(R&&Object.keys(R).length){UROLES=Object.fromEntries(Object.entries(R).filter(([k,v])=>v&&typeof v==='object'));rolesLoaded=true}}catch(x){}
@@ -1404,8 +1409,8 @@ async function roleCheck(){
   if(!meErr){hcClear();keepClear();whoClear()}// not (or no longer) approved here: no copy of the club's old statistics stays on the phone
   // the club declined or removed the request: back to choosing a club
   if(MYCLUB&&!meErr&&Object.keys(MYCLUBS).length>1&&await memElse())return;await fol;
-  if(!me&&!meErr&&MYCLUB){const n=Object.keys(MYCLUBS).find(c=>c!==MYCLUB)||'';try{await memSet(n,'',MYCLUB);if(n){clubSwitch(n);return}}catch(x){}MYCLUB=null;ASKGONE=true;SUNAME=String(user.displayName||'').slice(0,80);clubsSub();role='noclub';return}
-  role=r==='removed'?'removed':'pending';
+  if(!me&&!meErr&&MYCLUB){const n=Object.keys(MYCLUBS).find(c=>c!==MYCLUB)||'';try{await memSet(n,'',MYCLUB);if(n){clubSwitch(n);return}}catch(x){}MYCLUB=null;ASKGONE=true;SUNAME=String(user.displayName||'').slice(0,80);clubsSub();role='noclub';idEnsure();return}
+  role=r==='removed'?'removed':'pending';if(role==='pending')idEnsure();
   }finally{roleBusy=false}
 }
 const clubName=()=>(CLUBINFO&&CLUBINFO.name)||(CLUB_ID===DEF_CLUB?'Milton Keynes CC':CLUB_ID.toUpperCase());
@@ -1413,18 +1418,18 @@ const CLUBST={active:'Active',pending:'Waiting for approval',suspended:'Suspende
 /* ---------- test areas (1.32.1-ai35): each developer's preview has its own copy of the Dev club ---------- */
 const TA_FROM='mkcc';
 const TA_COPY=['club','fixtures','logos','sponsors','sounds','cards','teams','league','profile/pub','settings/pc','settings/dls','settings/memb','roles'];// roles last: replaces any default roles the app seeded into the empty area
-const TA_CLEAR=['matches','starters','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
+const TA_CLEAR=['matches','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
 let TA={st:'',at:0,busy:false,err:''};// st: '' unknown, 'empty', 'ready'
-async function taCheck(){if(!TEST_AREA||!db||TA.busy)return;try{const x=await db.get('@clubIndex/'+TEST_AREA);TA.st=x&&x.test?'ready':'empty';TA.at=(x&&x.at)||0;TA.by=(x&&x.email)||''}catch(e){TA.st='empty'}if(view==='home')render()}
+async function taCheck(){if(!TEST_AREA||!db||TA.busy)return;try{const x=await db.get('@clubIndex/'+TEST_AREA);TA.st=x&&x.test?'ready':'empty';TA.at=(x&&x.at)||0;TA.by=(x&&x.who)||''}catch(e){TA.st='empty'}if(view==='home')render()}
 async function taSetup(){
   if(!TEST_AREA||!isMaster())throw new Error('Only a Master can set up a test area');
-  const src='@clubs/'+TA_FROM+'/',dst='@clubs/'+TEST_AREA+'/',me=(user&&user.email)||'';
+  const src='@clubs/'+TA_FROM+'/',dst='@clubs/'+TEST_AREA+'/',me=myId();
   const from=(await db.get('@clubIndex/'+TA_FROM))||{};
   const bad=[],step=async(what,fn)=>{try{await fn()}catch(x){bad.push(what+' ('+(x&&(x.code||x.message)||x)+')');try{console.warn('Test area step failed:',what,x)}catch(e){}}};
   // each part on its own (1.32.1-ah25): one refused part no longer stops the rest, and the message names it
   // keep a club ID the area already has: the rules refuse a club's index entry that drops or changes its cid
   const was=await db.get('@clubIndex/'+TEST_AREA).catch(()=>null)||{};
-  await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set(Object.assign({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',email:me,at:Date.now(),test:true,from:TA_FROM},was.cid?{cid:was.cid}:{})));
+  await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set(Object.assign({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',who:me,at:Date.now(),test:true,from:TA_FROM},was.cid?{cid:was.cid}:{})));
   for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
   for(const p of TA_COPY)await step('copy '+p,async()=>{let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)});
   for(const [id] of TD_FLAGS)await step('made-up player',()=>db.doc(dst+'jflags/'+id).set(null));// the made-up matches and squad went with the lines above
@@ -1508,15 +1513,19 @@ function taCard(){if(!TEST_AREA)return '';if(!TA.st){taCheck();return ''}
   ${TA.st==='empty'?'<p class="sm" style="margin:6px 0 0"><b>It is empty.</b> Set it up with a copy of the Dev squad, fixtures, logos, sponsors and settings (the Dev site is only read, never changed).</p>':`<p class="sm mute" style="margin:6px 0 0">Copied from the Dev club${when?' on '+esc(when):''}${TA.by?' by '+esc(TA.by):''}. Reset copies the Dev data again and clears this area's matches, nets, fines and live channels.</p>`}
   ${TA.err?`<p class="sm" style="color:var(--redt);margin:6px 0 0">${esc(TA.err)}</p>`:''}
   <div class="row" style="margin-top:8px">${M?btn:'<span class="sm mute">Only a Master can set up or reset a test area.</span>'}</div>${tdCard()}</div>`}
+// Who owns each club, for the Masters' list: read from the club's own user list, which is private
+const OWNR={};
+function ownrLoad(){const L=(CLUBS||[]).filter(c=>c.by&&OWNR[c.by]===undefined);if(!L.length)return;L.forEach(c=>{OWNR[c.by]=''});
+  Promise.all(L.map(c=>db.get('@clubs/'+c.id+'/users/'+c.by).then(u=>{if(u)OWNR[c.by]=u.email||u.name||''},()=>{}))).then(()=>{if(view==='users'&&!afBusy())render()})}
 function rClubCard(){
-  const st=CLUBINFO?CLUBINFO.status:'',M=isMaster();
+  const st=CLUBINFO?CLUBINFO.status:'',M=isMaster();if(M)ownrLoad();
   let h=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(clubName())}</b><div class="sm mute">${clubCid()?'Club ID <b>'+esc(clubCid())+'</b> · ':''}space ${esc(CLUB_ID)}${st?' · '+esc(CLUBST[st]||st):''}${isOwner()?' · you are the club owner':''}</div></div><a class="btn" href="#clubprofile" style="min-height:38px">Club Profile</a></div>
   ${st==='pending'?'<p class="sm" style="margin:8px 0 0;color:var(--ambt)">This club is waiting for approval by the Master. You can set up squads and fixtures now; people can ask to join once it is approved.</p>':''}
   ${st==='suspended'?'<p class="sm" style="margin:8px 0 0;color:var(--redt)">This club is suspended. Nothing can be changed until the Master restores it.</p>':''}`;
   if(M){
     if(!CLUBINFO&&CLUB_ID===DEF_CLUB)h+=`<p class="sm" style="margin:8px 0">MKCC's data is still in the old shared space. Copy it into the club's own space once, after the new database rules are published. The old copy is kept until you delete it in the Firebase console.</p><button class="pri" data-a="clubmig">Copy MKCC data into its club space</button>`;
     const L=(CLUBS||[]).slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(a.name).localeCompare(b.name));
-    h+=`<h3 style="margin:14px 0 6px">All Clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b>${c.test?' <span class="pill" style="background:#ede7f6;color:#5e35b1">test area</span>':''}<span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${c.email?' · '+esc(c.email):''}</span></span>
+    h+=`<h3 style="margin:14px 0 6px">All Clubs (${L.length})</h3>${L.map(c=>`<div class="item" style="align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1 1 180px;min-width:0"><b>${esc(c.name||c.id)}</b>${c.test?' <span class="pill" style="background:#ede7f6;color:#5e35b1">test area</span>':''}<span class="sm mute" style="display:block">${c.cid?esc(c.cid)+' · ':''}${esc(c.id)} · ${esc(CLUBST[c.status]||c.status||'')}${OWNR[c.by]?' · '+esc(OWNR[c.by]):''}</span></span>
       ${c.id===CLUB_ID?'<span class="sm mute">Viewing</span>':`<button data-a="clubgo" data-v="${esc(c.id)}">Open</button>`}
       ${c.status!=='active'?`<button class="pri" data-a="clubstat" data-v="${esc(c.id)}" data-s="active">Approve</button>`:''}${c.status!=='suspended'?`<button data-a="clubstat" data-v="${esc(c.id)}" data-s="suspended">Suspend</button>`:''}</div>`).join('')||'<p class="sm mute">No clubs registered yet.</p>'}`}
   return h+'</div>'}
@@ -1676,27 +1685,90 @@ function rRoles(){
   <div class="card" style="margin-top:12px"><p class="sm" style="margin:0">Ticks save straight away and apply on each person's next tap. The database enforces the same ticks, so an unticked feature is blocked, not just hidden. Viewing scores, results, stats, analysis, fixtures and your own availability is open to every approved role. The Master always has everything; the Admin role always keeps "Approve users and assign roles".${M?'':' You can only tick features your own role has.'}</p></div></div>`;
 }
 async function roleWrite(id,o){try{await db.doc('roles/'+id).set(o);UROLES[id]=o;return true}catch(e){toast('Not allowed or no connection');render();return false}}
-/* ---------- scorers' emails on old matches (master only, 1.32.1-ah50) ---------- */
-// Matches saved before 1.32.1-ah50 hold the email of whoever started them (matches/<id>/by), and anyone can read a match.
-// Looks in every club, test areas too, and in the old top-level matches from before clubs. Only that one field is removed.
-let SE={};// {busy, n (matches), c (clubs), at:[paths], done, err}
+/* ---------- look up an ID (1.32.1-ah52): matches, tournaments, people and clubs, for user managers ---------- */
+// ma-<match key>, to-<tournament key>, pc-abc123 (person), cl-abc123 (club). A user manager looks in their own club, the Masters in every club.
+const IDL={q:'',r:null,busy:''};
+const idKind=q=>/^pc-[a-z]{3}\d{3}$/.test(q)?'pc':/^cl-[a-z]{3}\d{3}$/.test(q)?'cl':/^ma-[A-Za-z0-9_-]{1,40}$/.test(q)?'ma':/^to-[A-Za-z0-9_-]{1,40}$/.test(q)?'to':'';
+const idWhen=t=>t>1?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+/** Whose ID it is, for user managers of that person's club only. */
+function idName(id){if(!can('users'))return '';const uid=Object.keys(PROFS).find(k=>PROFS[k].pid===id),u=uid&&USERS.find(x=>x.id===uid),p=uid&&PROFS[uid];return uid?(u&&memName(u.mid))||[p.first,p.last].filter(Boolean).join(' ')||(u&&u.name)||'':''}
+const idLink=id=>can('users')?`<a href="#idlook-${esc(id)}"><b>${esc(id)}</b></a>`:`<b>${esc(id)}</b>`;
+const idPerson=id=>{const n=idName(id);return idLink(id)+(n?' '+esc(n):'')};
+const idScorers=m=>Object.entries(m.scorers||{}).filter(([k,v])=>v).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+/** Under a scorecard: the match's ID and the IDs of everyone who scored it. Members only. */
+function idMatch(m){if(!m||!m.id||!user||!approved())return '';if(can('users'))profsSub();const L=idScorers(m);
+  return `<div class="card idc" id="idmatch"><div><span class="mute">Match ID</span> ${idLink(maId(m.id))}</div><div><span class="mute">${L.length>1?'Scorers':'Scorer'}</span> ${L.length?L.map(idPerson).join(', '):'not recorded'}</div></div>`}
+function idTour(T){if(!user||!approved())return '';if(can('users'))profsSub();const by=String(T.by||'');
+  return `<div class="card idc" id="idtour" style="margin-top:14px"><div><span class="mute">Tournament ID</span> ${idLink(toId(T.id))}</div><div><span class="mute">Created by</span> ${idKind(by)==='pc'?idPerson(by):'not recorded'}</div></div>`}
+async function idFind(q){
+  if(isMaster()&&!CLUBS)CLUBS=Object.entries(await db.get('clubIndex')||{}).map(([id,x])=>Object.assign({},x,{id}));
+  const k=idKind(q),key=q.slice(3),C=isMaster()?[CLUB_ID,...(CLUBS||[]).map(c=>c.id).filter(c=>c!==CLUB_ID)]:[CLUB_ID],cn=c=>(foClubOf(c)||{}).name||(c===CLUB_ID?clubName():c);
+  if(k==='ma'||k==='to'){for(const c of C){const x=await db.get('@clubs/'+c+(k==='ma'?'/matches/':'/tournaments/')+key);if(x)return {k,q,c,cn:cn(c),x:Object.assign({},x,{id:key})}}return {k,q}}
+  if(k==='cl'){const r=await db.get('cids/'+q);if(!r)return {k,q};const x=await db.get('clubIndex/'+r.c)||{},o={k,q,c:r.c,x};if(x.by&&C.includes(r.c)){const p=await db.get('@clubs/'+r.c+'/profiles/'+x.by).catch(()=>null);o.own=p&&p.pid||''}return o}
+  const r=await db.get('pids/'+q);if(!r)return {k,q};if(!r.u)return {k,q,gone:true};
+  const o={k,q,u:r.u,at:r.at,L:[]};
+  for(const c of C){const u=await db.get('@clubs/'+c+'/users/'+r.u).catch(()=>null);
+    const M=await db.get('@clubs/'+c+'/matches')||{},T=await db.get('@clubs/'+c+'/tournaments')||{};
+    const e={c,cn:cn(c),u,ma:Object.entries(M).filter(([,m])=>m&&m.scorers&&m.scorers[q]).map(([id,m])=>Object.assign({},m,{id})).sort((a,b)=>(b.created||0)-(a.created||0)),to:Object.entries(T).filter(([,t])=>t&&t.by===q).map(([id,t])=>Object.assign({},t,{id}))};
+    if(u||e.ma.length||e.to.length)o.L.push(e)}
+  return o}
+async function idGo(q){IDL.q=q;IDL.busy=q;IDL.r=null;let r;try{r=await idFind(q)}catch(e){r={q,err:true}}if(IDL.busy!==q)return;IDL.busy='';IDL.r=r;if(view==='idlook-'+q)render()}
+function idResult(r){
+  const row=(a,b)=>b?`<div class="item"><span class="mute">${a}</span><span style="text-align:right;overflow-wrap:anywhere">${b}</span></div>`:'',here=c=>c===CLUB_ID;
+  const mLine=m=>`<div class="item"><span>${esc(mLabel(m))}</span>${idLink(maId(m.id))}</div>`,none=t=>`<div class="card"><p style="margin:0">${t}</p></div>`;
+  if(r.err)return none('Could not look it up. Check your connection and try again.');
+  if(r.gone)return none(`<b>${esc(r.q)}</b> belonged to an account that has been deleted. Nobody else is ever given it.`);
+  if(r.k==='pc'?!r.u:!r.x)return none(`Nothing found for <b>${esc(r.q)}</b>${isMaster()?'':' in '+esc(clubName())}.`);
+  if(r.k==='ma'){const m=r.x,S2=idScorers(m);return `<div class="card list"><h2>${esc((m.teams||[]).map(t=>t&&t.name).join(' v '))}</h2>${row('Match ID','<b>'+esc(r.q)+'</b>')}${row('Club',esc(r.cn))}${row('Title',esc(m.title||''))}${row('Started',esc(idWhen(m.created)))}
+    ${S2.length?S2.map(id=>row('Scorer',idPerson(id)+`<br><span class="sm mute">from ${esc(idWhen(m.scorers[id]))}</span>`)).join(''):row('Scorer','not recorded')}${here(r.c)&&matches.some(x=>x.id===m.id)?`<div class="row" style="margin-top:10px"><a class="btn" href="#past-${esc(m.id)}">Open the Match</a></div>`:''}</div>`}
+  if(r.k==='to'){const T=r.x,by=String(T.by||'');return `<div class="card list"><h2>${esc(T.name||'Tournament')}</h2>${row('Tournament ID','<b>'+esc(r.q)+'</b>')}${row('Club',esc(r.cn))}${row('Created',esc(idWhen(T.at)))}${row('Created by',idKind(by)==='pc'?idPerson(by):'not recorded')}${row('Co-admins',Object.values(T.admins||{}).map(a=>esc(a&&a.name||'Co-admin')).join(', '))}
+    ${Object.entries(T.adj||{}).map(([,a])=>a?row('Points adjustment',`${esc(a.pts)} ${esc(a.note||'')}${idKind(String(a.by||''))==='pc'?'<br><span class="sm">by '+idPerson(a.by)+'</span>':''}`):'').join('')}${here(r.c)?`<div class="row" style="margin-top:10px"><a class="btn" href="#tour-${esc(T.id)}">Open the Tournament</a></div>`:''}</div>`}
+  if(r.k==='cl')return `<div class="card list"><h2>${esc(r.x.name||r.c)}</h2>${row('Club ID','<b>'+esc(r.q)+'</b>')}${row('Status',esc(CLUBST[r.x.status]||r.x.status||''))}${row('Registered',esc(idWhen(r.x.at)))}${row('Owner',r.own?idPerson(r.own):'')}</div>`;
+  return `<div class="card list"><h2>${esc(r.q)}</h2>${row('ID given',esc(idWhen(r.at)))}${r.L.some(e=>e.u)?'':'<p class="mute" style="margin:0">'+(isMaster()?'Not in a club.':'Not in '+esc(clubName())+'.')+'</p>'}</div>`+r.L.map(e=>`<div class="card list"><h3 style="margin-top:0">${esc(e.cn)}</h3>
+    ${e.u?row('Name',here(e.c)?`<a href="#profile-${esc(r.u)}">${esc(memName(e.u.mid)||e.u.name||'Open profile')}</a>`:esc(e.u.name||''))+row('Email',esc(e.u.email||''))+row('Role',esc(here(e.c)?roleName(userRole(e.u)):userRole(e.u))):''}
+    <h3>Matches Scored (${e.ma.length})</h3>${e.ma.slice(0,50).map(mLine).join('')||'<p class="mute sm">None recorded.</p>'}${e.ma.length>50?'<p class="mute sm">The latest 50 are shown.</p>':''}
+    ${e.to.length?`<h3>Tournaments Created (${e.to.length})</h3>${e.to.map(t=>`<div class="item"><span>${esc(t.name||'')}</span>${idLink(toId(t.id))}</div>`).join('')}`:''}</div>`).join('')}
+function rIdLook(){usersSub();profsSub();if(isMaster())clubsSub();
+  const q=view.startsWith('idlook-')?view.slice(7):'';if(q&&IDL.q!==q)idGo(q);
+  if(document.activeElement&&document.activeElement.id==='idq')return;
+  app.innerHTML=head('<h1 style="color:var(--topt,#fff)">Look Up an ID</h1><p style="color:var(--topm,#cfe3d8);margin:0">See who scored a match or created a tournament</p>')+`<div class="band wf"><form class="card" id="idf"><label for="idq" style="margin-top:0">ID</label><div class="row"><input id="idq" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(q)}" placeholder="e.g. ma-mjo3k2x9" style="flex:1 1 200px"><button class="pri" type="submit">Look Up</button></div>
+    <p class="sm mute" id="idmsg" role="status" style="margin:8px 0 0">Matches start with ma-, tournaments with to-, people with pc- and clubs with cl-. A match shows its ID at the bottom of its scorecard page.</p></form>
+    <div aria-live="polite" class="idr">${!q?'':IDL.r&&IDL.r.q===q?idResult(IDL.r):'<div class="card"><p class="mute" style="margin:0">Looking…</p></div>'}</div></div>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='idf')return;e.preventDefault();const b=$('#idq'),q=b.value.trim();const k=q.slice(0,3).toLowerCase()+q.slice(3),v=/^(pc|cl)-/.test(k)?k.toLowerCase():k;
+  if(!idKind(v)){$('#idmsg').textContent='That is not an ID. It should start with ma-, to-, pc- or cl-.';return}
+  b.blur();IDL.q='';if(location.hash==='#idlook-'+v)render();else location.hash='idlook-'+v});
+/* ---------- emails in public records (master only; matches since 1.32.1-ah50, clubs and tournaments since ah52) ---------- */
+// Older builds saved the email of whoever started a match (matches/<id>/by), registered a club (clubIndex/<club>/email) or made a tournament
+// (by, adj/<id>/by, a co-admin without a name), and anyone can read those. Looks in every club, test areas too, and in the old top-level matches.
+// Each email is replaced with that person's ID where they have one, else just taken out. Nothing else changes.
+let SE={};// {busy, m, c, t (matches, clubs, tournaments), un (emails with nobody's ID), at:[{path:value}], done, err}
 async function seFind(){
-  const out=[],C=Object.keys(await db.get('@clubIndex')||{});let c=0;
-  for(const p of ['@matches',...C.map(x=>'@clubs/'+x+'/matches')]){const k=out.length;
-    for(const [id,m] of Object.entries(await db.get(p)||{}))if(m&&typeof m==='object'&&m.by)out.push(p+'/'+id+'/by');
-    if(out.length>k)c++}
-  return {at:out,n:out.length,c}}
+  const out=[],CI=await db.get('@clubIndex')||{},C=Object.keys(CI),ids={},n={m:0,c:0,t:0,un:0},low=x=>String(x).trim().toLowerCase(),em=x=>typeof x==='string'&&x.includes('@');
+  for(const c of C){const U=await db.get('@clubs/'+c+'/users')||{},P=await db.get('@clubs/'+c+'/profiles')||{};
+    for(const [uid,u] of Object.entries(U))if(u&&u.email&&P[uid]&&P[uid].pid)ids[low(u.email)]=P[uid].pid}
+  if(myId()&&user.email)ids[low(user.email)]=myId();
+  const idOf=x=>{const id=ids[low(x)]||'';if(!id)n.un++;return id};
+  for(const p of ['@matches',...C.map(x=>'@clubs/'+x+'/matches')])for(const [id,m] of Object.entries(await db.get(p)||{}))if(m&&typeof m==='object'&&m.by){
+    const o={[p+'/'+id+'/by']:null},pc=em(m.by)&&idOf(m.by);if(pc&&p!=='@matches'&&!(m.scorers&&m.scorers[pc]))o[p+'/'+id+'/scorers/'+pc]=+m.created||Date.now();out.push(o);n.m++}
+  for(const c of C){if(CI[c]&&CI[c].email){out.push({['@clubIndex/'+c+'/email']:null});n.c++}
+    for(const [id,T] of Object.entries(await db.get('@clubs/'+c+'/tournaments')||{})){if(!T||typeof T!=='object')continue;const o={},P='@clubs/'+c+'/tournaments/'+id+'/';
+      if(em(T.by))o[P+'by']=idOf(T.by);
+      for(const [a,x] of Object.entries(T.adj||{}))if(x&&em(x.by))o[P+'adj/'+a+'/by']=idOf(x.by);
+      for(const [a,x] of Object.entries(T.admins||{}))if(x&&em(x.name))o[P+'admins/'+a+'/name']='Co-admin';
+      if(Object.keys(o).length){out.push(o);n.t++}}}
+  return Object.assign(n,{at:out,n:out.length})}
 async function seLook(){if(!isMaster()||SE.busy)return;SE={busy:'Looking…'};render();try{SE=await seFind()}catch(e){SE={err:String(e&&(e.code||e.message)||e)}}render()}
 async function seClear(){
-  if(!isMaster()||SE.busy||!SE.n)return;const L=SE.at;SE={busy:'Clearing…'};render();
-  try{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(p=>db.doc(p).set(null)));
-    const x=await seFind();SE=x.n?x:{done:L.length}}
+  if(!isMaster()||SE.busy||!SE.n)return;const L=SE.at,was=SE;SE={busy:'Replacing…'};render();
+  try{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(o=>db.update(o)));
+    const x=await seFind();SE=x.n?x:{done:seWhat(was)}}
   catch(e){SE={err:'Stopped part-way: '+String(e&&(e.code||e.message)||e)+'. Look again to finish.'}}
   render()}
-function seCard(){if(!isMaster())return '';const ms=n=>n+' match'+(n===1?'':'es');
-  const b=SE.busy?`<p class="mute" style="margin:0">${SE.busy}</p>`:SE.n?`<p style="margin:0 0 10px"><b>${ms(SE.n)}</b> in ${SE.c} club${SE.c===1?'':'s'} still ${SE.n===1?'has':'have'} an email. This can't be undone.</p><button class="pri" data-a="seclear">Clear Emails from ${ms(SE.n)}</button>`
-    :(SE.done?`<p style="margin:0 0 10px"><b>Done.</b> Cleared from ${ms(SE.done)}.</p>`:SE.n===0?'<p style="margin:0 0 10px"><b>No emails left</b> on saved matches.</p>':SE.err?`<p style="margin:0 0 10px">${esc(SE.err)}</p>`:'')+'<button data-a="selook">Look for Emails</button>';
-  return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Scorers' Emails on Old Matches</h3><p class="sm">Older matches hold the email of whoever started them, where anyone can read it. This removes only the email, in every club. Scores, names and everything else stay.</p>${b}</div>`}
+const seWhat=x=>[[x.m,'match','matches'],[x.c,'club','clubs'],[x.t,'tournament','tournaments']].filter(y=>y[0]).map(y=>y[0]+' '+y[y[0]===1?1:2]).join(', ').replace(/, ([^,]*)$/,' and $1');
+function seCard(){if(!isMaster())return '';
+  const b=SE.busy?`<p class="mute" style="margin:0">${SE.busy}</p>`:SE.n?`<p style="margin:0 0 10px">Found on <b>${seWhat(SE)}</b>. ${SE.un?`<b>${SE.un}</b> of the emails belong${SE.un===1?'s':''} to nobody with an ID, so ${SE.un===1?'it is':'they are'} only taken out. If you want those people recorded, first give everyone an ID on <a href="#users">Users</a>. `:''}This can't be undone.</p><button class="pri" data-a="seclear">Replace Emails with IDs</button>`
+    :(SE.done?`<p style="margin:0 0 10px"><b>Done.</b> No emails left on ${esc(SE.done)}.</p>`:SE.n===0?'<p style="margin:0 0 10px"><b>No emails left</b> in public records.</p>':SE.err?`<p style="margin:0 0 10px">${esc(SE.err)}</p>`:'')+'<button data-a="selook">Look for Emails</button>';
+  return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Emails in Public Records</h3><p class="sm">Older matches, clubs and tournaments hold the email of whoever made them, where anyone can read it. This puts their ID there instead, in every club. Scores, names and the contacts on a club's profile stay as they are.</p>${b}</div>`}
 /* ---------- clear test data (master only) ---------- */
 let CLR=null;
 const clrKeepTeamIdx=i=>/\b(1st|2nd|first|second)\b/i.test(String(CLUB.teams[i]||''));
@@ -1749,7 +1821,7 @@ async function clrGo(){
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const got=await saveFile(blob,'pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json');
     if(got!=='saved'&&got!=='shared'){CLR.busy=false;render();toast('Nothing was cleared, because the backup file was not saved. Try again and pick somewhere to save it.',8000);return}
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
-    await db.doc('matches').set(null);await db.doc('starters').set(null).catch(()=>{});await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
+    await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
     const gone=CLR.memGo.length;let oldTxt='';
     CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
     if(old){// old statistics (1.32.1-ai39)
@@ -3188,7 +3260,7 @@ function rInsCompare(){
 }
 
 function rNoAccess(){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Not part of your role</h1>`)+`<div class="band" style="max-width:560px"><div class="card"><p>Your role (<b>${esc(roleName(role))}</b>) doesn't include this page. Ask the Master or an Admin if you need it.</p><a class="btn pri" href="#home">Home</a></div></div>`}
-const VIEW_PERM={users:'users',roles:'users',reports:'users',cleardata:'clear',sponsors:'media',logos:'media',sounds:'media',dls:'settings',club:'squad',new:'score',nets:'score',stream:'stream',ytstreams:'stream'};
+const VIEW_PERM={users:'users',idlook:'users',roles:'users',reports:'users',cleardata:'clear',sponsors:'media',logos:'media',sounds:'media',dls:'settings',club:'squad',new:'score',nets:'score',stream:'stream',ytstreams:'stream'};
 function privSub(){// needs sign-in: squads, club members, relay address
   if(privOn||!db||!user||view==='overlay')return;privOn=true;
   db.teams(a=>{teams=a;refreshSquadSel()});
@@ -3268,7 +3340,7 @@ function rAvailWeek(){
 }
 async function avSet(fx,who,v){
   if(!who){toast('Choose a player first');return}
-  const was=(AVAIL[fx]||{})[who];AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:user&&user.email||''};else delete AVAIL[fx][who];
+  const was=(AVAIL[fx]||{})[who];AVAIL[fx]=AVAIL[fx]||{};if(v)AVAIL[fx][who]={v,at:Date.now(),by:myId()};else delete AVAIL[fx][who];
   try{await db.doc('avail/'+fx+'/'+who).set(v?AVAIL[fx][who]:null);toast(v?'Saved: '+avLab(v):'Cleared')}catch(e){AVAIL[fx]=AVAIL[fx]||{};if(was)AVAIL[fx][who]=was;else delete AVAIL[fx][who];/* not saved, so don't count it */toast(/PERMISSION/i.test(String(e&&(e.code||e.message)))?'You can only set your own availability':'Not saved. Check your connection')}
   render();
 }
@@ -3439,7 +3511,7 @@ async function fineSave(id){
   for(const {k,amt,why} of rows){
     if(!(amt>0))continue;
     const memId=k==='__o'?FN.other:k;if(!memId){toast('Choose the other club member');continue}
-    const f={mid:memId,name:memName(memId),amt,why,matchId:id,mtitle:mTitle(m),date:mDateISO(m),paid:false,at:Date.now(),by:user&&user.email||''};
+    const f={mid:memId,name:memName(memId),amt,why,matchId:id,mtitle:mTitle(m),date:mDateISO(m),paid:false,at:Date.now(),by:myId()};
     try{await db.doc('fines/'+mid()).set(f);n++}catch(e){toast('Could not save fines');return}
   }
   FN.other='';toast(n?n+' fine'+(n===1?'':'s')+' saved':'Nothing to save. Enter an amount first');if(n)render();
@@ -3455,7 +3527,7 @@ const lab=(L,v)=>(L.find(x=>x[0]===v)||[,''])[1];
 const bowlLab=v=>v==='none'?"Doesn't bowl":lab(BOWLS.flatMap(g=>g[1]),v);
 let MYPROF=null,MYREC=null,PROFS={};const PF={uid:null,d:{},busy:false};
 function profSub(){if(profSub.on||!db||!user)return;profSub.on=true;db.doc('profiles/'+user.uid).onSnapshot(s=>{MYPROF=s.exists?s.data():null;profSub.loaded=true;profEnsureMe();if(MYPROF)foSync();if(view==='profile'&&!afBusy()&&!PF.busy)render();else{const w=document.querySelector('details.avw');if(w&&!w.open)w.outerHTML=avMenu()}},()=>{})}
-function profsSub(){if(profsSub.on||!db)return;profsSub.on=true;db.list('profiles',a=>{PROFS=Object.fromEntries(a.map(x=>[x.id,x]));if((view==='users'||view.startsWith('profile-'))&&!afBusy()&&!PF.busy)render()},()=>{})}
+function profsSub(){if(profsSub.on||!db)return;profsSub.on=true;db.list('profiles',a=>{PROFS=Object.fromEntries(a.map(x=>[x.id,x]));if((view==='users'||/^(profile|idlook|past|tour)-|^card$/.test(view))&&!afBusy()&&!PF.busy)render()},()=>{})}
 const pidStem=f=>(String(f||'').normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase()+'xxx').slice(0,3);
 // A new profile id: pc- + first 3 letters of the first name + 3 random digits. The rules refuse an id already taken, so try again.
 async function pidMake(first,uid){uid=uid||user.uid;
@@ -3465,19 +3537,37 @@ async function pidMake(first,uid){uid=uid||user.uid;
   for(const n of N){if(seen.has(n))continue;seen.add(n);const id='pc-'+st+String(n).padStart(3,'0');let t=null;try{t=await db.get('pids/'+id)}catch(e){}
     if(t)continue;try{await db.doc('pids/'+id).set(uid===user.uid&&fan()?{u:uid,at:Date.now()}:{u:uid,c:CLUB_ID,at:Date.now()});return id}catch(e){}}
   return ''}
+// Emails stay private (1.32.1-ah52, Ahsan 27 Dec): anything saved about who did something carries their ID, never an email or a name.
+// Only the contacts a club ticks as public on its profile show an email.
+let IDSEEN='';
+/** This login's own ID (pc-abc123), also with no signal once this phone has seen it. '' until it has one. */
+function myId(){if(!user)return '';const id=(MYPROF&&MYPROF.pid)||(FO.ppl&&FO.ppl.pid)||'';
+  try{if(id){if(id!==IDSEEN){localStorage.setItem('pcs_who|id',JSON.stringify({u:user.uid,id}));IDSEEN=id}return id}
+    const k=JSON.parse(localStorage.getItem('pcs_who|id')||'null');return k&&k.u===user.uid?k.id:''}catch(e){return id}}
+/** Whoever scores a match is listed in it by ID: matches/<id>/scorers/<pc-id> = when they first scored it. */
+function scorerAdd(m){const id=myId();if(id&&m&&!(m.scorers&&m.scorers[id]))m.scorers=Object.assign({},m.scorers,{[id]:Date.now()})}
+const maId=m=>'ma-'+m,toId=t=>'to-'+t;// shown IDs of matches and tournaments: their key in the database, so every old one has an ID too
+/** An ID as soon as there is an account, before any club: kept in people/<uid>, and it comes along when they join one. */
+function idEnsure(){if(idEnsure.p||!user||!db||DEL.going)return idEnsure.p||Promise.resolve();
+  const u=user.uid;return idEnsure.p=foLoad().then(async()=>{if(!user||user.uid!==u||FO.pplSt!=='ok'||(FO.ppl&&FO.ppl.pid)||!fan()||DEL.going)return;
+    const id=await pidMake((FO.ppl&&FO.ppl.first)||nameParts(SUNAME||user.displayName).first||'Player');if(!id||!user||user.uid!==u||DEL.going)return;
+    await foPplSave(Object.assign({},FO.ppl,{pid:id,at:Date.now(),by:u}));if(view==='profile'&&!afBusy())render()}).catch(()=>{idEnsure.p=null})}
 // Every approved login gets a profile ID: at sign-up (the name typed there), else on their next sign-in, else from the admin's button in Users.
 const nameParts=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);return {first:w[0]||'',last:w.slice(1).join(' ')}};
 async function profEnsure(uid,rec,prof){
   prof=Object.assign({},prof||{});delete prof.id;if(prof.pid)return prof.pid;rec=rec||{};
   const fromRec=nameParts(rec.name),fromSq=nameParts(memName(rec.mid)),nm=fromRec.first?fromRec:fromSq;
-  const first=prof.first||nm.first||String(rec.email||'').split('@')[0];
-  if(!/[A-Za-z]/.test(String(first).normalize('NFD')))return '';
+  const first=prof.first||nm.first||'Player';
   const id=await pidMake(first,uid);if(!id)return '';
   if(!prof.first&&nm.first){prof.first=nm.first;if(nm.last&&!prof.last)prof.last=nm.last}
   prof.pid=id;await profWrite(uid,prof);return id}
-function profEnsureMe(){if(DEL.going||!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
+function profEnsureMe(){if(DEL.going||!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||(!isMaster()&&!MYREC)||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
   // set up before joining: that profile, with its ID, comes along (1.32.1-ah40)
-  foLoad().then(()=>{const q=!MYPROF&&FO.ppl;return q&&q.pid?profWrite(user.uid,Object.assign({},q)).then(()=>q.pid):profEnsure(user.uid,Object.assign({},MYREC,{mid:MYMID}),MYPROF||q)}).then(id=>{if(id&&(view==='profile'||view==='home')&&!afBusy())render()}).catch(()=>{profEnsureMe.done=false})}
+  foLoad().then(async()=>{const q=FO.ppl,M=isMaster(),rec=Object.assign(M?{name:'Pitch Comedians'}:{},MYREC,{mid:MYMID});
+    if(q&&q.pid){const o=Object.assign({},q,MYPROF,{pid:q.pid}),nm=nameParts(rec.name||memName(MYMID));if(!o.first&&nm.first){o.first=nm.first;if(nm.last&&!o.last)o.last=nm.last}await profWrite(user.uid,o);return q.pid}
+    const id=await profEnsure(user.uid,rec,MYPROF||q);
+    if(M&&id&&FO.pplSt==='ok')await foPplSave({pid:id,at:Date.now(),by:user.uid}).catch(()=>{});// the Masters' login works in every club: one ID for all of them
+    return id}).then(id=>{if(id&&(view==='profile'||view==='home')&&!afBusy())render()}).catch(()=>{profEnsureMe.done=false})}
 async function pidsAssignAll(){
   const L=USERS.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!(PROFS[u.id]&&PROFS[u.id].pid)});let n=0,f=0;
   for(const u of L){try{if(await profEnsure(u.id,u,PROFS[u.id]))n++;else f++}catch(e){f++}}
@@ -3649,7 +3739,8 @@ async function profSave(uid){
   const a=ageOf(o.dob);if(o.dob&&(a==null||isNaN(a)||a<4||a>100))return msg('Check the date of birth.');
   if(o.dob&&a<18&&o.dob!==T.p.dob)return msg('Under-18s can\'t have their own login. A parent or guardian adds juniors under My Juniors. If the date is wrong, fix it and save again.');
   PF.busy=true;
-  try{if(!o.pid&&uid===user.uid){o.pid=await pidMake(o.first);if(!o.pid){msg('Could not make a profile id. Check your connection and try again.');return}}
+  try{if(!o.pid&&uid===user.uid&&idEnsure.p){await idEnsure.p;if(FO.ppl&&FO.ppl.pid)o.pid=FO.ppl.pid}
+    if(!o.pid&&uid===user.uid){o.pid=await pidMake(o.first);if(!o.pid){msg('Could not make a profile id. Check your connection and try again.');return}}
     await profWrite(uid,o);PF.d={};if(!T.p.first)PF.tab='ov';toast(o.pid&&!T.p.pid?'Saved. Your profile id is '+o.pid:'Profile saved');render()}
   catch(e){msg('Could not save ('+String(e&&(e.code||e.message)||e)+').')}finally{PF.busy=false}
 }
@@ -3731,7 +3822,7 @@ async function jrSave(E){
   if(o.phone.replace(/\D/g,'').length<10)return msg('Enter a phone number the club can reach you on.');
   if(!($('#jr_ok')||{}).checked)return msg('Tick the box to confirm you are their parent or guardian.');
   const c={};JCONS.forEach(([k])=>{c[k]=!!($('#jr_c_'+k)||{}).checked});
-  const oc=old.c||{};if(!old.cat||JCONS.some(([k])=>!!oc[k]!==c[k])){o.cat=Date.now();o.cby=user.email||''}
+  const oc=old.c||{};if(!old.cat||JCONS.some(([k])=>!!oc[k]!==c[k])){o.cat=Date.now();o.cby=myId()}
   o.c=c;o.at=old.at||Date.now();o.upd=Date.now();o.by=user.uid;
   Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});
   JR.busy=true;
@@ -3800,7 +3891,7 @@ async function foPut(k,id,at){if(at)FO[k][id]=at;else delete FO[k][id];
   try{await db.doc('follows/'+user.uid+'/'+k+'/'+id).set(at);return true}catch(e){foLs('fol',{c:FO.c,p:FO.p});return false}}
 async function foPplSave(o){FO.ppl=o;try{await db.doc('people/'+user.uid).set(o);FO.pplSt='ok';foLs('ppl',null)}catch(e){FO.pplSt='local';foLs('ppl',o);throw e}}
 /** Someone without a club who chose to look around first, instead of the choose-a-club page */
-const foIn=()=>{let g='';try{g=sessionStorage.getItem('pcs_go')||''}catch(e){}return FO.go||g==='follow'||!!foLs('fan')||!!FO.ppl||Object.keys(FO.c).length+Object.keys(FO.p).length>0};
+const foIn=()=>{let g='';try{g=sessionStorage.getItem('pcs_go')||''}catch(e){}return FO.go||g==='follow'||!!foLs('fan')||!!(FO.ppl&&FO.ppl.first)||Object.keys(FO.c).length+Object.keys(FO.p).length>0};
 
 /* ----- clubs and players that can be followed ----- */
 const foClubs=()=>(CLUBS||[]).filter(c=>c.status==='active'&&c.fol===true&&(!c.test||c.id===TEST_AREA)).sort((a,b)=>String(a.name).localeCompare(b.name));
@@ -3978,7 +4069,7 @@ async function foClick(a,v,el){
   if(a==='fotog'){const k=el.dataset.k,on=!FO[k][v];el.disabled=true;const ok=await foPut(k,v,on?Date.now():null);if(!ok)FO.st='local';toast(on?'Following':'No longer following');if($('#fo_q')||$('#fo_mq')){foLists();foDraw()}else render()}
   else if(a==='foref'){foClub(v,true);render()}
   else if(a==='foshare'){el.disabled=true;try{if(v&&!foAdult(MYPROF))throw 0;await foShare(!!v);toast(v?'People can now follow you':'Your page is no longer public')}catch(x){toast('Could not change it. Check your connection and try again.',6000)}render()}
-  else if(a==='foclub'){el.disabled=true;const o=Object.assign({},CLUBINFO);delete o.id;if(v)o.fol=true;else delete o.fol;try{await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;toast(v?clubName()+' is open to the public':clubName()+' is closed to the public')}catch(x){toast('Not allowed or no connection')}render()}
+  else if(a==='foclub'){el.disabled=true;const o=ciRec(CLUBINFO);if(v)o.fol=true;else delete o.fol;try{await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;toast(v?clubName()+' is open to the public':clubName()+' is closed to the public')}catch(x){toast('Not allowed or no connection')}render()}
   else if(a==='fango'){FO.go=true;foLs('fan',1);JN.q='';view='home';try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(x){}render();scrollTo(0,0)}
   else if(a==='cluopen'){if(outCount()){toast('Your last balls are still being sent. Try again once the strip at the top has gone',5000);return}try{await memSet(v);clubSwitch(v)}catch(x){toast('Not allowed or no connection')}}
   else if(a==='clubmore'){const m=$('#fo_m'),w=($('#fo_w')||{}).value;el.disabled=true;if(m)m.textContent='';if(await joinAsk(v,w)){FO.mq='';FO.mine=null;toast('Request sent');render()}else{el.disabled=false;if(m)m.textContent=evNo()?'Confirm your email first, then ask again.':'Could not send it. Check your connection and try again.'}}
@@ -4087,6 +4178,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah52',t:'<b>IDs instead of emails</b>: nobody\'s email is saved where the public can read it any more. The only emails shown are the contacts a club puts on its own profile. Everyone gets an ID as soon as they have an account, each match lists the IDs of the people who scored it, and matches and tournaments show an ID of their own. Admins can open any of them on <b>Look Up an ID</b>.'},
   {v:'1.32.1-ah51',t:'Home on a phone: the coloured panel at the top is now exactly as wide as the tiles under it.'},
   {v:'1.32.1-ah50',t:'<b>Privacy fixes</b>: Delete my account now also takes your email off matches you started, new matches no longer carry it at all (a Master can clear it from old ones on Clear Test Data), and it works fully if a club had removed your access. Teams a club marks as Junior never show to people who aren\'t signed in, a block stays on when that person joins a club, and signing out clears every club from the phone.'},
   {v:'1.32.1-ah49',t:'<b>Undo Last button fixed</b>: when you choose a batter or bowler while scoring, the button shows its arrow again instead of odd letters.'},
@@ -4179,7 +4271,8 @@ const HELP_FAQ={
     ['How many players are available for the next match?','Home shows it on the next fixture and on each fixture under Coming Up: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups are not counted. Tap the button to open Availability, then <b>This week</b> for the names.'],
     ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, on the left on a tablet or computer. The menu has <b>My Profile</b> (details, photo, styles and figures), <b>Account Settings</b> (password link, app colours), My Juniors, Help and <b>Sign out</b>. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
-    ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. It is on your profile, and you can hide it.'],
+    ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. You get it as soon as you have an account. It is on your profile, and you can hide it there. If you score a match, that match lists your ID.'],
+    ['Who can see my email?','You and the admins of your club. It is never shown to other players or the public. The only emails people can see are the contacts a club chooses to put on its own profile.'],
     ['Can I see scores without an account?','Yes. The app opens on live scores, fixtures and results from clubs that have opened to the public. New balls appear within half a minute, and a match page updates every 15 seconds. You need to sign in to follow a club, say if you can play, or score. Junior matches are left out.'],
     ['How can family and friends watch?',"Send them the supporters' page link (it ends in <b>/live</b>). It shows the live score and needs no sign-in. When the match is on YouTube, its Watch button opens the stream."],
     ['My child is under 18. Can they sign up?','Under-18s never get their own login. A parent or guardian taps <b>Create an account</b>, then <b>Add My Child</b>, and adds them on <b>My Juniors</b>. You choose three consents (photos, live stream, full name in public), all off until you tick them, and you can change them any time. Without the name consent, public pages show first name and last initial.'],
@@ -4221,6 +4314,7 @@ const HELP_FAQ={
     ['How do I track membership fees?','Admin → <b>Membership</b>. Set the fee types, then record what each player has paid. The app works out paid, part paid, not paid or exempt.'],
     ['What do I need to know about juniors?','Admin → <b>Juniors and Safeguarding</b> lists under-18s added by their guardians, with their consents. Check the live stream consent before streaming a match with juniors in it. The app keeps no medical or emergency details.'],
     ['How do I fill in the club profile?','Admin → <b>Club Profile</b>: crest, colours, grounds, teams and contacts. Tick <b>public</b> on a contact to show it on the public club page.'],
+    ['How do I find out who scored a match or made a tournament?','Admin → <b>Look Up an ID</b>. Type or tap an ID: matches start with <b>ma-</b> (at the bottom of the scorecard page), tournaments with <b>to-</b>, people with <b>pc-</b> and clubs with <b>cl-</b>. A person\'s ID shows the matches they scored and the tournaments they created. Older matches may say "not recorded".'],
     ['How do I clear test matches?','Admin → <b>Clear Test Data</b> (needs the Clear permission). A backup file downloads to your phone first; type CLEAR to confirm.'],
     ['Who keeps this Help page up to date?',"The Team (the four Masters). Every update to the app adds a line to <b>What's new</b> here and changes any answers that changed. The map follows the menus by itself."]
   ]
@@ -4470,7 +4564,7 @@ async function delLoad(){
   const uid=user.uid,m=await db.get('members/'+uid)||{};// l: every club they joined or asked (1.32.1-ah40)
   const L=[...new Set([m.c,...Object.keys(m.l||{})].filter(clubIdOk))],C=[];
   // and any club that still has something of theirs after an admin deleted their login there (1.32.1-ah50)
-  const X=Object.keys(await delGet('clubIndex')||{}).filter(c=>clubIdOk(c)&&!L.includes(c)),has=await Promise.all(X.map(async c=>(await Promise.all(['profiles','juniors','exlinks','push'].map(k=>delGet('@clubs/'+c+'/'+k+'/'+uid)).concat(db.where('@clubs/'+c+'/starters','u',uid).catch(()=>null)))).some(x=>x&&(typeof x!=='object'||Object.keys(x).length))));
+  const X=Object.keys(await delGet('clubIndex')||{}).filter(c=>clubIdOk(c)&&!L.includes(c)),has=await Promise.all(X.map(async c=>(await Promise.all(['profiles','juniors','exlinks','push'].map(k=>delGet('@clubs/'+c+'/'+k+'/'+uid)))).some(x=>x&&(typeof x!=='object'||Object.keys(x).length))));
   X.forEach((c,i)=>{if(has[i])L.push(c)});for(const c of L)C.push(await delLoadClub(uid,c));
   return {uid,clubs:C,jr:C.flatMap(c=>c.jr),me:C.some(c=>c.me)}}
 async function delLoadClub(uid,c){
@@ -4486,7 +4580,7 @@ async function delLoadClub(uid,c){
   if(ps.length){const cm=await delGet(P+'club/main/members');
     if(cm)ps.forEach(p=>{const e=delObj(cm).find(([,x])=>x.id===p.mid);if(e){p.i=e[0];p.n=e[1].name}p.sq=true})}
   if(o.own){const U=await delGet(P+'users')||{},R=await delGet(P+'roles')||{};
-    o.heirs=delObj(U).filter(([k,x])=>k!==uid&&x.r&&R[x.r]&&R[x.r].p&&R[x.r].p.users===true).map(([k,x])=>({id:k,n:x.name||x.email||'Admin',e:x.email||''}))}
+    o.heirs=delObj(U).filter(([k,x])=>k!==uid&&x.r&&R[x.r]&&R[x.r].p&&R[x.r].p.users===true).map(([k,x])=>({id:k,n:x.name||x.email||'Admin'}))}
   return o}
 /** Sign in again, so nobody else holding the phone can do this. Open the pop-up first thing after the tap: Safari blocks a late one. */
 function delAuth(){
@@ -4532,13 +4626,12 @@ async function delPaths(o){
     if(T.admins&&T.admins[uid])G[Q+'admins/'+uid]=null;if(mine(T.by))G[Q+'by']='';if(T.uid===uid)G[Q+'uid']='';
     for(const [a,x] of delObj(T.adj))if(mine(x.by))G[Q+'adj/'+a+'/by']='';G['@clubs/'+c+'/treq/'+t+'/'+uid]=null}
     // following and public player pages (1.32.1-ah40): only when there is something, so this also works before that build is in
-    const pp=await delGet('@people/'+uid),ids=new Set(o.pids||[]);if(pp){G['@people/'+uid]=null;if(pp.pid)ids.add(pp.pid)}
+    const pp=await delGet('@people/'+uid),ids=new Set(o.pids||[]),mineIds=new Set(o.my||[]);if(pp){G['@people/'+uid]=null;if(pp.pid){ids.add(pp.pid);mineIds.add(pp.pid)}}
     for(const k of ['follows','terms','blocks'])if(await delGet('@'+k+'/'+uid))G['@'+k+'/'+uid]=null;// terms, blocks: 1.32.1-ah47, whose bans and safety reports are kept on purpose
-    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=null}
+    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=mineIds.has(id)?{gone:true,at:Date.now()}:null}// a junior's ID goes; their own ID stays on matches they scored, with nobody behind it, and is never given to anyone else (1.32.1-ah52)
     G['members/'+uid]=null;G['prefs/'+uid]=null;G['leaving/'+uid]=null;return G}
     // their email as "added by" on other people's records
     for(const [m] of delObj(await db.where(P+'matches','by',em).catch(()=>null)))G[P+'matches/'+m+'/by']='';// their email on matches started before 1.32.1-ah50
-    for(const [m,x] of delObj(await delBy(P+'starters','u',uid)))if(x.u===uid)G[P+'starters/'+m]=null;
     let av=null;try{av=await db.get(P+'avail')}catch(e){av={};await Promise.all(delObj(await delGet(P+'fixtures')).map(async([f])=>{av[f]=await delBy(P+'avail/'+f,'by',em)}))}
     for(const [f,L] of delObj(av))for(const [m,x] of delObj(L))if(mine(x.by))G[P+'avail/'+f+'/'+m+'/by']='';
     for(const k of ['fines','ytnets'])for(const [f,x] of delObj(await delBy(P+k,'by',em)))if(mine(x.by))G[P+k+'/'+f+'/by']='';
@@ -4555,7 +4648,7 @@ async function delRun(){
   if(!delPop()&&!$('#lp').value){DEL.msg='Type your password.';delSay();$('#lp').focus();return}
   DEL.apple=null;const auth=delAuth();DEL.busy=DEL.going=true;/* going: nothing may give them a new profile ID on the way out */DEL.msg='';delSay('Checking it\'s you…');let part='auth';
   try{await auth;part='data';
-    const all=await delLoad(),pids=all.jr.map(j=>j.pid);delSay('Deleting your details…');
+    const all=await delLoad(),pids=all.jr.map(j=>j.pid),my=all.clubs.map(o=>o.pid).filter(Boolean);delSay('Deleting your details…');
     for(const o of all.clubs){const P='@clubs/'+o.c+'/';pids.push(o.pid);
       for(const j of o.jr)if(j.mid)await delPerson(o,j,false);
       if(o.me)await delPerson(o,o.me,keep);
@@ -4563,9 +4656,9 @@ async function delRun(){
       // the club's contact list, where their own email is on it. Players can't read it, so they try each place: the rules let them take out only their own
       let pv=false;try{pv=await db.get(P+'profile/priv')||{}}catch(e){}
       for(const [x,v] of [['sec',pv&&pv.sec],...[...Array(20)].map((_,i)=>['offs/'+i,pv&&(pv.offs||{})[i]])])if(!pv||(v&&user.email&&v.e===user.email))await db.update({[P+'profile/priv/'+x]:null}).catch(()=>{});
-      if(o.own){const h=o.heirs.find(x=>x.id===heir[o.c]);await db.doc('clubIndex/'+o.c).set(Object.assign({},o.ix,{by:h?h.id:'',email:h?h.e:''}))}
+      if(o.own){const h=o.heirs.find(x=>x.id===heir[o.c]);await db.doc('clubIndex/'+o.c).set(ciRec(o.ix,{by:h?h.id:''}))}
       await db.update(await delPaths(o))}
-    await db.doc('leaving/'+uid).set({at:Date.now()});await db.update(await delPaths({uid,pids:pids.filter(Boolean)}));
+    await db.doc('leaving/'+uid).set({at:Date.now()});await db.update(await delPaths({uid,my,pids:pids.filter(Boolean)}));
     part='login';if(DEL.apple)await DEL.apple().catch(()=>{});
     try{['pcs_club','pcs_keep','pcs_18','pcs_ev','pcs_jc','pcs_tm_'+uid,fk].forEach(k=>localStorage.removeItem(k));sessionStorage.clear();sessionStorage.setItem('pcs_deleted','1')}catch(e){}
     // what later builds keep on this phone: notifications (ah45), balls not yet sent (ah43)
@@ -4584,7 +4677,7 @@ function rDelete(){
   const d=DEL.d&&user&&DEL.d.uid===user.uid?DEL.d:null;
   const lists=d&&!d.clubs.length?ul('What we delete',['Your sign-in and email address','Your favourites, and anything else saved under your sign-in']):ul('What we delete',['Your sign-in and email address','Your profile: date of birth, gender, postcode, playing styles and photo','Your place in the club squad, player card, availability and membership payments',
       d&&!d.jr.length?'':(d?`<b>The ${d.jr.length===1?'junior':d.jr.length+' juniors'} you look after</b>: their details, your choices for them, their place in the squad and their name on scorecards`:'Juniors you look after: their details, your choices for them, their place in the squad and their name on scorecards'),'Your favourites and tournament entries'])
-    +ul('What the club keeps',['Match scores. Your runs and wickets still count, but your name becomes "Former player", unless you choose to leave it','Fines, without your name, so the club\'s money still adds up',d&&d.clubs.some(c=>c.lost)?'<b>Your squad name and player card, if you had them</b>: your access was removed, so the app can\'t tell which name was yours. Ask a club admin to take it out':'',d&&histOk()?'Old statistics the club loaded from elsewhere: ask a club admin to take your name out of those':'']);
+    +ul('What the club keeps',['Match scores. Your runs and wickets still count, but your name becomes "Former player", unless you choose to leave it','Fines, without your name, so the club\'s money still adds up','Your ID on matches you scored and on other club records you made. Nothing links it to you any more, and nobody else is given it',d&&d.clubs.some(c=>c.lost)?'<b>Your squad name and player card, if you had them</b>: your access was removed, so the app can\'t tell which name was yours. Ask a club admin to take it out':'',d&&histOk()?'Old statistics the club loaded from elsewhere: ask a club admin to take your name out of those':'']);
   if(!user){if($('#delacc')&&$('#lf'))return;
     suPage({k:'delete',n:0,h:'Delete your account',s:'Sign in first, so we know it\'s you.',b:`<div class="supg" id="delacc"><form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
     <label for="lp">Password</label>${pwBox('current-password','required minlength="6"')}<div class="evbt"><button class="pri" type="submit">Sign in and continue</button></div>${oaBox()}<p id="lmsg" class="sm" role="alert"></p>
@@ -4620,6 +4713,7 @@ function rPrivacy(){
     '<b>Your profile</b> (only if you fill it in): date of birth, gender, postcode, playing role, batting and bowling style, photo, a short bio. Only you and the admins of clubs you join can see these, unless you let people follow you (see below).',
     '<b>What you follow:</b> the clubs and players you follow. Only you can see the list.',
     '<b>Cricket records:</b> the teams, scores and ball-by-ball events of matches and nets, your availability and club fines. Match scores and player names in them are public, like a scorecard in the paper. If your club opens to the public, they also show on the first page of the app, for people who are not signed in. Junior matches are left out there. Availability and fines are seen by your club only.',
+    '<b>Your ID</b> (like pc-abc123): a match lists the IDs of the people who scored it, and other records keep the ID of whoever made them, so mistakes can be traced. Your club\'s admins can see whose ID it is. Your email is never shown to other players or the public, unless your club lists you as a contact on its profile.',
     '<b>Juniors (under 18):</b> name, date of birth, optional gender, the parent\'s or guardian\'s name, relationship and phone, and their consent choices. See below.',
     '<b>Terms, reports and blocks:</b> when you accepted the <a href="#terms">terms</a>; who you have blocked, which only you can see; and any report you send. The club\'s admins see the report but not who sent it. Only the Pitch Comedians team can see that. If an account is shut out for breaking the terms, we keep its name and the reason, so it stays shut out.',
     '<b>On your phone only:</b> settings such as app colours, your stream channel and "keep me signed in"'+(histOk()?', and a copy of the club\'s old statistics, removed when you sign out':'')+', and copies of the matches, fixtures, squad names, which juniors may be named or streamed, and your role, so the app works with no signal. The copies go when you sign out; balls that have not been sent yet stay until they are. These stay in your browser; we don\'t use cookies for tracking or adverts.']))}
@@ -4684,7 +4778,7 @@ async function cidMake(club,short,name){
 // Existing clubs (MKCC and clubs registered before 1.32.1-ah10) get their ID the first time an admin or the owner opens the app
 async function cidEnsure(){
   if(cidEnsure.busy||!db||!user||!CLUBINFO||CLUBINFO.cid||!cpIdx())return;cidEnsure.busy=true;
-  try{const id=await cidMake(CLUB_ID,CLUBINFO.short||CLUB.short,CLUBINFO.name);if(id){const o=Object.assign({},CLUBINFO,{cid:id});delete o.id;await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;if(['clubprofile','users','profile'].includes(view)&&!CPF.d&&!cpTyping())render()}}
+  try{const id=await cidMake(CLUB_ID,CLUBINFO.short||CLUB.short,CLUBINFO.name);if(id){const o=ciRec(CLUBINFO,{cid:id});await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;if(['clubprofile','users','profile'].includes(view)&&!CPF.d&&!cpTyping())render()}}
   catch(e){}finally{cidEnsure.busy=false}}
 const clubCid=()=>(CLUBINFO&&CLUBINFO.cid)||'';
 // Crest: fitted into a 256 px square, transparent background kept (PNG; WebP if the PNG is too big)
@@ -4748,7 +4842,7 @@ async function cpSave(next){
   out.at=Date.now();out.by=user.uid;
   CPF.busy=true;
   try{await db.doc('profile/pub').set(out);if(priv)await db.doc('profile/priv').set(priv);
-    if(cpIdx()&&CLUBINFO&&(name!==CLUBINFO.name||short!==(CLUBINFO.short||''))){const o=Object.assign({},CLUBINFO,{name,short});delete o.id;await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o}
+    if(cpIdx()&&CLUBINFO&&(name!==CLUBINFO.name||short!==(CLUBINFO.short||''))){const o=ciRec(CLUBINFO,{name,short});await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o}
     if(can('squad')&&CLUB_OK){const cm=JSON.parse(JSON.stringify(CLUB));let ch=false;
       if(cpIdx()&&cm.name!==name){cm.name=name;ch=true}if(cpIdx()&&short&&cm.short!==short){cm.short=short;ch=true}if(out.c1&&cm.col!==out.c1){cm.col=out.c1;ch=true}
       const add=T.map(t=>t.n).filter(n=>!(cm.teams||[]).includes(n));if(add.length){cm.teams=(cm.teams||[]).concat(add);ch=true}
@@ -4902,7 +4996,7 @@ const SECS=[
   {id:'stats',t:'Analytics',ic:'📊',get d(){return histOk()?'Club analytics, old statistics, player pages, comparisons and league analysis':'Club analytics, player insights, comparisons and league analysis'},items:[
     ['analytics','Club Analytics','','Records, leaders and trends'],['pl','Players','','A career page for everyone'],['players','App Match Insights','','Figures from app-scored matches'],['compare','Compare Players','','Two players side by side'],['analysis','League and Opposition','','League tables and teams']]},
   {id:'admin',t:'Admin',ic:'🛠️',d:'Users, roles, club squad and career cards',items:[
-    ['clubprofile','Club Profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['reports','Reports','users','What people have reported'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and Permissions','users','Who can do what'],['club','Club Squad and Career Cards','squad','Players, teams and figures'],
+    ['clubprofile','Club Profile','settings','Crest, grounds, teams, contacts'],['users','Users','users','Approve and manage logins'],['reports','Reports','users','What people have reported'],['membership','Membership','members','Fees and who has paid'],['roles','Roles and Permissions','users','Who can do what'],['idlook','Look Up an ID','users','Who scored a match, who made a tournament'],['club','Club Squad and Career Cards','squad','Players, teams and figures'],
     ['juniors','Juniors and Safeguarding','juniors','Under-18s, guardians and consents'],['oldstats','Old Statistics','users','Ask to load figures from before the app'],['histimport','Club History','users','Load the old statistics files'],['cleardata','Clear Test Data','clear','Remove test matches']]},];
 const secOk=it=>HIST_VIEW(it[0])&&!histOk()?false:it[2]==='master'?role==='master':it[2]==='fines'?(can('finesSee')||can('finesEdit')):it[2]==='juniors'?canJr():it[2]==='members'?canMb():!it[2]||can(it[2]);
 const secItems=S=>S.items.filter(secOk);
@@ -4911,13 +5005,13 @@ function secOf(v){
   if(SECS.some(S=>S.id===v))return v;
   if(/^(past-|fines-|netsum-|m-|tour-)/.test(v)||v==='availweek')return 'mc';
   if(/^(player-|analysis-|pl-)/.test(v)||v==='compareapp')return 'stats';
-  if(v.startsWith('profile-')||v==='clubsetup'||v==='clubprofile')return 'admin';
+  if(v.startsWith('profile-')||v.startsWith('idlook-')||v==='clubsetup'||v==='clubprofile')return 'admin';
   const S=SECS.find(S=>S.items.some(it=>it[0]===v));return S?S.id:'';
 }
 // which sub-menu item to highlight
 function subOf(v){
   if(v.startsWith('past-')||v.startsWith('m-'))return 'matches';if(v.startsWith('tour-'))return 'tournaments';if(v.startsWith('fines-'))return 'fines';if(v.startsWith('netsum-'))return 'nets';if(v==='availweek')return 'avail';
-  if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';if(v==='clubsetup')return 'clubprofile';return v;
+  if(v.startsWith('player-'))return 'players';if(v.startsWith('analysis-'))return 'analysis';if(v.startsWith('profile-'))return 'users';if(v.startsWith('idlook-'))return 'idlook';if(v==='clubsetup')return 'clubprofile';return v;
 }
 let NAVST=[],NAVBK=false;   // in-app history for the Back button
 function navTrack(h){if(NAVBK){NAVBK=false;return}if(NAVST[NAVST.length-1]!==h)NAVST.push(h);if(NAVST.length>40)NAVST.shift()}
@@ -4938,7 +5032,7 @@ const SEC_ICO={mc:'cricket',stats:'chart-bar',media:'play-circle',admin:'toolbox
 const PG_ICO={reports:'flag',pl:'user',analytics:'chart-bar',histimport:'clock-counter-clockwise',new:'plus-circle',score:'clipboard-text',card:'list-numbers',report:'newspaper',matches:'stack',fixtures:'calendar-dots',tournaments:'trophy',avail:'user-check',fines:'coins',nets:'target',dls:'cloud-rain',
   hl:'film-strip',stream:'broadcast',ytstreams:'youtube-logo',sponsors:'handshake',logos:'shield',sounds:'speaker-high',colours:'palette',
   players:'user-focus',compare:'scales',analysis:'ranking',
-  clubprofile:'buildings',users:'users',membership:'identification-card',roles:'user-gear',club:'users-three',juniors:'hand-heart',cleardata:'eraser'};
+  clubprofile:'buildings',users:'users',membership:'identification-card',roles:'user-gear',idlook:'magnifying-glass',club:'users-three',juniors:'hand-heart',cleardata:'eraser'};
 function avInfo(){
   const p=MYPROF||{},r=MYREC||{},em=(user&&user.email)||'';
   const nm=[p.first,p.last].filter(Boolean).join(' ')||r.name||(typeof memName==='function'&&memName(MYMID))||em.split('@')[0]||'Me';
@@ -5191,6 +5285,7 @@ function render0(){
   if(view==='score'&&!can('score'))scoreExit=true;
   if(view.startsWith('fines-')){rFinesMatch(view.slice(6));return}
   if(view==='profile'||view.startsWith('profile-')){rProfile();return}
+  if(view==='idlook'||view.startsWith('idlook-')){if(can('users'))rIdLook();else rNoAccess();return}
   if(view==='juniors'){rJuniors();return}
   if(view==='myjuniors'){rMyJuniors();return}
   if(view==='account'){rAccount();return}
@@ -5409,7 +5504,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah51 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah52 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p>
   </div>`;
 }
 function rMatches(){
@@ -5845,9 +5940,9 @@ async function createMatch(){
   try{match.teams.forEach(t=>{if(clubTeam(t))t.pids=(t.players||[]).map(n=>{const mm=CLUB.members.find(x=>insNorm(x.name)===insNorm(n));return mm?mm.id:''})})}catch(e){}
   try{jrMaskTeams(match.teams)}catch(e){}   // juniors without full name consent: first name + last initial in the public match
   try{match.meta=matchMeta(match)}catch(e){}   // match fields for analytics, alongside the existing ones (1.32.1-ah25)
-  S=compute(match);const M0=match;
+  scorerAdd(match);S=compute(match);const M0=match;
   // everything a new match writes, in order. Kept on the phone first, so a match can be started with no signal too (1.32.1-ah43)
-  const posts=[['starters/'+id,{u:user?user.uid:'',at:M0.created}]];// who started it: their login id, kept apart because anyone can read a match (1.32.1-ah50)
+  const posts=[];
   if(NEWFIX){const f=FIX.find(x=>x.id===NEWFIX);if(f){posts.push(['fixtures/'+f.id+'/matchId',id]);f.matchId=id}}
   if(M0.tour)posts.push(['tournaments/'+M0.tour.t+'/fx/'+M0.tour.f+'/matchId',id]);
   if($('#savesq').checked)for(const t of [A,Bt]){if(t.club)continue;posts.push(['teams/'+(t.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'team'),t])}
@@ -6285,7 +6380,7 @@ async function tourWizSave(){
     T.stages.forEach(s=>(s.groups||[]).forEach(g=>g.teams=(g.teams||[]).filter(x=>ids.has(x))));
     const first=T.stages.find(s=>s.type==='league');if(first&&first.groups&&first.groups[0])T.teams.forEach(t=>{if(!inSt.has(t.id))first.groups[0].teams.push(t.id)})}
   if(T.own!=='solo'){delete T.logo;delete T.banner;T.spon={}}
-  T.at=(old&&old.at)||Date.now();T.by=(old&&old.by)||(user&&user.email)||'';T.uid=(old&&old.uid)||(user&&user.uid)||'';
+  T.at=(old&&old.at)||Date.now();T.by=(old&&old.by)||myId();T.uid=(old&&old.uid)||(user&&user.uid)||'';
   if(old){T.fx=old.fx||{};T.adj=old.adj||{};T.admins=old.admins||{}}
   try{await tourSave(T,old);const id=T.id,isNew=TW.isNew;TW=null;toast(isNew?'Tournament published':'Saved');if(isNew){tourTab='setup';location.hash='tour-'+id}else render()}catch(x){toast('Could not save')}
 }
@@ -6384,7 +6479,7 @@ function tourSetupHtml(T){
     <div><label for="tl_sg">Stage / group (new fixture)</label><select id="tl_sg">${S.flatMap(s=>s.type==='ko'?[[s.id+'|',s.name]]:(s.groups||[]).map(g=>[s.id+'|'+g.id,s.name+(g.name?' · '+g.name:'')])).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></div></div>
     <div class="grid2">${[0,1].map(i=>`<div><label for="tl_t${i}">${i?'Second':'First'} team in the match is</label><select id="tl_t${i}">${(T.teams||[]).map((t,j)=>`<option value="${esc(t.id)}" ${j===i?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="pri" data-a="tourlink" data-v="${esc(T.id)}">Add to tournament</button></div>`:'<p class="mute sm">No recent matches outside a tournament.</p>'}</div>
-  ${can('fixtures')||tourHostOwner()?`<div class="card" style="margin-top:14px"><h2>Co-admins</h2><p class="sm mute" style="margin-top:0">They run this tournament only (fixtures, approvals, points adjustments, officials), with no access to the club's settings, money or other teams. Host owner: ${esc((CLUBINFO&&CLUBINFO.email)||'the club owner')}, who can always step in.</p>
+  ${can('fixtures')||tourHostOwner()?`<div class="card" style="margin-top:14px"><h2>Co-admins</h2><p class="sm mute" style="margin-top:0">They run this tournament only (fixtures, approvals, points adjustments, officials), with no access to the club's settings, money or other teams. The owner of ${esc(clubName())} can always step in.</p>
     ${Object.entries(T.admins||{}).map(([uid,a])=>`<div class="item"><span>${esc(a.name||uid)}</span><button data-a="tourcodel" data-v="${esc(T.id)}:${esc(uid)}">Remove</button></div>`).join('')||'<p class="mute sm">None yet.</p>'}
     ${can('users')?`<div class="row" style="margin-top:6px"><select id="tc_u" style="flex:1"><option value="">Choose a club member…</option>${(USERS||[]).filter(u=>u.id!==(user&&user.uid)&&userRole(u)!=='pending'&&userRole(u)!=='removed'&&!(T.admins||{})[u.id]).map(u=>`<option value="${esc(u.id)}">${esc(u.name||u.email||u.id)}</option>`).join('')}</select><button data-a="tourcoadd" data-v="${esc(T.id)}">Add</button></div>`:''}${(()=>{const R=Object.entries(TREQ[T.id]||{}).filter(([,r])=>r.status==='approved'&&r.uid&&!(T.admins||{})[r.uid]);return R.length?`<div class="row" style="margin-top:6px"><select id="tc_r" style="flex:1"><option value="">Or a visiting team's contact…</option>${R.map(([id,r])=>`<option value="${esc(r.uid)}|${esc(r.cname||r.team)}">${esc((r.cname||'')+' ('+r.team+')')}</option>`).join('')}</select><button data-a="tourcoaddr" data-v="${esc(T.id)}">Add</button></div>`:''})()}</div>
   <div class="row" style="margin-top:14px"><button data-a="tourdel" data-v="${esc(T.id)}">Delete tournament</button></div>`:''}`;
@@ -6423,7 +6518,7 @@ function rTour(T,pub){
   app.innerHTML=tourHeader(T,pub)+`<div class="band">
   ${champ?`<div class="card" style="text-align:center"><div class="sm mute">Winners</div><h2 style="margin:4px 0">🏆 ${esc(tourTeam(T,champ).name)}</h2></div>`:''}
   <div class="row" style="margin-top:10px">${tabs.map(([v,l])=>`<button data-a="tourtab" data-v="${v}" class="${tourTab===v?'on':''}" style="flex:1;padding:0 6px">${l}</button>`).join('')}</div>
-  ${body}${rbBar('tour',T.id,T.name)}${pub?`<p class="sm mute" style="margin-top:14px">Pitch Comedians Pavilion · live tournament page</p>`:''}</div>`;
+  ${body}${pub?'':idTour(T)}${rbBar('tour',T.id,T.name)}${pub?`<p class="sm mute" style="margin-top:14px">Pitch Comedians Pavilion · live tournament page</p>`:''}</div>`;
 }
 /* Public page (no sign-in): ?club=<id>&tour=<tid>, the link on shared pictures. */
 function rTourPub(){tourSub();const T=TOURS.find(x=>x.id===TQ);document.title=(T?T.name+' · ':'')+'Pavilion';if(!T){app.innerHTML=`<div class="band"><p class="mute">${tourOn&&TOURS.length?'Tournament not found.':'Loading…'}</p></div>`;return}rTour(T,true)}
@@ -6658,7 +6753,7 @@ function rScore(){
 
 function rCard(){
   if(!match||!S){app.innerHTML=head('<h1 style="color:var(--topt,#fff)">Scorecard</h1>')+'<div class="band"><p class="mute">No live match.</p></div>';return}
-  app.innerHTML=head(liveLine())+'<div class="band">'+(sheet&&sheet.t==='ed'?edHtml():'')+scorecardHtml(!!user)+liveVizHtml()+'</div>';
+  app.innerHTML=head(liveLine())+'<div class="band">'+(sheet&&sheet.t==='ed'?edHtml():'')+scorecardHtml(!!user)+liveVizHtml()+idMatch(match)+'</div>';
 }
 
 let hlLead=20,hlLeadPc=45;try{const v=parseInt(localStorage.getItem('hlleadpc'),10);if(v>=0&&v<=300)hlLeadPc=v}catch(e){}
@@ -8890,7 +8985,7 @@ document.addEventListener('click',async e=>{
     case 'bmret':push({k:'ball',x:'',r:0,w:{how:v,p:sheet.p},t:now,ret:true});break;
     case 'bmname':{const nn=($('#bm_name').value||'').trim();if(!nn){toast('Type a name');break}const tm=match.teams[I.bat],old=tm.players[sheet.p];
       if(!Array.isArray(tm.players))tm.players=Object.values(tm.players);tm.players[sheet.p]=nn;const sq=$('#bm_sq');if(sq&&sq.checked){const mem=memberByName(old);if(mem){mem.name=nn;clubSave()}}
-      sheet=null;S=compute(match);save();render();toast('Name changed');break}
+      sheet=null;S=compute(match);scorerAdd(match);save();render();toast('Name changed');break}
     case 'editdis':{const mid2=el.dataset.m,m2=(match&&match.id===mid2)?match:matches.find(x=>x.id===mid2);if(!m2)break;const e2=m2.ev[+v];if(!e2||!e2.w)break;
       let how=e2.w.how,f=e2.w.f;(m2.ev||[]).forEach(x=>{if(x&&x.k==='fix'&&x.i===+v){if(x.how)how=x.how;if(x.f!==undefined)f=x.f}});
       sheet={t:'ed',m:mid2,i:+v,k:+el.dataset.k,how,f:f??null};render();window.scrollTo(0,0);break}
@@ -8925,7 +9020,7 @@ document.addEventListener('click',async e=>{
     case 'thfx':{const t=thGet();if(v==='rings')delete t.fx;else t.fx=v;thSave(t);rColours();break}
     case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
-    case 'undo':if(match&&match.ev.length){while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;save();render()}break;   // a shot direction goes with its ball
+    case 'undo':if(match&&match.ev.length){while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
     case 'end':sheet={t:'end'};render();break;
     case 'endok':case 'nextinn':push({k:'inn'});break;
     case 'decl':push({k:'decl',t:now});break;
@@ -8957,12 +9052,12 @@ document.addEventListener('click',async e=>{
       const ms=ntStart({date:d,time:t});if(ms<Date.now()-30*60000){toast('That time has passed. Pick a time still to come.',6000);break}
       if(ms>Date.now()+60*86400e3){toast('Pick a date in the next 60 days',6000);break}
       const cl=ytNetsList().find(n=>n.ch===c&&Math.abs(ntStart(n)-ms)<3*3600e3);if(cl){toast('There is already a nets stream on '+chName(c)+' at '+ytWhen(ntStart(cl))+'. Cancel that one first.',8000);break}
-      const id='n'+mid(),o={date:d,time:t,ch:c,priv:pv,at:Date.now(),by:String((user&&user.email)||'').slice(0,100)};if(ti)o.title=ti;
+      const id='n'+mid(),o={date:d,time:t,ch:c,priv:pv,at:Date.now(),by:myId()};if(ti)o.title=ti;
       try{await db.doc('ytnets/'+id).set(o);YTN=Object.assign({},YTN,{[id]:o});ytNetsBox(true);toast('Nets stream saved: '+ytWhen(ms)+', '+chName(c)+'. It goes on YouTube at the next check (about an hour).',8000)}catch(e){toast('Could not save: '+(e&&(e.code||e.message)||e),8000)}break}
     case 'ytnetdel':{if(!can('stream')||!YTN[v])break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Cancel it?';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Cancel'}},3000);break}
       try{await db.doc('ytnets/'+v).set(null);const n=Object.assign({},YTN);delete n[v];YTN=n;ytNetsBox(true);toast('Cancelled. The YouTube stream is taken down at the next check, unless it has gone live.',7000)}catch(e){toast('Could not cancel: '+(e&&(e.code||e.message)||e),8000)}break}
     case 'ytsbpriv':{if(!can('stream'))break;const[c,pv]=String(v).split(':');if(!/^[12]$/.test(c)||!/^(public|unlisted)$/.test(pv))break;
-      const o={at:Date.now(),by:(user&&user.email)||''};['p1','p2'].forEach(k=>{if(YSB[k]==='public'||YSB[k]==='unlisted')o[k]=YSB[k]});o['p'+c]=pv;
+      const o={at:Date.now(),by:myId()};['p1','p2'].forEach(k=>{if(YSB[k]==='public'||YSB[k]==='unlisted')o[k]=YSB[k]});o['p'+c]=pv;
       try{await db.doc('settings/ytsb').set(o);YSB=o;ytBoxes();toast((pv==='public'?'Standby will be Public':'Standby will be Unlisted')+' at the next check (about an hour)',6000)}catch(e){toast('Could not save: '+(e&&(e.code||e.message)||e),8000)}break}
     case 'pcback':await setLive({pcMode:'score'});pcStop();break;
     case 'pcadopt':{const d=PC.data,ci=d&&d.inns&&d.inns[d.cur];if(!ci)break;push({k:'setinn',runs:ci.runs,wkts:ci.wkts,lb:ballsOf(ci.overs),t:now});await setLive({pcMode:'score'});pcStop();toast('Innings total copied from Play-Cricket');break}
@@ -9092,7 +9187,7 @@ document.addEventListener('click',async e=>{
     case 'tourstart':{const [tid,fid]=v.split(':');tourStart(tid,fid);break}
     case 'touradj':{const T=TOURS.find(x=>x.id===v);if(!T)break;const p=tourNum($('#ta_pts').value,NaN),note=$('#ta_note').value.trim();
       if(isNaN(p)||!p){toast('Enter the points, e.g. 0.5 or -2');break}if(!note){toast('Give a reason');break}
-      try{await tourPatch(v,'adj/a'+mid().replace(/[^a-z0-9]/g,''),{team:$('#ta_team').value,sg:$('#ta_sg').value,pts:p,note:note.slice(0,100),at:Date.now(),by:(user&&user.email)||''});toast('Adjustment added')}catch(x){toast('Could not save')}break}
+      try{await tourPatch(v,'adj/a'+mid().replace(/[^a-z0-9]/g,''),{team:$('#ta_team').value,sg:$('#ta_sg').value,pts:p,note:note.slice(0,100),at:Date.now(),by:myId()});toast('Adjustment added')}catch(x){toast('Could not save')}break}
     case 'touradjdel':{const [tid,aid]=v.split(':');try{await tourPatch(tid,'adj/'+aid,null);toast('Adjustment removed')}catch(x){toast('Could not save')}break}
     case 'tourlink':{const T=TOURS.find(x=>x.id===v);if(!T)break;const mId=$('#tl_m').value,m=matches.find(x=>x.id===mId),fe=$('#tl_fx').value,t0=$('#tl_t0').value,t1=$('#tl_t1').value;if(!m)break;
       if(t0===t1){toast('Pick two different teams');break}
@@ -9112,7 +9207,7 @@ document.addEventListener('click',async e=>{
     case 'tourjoff':{const T=TOURS.find(x=>x.id===v);if(!T)break;try{await tourPatch(v,'joinOff',!T.joinOff);toast(T.joinOff?'Applications open':'Applications paused')}catch(x){toast('Could not save')}break}
     case 'tourjnew':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again: old link stops';break}try{await tourPatch(v,'join',Math.random().toString(36).slice(2,10).replace(/[^a-z0-9]/g,'x'));toast('New link made. The old one no longer works.')}catch(x){toast('Could not save')}break}
     case 'tourcoaddr':{const [uid,...n]=(($('#tc_r')||{}).value||'').split('|');if(!uid)break;try{await tourPatch(v,'admins/'+uid,{name:n.join('|').slice(0,60)||'Co-admin',at:Date.now()});toast('Co-admin added')}catch(x){toast('Could not save')}break}
-    case 'tourcoadd':{const uid=($('#tc_u')||{}).value;if(!uid)break;const u=(USERS||[]).find(x=>x.id===uid)||{};try{await tourPatch(v,'admins/'+uid,{name:String(u.name||u.email||'Co-admin').slice(0,60),at:Date.now()});toast('Co-admin added')}catch(x){toast('Could not save')}break}
+    case 'tourcoadd':{const uid=($('#tc_u')||{}).value;if(!uid)break;const u=(USERS||[]).find(x=>x.id===uid)||{};try{await tourPatch(v,'admins/'+uid,{name:String(u.name||'Co-admin').slice(0,60),at:Date.now()});toast('Co-admin added')}catch(x){toast('Could not save')}break}
     case 'tourcodel':{const [tid,uid]=v.split(':');try{await tourPatch(tid,'admins/'+uid,null);toast('Co-admin removed')}catch(x){toast('Could not save')}break}
     case 'tourshare':{const [tid,kind,a,b]=v.split(':'),T=TOURS.find(x=>x.id===tid)||TOURS.find(x=>x.id===TQ);if(!T)break;
       await tourShareCanvas(kind==='table'?tourTableCanvas(T,a,b):tourFxCanvas(T,a),T.name+' '+(kind==='table'?'table':'match'),T);break}
@@ -9253,7 +9348,7 @@ document.addEventListener('click',async e=>{
       if(await shareIt({title:isJ?'Join '+clubName():'Club ID',text:t}))break;
       try{await navigator.clipboard.writeText(isJ?t:v);toast(isJ?'Join link copied':'Club ID copied')}catch(x){toast(isJ?val:'Club ID: '+v,8000)}break}
     case 'clubgo':if(isMaster()&&clubIdOk(v))clubSwitch(v);break;
-    case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=Object.assign({},x);delete o.id;o.status=el.dataset.s;try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
+    case 'clubstat':{if(!isMaster()||!clubIdOk(v))break;const x=(CLUBS||[]).find(c=>c.id===v);if(!x)break;const o=ciRec(x,{status:el.dataset.s});try{await db.doc('clubIndex/'+v).set(o);toast(o.name+': '+o.status)}catch(e){toast('Not allowed or no connection')}break}
     case 'clubmig':{if(!isMaster())break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to copy MKCC data';break}el.disabled=true;try{const r=await clubMigrate(k=>{el.textContent='Copying '+k+'…'});toast('Done: '+r.keys+' sections, '+r.users+' users');clubSwitch(DEF_CLUB)}catch(e){el.disabled=false;el.textContent='Copy failed – try again';toast('Copy failed: '+(e&&e.message||e))}break}
     case 'avgo':AV.wk=weekOff(v);break;// the link itself opens the page
     case 'avwk':AV.wk=+v?AV.wk+(+v):0;render();break;
@@ -9383,7 +9478,7 @@ function mkDb(rt){
   render();
 })();
 // Tests and older add-ons call these by name, as when they were global (1.32.1-ah25). Add new functions here if a test needs them.
-Object.assign(window,{exFree,userSetRole,keepGet,inApp,siteUrl,saveFile,shareIt,ytFrame,canSpeak,PN,pnCard,pnForget,pnOn,DEL,delLoad,delPaths,acctReset,outWipe,outAll,outCount,outSig,swReg,keepFlush,PB,pubGet,pubMatch,pubTick,rude,complaints,rbBar,blIs,blCard,rbList,TM,BL,RB,nwOk,nwParse,FO,foUnlink,foClubs,foSum,insCollect,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
+Object.assign(window,{exFree,userSetRole,keepGet,inApp,siteUrl,saveFile,shareIt,ytFrame,canSpeak,PN,pnCard,pnForget,pnOn,DEL,delLoad,delPaths,acctReset,outWipe,outAll,outCount,outSig,swReg,keepFlush,PB,pubGet,pubMatch,pubTick,rude,complaints,rbBar,blIs,blCard,rbList,TM,BL,RB,nwOk,nwParse,FO,foUnlink,foClubs,foSum,insCollect,suGo,SUD,oaCheck,oaOnly,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,myId,idKind,idFind,seFind,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
 })();
 </script>
 </body>

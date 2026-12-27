@@ -39,24 +39,24 @@ const optional=o=>Object.keys(o).every(k=>/profile\/priv\/(sec|offs\/\d+)$/.test
     ['another card',{[K+'cards/m1']:null},false],['another availability',{[K+'avail/f1/m1']:null},false],['another payment',{[K+'memb/2026/m1']:null},false],['own payment changed',{[K+'memb/2026/m2/paid']:999},false],
     ['fine name',{[K+'fines/x1/name']:'Former member'},true],['fine amount',{[K+'fines/x1/amt']:0},false],['delete own fine',{[K+'fines/x1']:null},false],['another fine',{[K+'fines/x2/name']:'Former member'},false],
     ['another user',{[K+'users/uA']:null},false],['another profile',{[K+'profiles/uA']:null},false],['own role raised',{[K+'users/uP/r']:'admin'},false],['another family\'s junior',{[K+'juniors/uB/j3']:null},false],['their flags',{[K+'jflags/j3']:null},false],
-    ['another contact',{[K+'profile/pub/contacts/0']:null},false],['own contact',{[K+'profile/pub/contacts/1']:null},true],['the secretary',{[K+'profile/priv/sec']:null},false],['take over the club',{'clubIndex/mkcc':Object.assign({},r.db.clubIndex.mkcc,{by:'uP',email:r.email})},false],
+    ['another contact',{[K+'profile/pub/contacts/0']:null},false],['own contact',{[K+'profile/pub/contacts/1']:null},true],['the secretary',{[K+'profile/priv/sec']:null},false],['take over the club',{'clubIndex/mkcc':Object.assign({},r.db.clubIndex.mkcc,{by:'uP'})},false],
     ['another leaving record',{'leaving/uA':{at}},false],['another tournament admin',{'clubs/oth/tournaments/tt01/admins/uQ':null},false]])await t(name,me,o,exp);
   await t('nothing without starting to leave: name',null,{[T+'1']:'Former player 1'},false);await t('nothing without starting to leave: account',null,{[K+'users/uP']:null},false);
   await t('the email on a match they started',me,{[K+'matches/a1/by']:''},true);await t('the email on someone else\'s match',me,{[K+'matches/a3/by']:''},false);await t('their email changed to another',me,{[K+'matches/a1/by']:'x@x.org'},false);
   // access removed (1.32.1-ah50): what they can ask for, before and after starting to leave, and never anyone else's
-  {const g=runs.find(x=>x.uid==='uR'),b={uid:'uR',token:{email:g.email,email_verified:true}},D=await new Db(g.db).init(),lists=['starters','avail','fines','ytnets','locks','jflags','club/main/members','settings/ytsb'];
+  {const g=runs.find(x=>x.uid==='uR'),b={uid:'uR',token:{email:g.email,email_verified:true}},D=await new Db(g.db).init(),lists=['avail','fines','ytnets','locks','jflags','club/main/members','settings/ytsb'];
     const see=async(nm,p,k,v,e)=>{if(await reads(D,b,K+p,k,v)!==e)no('reading',nm,'expected',e)};
     for(const p of lists)await see(p,p,null,null,false);
-    for(const [p,k,m,x] of [['fines','by',b.token.email,'o@x.org'],['ytnets','by',b.token.email,'pat@x.org'],['avail/f1','by',b.token.email,'pat@x.org'],['locks','uid','uR','uP'],['starters','u','uR','uP']]){await see('own '+p,p,k,m,true);await see('other '+p,p,k,x,false)}
+    for(const [p,k,m,x] of [['fines','by',b.token.email,'o@x.org'],['ytnets','by',b.token.email,'pat@x.org'],['avail/f1','by',b.token.email,'pat@x.org'],['locks','uid','uR','uP']]){await see('own '+p,p,k,m,true);await see('other '+p,p,k,x,false)}
     await see('own squad entry too early','club/main/members/3',null,null,false);await see('own fines too early','fines','mid','m4',false);
     if(await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m2'}}))no('allowed to leave as someone else after removal');
     if(!await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m4'}}))no('could not start leaving after removal');
     await see('own squad entry','club/main/members/3',null,null,true);await see('another squad entry','club/main/members/0',null,null,false);await see('own fines','fines','mid','m4',true);await see('other fines','fines','mid','m2',false);
     for(const p of lists)await see(p+' while leaving',p,null,null,false)}
   // an owner has to hand the club over first, and only to someone who manages users
-  const O={uid:'uO',token:{email:'o@x.org',email_verified:true}},ix=r.db.clubIndex.mkcc,own=async(name,o,exp)=>{const D=await new Db(r.db).init();await D.write(O,{'leaving/uO':{c:'mkcc',at}});if(await D.write(O,o)!==exp)no(name,'expected',exp)};
-  await own('owner leaves without handing over',{[K+'users/uO']:null},false);await own('to an Admin',{'clubIndex/mkcc':Object.assign({},ix,{by:'uA',email:'a@x.org'})},true);
-  await own('to the team',{'clubIndex/mkcc':Object.assign({},ix,{by:'',email:''})},true);await own('to a player',{'clubIndex/mkcc':Object.assign({},ix,{by:'uP',email:r.email})},false);
-  await own('club renamed on the way',{'clubIndex/mkcc':Object.assign({},ix,{by:'uA',email:'a@x.org',status:'suspended'})},false);
+  const O={uid:'uO',token:{email:'o@x.org',email_verified:true}},ix=(({email,...x})=>x)(r.db.clubIndex.mkcc),own=async(name,o,exp)=>{const D=await new Db(r.db).init();await D.write(O,{'leaving/uO':{c:'mkcc',at}});if(await D.write(O,o)!==exp)no(name,'expected',exp)};
+  await own('owner leaves without handing over',{[K+'users/uO']:null},false);await own('to an Admin',{'clubIndex/mkcc':Object.assign({},ix,{by:'uA'})},true);
+  await own('to the team',{'clubIndex/mkcc':Object.assign({},ix,{by:''})},true);await own('to a player',{'clubIndex/mkcc':Object.assign({},ix,{by:'uP'})},false);
+  await own('club renamed on the way',{'clubIndex/mkcc':Object.assign({},ix,{by:'uA',status:'suspended'})},false);
   console.log(EMU?'Firebase emulator:':'rulecheck:',runs.length,'deletions,',n,'writes tried,',bad,'wrong');process.exit(bad?1:0)
 })();

@@ -26,27 +26,28 @@ async def main():
     x=await pg.evaluate("JSON.parse(localStorage.getItem('mockdb'))")
     print('matches',x.get('matches'),'nets',x.get('nets'),'teams',list((x.get('teams') or {}).keys()),'members',[m['name'] for m in x['club']['main']['members']],'logos kept','westcott' in x.get('logos',{}),'cards kept','a' in x.get('cards',{}),'live',x.get('live'))
     print(await pg.evaluate("document.body.innerText.split('Done')[1].slice(0,140)"))
-    # scorers' emails on old matches (1.32.1-ah50): Master only, every club, and nothing but the email changes
+    # emails in public records (1.32.1-ah50, ah52): Master only, every club, each email becomes that person's ID or goes, and nothing else changes
     M=lambda i,**k:dict({"id":i,"created":1,"title":"T","teams":[{"name":"A","players":["a"]},{"name":"B","players":["b"]}],"ev":[{"k":"ball","r":4}]},**k)
-    db2={"clubIndex":{"mkcc":{"name":"MKCC","status":"active","by":"u0"},"btcc":{"name":"BT","status":"suspended","by":"u1"},"test-ah":{"name":"Test","status":"active","test":True}},
+    db2={"clubIndex":{"mkcc":{"name":"MKCC","status":"active","by":"u0"},"btcc":{"name":"BT","status":"suspended","by":"u1","email":"b@x.org"},"test-ah":{"name":"Test","status":"active","test":True}},
          "matches":{"old":M("old",by="z@x.org")},
-         "clubs":{"mkcc":{"club":db["club"],"matches":{"m1":M("m1",by="a@x.org"),"m2":M("m2"),"m3":M("m3",by="")}},"btcc":{"matches":{"b1":M("b1",by="b@x.org")}},"test-ah":{"matches":{"t1":M("t1",by="a@x.org")}}}}
+         "clubs":{"mkcc":{"club":db["club"],"users":{"u0":{"email":"a@x.org","name":"Ann","r":"admin"}},"profiles":{"u0":{"first":"Ann","pid":"pc-ann123"}},"tournaments":{"t1":{"name":"Cup","by":"a@x.org","adj":{"q":{"pts":1,"by":"z@x.org"}},"admins":{"u5":{"name":"b@x.org","at":1},"u6":{"name":"Six","at":1}}},"t2":{"name":"Bowl","by":"pc-ann123"}},"matches":{"m1":M("m1",by="a@x.org"),"m2":M("m2"),"m3":M("m3",by="")}},"btcc":{"matches":{"b1":M("b1",by="b@x.org")}},"test-ah":{"matches":{"t1":M("t1",by="a@x.org")}}}}
     async def setdb():await pg.evaluate(f"localStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',{json.dumps(json.dumps(db2))})")
     get=lambda:pg.evaluate("JSON.parse(localStorage.getItem('mockdb'))")
     await setdb();await pg.goto(U+'#home');await pg.reload();await pg.wait_for_timeout(600);await pg.goto(U+'#cleardata');await pg.wait_for_selector('[data-a=selook]')
     before=await get();await pg.click('[data-a=selook]');await pg.wait_for_selector('[data-a=seclear]')
-    t=await pg.inner_text('#app');assert '4 matches in 4 clubs' in t,t[-600:];assert (await get())['matches']==before['matches'],'looking changes nothing'
+    t=await pg.inner_text('#app');assert '4 matches, 1 club and 1 tournament' in t and '3 of the emails belong' in t,t[-600:];assert (await get())['matches']==before['matches'],'looking changes nothing'
     await pg.screenshot(path='scorer_emails.png',full_page=True)
-    await pg.click('[data-a=seclear]');await pg.wait_for_timeout(700);t=await pg.inner_text('#app');assert 'Cleared from 4 matches' in t,t[-600:]
+    await pg.click('[data-a=seclear]');await pg.wait_for_timeout(700);t=await pg.inner_text('#app');assert 'No emails left on 4 matches, 1 club and 1 tournament' in t,t[-600:]
     after=await get()
     for x in [before['matches']]+[c['matches'] for c in before['clubs'].values()]:
       for m in x.values():
-        if m.get('by'):m.pop('by')
+        if m.get('by') and m.pop('by')=='a@x.org':m['scorers']={'pc-ann123':1}
+    before['clubIndex']['btcc'].pop('email');T=before['clubs']['mkcc']['tournaments']['t1'];T['by']='pc-ann123';T['adj']['q']['by']='';T['admins']['u5']['name']='Co-admin'
     drop=lambda d:json.loads(json.dumps(d),object_hook=lambda o:{k:v for k,v in o.items() if v is not None})
-    assert drop(after['matches'])==before['matches'] and all(drop(after['clubs'][c]['matches'])==before['clubs'][c]['matches'] for c in before['clubs']),'only the email goes'
+    assert drop(after['clubIndex'])==before['clubIndex'] and drop(after['clubs']['mkcc']['tournaments'])==before['clubs']['mkcc']['tournaments'] and drop(after['matches'])==before['matches'] and all(drop(after['clubs'][c]['matches'])==before['clubs'][c]['matches'] for c in before['clubs']),'only the emails change'
     await pg.click('[data-a=selook]');await pg.wait_for_timeout(500);assert 'No emails left' in await pg.inner_text('#app')
     await setdb();await pg.evaluate("localStorage.setItem('mockrole','scorer')");await pg.goto(U+'#home');await pg.reload();await pg.wait_for_timeout(500);await pg.goto(U+'#cleardata');await pg.wait_for_timeout(600)
     assert not await pg.query_selector('[data-a=selook]'),'only the Master sees it'
-    print('scorers\' emails: found, cleared in every club, nothing else changed, Master only')
+    print('emails in public records: found, replaced with IDs in every club, nothing else changed, Master only')
     print(errs);await b.close()
 asyncio.run(main())

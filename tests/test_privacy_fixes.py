@@ -63,7 +63,7 @@ async def main():
     # 6. what the phone keeps about juniors with no signal
     g=await page('uP');await g.evaluate("keepFlush(true)");await g.wait_for_timeout(500)
     v=await g.evaluate("keepGet('jflags').then(r=>r&&r.v)");check('juniors: only the squad link and the yes or no choices are kept',v=={'j1':{'mid':'m3','name':False,'stream':False,'photo':False}},v)
-    # 7. a new match says who started it only in a private record, with signal and without
+    # 7. a new match lists who scored it by ID, never by email or login, with signal and without (1.32.1-ah52)
     for net in (True,False):
       g=await page('uP','#new');await g.wait_for_selector('#title');old=set((await db(g))['clubs']['mkcc']['matches'])
       if not net:await g.evaluate('__net(false)');await g.wait_for_timeout(400)
@@ -72,7 +72,7 @@ async def main():
       await g.wait_for_timeout(700)
       if not net:await g.evaluate('__net(true)');await g.wait_for_timeout(1500)
       k=(await db(g))['clubs']['mkcc'];new=[x for x in k['matches'] if x not in old]
-      check(('with' if net else 'started with no')+' signal: no email or login in the match, the id kept apart',len(new)==1 and 'p@x.org' not in json.dumps(k['matches'][new[0]]) and '"uP"' not in json.dumps(k['matches'][new[0]]) and k.get('starters',{}).get(new[0],{}).get('u')=='uP',(new,k.get('starters')))
+      check(('with' if net else 'started with no')+' signal: the scorer is in the match by ID, no email or login',len(new)==1 and 'p@x.org' not in json.dumps(k['matches'][new[0]]) and '"uP"' not in json.dumps(k['matches'][new[0]]) and list(k['matches'][new[0]].get('scorers',{}))==['pc-pat123'] and 'starters' not in k,(new,k['matches'][new[0]].get('scorers')))
     await b.close()
   f=[n for n,c in ok if not c];print('passed',len(ok)-len(f),'of',len(ok));print('FAILED:',', '.join(f) if f else 'none');print('page errors',errs)
 asyncio.run(main())

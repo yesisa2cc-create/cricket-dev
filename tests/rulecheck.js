@@ -25,12 +25,14 @@ function canWrite(db,auth,pathStr,val,all){
   for(const n of N){const p=path.slice(0,n.depth);
     if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(db).child(p.join('/')),newData:new Snap(after).child(p.join('/')),auth,vars:n.vars});if(r){ok=true;break}}}
   if(!ok)return false;
-  // validate at target path and descendants written (only target node checks needed for our rules)
-  for(const n of N){if(n.depth!==path.length)continue;const e=n.r['.validate'];if(e&&!ev(e,{root:new Snap(db),data:new Snap(get(db,path)),newData:new Snap(get(after,path),get(after,path.slice(0,-1))),auth,vars:n.vars}))return false}
-  // and the written node's own children, one level down ($other: no unknown fields)
-  const at=N[N.length-1],now_=get(after,path);if(at&&at.depth===path.length&&now_&&typeof now_==='object')for(const k of Object.keys(now_)){
-    let c=at.r[k];const vars=Object.assign({},at.vars);if(c===undefined){const wk=Object.keys(at.r).find(x=>x.startsWith('$'));if(wk){c=at.r[wk];vars[wk]=k}}
-    const e=c&&c['.validate'];if(e===undefined)continue;const was=get(db,path);if((typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap((was||{})[k],was),newData:new Snap(now_[k],now_),auth,vars}))!==true)return false}
+  // validate the written node and everything below it. Like Firebase, a value being deleted is not validated
+  const ok1=(e,was,wasUp,now,nowUp,vars)=>now===null||now===undefined||e===undefined||(typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(was,wasUp),newData:new Snap(now,nowUp),auth,vars}))===true;
+  const at=N[N.length-1];if(at&&at.depth===path.length){
+    const walk=(r,vars,was,wasUp,now,nowUp)=>{if(!ok1(r['.validate'],was,wasUp,now,nowUp,vars))return false;if(!now||typeof now!=='object')return true;
+      const ws=new Snap(was,wasUp),ns=new Snap(now,nowUp);
+      return Object.keys(now).every(k=>{let c=r[k];const v=Object.assign({},vars);if(c===undefined){const wk=Object.keys(r).find(x=>x.startsWith('$'));if(wk){c=r[wk];v[wk]=k}}return !c||typeof c!=='object'||walk(c,v,was&&typeof was==='object'?was[k]:null,ws,now[k],ns)})};
+    const b=path.slice(0,-1),wp=new Snap(db).child(b.join('/')),np=new Snap(after).child(b.join('/'));
+    if(!walk(at.r,at.vars,get(db,path),wp,get(after,path),np))return false}
   return true}
 // Several paths written at once (update): each is checked against the data before, and what all of them leave behind. Returns the new data, or null.
 function canUpdate(db,auth,o){
@@ -132,10 +134,10 @@ if(require.main===module){
     // codes: lookup one, never list; only that club's user managers can set or remove
     ['anon','r','codes/MKCCAB12',null,true],['anon','r','codes',null,false],['A','w','codes/NEWMKCC99',{c:'mkcc'},true],['A','w','codes/NEWMKCC99',{c:'bcc'},false],['BA','w','codes/MKCCAB12',null,false],['BA','w','codes/MKCCAB12',{c:'bcc'},false],['A','w','codes/MKCCAB12',null,true],['C','w','codes/NEWMKCC99',{c:'mkcc'},false],['A','w','codes/bad.code',{c:'mkcc'},false],['A','w','codes/SHORT',{c:'mkcc'},false],
     // registering a club: pending, own name on it, one club per account; nobody but the Master approves
-    ['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY',email:'y@x'},true],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY'},false],['V','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uV',email:'v@x'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'active',by:'uY'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uZ'},false],['A','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uA'},false],['Y','w','clubIndex/Bad_Id',{name:'New CC',status:'pending',by:'uY'},false],['Y','w','clubIndex/bcc',{name:'Mine',status:'pending',by:'uY'},false],
+    ['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY'},true],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uY',email:'y@x'},false],['V','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uV'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'active',by:'uY'},false],['Y','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uZ'},false],['A','w','clubIndex/newcc',{name:'New CC',status:'pending',by:'uA'},false],['Y','w','clubIndex/Bad_Id',{name:'New CC',status:'pending',by:'uY'},false],['Y','w','clubIndex/bcc',{name:'Mine',status:'pending',by:'uY'},false],
     ['Q','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},false],['Q','w','clubIndex/pend',{name:'Pending Cricket Club',status:'pending',by:'uQ'},true],['BA','w','clubIndex/mkcc',{name:'MKCC',status:'suspended',by:'uOwner'},false],['M','w','clubIndex/pend',{name:'Pending CC',status:'active',by:'uQ'},true],['anon','r','clubIndex',null,true],
     // test areas (1.32.1-ai35): a Master can create a preview's test area (active, marked test) and copy Dev data into it; nobody else can
-    ['M','w','clubIndex/test-ai',{name:'Test area · Aamir',short:'MKCC',status:'active',by:'uM',email:'m@x',at:1,test:true,from:'mkcc'},true],
+    ['M','w','clubIndex/test-ai',{name:'Test area · Aamir',short:'MKCC',status:'active',by:'uM',who:'pc-mas123',at:1,test:true,from:'mkcc'},true],
     ['M','w','clubs/test-ai/club/main',{name:'Milton Keynes CC',short:'MKCC',teams:['1st XI','2nd XI']},true],['M','w','clubs/test-ai/fixtures',{f1:{date:'2027-05-08',opp:'Chinnor'}},true],
     ['M','w','clubs/test-ai/cards/m1/photo','data:image/jpeg;base64,AA',true],['M','w','clubs/test-ai/matches',null,true],
     ['A','w','clubIndex/test-ai',{name:'Test area · Aamir',status:'active',by:'uA',test:true},false],['Y','w','clubIndex/test-ai',{name:'Test area',status:'active',by:'uY',test:true},false],
@@ -309,7 +311,7 @@ if(require.main===module){
   const bn=with2({banned:{uP:{n:'P',at:1},uA:{n:'A',at:1},uX:{n:'X',at:1},uM:{n:'M',at:1}},reporters:{mkcc:{r1:{u:'uP',at:5}}}});
   rp(bn,'P','r','banned/uP',null,true);rp(bn,'C','r','banned/uP',null,false);rp(bn,'P','w','banned/uP',null,false);
   for(const [w,o,q,v] of [['P','r','clubs/mkcc/avail'],['P','w','clubs/mkcc/matches/x',{a:2}],['P','w','clubs/mkcc/profiles/uP',PR()],['P','w','clubs/mkcc/cards/m1/photo',null],['P','w','reports/mkcc/r1',RQ()],['P','w','reporters/mkcc/r9',{u:'uP',at:1}],['A','r','clubs/mkcc/users'],['A','w','clubs/mkcc/users/uN',{email:'n@x',r:'player'}],['A','r','reports/mkcc'],
-    ['X','w','clubs/bcc/users/uX',{email:'x@x',req:true}],['X','w','clubIndex/xcc',{name:'X Club',by:'uX',email:'x@x',status:'pending',at:1}]]){rp(bn,w,o,q,v,false);const free=JSON.parse(JSON.stringify(bn));delete free.banned;if(!(q.startsWith('reports')&&o==='r'))rp(free,w,o,q,v,true)}
+    ['X','w','clubs/bcc/users/uX',{email:'x@x',req:true}],['X','w','clubIndex/xcc',{name:'X Club',by:'uX',status:'pending',at:1}]]){rp(bn,w,o,q,v,false);const free=JSON.parse(JSON.stringify(bn));delete free.banned;if(!(q.startsWith('reports')&&o==='r'))rp(free,w,o,q,v,true)}
   rp(bn,'M','w','clubs/mkcc/matches/x',{a:2},true);
   // people who are followed (ah40): a player without a club goes to the team; the photo on their page comes down; someone shut out can't publish but can delete
   rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({c:'_',t:'pc-pla123'}),true);rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({c:'_',t:'pc-zzz999'}),false);rp(who('mkcc','uP'),'P','w','reports/mkcc/r1',RQ({c:'_',t:'pc-pla123'}),false);
@@ -343,8 +345,19 @@ if(require.main===module){
     const se=JSON.parse(JSON.stringify(f));for(const c of ['mkcc','bcc','susp']){const k=se.clubs[c]=se.clubs[c]||{};k.matches=Object.assign({},k.matches,{e1:{id:'e1',by:'z@x'}});k.locks=Object.assign({},k.locks,{e1:{uid:'uC',at:Date.now()}})}se.matches={e1:{id:'e1',by:'z@x'}};
     for(const q of ['clubs/mkcc/matches/e1/by','clubs/bcc/matches/e1/by','clubs/susp/matches/e1/by','matches/e1/by'])for(const [w,y] of [['M',true],['P',false],['anon',false]])F(se,[w,'w',q,null,y]);
     // who started a match: only by themselves, once, and never readable signed out or by other players
-    const st=JSON.parse(JSON.stringify(f));st.clubs.mkcc.starters={s1:{u:'uC',at:1}};
-    for(const x of [['P','w','s2',{u:'uP',at:1},true],['P','w','s2',{u:'uC',at:1},false],['P','w','s1',{u:'uP',at:1},false],['P','w','s1',null,false],['C','w','s1',null,false],['T','w','s2',{u:'uT',at:1},false],['P','w','s2',{u:'uP',at:1,e:'p@x'},false],['anon','r','s1',null,false],['anon','r','',null,false],['P','r','',null,false],['A','r','',null,true],['BA','r','',null,false],['A','w','',null,true]])F(st,[x[0],x[1],'clubs/mkcc/starters'+(x[2]&&'/'+x[2]),...x.slice(3)]);
+    // IDs instead of emails (1.32.1-ah52): scorers listed in the match by ID, no email in anything the public can read, an ID never given out twice
+    const st=JSON.parse(JSON.stringify(f)),MT=(o)=>Object.assign({title:'T',created:1},o);Object.assign(st.pids=st.pids||{},{'pc-pat123':{u:'uP',at:1},'pc-cap123':{u:'uC',at:1},'pc-old123':{gone:true,at:1}});
+    Object.assign(st.clubs.mkcc.matches=st.clubs.mkcc.matches||{},{s1:MT({by:'old@x.org',scorers:{'pc-cap123':5}})});st.clubs.mkcc.tournaments={t1:{name:'Cup',by:'old@x.org',adj:{a1:{pts:1,by:'old@x.org'}}}};st.clubIndex.mkcc.email='own@x.org';
+    const CI=st.clubIndex.mkcc,noE=Object.assign({},CI);delete noE.email;
+    for(const x of [
+      ['P','w','clubs/mkcc/matches/n1',MT({scorers:{'pc-pat123':9}}),true],['P','w','clubs/mkcc/matches/n1',MT({scorers:{'pc-cap123':9}}),false],['P','w','clubs/mkcc/matches/n1',MT({scorers:{'pc-zzz999':9}}),false],['P','w','clubs/mkcc/matches/n1',MT({scorers:{'p@x':9}}),false],['P','w','clubs/mkcc/matches/n1',MT({scorers:{'pc-old123':9}}),false],
+      ['P','w','clubs/mkcc/matches/n1',MT({by:'p@x.org'}),false],['P','w','clubs/mkcc/matches/n1',MT({scorers:{'pc-pat123':'p@x.org'}}),false],['M','w','clubs/mkcc/matches/n1',MT({by:'m@x.org'}),false],
+      ['P','w','clubs/mkcc/matches/s1',MT({by:'old@x.org',scorers:{'pc-cap123':5,'pc-pat123':9}}),true],['P','w','clubs/mkcc/matches/s1',MT({by:'p@x.org',scorers:{'pc-cap123':5}}),false],
+      ['M','w','clubs/mkcc/matches/s1/scorers/pc-pat123',9,true],['M','w','clubs/mkcc/matches/s1/scorers/pc-zzz999',9,false],['T','w','clubs/mkcc/matches/s1/scorers/pc-pat123',9,false],['anon','w','clubs/mkcc/matches/s1/scorers/pc-pat123',9,false],
+      ['C','w','clubs/mkcc/tournaments/t2',{name:'Cup Two',by:'pc-cap123'},true],['C','w','clubs/mkcc/tournaments/t2',{name:'Cup Two',by:'c@x.org'},false],['C','w','clubs/mkcc/tournaments/t1',{name:'Cup New',by:'old@x.org'},true],['C','w','clubs/mkcc/tournaments/t1/adj/a2',{pts:1,by:'c@x.org'},false],['C','w','clubs/mkcc/tournaments/t1/adj/a2',{pts:1,by:'pc-cap123'},true],
+      ['C','w','clubs/mkcc/tournaments/t1/admins/uP',{name:'p@x.org',at:1},false],['C','w','clubs/mkcc/tournaments/t1/admins/uP',{name:'Pat',at:1},true],
+      ['A','w','clubIndex/mkcc',Object.assign({},noE,{name:'MK Cricket Club'}),true],['A','w','clubIndex/mkcc',Object.assign({},noE,{email:'a@x.org'}),false],['M','w','clubIndex/mkcc',Object.assign({},noE,{email:'m@x.org'}),false],['M','w','clubIndex/mkcc/email',null,true],
+      ['P','w','pids/pc-pat123',{gone:true,at:2},true],['P','w','pids/pc-pat123',{gone:true,u:'uC',at:2},false],['P','w','pids/pc-cap123',{gone:true,at:2},false],['P','w','pids/pc-old123',{u:'uP',at:2},false],['P','w','pids/pc-old123',null,false],['P','w','pids/pc-new123',{gone:true,at:2},false]])F(st,x);
     const g=JSON.parse(JSON.stringify(f));g.players={'pc-pla123':PL({clubs:{mkcc:'m1'}}),'pc-wil111':PL()};
     for(const x of [['A','w','players/pc-pla123/clubs/mkcc',null,true],['BA','w','players/pc-pla123/clubs/mkcc',null,false],['C','w','players/pc-pla123/clubs/mkcc',null,false],['A','w','players/pc-pla123/clubs/mkcc','m9',false],['A','w','players/pc-pla123',null,false],['P','w','players/pc-pla123',null,true],['Will','w','playerpics/pc-wil111',IMG,true],['Will','w','playerpics/pc-wil111','http://x/y.png',false],['Will','w','playerpics/pc-pla123',IMG,false],['P','r','playerpics/pc-wil111',null,true],['anon','r','playerpics/pc-wil111',null,false]])F(g,x)}
   // phone notifications (1.32.1-ah45): your own switches and phones only; notices need the permission of that club; nobody reads the queue

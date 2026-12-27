@@ -8,6 +8,19 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah52 – 27 Dec (Ahsan, IDs instead of emails)**
+- Built on ah51 (PR #88). Ahsan: emails are personal data and must not be public, except the contacts a club puts on its profile; everyone, every match and every tournament has an ID, and a match lists its scorers by ID.
+- **No email in public records**: `clubIndex/<club>` no longer holds the owner's email (`ciRec()`; the Masters' club list reads it from the club's private user list), and tournaments (`by`, `adj/<id>/by`, a co-admin's name) hold an ID or a name. Availability, fines, nets streams, standby privacy, juniors' consents and the scoring lock also save the ID (`myId()`); records of those saved before keep the email, which only club members can read.
+- **Everyone has an ID**: `idEnsure()` gives one as soon as there is an account, before any club, in `people/<uid>`; it comes along into every club. The Masters' login has one too (one shared login, so one ID for the four). No ID is made from an email any more.
+- **Scorers**: `matches/<id>/scorers/{<pc-id>: time}` lists everyone who started, scored, undid or renamed in a match (`scorerAdd()`), with no signal too. This replaces ah50's private `starters`, which is gone (never released). It was kept out of the match because public club and tournament records tied a login to an email; they no longer do.
+- **Match and tournament IDs**: `ma-` and `to-` plus the key they already had. Shown at the bottom of the scorecard page and the tournament page to people in the club.
+- **Admin → Look Up an ID** (`#idlook`, permission `users`): a match, tournament, person or club by its ID. Own club only; Masters every club.
+- **Emails in Public Records** on Clear Test Data (Master) replaces ah50's card: puts the ID in place of each email in old matches, clubs and tournaments, or takes it out when that person has none.
+- **Delete my account**: their ID stays on matches they scored; `pids/<id>` becomes `{gone:true}`, so it points at nobody and is never given out again.
+- **Rules change** (header ah52): `scorers` accepts only the ID of the login writing it; an `@` is refused in `matches/<id>/by` and in tournaments (one already there may stay, so old matches can still be scored); `clubIndex` refuses an email; `starters` removed; a new club owner's user record must carry their own email.
+- My Profile on very narrow phones (320 px): the Recent form circles shrink to fit instead of pushing the page sideways.
+- Tests: new `test_ids.py`; `rulecheck.js` now checks every level below what is written, as Firebase does. Also checked with Google's Realtime Database emulator.
+
 **v1.32.1-ah51 – 27 Dec (Ahsan, Home panel as wide as the tiles)**
 - Built on ah50 (PR #87). On phones the coloured panel at the top of Home ran edge to edge while the tiles under it had a 16 px margin. It now has the same margin and the same corners as the tiles, with a small gap above. iPad and computer already lined up and are unchanged.
 - The **Club Profile % complete** card at the bottom of Home was held to 520 px, so it was narrower than the tiles on iPad and computer. It now fills the same width.

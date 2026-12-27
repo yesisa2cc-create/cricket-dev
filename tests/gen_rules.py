@@ -14,6 +14,9 @@ ST="root.child('clubIndex').child($club).child('status').val()"
 NOTBAN="!root.child('banned').child(auth.uid).exists()"
 NOTSUSP=f"{ST} !== 'suspended' && {NOTBAN}"
 ACTIVE=f"{ST} === 'active'"
+# who did something is saved as their ID (1.32.1-ah52): no email may be put in a record the public can read. One already there may stay until a Master replaces it,
+# so an old match can still be scored
+NOAT="newData.val() === data.val() || (newData.isString() && !newData.val().contains('@'))"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
@@ -139,13 +142,15 @@ LV_V={".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth
 # the owner hands the club to someone who manages users there, or to nobody (the Masters look after it until they pick someone)
 NBY="newData.child('by').val()"
 HANDOVER=(f"({LVC} && {OWN} && newData.exists() && newData.child('name').val() === data.child('name').val() && newData.child('status').val() === data.child('status').val()"
-  f" && (({NBY} === '' && newData.child('email').val() === '') || ({NBY} !== '' && {NBY} !== auth.uid && {CL()}.child('roles').child({CL()}.child('users').child({NBY}).child('r').val()).child('p').child('users').val() === true && newData.child('email').val() === {CL()}.child('users').child({NBY}).child('email').val())))")
+  f" && !newData.child('email').exists() && ({NBY} === '' || ({NBY} !== '' && {NBY} !== auth.uid && {CL()}.child('roles').child({CL()}.child('users').child({NBY}).child('r').val()).child('p').child('users').val() === true)))")
 club={
  "profile":{"pub":{".read":True,".write":CPED,".validate":CPUB_V,"contacts":{"$i":{".write":MYCONTACT}},"email":{".write":f"{LVC} && {GONE} && {MYMAIL}"}},"priv":{".read":CPRD,".write":CPRW,"sec":{".write":MYCONTACT},"offs":{"$i":{".write":MYCONTACT}}}},
  "live":{".read":True,".write":A('score','stream')},
  "matches":{".read":True,".indexOn":["created","by"],".write":A('clear'),
    "$match":{".write":f"({A('score')}) && (!{CL()}.child('locks').child($match).exists() || {CL()}.child('locks').child($match).child('uid').val() === auth.uid || {CL()}.child('locks').child($match).child('at').val() < now - 2700000)",
-   "by":{".write":UNSIGN},
+   "by":{".write":UNSIGN,".validate":NOAT},
+   # everyone who scored it, by ID (1.32.1-ah52). A phone can add only its own login's ID; the Masters can fill in old matches
+   "scorers":{"$pid":{".validate":f"newData.isNumber() && (data.exists() || root.child('pids').child($pid).child('u').val() === auth.uid || ({E} && root.child('pids').child($pid).exists()))"}},
    # someone leaving: their own name only, and only to "Former player"
    "teams":{"$t":{"players":{"$p":{".write":f"{LVC} && {FORMER} && ((data.parent().parent().child('pids').child($p).isString() && data.parent().parent().child('pids').child($p).val() !== '' && {MINE("data.parent().parent().child('pids').child($p).val()")}) || ((!data.parent().parent().child('pids').child($p).exists() || data.parent().parent().child('pids').child($p).val() === '') && data.isString() && data.val() === {LV}.child('n').val()))"}}}},
    "rep":{"$f":{".write":f"{LVC} && {LV}.child('n').isString() && data.isString() && data.val().contains({LV}.child('n').val()) && newData.isString() && newData.val() === data.val().replace({LV}.child('n').val(), 'Former player')"}}}},
@@ -166,7 +171,7 @@ club={
  # a scorer may only link the match they start to a fixture
  "tournaments":{".read":True,".write":TOUR_HOST,
    "$tour":{".validate":"!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length >= 3 && newData.child('name').val().length <= 60)",
-     "admins":{".write":TOUR_HOST,"$a":{".write":f"{GOING} && {GONE} && $a === auth.uid"}},"by":{".write":f"({TOUR_HOST}) || ({UNSIGN})"},"uid":{".write":f"({TOUR_HOST}) || ({GOING} && data.val() === auth.uid && newData.val() === '')"},"adj":{".write":TOUR_CO,"$j":{"by":{".write":UNSIGN}}},"host":{".write":TOUR_HOST},
+     "admins":{".write":TOUR_HOST,"$a":{".write":f"{GOING} && {GONE} && $a === auth.uid","name":{".validate":NOAT}}},"by":{".write":f"({TOUR_HOST}) || ({UNSIGN})",".validate":NOAT},"uid":{".write":f"({TOUR_HOST}) || ({GOING} && data.val() === auth.uid && newData.val() === '')"},"adj":{".write":TOUR_CO,"$j":{"by":{".write":UNSIGN,".validate":NOAT}}},"host":{".write":TOUR_HOST},
      "$k":{".write":TOUR_CO,".validate":IMG_OK},
      "logo":{".write":TOUR_CO,".validate":TIMG},"banner":{".write":TOUR_CO,".validate":TIMG},
      "fx":{".write":TOUR_CO,"$fx":{"matchId":{".write":A('score'),".validate":"newData.isString() && newData.val().length <= 40"}}}}},
@@ -242,17 +247,13 @@ club={
    "$jid":{".read":"auth != null && data.child('g').val() === auth.uid",".write":f"({LVC} && {GONE} && data.child('g').val() === auth.uid) || (auth != null && {NOTSUSP} && ({APPROVED}) && ((!newData.exists() && data.child('g').val() === auth.uid) || (newData.child('g').val() === auth.uid && (!data.exists() || data.child('g').val() === auth.uid) && newData.child('mid').val() === data.child('mid').val() && {CL()}.child('juniors').child(auth.uid).child($jid).exists()))) || ({A('users','juniors')})",
      ".validate":JF_V}},
  # the squad name of someone who lost access (1.32.1-ah50), so Delete my account can still take them out. They may read and delete their own
- # who started a match (1.32.1-ah50): their login id, kept out of the match itself, which anyone can read
- "starters":{".read":f"({A('users')}) || {ASK('u','auth.uid')}",".indexOn":["u"],".write":A('clear'),
-   "$match":{".write":f"(({A('score')}) && !data.exists() && newData.child('u').val() === auth.uid) || ({LVC} && {GONE} && data.child('u').val() === auth.uid)",
-     ".validate":"!newData.exists() || (newData.child('u').isString() && newData.child('at').isNumber())","u":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}},
  "exlinks":{".read":A('users'),
    "$uid":{".read":"auth != null && auth.uid === $uid",".write":f"({A('users')}) || ({LVC} && {GONE} && auth.uid === $uid)",
      ".validate":f"!newData.exists() || ({TXT('m',1,60)} && newData.child('at').isNumber())","m":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}},
  "users":{".read":A('users'),
    "$uid":{".read":f"auth != null && auth.uid === $uid",
      ".write":"auth != null && ("
-       f"(auth.uid === $uid && !data.exists() && {OWN} && !{CL()}.child('users').exists() && newData.child('r').val() === 'admin')"
+       f"(auth.uid === $uid && !data.exists() && {OWN} && !{CL()}.child('users').exists() && newData.child('r').val() === 'admin' && newData.child('email').val() === auth.token.email)"
        f" || (auth.uid === $uid && !data.exists() && newData.exists() && {VERIF} && {NOTBAN} && newData.child('email').val() === auth.token.email && {ACTIVE} && !newData.child('r').exists() && newData.child('ok').val() !== true && newData.child('pl').val() !== true && !newData.child('mid').exists())"
        # take back an unanswered request (1.32.1-ah28); sign-up codes are gone, so nobody can make themselves a player
        " || (auth.uid === $uid && data.exists() && !newData.exists() && !data.child('r').exists() && !data.child('ok').exists() && !data.child('pl').exists() && !data.child('owner').exists())"
@@ -274,7 +275,7 @@ rules={"rules":{
  "settings":{"master":{".read":f"auth != null && {E}"}},
  "clubIndex":{".read":True,
    "$club":{".write":"auth != null && ("
-       f"(!data.exists() && {CLUBID} && {VERIF} && {NOTBAN} && newData.child('email').val() === auth.token.email && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
+       f"(!data.exists() && {CLUBID} && {VERIF} && {NOTBAN} && !newData.child('email').exists() && newData.child('by').val() === auth.uid && newData.child('status').val() === 'pending' && !root.child('members').child(auth.uid).exists())"
        f" || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('by').val() === data.child('by').val() && {NOTSUSP} && (({OWN}) || ({has('users')})))"
        f" || {HANDOVER}"
      ")",
@@ -284,7 +285,9 @@ rules={"rules":{
        ""
        " && (!newData.child('fol').exists() || newData.child('fol').isBoolean())"
        " && (!newData.child('cid').exists() || root.child('cids').child(newData.child('cid').val()).child('c').val() === $club)"
-       " && (!data.child('cid').exists() || newData.child('cid').val() === data.child('cid').val()))"}},
+       " && (!data.child('cid').exists() || newData.child('cid').val() === data.child('cid').val()))",
+     # the owner's email is in the club's own user list, not here (1.32.1-ah52)
+     "email":{".validate":"newData.val() === data.val() || newData.val() === ''"}}},
  # club IDs cl-abc123 (1.32.1-ah10): unique across all clubs; the club owner or its user managers reserve one; never removed
  "cids":{"$cid":{".read":"auth != null",
    ".write":"auth != null && !data.exists() && newData.child('c').isString() && (root.child('clubIndex').child(newData.child('c').val()).child('by').val() === auth.uid || "+USERS_IN('newData')+")",
@@ -293,9 +296,10 @@ rules={"rules":{
    ".write":f"auth != null && (!data.exists() || {USERS_IN('data')}) && (!newData.exists() || {USERS_IN('newData')})",
    ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
  "pids":{"$pid":{".read":"auth != null",
+   # gone (1.32.1-ah52): the account was deleted. The ID stays taken, so matches it scored never point at someone else
    # yourself, or (club user managers) a login that has a users record in your club
-   ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && !newData.exists()))",
-   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && newData.child('u').isString() && (!newData.child('c').exists() || newData.child('c').isString()))"}},
+   ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && (!newData.exists() || (newData.child('gone').val() === true && !newData.child('u').exists() && !newData.child('c').exists()))))",
+   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && (newData.child('u').isString() || newData.child('gone').val() === true) && (!newData.child('c').exists() || newData.child('c').isString()))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))",
    # l (1.32.1-ah40): every club this login has joined or asked; a club can only be added while they have a users record there

@@ -17,13 +17,12 @@ def base():
    'clubs':{'oth':{'tournaments':{'tt01':{'name':'Other Cup','at':1,'admins':{'uP':{'name':'Pat','at':1},'uQ':{'name':'Q','at':1}}}},'treq':{'tt01':{'uP':{'olney':{'team':'Olney','email':ME,'status':'pending','at':1}}}}},
     'mkcc':{'roles':{'admin':R('Admin',1,'users','score','squad'),'player':R('Player',3,'score','stream')},
      'users':{'uO':{'email':'o@x.org','name':'Olive Own','r':'admin','owner':True,'at':1},'uA':{'email':'a@x.org','name':'Ann Admin','r':'admin','at':1},'uP':{'email':ME,'name':'Pat Hill','r':'player','mid':'m2','at':1},'uR':{'email':'r@x.org','r':'removed','ok':False,'at':1},'uB':{'email':'b@x.org','r':'player','at':1}},
-     'starters':{'a1':{'u':'uP','at':1},'a3':{'u':'uR','at':1}},
      'exlinks':{'uR':{'m':'m4','at':1},'uG':{'m':'m6','at':1}},
      'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'],'members':[{'id':'m1','name':'Olive Own'},{'id':'m2','name':'Pat Hill'},{'id':'m3','name':'Sam Hill'},{'id':'m4','name':'Rob Gone'},{'id':'m5','name':'Tia Two'},{'id':'m6','name':'Gus Gone'},{'id':'m7','name':'Kid Gone'}]}},
      'profiles':{'uP':{'first':'Pat','last':'Hill','dob':'1990-01-01','pid':'pc-pat123','at':1},'uG':{'first':'Gus','last':'Gone','dob':'1980-02-02','post':'MK1 1AA','at':1}},
      'juniors':{'uP':{'j1':{'first':'Sam','last':'Hill','dob':'2014-01-01','rel':'parent','c':{'name':False,'stream':False,'photo':False},'pid':'pc-sam123','at':1},'j2':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}},'uB':{'j3':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}},'uG':{'j6':{'first':'Kid','last':'Gone','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1},'j7':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}}},
      'jflags':{'j6':{'g':'uG','mid':'m7','name':True,'stream':False,'photo':False},'j7':{'g':'uG','mid':'m5','name':True,'stream':False,'photo':False},'j1':{'g':'uP','mid':'m3','name':False,'stream':False,'photo':False},'j2':{'g':'uP','mid':'m5','name':True,'stream':False,'photo':False},'j3':{'g':'uB','mid':'m5','name':True,'stream':False,'photo':False}},
-     'matches':{'a1':m(id='a1',teams=T(['Olive Own','Pat Hill','Sam H'],['m1','m2','m3']),rep={'potm':'Pat Hill','notes':'Pat Hill was superb'},by=ME),
+     'matches':{'a1':m(id='a1',teams=T(['Olive Own','Pat Hill','Sam H'],['m1','m2','m3']),rep={'potm':'Pat Hill','notes':'Pat Hill was superb'},by=ME,scorers={'pc-pat123':1,'pc-own123':2}),
        'a2':m(id='a2',teams=T(['Pat Hill','Former player 4'],None)),'a3':m(id='a3',teams=T(['Olive Own','Rob Gone','Gus Gone','Kid Gone'],['m1','m4','m6','m7']),by='r@x.org')},
      'locks':{'a2':{'uid':'uP','name':'Pat Hill','email':ME,'at':1}},
      'nets':{'n1':{'id':'n1','created':1,'ev':[{'k':'bat','name':'Pat Hill','t':1},{'k':'ball','r':4,'t':2},{'k':'bat','name':'Olive Own','t':3}]}},
@@ -69,12 +68,13 @@ async def main():
     # 2. a player with two juniors
     await g.evaluate("localStorage.setItem('mockdenywrite','priv/(sec|offs/[1-9])')");await go(g);d=await db(g);k=d['clubs']['mkcc'];await shot(g,'done')
     check('says it is done, signed out, login deleted','Your account is deleted' in await txt(g) and await g.evaluate("localStorage.getItem('mockdeleted')")=='uP')
+    gone=d['pids'].pop('pc-pat123');check('their ID stays on the match they scored, with nobody behind it, and stays taken; the junior\'s goes',gone.get('gone') is True and 'u' not in gone and 'c' not in gone and k['matches']['a1'].pop('scorers')=={'pc-pat123':1,'pc-own123':2},gone)
     raw=json.dumps(d).replace('["Pat Hill", "Z Opp"]','')# the opponent of the same name
     left=[x for x in (ME,'"uP"','Pat Hill','Sam H','pc-pat123','pc-sam123','1990-01-01') if x in raw]
     check('nothing left of them anywhere',not left,left)
     n=[k['matches']['a1']['teams'][0]['players'],k['matches']['a2']['teams'][0]['players'],k['matches']['a3']['teams'][0]['players']]
     check('scorecards: a number of their own each, figures and others untouched',n[0][0]=='Olive Own' and n[0][1]==n[1][0] and n[0][1]!=n[0][2] and all(x.startswith('Former player ') for x in n[0][1:]) and n[1][1]=='Former player 4' and n[0][1] not in ('Former player 4',) and n[2][0]=='Olive Own' and n[2][1]=='Rob Gone',n)
-    check('matches they started no longer carry their email, others keep theirs',k['matches']['a1'].get('by','')=='' and k['matches']['a3']['by']=='r@x.org' and k['starters']=={'a3':{'u':'uR','at':1}},k.get('starters'))
+    check('matches they started no longer carry their email, others keep theirs',k['matches']['a1'].get('by','')=='' and k['matches']['a3']['by']=='r@x.org')
     check('an opponent with the same name is left alone',k['matches']['a1']['teams'][1]['players']==['Pat Hill','Z Opp'])
     check('match report too',k['matches']['a1']['rep']=={'potm':'Former player','notes':'Former player was superb'},k['matches']['a1']['rep'])
     check('nets',k['nets']['n1']['ev'][0]['name']==n[0][1] and k['nets']['n1']['ev'][2]['name']=='Olive Own')
@@ -92,7 +92,7 @@ async def main():
       g=await page('uO','o@x.org');await g.wait_for_selector('[data-delheir]');o=await g.evaluate("[...document.querySelectorAll('[data-delheir] option')].map(x=>x.textContent)")
       if to:check('owner picks from the Admins or the team',o==['Ann Admin','The Pitch Comedians team'],o);await shot(g,'owner')
       await g.select_option('[data-delheir]',to);await go(g);d=await db(g);ix=d['clubIndex']['mkcc']
-      check('club handed over'+(' to an Admin' if to else ' to the team'),ix['by']==to and ix['email']==('a@x.org' if to else '') and ix['status']=='active' and 'uO' not in d['clubs']['mkcc']['users'],ix)
+      check('club handed over'+(' to an Admin' if to else ' to the team'),ix['by']==to and 'email' not in ix and ix['status']=='active' and 'uO' not in d['clubs']['mkcc']['users'],ix)
     # 5. no club, access removed, waiting
     g=await page('uN','n@x.org');await go(g);check('works with no club',await g.evaluate("localStorage.getItem('mockdeleted')")=='uN')
     g=await page('uN','n@x.org',h='#home');check('and is linked from there',await g.query_selector('.sufoot a[href="#delete"]'))

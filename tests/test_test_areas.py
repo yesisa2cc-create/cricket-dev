@@ -79,7 +79,8 @@ async def main():
         chk('...no official club ID given to a test area', 'cid' not in ci and not any(v.get('c') == 'test-ai' for v in (d.get('cids') or {}).values()))
         chk('...fixture copied without its link to the real Dev match', 'matchId' not in ta.get('fixtures', {}).get('f1', {'matchId': 1}) and ta['fixtures']['f1']['opp'] == 'Chinnor 2nd XI')
         chk('...NOT copied: matches, nets, live, accounts, profiles, juniors, payments, fines, availability, private contacts, join code, YouTube records',
-            all(not ta.get(k) for k in ('matches', 'nets', 'live', 'users', 'profiles', 'juniors', 'memb', 'fines', 'avail', 'ytsched')) and not ta.get('profile', {}).get('priv') and not ta.get('settings', {}).get('join'))
+            all(not ta.get(k) for k in ('matches', 'nets', 'live', 'users', 'juniors', 'memb', 'fines', 'avail', 'ytsched')) and not ta.get('profile', {}).get('priv') and not ta.get('settings', {}).get('join')
+            and all(set(x) <= {'first', 'last', 'pid', 'at', 'by', 'upd'} and d['pids'][x['pid']]['u'] == u for u, x in ta.get('profiles', {}).items()) and len(ta.get('profiles', {})) <= 1)  # only the Master's own ID (1.32.1-ah52)
         chk('...the Dev club is exactly as it was', d['clubs']['mkcc'] == before and d['clubIndex']['mkcc'] == DB['clubIndex']['mkcc'])
         await pg.wait_for_timeout(800)
         t = await pg.evaluate("(document.querySelector('#tacard')||{}).innerText||''")
