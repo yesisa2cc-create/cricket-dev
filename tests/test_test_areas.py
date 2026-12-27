@@ -133,7 +133,7 @@ async def main():
         for _ in range(5):
             await pg.wait_for_timeout(1500)
             await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.clubIndex['test-ai'].cid='cl-tst001';localStorage.setItem('mockdb',JSON.stringify(d))})()")
-            await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+            await pg.reload(); await pg.wait_for_timeout(1800)   # a real reload: opening the same address again keeps the page, and its old copy of the database
             if (await D())['clubIndex']['test-ai'].get('cid') == 'cl-tst001': break
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]')
         await pg.wait_for_timeout(3000)
