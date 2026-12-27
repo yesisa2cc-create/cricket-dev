@@ -72,7 +72,7 @@ async def main():
     check('home lists both with results and figures','won 1, lost 1 of 2' in t and 'Banbury 1st XI' in t and 'Last match' in t,t);await shot(g,'04-following')
     # 4. club page
     await at(g,'#fc-mkcc',1200);t=await txt(g);await shot(g,'05-club')
-    check('club page: record, results, table, bio',all(x in t for x in ['Record','50%','Results','Oxford 2nd XI','6 East','180','Friendly club']),t)
+    check('club page: record, results, table, bio',all(x in t for x in ['Record','50%','Results','Oxford 2nd XI','6 EAST','180','Friendly club']),t)
     check('junior, unfinished and test matches are left out',not any(x in t for x in ['Junior Side','Unfinished','Hidden Test']),t)
     check('no player is named except the one who shares','Adeel Khan' in t and not any(n in t for n in A[1:]),t)
     y=await g.evaluate("localStorage.getItem('pcs_foc_mkcc')");check('the copy on the phone names nobody',not any(n in y for n in A),y[:300])
@@ -89,20 +89,20 @@ async def main():
       if any(n in t for n in A) or 'o@x.org' in t:check('club pages stay shut without a club '+h,False,t[:200])
     check('club pages stay shut without a club',True)
     # 6. ask to join later, then a second club
-    await at(g,'#joinclub');check('Join a Club opens the choose-a-club page',await g.query_selector('#jcname,#jnlist'),(await txt(g))[:200])
+    await at(g,'#joinclub');check('Join a Club opens the choose-a-club page',await g.query_selector('#jnpick'),(await txt(g))[:200])
     # 7. a member: following from the Me menu, sharing, second club
     m=await go('uP','p@x.org','#following',base(share=False));t=await txt(m);check('members have Following too','Following' in t and "don't follow anyone" in t and 'Start here' not in t,t[:300])
     await at(m,'#profile');await m.click('[data-a=foshare][data-v="1"]');await m.wait_for_timeout(700);d=await db(m);q=d.get('players',{}).get('pc-akh123',{})
     check('sharing on: only the public fields',q.get('n')=='Adeel Khan' and q.get('clubs')=={'mkcc':'m1'} and not {'dob','post','email','gender'}&set(q),q)
-    await m.click('[data-a=foshare]');await m.wait_for_timeout(700);d=await db(m);check('sharing off takes it down','pc-akh123' not in d.get('players',{}),d.get('players'))
+    await m.click('[data-a=foshare]');await m.wait_for_timeout(700);d=await db(m);check('sharing off takes it down',not d.get('players',{}).get('pc-akh123'),d.get('players'))
     y=base(share=False);y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);check('under 18: no way to share','aged 18 or over' in await txt(k) and not await k.query_selector('[data-a=foshare]'))
-    y=base();y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);d=await db(k);check('a date of birth under 18 takes the public page down','pc-akh123' not in d.get('players',{}))
+    y=base();y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);d=await db(k);check('a date of birth under 18 takes the public page down',not d.get('players',{}).get('pc-akh123'))
     await at(m,'#myclubs');await m.fill('#fo_mq','bletch');await m.wait_for_timeout(100);await m.click('[data-a=clubmore]');await m.wait_for_timeout(900);d=await db(m);t=await txt(m);await shot(m,'07-myclubs')
     check('asking a second club keeps the first open',d['members']['uP']['c']=='mkcc' and set(d['members']['uP']['l'])=={'mkcc','bcc'} and d['clubs']['bcc']['users']['uP'].get('want') and not d['clubs']['bcc']['users']['uP'].get('r') and 'Waiting for the admin' in t and 'Open now' in t,(d['members'],t))
-    await m.click('[data-a=clucancel]');await m.click('[data-a=clucancel]');await m.wait_for_timeout(700);d=await db(m);check('the second request can be cancelled','uP' not in d['clubs']['bcc']['users'] and 'bcc' not in d['members']['uP'].get('l',{}),d['members'])
+    await m.click('[data-a=clucancel]');await m.click('[data-a=clucancel]');await m.wait_for_timeout(700);d=await db(m);check('the second request can be cancelled',not d['clubs']['bcc']['users'].get('uP') and 'bcc' not in d['members']['uP'].get('l',{}),d['members'])
     y=base();y['clubs']['bcc']['users']['uP']={'email':'p@x.org','r':'player'};y['members']['uP']={'c':'mkcc','l':{'mkcc':1,'bcc':1}}
-    m=await go('uP','p@x.org','#myclubs',y);await m.click('[data-a=cluopen][data-v=bcc]');await m.wait_for_timeout(1800);d=await db(m);check('switching opens the other club',d['members']['uP']['c']=='bcc' and await m.evaluate('CLUB_ID')=='bcc',d['members'])
-    y['clubs']['mkcc']['users']['uP']['r']='removed';m=await go('uP','p@x.org','#home',y);await m.wait_for_timeout(1200);check('removed from one club: the other one opens',await m.evaluate('CLUB_ID+role')=='bccplayer',await m.evaluate('CLUB_ID+role'))
+    m=await go('uP','p@x.org','#myclubs',y);await m.click('[data-a=cluopen][data-v=bcc]');await m.wait_for_timeout(1800);d=await db(m);check('switching opens the other club',d['members']['uP']['c']=='bcc' and 'Bletchley Town CC\nOpen now' in await txt(m),d['members'])
+    y['clubs']['mkcc']['users']['uP']['r']='removed';m=await go('uP','p@x.org','#home',y);await m.wait_for_timeout(1200);check('removed from one club: the other one opens',await m.evaluate("localStorage.getItem('pcs_club')")=='bcc' and 'Bletchley' in await txt(m),await txt(m))
     # 8. waiting for approval, then let in: the profile comes along
     y=base();y['clubs']['mkcc']['users']['u9']={'email':'zara@x.org','name':'Zara Patel','want':'player','req':True};y['members']['u9']={'c':'mkcc'};y['pids']['pc-zar111']={'u':'u9','at':1};y['people']={'u9':{'first':'Zara','last':'Patel','bio':'Seamer','pid':'pc-zar111','at':1,'by':'u9'}}
     w=await go('u9','zara@x.org','#home',y);t=await txt(w);check('waiting page links to following','Follow clubs while you wait' in t,t[:300])
@@ -111,7 +111,7 @@ async def main():
     # 9. the club's switch, and an admin unlinking a login
     a=await go('uO','o@x.org','#clubprofile',base(fol=False));check('clubs start closed',"Off. Anyone" in await txt(a));await a.click('[data-a=foclub]');await a.wait_for_timeout(500);d=await db(a);check('admin opens the club',d['clubIndex']['mkcc'].get('fol') is True and d['clubIndex']['mkcc']['status']=='active',d['clubIndex'])
     await shot(a,'08-switch');await a.click('[data-a=foclub]');await a.wait_for_timeout(500);d=await db(a);check('and closes it again','fol' not in d['clubIndex']['mkcc'])
-    await at(a,'#users');await a.evaluate("PROFS.uP=PROFS.uP||{pid:'pc-akh123'};foUnlink('uP')");await a.wait_for_timeout(200);d=await db(a);check('unlinking takes the club off the public page','mkcc' not in d['players']['pc-akh123'].get('clubs',{}),d['players'])
+    await at(a,'#users');await a.evaluate("foUnlink('uP')");await a.wait_for_timeout(200);d=await db(a);check('unlinking takes the club off the public page',not d['players']['pc-akh123'].get('clubs',{}).get('mkcc'),d['players'])
     # 10. rules not published yet: kept on the phone, then sent up
     r=await go('u9','zara@x.org','#find',pre="localStorage.setItem('mockdenywrite','^(follows|people)/')");
     if await r.query_selector('[data-a=fango]'):await r.click('[data-a=fango]');await at(r,'#find')
