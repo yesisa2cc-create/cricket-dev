@@ -47,6 +47,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - `nwGo()` reads the page through the existing relay (no relay change) when the saved copy is over 6 hours old and someone opens Home, and saves it for the whole club. If the page can't be read or its News heading goes, the last headlines stay. Nothing shows until there is something to show.
 - Cherwell League clubs only (`nwOk()`).
 - Data: new `clubs/<club>/league/news` `{at, items:[{t, u, d}]}`. The existing `league` rule covers it, so the rules are the same as ah37; only the version in the first line changes.
+- Tests: `test_test_areas.py` really reloads the page before checking that a reset keeps the club ID (it could fail by chance, depending on when a league save landed); `test_clubs.py` has its out-of-date check put right, as in PR #77.
 - New files: `tests/test_league_news.py`, `tests/fixtures_lg/home.html` (made to match the league's front page).
 
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
