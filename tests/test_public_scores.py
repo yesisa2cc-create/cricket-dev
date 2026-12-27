@@ -53,6 +53,7 @@ async def main():
     check('fixtures and results show','Banbury CC' in t and 'Bicester and North Oxford' in t and 'Banbury 1st XI' in t,t)
     check('a past fixture is not coming up','Past Opponents' not in t,t)
     check('Sign in is at the top and Create an account below',await g.evaluate("!!document.querySelector('.abar.out a[href=\"#signin\"]')&&!!document.querySelector('#pubjoin a[href=\"#signup\"]')"))
+    check('the card at the bottom says what signing in is for',await g.evaluate("(()=>{const c=document.querySelector('#pubjoin');return c.querySelector('b').textContent==='Play, Score or Manage a Cricket Club?'&&c.querySelector('p').textContent==='Sign in to create fixtures and tournaments, score matches, manage your club and more.'})()"))
     check('junior matches and fixtures are left out',not any(x in t for x in ['U13','Junior','Under 13']),t)
     check('clubs that are not open, and suspended clubs, are left out',not any(x in t for x in ['Bletchley','Closed Club','Suspended']),t)
     check('test matches are left out','Hidden Test' not in t)

@@ -4231,7 +4231,7 @@ function rPub(){
     if(see('res'))H.res=pbSec('res','check-circle','Latest Results',res.map(pbRes),f&&!wait?'No results yet.':'');
     if(see('fx'))H.fx=pbSec('fx','calendar-dots','Coming Up',fx.map(x=>pbFx(x,today)),f&&!wait?'No fixtures are listed.':'');
     if(!f&&C)H.clubs=`<div class="card" style="margin:0;height:100%"><b>Clubs</b><div class="pbcl" style="margin-top:12px">${C.slice(0,30).map(c=>`<a href="#fc-${esc(c.id)}"><span>${badge(c.name,'#0b4169',60)}</span><span>${esc(c.name)}</span></a>`).join('')}</div></div>`;
-    H.join=`<div class="card" id="pubjoin"><b>Play, score or help at a club?</b><p class="sm mute" style="margin:6px 0 0">Sign in for availability, scoring, your own figures and more.</p>${two}</div>`}
+    H.join=`<div class="card" id="pubjoin"><b>Play, Score or Manage a Cricket Club?</b><p class="sm mute" style="margin:6px 0 0">Sign in to create fixtures and tournaments, score matches, manage your club and more.</p>${two}</div>`}
   if(!$('#pub'))app.innerHTML=appBar()+`<main class="band wf" id="pub"><h1>Live Scores</h1>${Object.keys(H).map(k=>`<div data-p="${k}"></div>`).join('')}<div class="pbfoot"><a href="#help">Help</a><a href="#privacy">Privacy Notice</a><a href="#terms">Terms</a></div></main>`;
   for(const k in H){const e=$(`#pub>[data-p=${k}]`);if(e._h===H[k])continue;const q='.pbrow,.pbchips,.pbcl',o=e.querySelector(q),x=o?o.scrollLeft:0,same=e._f===f;e._h=H[k];e._f=f;e.innerHTML=H[k];const n=e.querySelector(q);if(n&&x&&(same||k==='chips'))n.scrollLeft=x}
   pbOv();
