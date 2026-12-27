@@ -15,6 +15,7 @@ ACTIVE=f"{ST} === 'active'"
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
+PNK=['start','wkt','res','avail']
 PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
@@ -120,6 +121,16 @@ club={
  "avail":{".read":APP,".write":A('availAll'),
    "$fixture":{"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member",
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
+ # phone notifications (1.32.1-ah45): each person's own switches and phones. Only they (and the Master, by the rule at the top) read it; the sender uses a service account.
+ # Anyone may delete their own, even after leaving the club. asked = when a fixture's players were last asked, written by the sender only.
+ "push":{"$uid":{".read":"auth != null && auth.uid === $uid",
+   ".write":f"auth != null && auth.uid === $uid && (!newData.exists() || ({NOTSUSP} && ({APPROVED})) || {E})",
+   **{k:{".validate":"newData.isBoolean()"} for k in PNK},"m":{".validate":f"newData.val() === true && {E}"},
+   "d":{"$dev":{".validate":"!newData.exists() || ($dev.length <= 40 && newData.hasChildren(['t','k','at']))",
+     "t":{".validate":"newData.isString() && newData.val().length >= 20 && newData.val().length <= 500"},"k":{".validate":"newData.isString() && newData.val().matches(/^(web|ios|android)$/)"},
+     "n":{".validate":"newData.isString() && newData.val().length <= 40"},"at":{".validate":"newData.isNumber()"},"$other":{".validate":False}}},
+   "$other":{".validate":False}}},
+ "asked":{".read":APP,".write":False},
  "fines":{".read":A('finesSee','finesEdit'),".write":A('finesEdit')},
  # membership (1.32.1-ai9): Membership or Users permission (admins) sees and edits all; a player can read their own record only
  # YouTube streams made by the scheduler (1.32.1-ai17): only the scheduler (service account) writes; approved users read
@@ -174,6 +185,12 @@ club={
        f" || (auth.uid !== $uid && {NOTSUSP} && ({has('users')}) && data.child('email').val() !== '{MAIL}' && !data.child('owner').exists() && !newData.child('owner').exists() && (({OWN}) || ({NRD} && {NRN})))"
      ")"}}
 }
+# notices waiting for the sender (1.32.1-ah45): match news needs the score permission in that club, asking about availability needs availAll or fixtures,
+# a test goes only to the person who asked for it. Nobody can read the queue; whoever left a notice can take it back.
+PNC="newData.child('c').val()"
+PNQ_OK=(f"newData.child('c').isString() && root.child('clubIndex').child({PNC}).child('status').val() !== 'suspended' && ("
+  f"(newData.child('k').val().matches(/^(start|wkt|res)$/) && ({has('score',PNC)})) || (newData.child('k').val() === 'avail' && (({has('availAll',PNC)}) || ({has('fixtures',PNC)})))"
+  f" || (newData.child('k').val() === 'test' && $id === 'test-' + auth.uid && root.child('clubs').child({PNC}).child('push').child(auth.uid).exists()))")
 rules={"rules":{
  ".read":f"auth != null && {E}",
  ".write":f"auth != null && {E}",
@@ -210,6 +227,11 @@ rules={"rules":{
    "ok":{".read":CPRD,"open":{".read":APP,".validate":OSOPEN},".validate":OSOK,**{k:{".validate":True} for k in ['ask','who','note','at','by']+OSK},"$other":{".validate":False}},
    "gone":{".read":CPRD,"$pid":{".write":f"({CPRW}) && newData.val() === true",".validate":"newData.val() === true"}},
    "$other":{".validate":False}}},
+ "pushinfo":{".read":"auth != null",".write":False},
+ "pushq":{"$id":{".write":f"auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || ({PNQ_OK}))",
+   ".validate":"!newData.exists() || ($id.length <= 80 && newData.hasChildren(['c','k','t','b','by','at']) && newData.child('by').val() === auth.uid)",
+   "c":{".validate":"newData.isString() && newData.val().length <= 20"},"k":{".validate":"newData.isString() && newData.val().matches(/^(start|wkt|res|avail|test)$/)"},"t":{".validate":"newData.isString() && newData.val().length <= 80"},"b":{".validate":"newData.isString() && newData.val().length <= 160"},
+   "m":{".validate":"newData.isString() && newData.val().length <= 40"},"fx":{".validate":"newData.isString() && newData.val().length <= 60"},"by":{".validate":True},"at":{".validate":"newData.isNumber()"},"$other":{".validate":False}}},
  # each person's own choices (1.32.1-ah20, ah25, ah26)
  "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},
  "clubs":{"$club":club}
