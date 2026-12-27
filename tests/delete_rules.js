@@ -44,10 +44,10 @@ const optional=o=>Object.keys(o).every(k=>/profile\/priv\/(sec|offs\/\d+)$/.test
   await t('nothing without starting to leave: name',null,{[T+'1']:'Former player 1'},false);await t('nothing without starting to leave: account',null,{[K+'users/uP']:null},false);
   await t('the email on a match they started',me,{[K+'matches/a1/by']:''},true);await t('the email on someone else\'s match',me,{[K+'matches/a3/by']:''},false);await t('their email changed to another',me,{[K+'matches/a1/by']:'x@x.org'},false);
   // access removed (1.32.1-ah50): what they can ask for, before and after starting to leave, and never anyone else's
-  {const g=runs.find(x=>x.uid==='uR'),b={uid:'uR',token:{email:g.email,email_verified:true}},D=await new Db(g.db).init(),lists=['avail','fines','ytnets','locks','jflags','club/main/members','settings/ytsb'];
+  {const g=runs.find(x=>x.uid==='uR'),b={uid:'uR',token:{email:g.email,email_verified:true}},D=await new Db(g.db).init(),lists=['starters','avail','fines','ytnets','locks','jflags','club/main/members','settings/ytsb'];
     const see=async(nm,p,k,v,e)=>{if(await reads(D,b,K+p,k,v)!==e)no('reading',nm,'expected',e)};
     for(const p of lists)await see(p,p,null,null,false);
-    for(const [p,k,m,x] of [['fines','by',b.token.email,'o@x.org'],['ytnets','by',b.token.email,'pat@x.org'],['avail/f1','by',b.token.email,'pat@x.org'],['locks','uid','uR','uP']]){await see('own '+p,p,k,m,true);await see('other '+p,p,k,x,false)}
+    for(const [p,k,m,x] of [['fines','by',b.token.email,'o@x.org'],['ytnets','by',b.token.email,'pat@x.org'],['avail/f1','by',b.token.email,'pat@x.org'],['locks','uid','uR','uP'],['starters','u','uR','uP']]){await see('own '+p,p,k,m,true);await see('other '+p,p,k,x,false)}
     await see('own squad entry too early','club/main/members/3',null,null,false);await see('own fines too early','fines','mid','m4',false);
     if(await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m2'}}))no('allowed to leave as someone else after removal');
     if(!await D.write(b,{'leaving/uR':{c:'mkcc',at,mid:'m4'}}))no('could not start leaving after removal');

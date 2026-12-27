@@ -242,6 +242,10 @@ club={
    "$jid":{".read":"auth != null && data.child('g').val() === auth.uid",".write":f"({LVC} && {GONE} && data.child('g').val() === auth.uid) || (auth != null && {NOTSUSP} && ({APPROVED}) && ((!newData.exists() && data.child('g').val() === auth.uid) || (newData.child('g').val() === auth.uid && (!data.exists() || data.child('g').val() === auth.uid) && newData.child('mid').val() === data.child('mid').val() && {CL()}.child('juniors').child(auth.uid).child($jid).exists()))) || ({A('users','juniors')})",
      ".validate":JF_V}},
  # the squad name of someone who lost access (1.32.1-ah50), so Delete my account can still take them out. They may read and delete their own
+ # who started a match (1.32.1-ah50): their login id, kept out of the match itself, which anyone can read
+ "starters":{".read":f"({A('users')}) || {ASK('u','auth.uid')}",".indexOn":["u"],".write":A('clear'),
+   "$match":{".write":f"(({A('score')}) && !data.exists() && newData.child('u').val() === auth.uid) || ({LVC} && {GONE} && data.child('u').val() === auth.uid)",
+     ".validate":"!newData.exists() || (newData.child('u').isString() && newData.child('at').isNumber())","u":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}},
  "exlinks":{".read":A('users'),
    "$uid":{".read":"auth != null && auth.uid === $uid",".write":f"({A('users')}) || ({LVC} && {GONE} && auth.uid === $uid)",
      ".validate":f"!newData.exists() || ({TXT('m',1,60)} && newData.child('at').isNumber())","m":{".validate":True},"at":{".validate":True},"$other":{".validate":False}}},
