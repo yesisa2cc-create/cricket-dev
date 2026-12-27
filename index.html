@@ -56,9 +56,9 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 @media(max-width:999px){#foclubpg>.card+.card{margin-top:14px}}@media(max-width:480px){#foclubpg .cw .foh{flex-wrap:wrap}#foclubpg .cw .fob{width:100%}}
 .fob.btn{display:inline-flex;align-items:center;justify-content:center}#pmvid .evbt{margin-top:12px}@media(min-width:560px){#pmvid .evbt,.pmv{grid-template-columns:1fr 1fr}}
 /* signed out (1.32.1-ah54): the coloured bar (signed in too since ah56), and the first page as swipe cards */
-.abar{margin:0;padding:10px max(12px,env(safe-area-inset-left));gap:6px;background:var(--top,var(--g));color:var(--topt,#fff)}.abar.out+.top{margin-top:0}.abar.out+.top>.band{padding-top:4px}
+.abar{margin:0;padding:6px 8px;gap:6px;background:var(--top,var(--g));color:var(--topt,#fff)}
 .abar .abb{color:inherit}.abar .abt{min-height:44px;display:flex;align-items:center;gap:10px;color:inherit;padding:2px}.abar .abt span{overflow:hidden;text-overflow:ellipsis}.abar .abt img{width:40px;height:40px;border-radius:50%;flex:none}
-@media(max-width:380px){.abar{padding-inline:8px;gap:2px}.abar .abt{gap:7px;font-size:16px}.abar .abt img{width:34px;height:34px}.abar .absi{padding-inline:12px}}.abar .absi{flex:none;min-height:44px;background:#c79a52;color:#141e2e;border-color:transparent;font-weight:700}@media(min-width:768px){:root{--pi:calc(max(4vw,14px) + max(0px,(100vw - 1240px)/2));}.abar{padding-inline:calc(var(--pi) - 9px) var(--pi)}}@media(min-width:1280px){:root{--pi:calc(max(2.6vw,14px) + max(0px,(100vw - 1800px)/2))}}
+@media(max-width:430px){.abar.out{gap:2px}.abar.out .abt{gap:8px;font-size:17px}.abar.out .abt img{width:34px;height:34px}.abar .absi{padding-inline:12px}}@media(max-width:350px){.abar.out .abt img{display:none}}@media(max-width:380px){.abar{gap:2px}.abar .abt{gap:7px;font-size:16px}.abar .abt img{width:34px;height:34px}.abar .absi{padding-inline:12px}}.abar .absi{flex:none;min-height:44px;background:#c79a52;color:#141e2e;border-color:transparent;font-weight:700}@media(min-width:768px){:root{--pi:calc(max(4vw,14px) + max(0px,(100vw - 1240px)/2))}}@media(min-width:1280px){:root{--pi:calc(max(2.6vw,14px) + max(0px,(100vw - 1800px)/2))}}
 #pub{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}#pub>[data-p]:empty{display:none}#pub>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .pbchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,14px));padding:2px max(4vw,14px)}.pbchips button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}.pbchips .on{background:var(--top,var(--g));color:var(--topt,#fff);border-color:light-dark(transparent,rgba(255,255,255,.35))}
 .pbh{display:flex;align-items:center;gap:8px;min-height:44px}.pbh h2{margin:0;font:800 19px/1.2 var(--head);flex:1}.pbh>svg{width:22px;height:22px;fill:var(--navon);flex:none}.pbh .pbdot{width:10px;height:10px;border-radius:50%;background:#d0212f;margin:0 5px;flex:none}
@@ -149,10 +149,18 @@ body.wq .lnk{pointer-events:none}
 .ico{width:20px;height:20px;flex:none;fill:currentColor}
 /* the bar (hamburger, badge, name, gear or Sign in) and the sliding menu, the same on every screen (1.32.1-ah56). A phone also has the bottom bar */
 .abar{display:flex;align-items:center;position:relative;z-index:45}
+/* on the page the bar is a rounded tile as wide as the cards, and stays at the top (Ahsan, 27 Dec). ::before hides what scrolls past above it */
+@media(max-width:767px){:root{--pi:max(4vw,14px);--abg:10px}}@media(min-width:768px){:root{--abg:12px}}
+.abw{position:sticky;top:0;z-index:45;padding:var(--abg) var(--pi) 0}.abw::before{content:"";position:absolute;z-index:-1;inset:0 var(--pi) 50%}html.scrd .abw::before{background:var(--bg)}
+.abw>.abar{border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent),var(--tsh)}html.scrd .abw>.abar{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent),0 8px 22px rgba(0,0,0,.28)}
+@media(min-width:768px){.abw>.abar{padding-inline:15px;border-radius:24px}}
+/* and the header of a page without the bottom bar (signed out, waiting for approval) is a tile too */
+body:not(:has(.appnav)) .abw+.top{margin:12px var(--pi) 0;border-radius:22px;box-shadow:var(--tsh);overflow:hidden}@media(min-width:768px){body:not(:has(.appnav)) .abw+.top{border-radius:24px}body:not(:has(.appnav)) .abw+.top>.band{max-width:none;padding-inline:24px}}
+html:has(.abw){scroll-padding-top:80px}body:has(.abw) .minibar{top:76px}
 .abb{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .abb svg{width:26px;height:26px;fill:currentColor}.abb.cur{background:color-mix(in srgb,currentColor 18%,transparent)}.abb:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
 .abt{flex:1;min-width:0;font:800 18px/1.2 var(--head);letter-spacing:-.015em;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:768px){body:has(.appnav) .abar{position:sticky;top:0}body:has(.appnav) .anbar{top:72px}body:has(.appnav) .minibar{top:64px}}
+@media(min-width:768px){body:has(.abw) .anbar{top:76px}}
 .drw{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .26s}.drw.on{visibility:visible;transition-delay:0s}
 .drbk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s}.drw.on .drbk{opacity:1}
 .drp{position:absolute;top:0;bottom:0;left:0;width:min(300px,82vw);display:flex;flex-direction:column;background:var(--card);color:var(--ink);box-shadow:0 0 40px rgba(0,0,0,.3);transform:translateX(-105%);transition:transform .26s cubic-bezier(.32,.72,0,1);touch-action:pan-y;outline:0;font-family:var(--ui)}.drw.on .drp{transform:none}
@@ -185,7 +193,7 @@ html.tiled .admup{background:color-mix(in srgb,var(--tink) 14%,transparent);colo
 .hubt{background:var(--tile);border-color:var(--tline);border-radius:18px;box-shadow:var(--tsh);transition:transform .15s,box-shadow .15s}
 @media(hover:hover) and (pointer:fine){.hubt:hover{transform:translateY(-2px);box-shadow:0 2px 4px var(--tshc),0 14px 32px var(--tshc)}}
 body:has(.appnav) .card{background:var(--tile);border-color:var(--tline);border-radius:18px;box-shadow:var(--tsh)}
-body:has(.appnav) #app>.top{background:var(--hdrbg);color:var(--ink);border:1px solid var(--tline);border-radius:22px;margin:12px 12px 0;box-shadow:var(--tsh);overflow:hidden}
+body:has(.appnav) #app>.top{background:var(--hdrbg);color:var(--ink);border:1px solid var(--tline);border-radius:22px;margin:12px var(--pi) 0;box-shadow:var(--tsh);overflow:hidden}
 body:has(.appnav) #app>.top h1,body:has(.appnav) #app>.top h2,body:has(.appnav) #app>.top b{color:var(--ink)!important}
 body:has(.appnav) #app>.top p,body:has(.appnav) #app>.top .sm{color:var(--mute)!important}
 body:has(.appnav) #app>.top .h1ic{color:var(--navon)}
@@ -729,7 +737,7 @@ html.tilec[data-fx=glow] .hst{--hsr:radial-gradient(circle at calc(100% - var(--
 .dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)){-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .14s var(--ease)}
 .dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)):active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)){transition:none}.dash :is(.btn,button,.dbtn>*,.fv,.hubt,:is(#waitcard,#repcard)):active{transform:none;opacity:.8}}
-@media(max-width:767px){.dash{padding:0 0 24px}.dash>*{margin-inline:16px!important}.dash>.hmtop:first-child{margin-top:12px}.hst{--bx:70px;--by:74px;padding:20px 20px 22px;border-radius:18px}.hst .dlive .dbtn>*{padding-inline:6px}
+@media(max-width:767px){.dash{padding:0 0 24px}.dash>*{margin-inline:var(--pi)!important}.dash>.hmtop:first-child{margin-top:12px}.hst{--bx:70px;--by:74px;padding:20px 20px 22px;border-radius:18px}.hst .dlive .dbtn>*{padding-inline:6px}
  .hmtop,.hmg{gap:16px;margin-top:16px}.hst .dhero .dwm{width:100px;height:100px}.hst .wxg{display:none}}
 @media(max-width:359px){.hst .dhero .dwm{width:88px;height:88px}.hst{--bx:64px;--by:70px}}
 @media(min-width:768px){.dash{padding:12px max(4vw,14px) 32px}.dash>.hmtop:first-child{margin-top:0}.hst .dhero .dwm{width:116px;height:116px}.hst{--bx:82px;--by:80px}.hst #dnext.hcd{padding:0}}
@@ -4241,7 +4249,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
-  {v:'1.32.1-ah56',t:'<b>One menu on every screen</b>: tap <b>☰</b> at the top left and it slides in with Home, Match Centre, Analytics, Media, Settings and More (Help, FAQs, What\'s New, Privacy Notice, Terms of Use, About), with <b>Me</b> at the bottom. An iPad or computer no longer has a menu fixed down the left, so pages use the whole width. A phone keeps its bar at the bottom too. The bar at the top looks the same signed in or not.'},
+  {v:'1.32.1-ah56',t:'<b>One menu on every screen</b>: tap <b>☰</b> at the top left and it slides in with Home, Match Centre, Analytics, Media, Settings and More (Help, FAQs, What\'s New, Privacy Notice, Terms of Use, About), with <b>Me</b> at the bottom. An iPad or computer no longer has a menu fixed down the left, so pages use the whole width. A phone keeps its bar at the bottom too. The bar at the top is a rounded tile that stays in view, the same signed in or not.'},
   {v:'1.32.1-ah55',t:'<b>A real club ball</b> on the sign-in and sign-up pages: the balls that roll in are now photos of one of our own.'},
   {v:'1.32.1-ah54',t:'<b>New first page when you aren\'t signed in</b>: live matches, latest results and coming fixtures are now cards you swipe through. The buttons at the top show only live matches, results, fixtures or one club. <b>Sign in</b> is always at the top right.'},
   {v:'1.32.1-ah53',t:'<b>Me is now about you</b>: your profile, who you follow, your clubs, your juniors, your favourites and your account settings. For admins it has one <b>Admin</b> entry, which opens the Admin menu, instead of a long list. <b>App Settings</b> (light or dark, colours, notifications) has its own <b>gear</b>. <b>Help, FAQs, What\'s New, Privacy Notice, Terms of Use and About</b> are under the <b>☰</b> button. On a phone both are at the top of every page, and ☰ slides a panel in from the left. On an iPad or computer they are at the bottom of the side menu.'},
@@ -5131,9 +5139,10 @@ const HB=[['help-map','question','Help'],['help-faq','lifebuoy','FAQs'],['help-n
 const setOn=()=>view==='settings'||view==='colours',hbOn=()=>['help','privacy','terms','about'].includes(view);
 /** The bar at the top of every page, signed in or not (1.32.1-ah56; not while scoring) */
 const abLeft=x=>`<button class="abb" data-a="drw" ${x?'aria-label="Close the menu"':'aria-label="Menu" aria-haspopup="dialog"'}>${ph('list')}</button><a class="abt" href="#home"><img src="${PCLOGO}" alt=""><span>Pitch Comedians</span></a>`;
+addEventListener('scroll',()=>document.documentElement.classList.toggle('scrd',scrollY>2),{passive:true});
 function appBar(){
   if(scoringMode())return '';
-  return `<div class="abar${user?'':' out'}">${abLeft()}${!user?'<a class="btn absi" href="#signin">Sign in</a>':role?`<a class="abb${setOn()?' cur':''}" href="#settings" aria-label="App Settings" title="App Settings">${ph('gear')}</a>`:''}</div>`;
+  return `<div class="abw${user?'':' out'}"><div class="abar${user?'':' out'}">${abLeft()}${!user?'<a class="btn absi" href="#signin">Sign in</a>':role?`<a class="abb${setOn()?' cur':''}" href="#settings" aria-label="App Settings" title="App Settings">${ph('gear')}</a>`:''}</div></div>`;
 }
 /** The sliding menu (Ahsan, 27 Dec: "all of left menu should actually be a sliding panel"): Home, the sections, Settings and More, with Me
     at the bottom. More and Me open inside it (DRP = 'more' / 'me'), with a way back. */

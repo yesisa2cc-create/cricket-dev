@@ -44,10 +44,10 @@ async def main():
       chips=await pg.evaluate("getComputedStyle(document.querySelector('.top .subnav')).display")
       check(chips=='none','%d px: section pages never as chips in the header'%w)
       if kind!='phone':
-        ed=await pg.evaluate("(()=>{const L=q=>document.querySelector(q).getBoundingClientRect(),t=L('#app>.top'),c=[...document.querySelectorAll('#app .card')].map(e=>e.getBoundingClientRect()).find(r=>r.width),b=document.querySelector('.abb').getBoundingClientRect();return [t.left-c.left,t.right-c.right,b.left+9-t.left].map(Math.round)})()")
+        ed=await pg.evaluate("(()=>{const L=q=>document.querySelector(q).getBoundingClientRect(),t=L('#app>.top'),c=[...document.querySelectorAll('#app .card')].map(e=>e.getBoundingClientRect()).find(r=>r.width),b=document.querySelector('.abb').getBoundingClientRect();return [t.left-c.left,t.right-c.right,b.left+9-t.left-parseFloat(getComputedStyle(document.querySelector('#app>.top>.band')).paddingLeft)].map(Math.round)})()")
         check(all(abs(x)<=2 for x in ed),'%d px: bar, header tile and cards line up %s'%(w,ed))
         await pg.evaluate("location.hash='#help'");await pg.wait_for_timeout(300);await pg.evaluate("scrollTo(0,600)");await pg.wait_for_timeout(150)
-        check(await pg.evaluate("document.querySelector('.abar').getBoundingClientRect().top")==0,'%d px: the bar stays in view'%w);await pg.evaluate("location.hash='#fixtures'");await pg.wait_for_timeout(300)
+        check(await pg.evaluate("document.querySelector('.abw').getBoundingClientRect().top")==0,'%d px: the bar stays in view'%w);await pg.evaluate("location.hash='#fixtures'");await pg.wait_for_timeout(300)
       hd=await pg.evaluate("(()=>{const t=document.querySelector('#app>.top'),c=getComputedStyle(t);return [parseFloat(c.borderTopLeftRadius),parseFloat(c.marginTop),(()=>{const b=t.querySelector('[data-a=navback]');return b&&b.offsetParent?1:0})()]})()")
       check(hd[0]>=20 and hd[1]>=12 and hd[2]==(0 if kind=='phone' else 1),'%d px: page header is a rounded tile; Back button only off phones %s'%(w,hd))
       await pg.evaluate("location.hash='#mc'");await pg.wait_for_timeout(300)

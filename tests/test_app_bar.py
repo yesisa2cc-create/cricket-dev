@@ -1,7 +1,7 @@
 """The top bar and the sliding menu (1.32.1-ah56), the same on a phone, iPad and computer: hamburger, badge, name and gear;
 the menu has Home, Match Centre, Analytics, Media, Settings and More, with Me at the bottom. More (Help, FAQs, What's New, Privacy,
 Terms, About) and Me open inside it. Signed out it has the information pages only. Me is only about the person, with one Admin entry."""
-import asyncio,json,os,pathlib
+import asyncio,json,os,pathlib,re
 from playwright.async_api import async_playwright
 HERE=pathlib.Path(__file__).resolve().parent
 U=(HERE/'_build'/'index.html').as_uri()
@@ -32,14 +32,42 @@ async def main():
     OPEN="!!document.querySelector('#drw.on')";BTN='[data-a=drw]:visible'
     OPEN="!!document.querySelector('#drw.on')";BTN='#app [data-a=drw]'
     ROWS="s=>[...document.querySelectorAll(s)].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [(a.querySelector('b')||a.querySelector('span:not(.pcmark,.avp)')||a).innerText.trim(),!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})"
+    # the bar stays in place on every page while someone scrolls down and up (Ahsan, 27 Dec)
+    STAY="""async()=>{const A=document.querySelector('#app>.abw>.abar');if(!A)return 'no bar';document.querySelector('#app').style.minHeight='4000px';const y=[],W=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      for(const s of [0,40,900,2500,700,0]){scrollTo(0,s);await W();const r=A.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);y.push(A.contains(e)?Math.round(r.top):'hidden at '+s)}
+      document.querySelector('#app').style.minHeight='';return new Set(y).size===1&&y[0]>=8&&y[0]<=14?'':y.join()}"""
+    src=open(HERE.parent/'index.html',encoding='utf-8').read();src=src[src.index('const SECS=['):];SV=re.findall(r"\['([a-z]+)','",src[:src.index('const secOk')])
+    ALL=list(dict.fromkeys(['home','settings','colours','account','profile','following','find','myclubs','myjuniors','favs','help','help-map','help-new','privacy','terms','about','delete','mc','media','stats','admin','availweek']+SV))
+    for w,h in [(390,844),(820,1180),(1366,860)]:
+      for out in [0,1]:
+        pg=await page(w,h,out=out);bad=[]
+        V=['home','help-faq','help-map','help-new','privacy','terms','about'] if out else ALL
+        for v in V:
+          await go(pg,'#'+v);await pg.wait_for_timeout(200);r=await pg.evaluate(STAY)
+          if r:bad.append([v,r])
+        check(f"{w} px {'signed out' if out else 'signed in'}: the bar stays in place on all {len(V)} pages",not bad and len(V)>=(7 if out else 30),(len(V),bad));await pg.context.close()
+    for w,h in [(390,844),(1366,860)]:
+      pg=await page(w,h,out=1);bad=[]
+      for v in ['#help','#terms','#about']:
+        await go(pg,v);await pg.wait_for_timeout(250);r=await pg.evaluate("(()=>{const a=document.querySelector('.abw .abar').getBoundingClientRect(),e=document.querySelector('#app>.top'),t=e.getBoundingClientRect();return [a.left-t.left,a.right-t.right,t.top-a.bottom,parseFloat(getComputedStyle(e).borderTopLeftRadius)]})()")
+        if abs(r[0])>1 or abs(r[1])>1 or r[2]<8 or r[3]<18:bad.append([v,r])
+      check(f'{w} px signed out: the page header is a tile in line with the bar',not bad,bad);await pg.context.close()
     async def widths(w,h):
       pg=await page(w,h);bad=[]
       for v in ['#home','#mc','#fixtures','#users','#account','#settings','#help','#terms','#about','#analytics']:
         await go(pg,v);await pg.wait_for_timeout(250)
-        r=await pg.evaluate("""()=>{const B=[...document.querySelectorAll('.abar .abb')].map(e=>e.getBoundingClientRect()),a=document.querySelector('#app .abar').getBoundingClientRect(),t=document.querySelector('#app>.top,.hst').getBoundingClientRect();
+        r=await pg.evaluate("""()=>{const B=[...document.querySelectorAll('.abar .abb')].map(e=>e.getBoundingClientRect()),a=document.querySelector('#app .abw').getBoundingClientRect(),t=document.querySelector('#app>.top,.hst').getBoundingClientRect();
           return B.length===2&&B.every(r=>r.width===44&&r.height===44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=t.top)&&B[0].left<B[1].left&&a.left===0&&Math.round(a.right)===document.documentElement.clientWidth&&document.documentElement.scrollWidth<=innerWidth}""")
         if not r:bad.append(v)
       check(f'{w} px: the bar with hamburger and gear on top of every page',not bad,bad)
+      bad=[]
+      for v in ['#home','#fixtures','#settings','#help']:
+        await go(pg,v);await pg.wait_for_timeout(250)
+        r=await pg.evaluate("""async()=>{const W=document.querySelector('#app>.abw'),A=W.querySelector('.abar'),x=A.getBoundingClientRect(),t=document.querySelector('#app>.top,.hst').getBoundingClientRect(),gap=t.top-x.bottom,M=()=>getComputedStyle(W,'::before').backgroundColor;
+          document.body.style.minHeight='3000px';scrollTo(0,200);await new Promise(r=>setTimeout(r,150));const s=A.getBoundingClientRect().top,m=M();scrollTo(0,0);document.body.style.minHeight='';await new Promise(r=>setTimeout(r,150));
+          return [Math.abs(x.left-t.left)<1&&Math.abs(x.right-t.right)<1,parseFloat(getComputedStyle(A).borderTopLeftRadius)>=18,x.height<=58,gap>=8,Math.abs(s-x.top)<1&&s>=8,m!=='rgba(0, 0, 0, 0)',M()==='rgba(0, 0, 0, 0)']}""")
+        if not all(r):bad.append([v,r])
+      check(f'{w} px: the bar is a slim rounded tile as wide as the one below it, and stays at the top when scrolling',not bad,bad)
       SZ="[...document.querySelectorAll('.drr')].map(e=>{const c=getComputedStyle(e.querySelector('b')||e),i=e.firstElementChild.getBoundingClientRect();return [c.fontSize,c.fontWeight,c.fontFamily.split(',')[0],Math.round(i.width),Math.round(e.getBoundingClientRect().width),getComputedStyle(e).borderTopRightRadius].join(' ')})"
       TILE="(()=>{const L=[...document.querySelectorAll('.drr.on')],c=L[0]&&getComputedStyle(L[0]);return [L.map(e=>(e.querySelector('b')||e.querySelector('span:not(.pcmark,.avp)')).innerText.trim()).join(),c&&c.backgroundImage+c.color]})()"
       z=[];tiles=[]

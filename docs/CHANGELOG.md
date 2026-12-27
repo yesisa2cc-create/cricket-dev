@@ -12,7 +12,8 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Built on ah55 (which holds ah53 and ah54), so merging this one brings all of them in.
 - **One sliding menu on every screen** (`drwBody()`): Home, Match Centre, Analytics, Media, Settings, More, with Me at the bottom. More (the information pages, `HB`) and Me (`avRows()`) open inside it, with a way back. The sections there are always the three, whatever tabs a person picked for the phone's bottom bar. Signed out it lists the information pages only, as before.
 - **The icon rail (iPad) and side menu (computer) are gone**, so pages use the whole width. `.appnav` is the phone's bottom bar only; it stays in the page, hidden, from 768 px up because the layouts look for it. The computer's lists of section pages and favourites went with it: section pages are on the section's own page, favourites on Home.
-- **One bar at the top** (`appBar()`): the coloured bar of ah54, signed in too, with the gear at the right. It stays in view on an iPad or computer. Header tile, cards and bar line up at the same edges (`--pi`).
+- **One bar at the top** (`appBar()`): the coloured bar of ah54, signed in too, with the gear at the right. Header tile, cards and bar line up at the same edges (`--pi`).
+- **The bar is a slim rounded tile** (`.abw` holds `.abar`; Ahsan, 27 Dec), with the Home panel's margin and shadow, in the theme's Top bar colour. It stays at the top while scrolling on every screen, phones too; `html.scrd` (set while scrolled) hides what passes above it. The header of a page without the bottom bar (signed out, waiting for approval) is a tile as well.
 - Every menu row is one class, `.drr`: 15 px, weight 600, 24 px icon, and the same tile for the page you are on.
 - **About**: the text about the app is out until Ahsan writes it. Version, contact and the icons' credit stay.
 - Upload CSV on Fixtures lines up with the buttons beside it.
