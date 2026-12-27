@@ -251,6 +251,8 @@ html.tilec .dav button.on{background:var(--tile);border-color:var(--tile);color:
 .dmore{grid-template-columns:repeat(4,1fr)!important;gap:8px}.dmore .hubt{padding:10px 6px;align-items:center;text-align:center;min-height:0}.dmore .hubt b{font-size:13px}
 @media(max-width:420px){.dmore{grid-template-columns:repeat(2,1fr)!important}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.nws{display:grid;column-gap:28px}.nw{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;min-width:0;overflow-wrap:anywhere}.nw b{display:block;font-size:16px;line-height:1.35}.nw1{border-top:0;padding-top:0}.nw1 b{font:700 24px/1.15 var(--head)}#dnews>.dsm2{font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
+@media(min-width:760px){.full .nws{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.full .nw{grid-column:2}.full .nw1{grid-column:1;grid-row:1/span 4}.full .nw1 b{font-size:30px}.full .nw1+.nw{border-top:0;padding-top:0}}
 /* Home tiles (1.32.1-ah26, Ahsan 24 Dec): slim greeting; one full-colour tile (live match, else countdown to the next fixture); then the
    person's own tiles, half or wide. --hac is the main button and ring colour (the icon colour when it shows up on the tile, else white). */
 .dhero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:2px 4px}
@@ -547,6 +549,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .suopt{display:flex;align-items:center;gap:14px;min-height:76px;margin-top:12px;text-decoration:none;color:inherit}.suopt:hover{border-color:var(--navon)}
 .suopt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.suopt .ico{width:28px;height:28px;flex:none;color:var(--navon)}.suopt>span{flex:1}.suopt b{font-size:17px;display:block}.suopt i{font-style:normal;font-size:24px;color:var(--mute)}
 .pwr{position:relative}.pwr input{width:100%;padding-right:76px}.pwr button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:42px;padding:0 14px;background:none;border:0;color:var(--ink);font-size:14px}
+@media(min-width:900px){.band .delg{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.band .delg>div+div{padding-top:8px}}
 .ferr{color:var(--redt);font-size:14px;font-weight:700;margin:4px 0 0}.ferr:empty{display:none}
 .jnc{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0 0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.jnc input{width:22px;min-height:22px;flex:none}.jnc span span{display:block;font-weight:400}
 .jnc:has(input:checked){border-color:var(--navon);background:var(--navpill)}.jnl{font-weight:600;font-size:14px;margin:12px 0 0}.supg button.jnf{width:100%;background:none;color:var(--ink);text-align:left;font-weight:400;justify-content:space-between;box-shadow:none}.jnf i{font-size:22px;font-style:normal;color:var(--mute)}.jns{cursor:default;justify-content:space-between;border-color:var(--navon);background:var(--navpill)}.jnw{border:0;padding:0;margin:14px 0 0}.jnw legend{font-weight:600;font-size:14px;padding:0}
@@ -1085,7 +1088,7 @@ const mkccLike=()=>CLUB_ID==='mkcc'||!!TEST_AREA;// a test area is a copy of MKC
 function clubsReal(L){return (L||[]).filter(c=>!c.test)}// test areas never appear in club lists
 let CLUB_ID=TEST_AREA||CLUBQ||(()=>{try{const c=localStorage.getItem('pcs_club')||'';return clubIdOk(c)?c:''}catch(e){return''}})()||DEF_CLUB;
 let CLUBINFO=null,CLUBS=null,MYCLUB=null,CLUBERR='';
-const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids|prefs|oldstats)(\/|$)|^settings\/master$/;
+const GLOBAL_PATH=/^(clubIndex|codes|members|pids|cids|prefs|oldstats|leaving)(\/|$)|^settings\/master$/;
 // '@path' = exact path from the top of the database (Master tools only); global paths are shared; everything else is the current club's
 const CP=p=>p.startsWith('@')?p.slice(1):GLOBAL_PATH.test(p)?p:'clubs/'+CLUB_ID+'/'+p;
 function clubParam(){return CLUB_ID!==DEF_CLUB?'club='+encodeURIComponent(CLUB_ID):''}
@@ -1400,7 +1403,7 @@ function rNoClub(){
   ${ASKGONE?'<div class="card note"><b>You\'re not in a club at the moment.</b> The club may have declined your request or removed your login. Speak to its admin, or ask again.</div>':''}
   ${c&&c.on===false?jcNote():''}
   ${go==='club'?regH+more('Join a club instead',joinH):joinH+more('Register a new club instead',regH,reg)}
-  <div class="sufoot"><p>Signed in as <span class="uem">${esc(user.email||'')}</span></p><p><button data-a="signout" class="lnkt">Sign out</button></p></div></div>`});
+  <div class="sufoot"><p>Signed in as <span class="uem">${esc(user.email||'')}</span></p><p><button data-a="signout" class="lnkt">Sign out</button><a class="lnkt" href="#delete">Delete my account</a></p></div></div>`});
 }
 // People waiting, for those who can approve them; the Master also sees clubs waiting (1.32.1-ah28)
 const waitingN=()=>can('users')?USERS.filter(u=>userRole(u)==='pending'&&u.id!==(user&&user.uid)).length:0;
@@ -3245,7 +3248,7 @@ async function profEnsure(uid,rec,prof){
   const id=await pidMake(first,uid);if(!id)return '';
   if(!prof.first&&nm.first){prof.first=nm.first;if(nm.last&&!prof.last)prof.last=nm.last}
   prof.pid=id;await profWrite(uid,prof);return id}
-function profEnsureMe(){if(!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
+function profEnsureMe(){if(DEL.going||!profSub.loaded||(MYMID&&!CLUB_OK&&!(MYREC&&MYREC.name)))return;if(profEnsureMe.done||!user||!approved()||isMaster()||!MYREC||(MYPROF&&MYPROF.pid))return;profEnsureMe.done=true;
   profEnsure(user.uid,Object.assign({},MYREC,{mid:MYMID}),MYPROF).then(id=>{if(id&&(view==='profile'||view==='home')&&!afBusy())render()}).catch(()=>{profEnsureMe.done=false})}
 async function pidsAssignAll(){
   const L=USERS.filter(u=>{const r=userRole(u);return r!=='pending'&&r!=='removed'&&!(PROFS[u.id]&&PROFS[u.id].pid)});let n=0,f=0;
@@ -3534,6 +3537,8 @@ function rJuniors(){
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah41',t:'<b>Delete my account</b>: <b>Me</b> → Account Settings → <b>Delete my account</b>. It shows what goes and what the club keeps, asks for your password, and deletes your sign-in and details straight away. Your name on past scorecards becomes "Former player", unless you choose to leave it. Juniors you look after go too. If you own the club, you choose who takes over.'},
+  {v:'1.32.1-ah39',t:'<b>League News on Home</b>: the latest headlines from the Cherwell Cricket League website. Tap one to open it there. They refresh by themselves a few times a day. If you have chosen your own Home tiles, add it with <b>Add or change tiles</b>.'},
   {v:'1.32.1-ah37',t:'<b>Signing in and creating an account look new</b>: a floodlit ground, the Pitch Comedians badge with steam rising from the chai, and one short question at a time. Each answer rolls in another ball, and six balls make the over. Your phone\'s Back goes one question back and keeps what you typed. Nothing else changes: you still confirm your email, and the club\'s admin still approves everyone. To join, <b>search for your club</b> by name and tap it. The steps fit your screen without scrolling. The gold ring round the badge is whole again everywhere in the app.'},
   {v:'1.32.1-ah38',t:'<b>Players available, on Home</b>: the next fixture now shows how many players can play. The number changes by itself as people answer: up for Yes or Yes (H), down if someone changes to No, Back-up or clears their answer. Each fixture under <b>Coming Up</b> has its own number. Tap the button to open Availability.'},
   {v:'1.32.1-ai39',t:'<b>Clear test data</b> has a new tick box: <b>Also remove old statistics imported from Play-Cricket</b>. Ticked, it also removes the players\' imported starting figures and the figures on career cards (photos stay), and, for a Master, any old statistics loaded for Analytics. Unticked, they are kept as before.'},
@@ -3569,7 +3574,7 @@ const HELP_NEW=[
 // extra branches; items are [view, label, permission, what it does]. A view starting with @ is not a page (shown, not linked).
 const HELP_MORE={
   you:{id:'you',t:'You',ic:'👤',d:'Me in the menu: profile, settings, juniors, Help (and Admin for admins)',items:[
-    ['profile','My Profile','','Details, playing role, styles and your figures'],['account','Account Settings','','Password link, app colours, sign out'],['myjuniors','My Juniors','','Parents and guardians add under-18 players'],
+    ['profile','My Profile','','Details, playing role, styles and your figures'],['account','Account Settings','','Password link, app colours, sign out, delete my account'],['myjuniors','My Juniors','','Parents and guardians add under-18 players'],
     ['help','Help','','Questions, answers and this map'],['privacy','Privacy Notice','','What we keep and why'],['favs','Favourites','','Your shortcuts and menu tabs']]},
   watch:{id:'watch',t:'Watch and Share',ic:'📺',d:'Links that work without signing in',items:[
     ['@watch',"Supporters' Page",'','Live score for anyone: the /live link'],['@tour','Tournament Page','','Public table and fixtures'],
@@ -3587,6 +3592,7 @@ const HELP_FAQ={
     ['{{Why do team figures ignore the season I picked?}}','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
     ['Where have the big tiles on Home gone?','Home is now your dashboard: the live match or the countdown to the next fixture (tap Yes, No, Yes (H) or Back-up to say if you can play), your favourites, recent results and any tiles you add. Every section is still in the menu: the bar at the bottom of a phone, or the menu on the left of a tablet or computer.'],
     ['Can I change the tiles on Home?','Yes. At the bottom of Home tap <b>Add or change tiles</b> (or the pencil by the greeting on a tablet or computer). Pick another tile from a list to swap it, use the arrows to move it, <b>Half</b> or <b>Wide</b> for its size, the bin to remove it, or tap one under <b>Add a Tile</b>. The big tile at the top always stays. It is saved to your account, so it follows you to any phone or computer.'],
+    ['Where does the League News on Home come from?','The headlines come from the Cherwell Cricket League\'s own website, and tapping one opens it there. The app looks for new ones every few hours. The league doesn\'t date its news, so <b>Added</b> is the day the app first saw a headline. Home shows it unless you have chosen your own tiles: then tap <b>Add or change tiles</b> and pick <b>League News</b>. Clubs in other leagues don\'t see it.'],
     ['How do I add a favourite?','Tap the <b>star</b> at the top of any page, or the small star on a page tile. Your favourites show on Home (and in the side menu on a computer). Tap <b>Me</b> → <b>Favourites</b> to rename, reorder or remove them, or to change the three menu tabs. They are saved to your account.'],
     ['Can I use the app in dark mode?','Yes. Tap <b>Me</b> → <b>Account Settings</b> → <b>App Colours</b>. Choose <b>Light</b>, <b>Dark</b> or <b>Follow phone</b>, or tap <b>Pavilion night</b> for navy and gold. You can also pick an <b>Icon colour</b>. These are saved on this phone only.'],
     ['Where has the menu gone?','It moved. On a phone the main menu is the <b>bar at the bottom</b>: Home (the logo), Match Centre, Analytics, Media and <b>Me</b>. On a tablet it runs down the left as icons; on a computer it is a side menu that also lists the pages of the section you are in. <b>← Back</b> is still at the top left.'],
@@ -3605,10 +3611,12 @@ const HELP_FAQ={
     ['My child is under 18. Can they sign up?','Under-18s never get their own login. A parent or guardian taps <b>Create an account</b>, then <b>Add My Child</b>, and adds them on <b>My Juniors</b>. You choose three consents (photos, live stream, full name in public), all off until you tick them, and you can change them any time. Without the name consent, public pages show first name and last initial.'],
     ['Where do I see fines?','Match Centre → <b>Fines</b>, if your role can see them. Pay the club the usual way; whoever looks after fines marks them paid.'],
     ['Who can see my personal details?','Only you and your club admins see your date of birth, postcode and other private details. Scores, scorecards and match pages are public. See the <a href="#privacy">Privacy Notice</a>.'],
+    ['How do I delete my account?','<b>Me</b> → Account Settings → <a href="#delete">Delete my account</a>. You see what is deleted and what the club keeps, then type your password. It happens straight away and can\'t be undone. The page also works from a link, without the app on your phone.'],
     ['Can I put the app on my home screen?','Yes. iPhone, in Safari: Share → Add to Home Screen. Android, in Chrome: ⋮ → Add to Home screen. It then opens like an app.'],
     ['I see a red bar with an error.','That is an error report. Take a screenshot and send it to a club admin: it tells the Team what to fix.']
   ],
   ad:[
+    ['What happens when a member deletes their account?','They leave the squad list, and their profile, availability and membership payments go. Match scores stay, with "Former player" as the name unless they chose to leave it. Their fines stay without a name. Juniors they look after go too, so ask the family if the child is still playing. If the club\'s owner leaves, they pick an Admin to take over, or the Pitch Comedians team does.'],
     ['Can our club load its old statistics?','Yes, once six checks are met. Open <b>Admin</b> → <b>Old Statistics</b> and answer the first five: written permission from whoever holds the records, players told, under-18s protected, a written agreement with Pitch Comedians, and your country\'s law checked. Tap <b>Send for approval</b>. The sixth is a Master\'s approval, which opens the import for your club only. The import reads Play-Cricket\'s CSV files. If a Master closes it, the figures are hidden from everyone at once.'],
     ['{{How do I take a player out of the old statistics?}}','Admin → <b>Club History</b> → <b>Take a Player\'s Name Out</b>. Their figures still count for the club, as "Name removed", and the name stays out if you load the files again, even after deleting everything. <b>Delete old statistics</b> removes everything that was loaded.'],
     ['{{How do I link squad members to Play-Cricket?}}','Open <b>Admin</b> → <b>Club History</b>. Under <b>Link the squad to Play-Cricket</b>, type each member\'s name and pick their Play-Cricket player, or tap <b>Link</b> on a suggestion (only offered when exactly one player has the same name: check it is the same person). Linked players\' pages add the matches scored in the app, and a match that is also on Play-Cricket is counted once: the app compares the day, the players and the scores.'],
@@ -3702,6 +3710,144 @@ function rHelp(){
   app.innerHTML=top+`<div class="band wf" id="help">${tabs}${secs}${body}
   <p class="sm mute" style="margin:12px 4px 0">Still stuck? Ask a club admin${user&&approved()?'':', or <a href="#signin">sign in</a>'}. See the <a href="#privacy">Privacy Notice</a> for how we use your details.</p></div>`;
 }
+/* ---------- delete my account (1.32.1-ah41): the App Store and Google Play both ask for it, in the app and on a web link ---------- */
+// #delete works signed in or not, so its address is also the web link the stores want. Order: sign in again (delAuth), take the person out
+// of the club one squad name at a time (delPerson: juniors they look after, then themselves), hand the club over if they own it, delete everything
+// kept about their login in one go (delPaths), then the login itself. Each step can be run again, so a lost signal never leaves someone stuck.
+// ANYTHING NEW THAT IS SAVED ABOUT A PERSON must be added to delPerson() (kept under their squad name) or delPaths() (kept under their login),
+// and to the leaving rules in tests/gen_rules.py.
+const DEL={d:null,busy:false,going:false,step:'',msg:'',key:''};
+const delGet=p=>db.get(p).catch(()=>null);
+const delObj=x=>x&&typeof x==='object'?Object.entries(x).filter(([,v])=>v!=null):[];
+/** What this login has, read afresh: its club, squad name, juniors, and who could take over a club it owns. */
+async function delLoad(){
+  const uid=user.uid,m=await db.get('members/'+uid)||{};// l: every club they joined or asked (1.32.1-ah40)
+  const L=[...new Set([m.c,...Object.keys(m.l||{})].filter(clubIdOk))],C=[];for(const c of L)C.push(await delLoadClub(uid,c));
+  return {uid,clubs:C,jr:C.flatMap(c=>c.jr),me:C.some(c=>c.me)}}
+async function delLoadClub(uid,c){
+  const o={uid,c,me:null,jr:[],own:false,heirs:[],pid:''};
+  const P='@clubs/'+o.c+'/',ix=await db.get('clubIndex/'+o.c).catch(()=>null)||{},u=await db.get(P+'users/'+uid)||{},pr=await delGet(P+'profiles/'+uid);
+  o.cn=ix.name||'your club';o.ix=ix;o.own=ix.by===uid;o.pid=(pr&&pr.pid)||'';
+  const F=await delGet(P+'jflags')||{},J=await db.get(P+'juniors/'+uid)||{};
+  for(const [id,j] of delObj(J)){const f=F[id]||await delGet(P+'jflags/'+id)||{};
+    // another parent may have added the same child: then the squad name stays, with that parent's choices
+    const shared=f.mid&&delObj(F).some(([k,x])=>k!==id&&x.mid===f.mid&&x.g!==uid);o.jr.push({id,pid:j.pid||'',flag:!!f.g,mid:shared?'':f.mid||''})}
+  if(u.mid)o.me={mid:u.mid};
+  const ps=[o.me,...o.jr].filter(p=>p&&p.mid);
+  if(ps.length){const cm=await delGet(P+'club/main/members');
+    if(cm)ps.forEach(p=>{const e=delObj(cm).find(([,x])=>x.id===p.mid);if(e){p.i=e[0];p.n=e[1].name}});
+    else if(o.me)for(let i=0;i<250&&!o.me.i;i+=25)// access removed: the list is closed, but they may read their own entry
+      (await Promise.all([...Array(25)].map((_,k)=>delGet(P+'club/main/members/'+(i+k))))).forEach((x,k)=>{if(x&&x.id===o.me.mid){o.me.i=String(i+k);o.me.n=x.name}})}
+  if(o.own){const U=await delGet(P+'users')||{},R=await delGet(P+'roles')||{};
+    o.heirs=delObj(U).filter(([k,x])=>k!==uid&&x.r&&R[x.r]&&R[x.r].p&&R[x.r].p.users===true).map(([k,x])=>({id:k,n:x.name||x.email||'Admin',e:x.email||''}))}
+  return o}
+/** Sign in again, so nobody else holding the phone can do this. Open the pop-up first thing after the tap: Safari blocks a late one. */
+function delAuth(){
+  const ids=(user.providerData||[]).map(p=>p&&p.providerId),A=firebase.auth;
+  if(!delPop())return user.reauthenticateWithCredential(A.EmailAuthProvider.credential(user.email,$('#lp').value));
+  if(ids.includes('apple.com'))return user.reauthenticateWithPopup(new A.OAuthProvider('apple.com')).then(async r=>{
+    // Apple's rule (TN3194): cancel its sign-in token when the account goes. The compat SDK has no call of its own for it.
+    const t=r&&r.credential&&r.credential.accessToken,a=firebase.auth()._delegate;if(!t||!a||!a.revokeAccessToken)throw {code:'apple-revoke'};
+    DEL.apple=()=>a.revokeAccessToken(t)});
+  return user.reauthenticateWithPopup(new A.GoogleAuthProvider())}
+/** '' = this login has a password, else the name on the sign-in button */
+const delPop=()=>{const ids=((user&&user.providerData)||[]).map(p=>p&&p.providerId);return ids.includes('password')||!ids.length?'':ids.includes('apple.com')?'Apple':'Google'};
+/** One person out of the club: their name on scorecards and nets (unless kept), squad entry, card, availability, payments, and the name on fines. */
+async function delPerson(o,p,keep){
+  const P='@clubs/'+o.c+'/',lv={c:o.c,at:Date.now(),mid:p.mid};if(p.id)lv.j=p.id;if(p.i&&p.n){lv.i=p.i;lv.n=p.n}
+  await db.doc('leaving/'+o.uid).set(lv);
+  if(!keep){
+    const M=await db.get(P+'matches')||{},N=await db.get(P+'nets')||{},U={};let k=0;
+    const seen=x=>{const m=/^Former player ([0-9]+)$/.exec(x||'');if(m)k=Math.max(k,+m[1])};
+    const each=f=>{for(const [id,m] of delObj(M))for(const [t,T] of delObj(m.teams))for(const [i,n] of delObj(T.players))f(id,m,t,T,i,n);
+      for(const [id,s] of delObj(N))for(const [e,x] of delObj(s.ev))if(x.name)f(id,null,e,null,'',x.name)};
+    each((id,m,t,T,i,n)=>seen(n));const to='Former player '+(k+1);
+    each((id,m,t,T,i,n)=>{
+      if(!m){if(p.n&&n===p.n)U[P+'nets/'+id+'/ev/'+t+'/name']=to;return}
+      const own=((T.pids||{})[i])||'';
+      if(!/^Former player/.test(n)&&(own?own===p.mid:p.n&&n===p.n&&clubTeam(T)))U[P+'matches/'+id+'/teams/'+t+'/players/'+i]=to});
+    if(p.n)for(const [id,m] of delObj(M))for(const [f,x] of delObj(m.rep))if(typeof x==='string'&&x.includes(p.n))U[P+'matches/'+id+'/rep/'+f]=x.split(p.n).join('Former player');
+    const L=Object.entries(U);for(let i=0;i<L.length;i+=200)await db.update(Object.fromEntries(L.slice(i,i+200)))}
+  const G={},yr=new Date().getFullYear();if(p.i)G[P+'club/main/members/'+p.i]=null;G[P+'cards/'+p.mid]=null;
+  for(let y=2025;y<=yr+1;y++)G[P+'memb/'+y+'/'+p.mid]=null;
+  const fx=new Set([...delObj(await delGet(P+'fixtures')),...delObj(await delGet(P+'avail'))].map(e=>e[0]));fx.forEach(f=>{G[P+'avail/'+f+'/'+p.mid]=null});
+  if(!p.id)for(const [f] of delObj(await db.where(P+'fines','mid',p.mid)))G[P+'fines/'+f+'/name']='Former member';
+  else for(const [f,x] of delObj(await delGet(P+'fines')))if(x.mid===p.mid)G[P+'fines/'+f+'/name']='Former member';
+  await db.update(G)}
+/** Everything kept under the login itself: o = one club of theirs, or without a club what is shared between clubs. Each is deleted in one go, all or nothing. */
+async function delPaths(o){
+  const G={},uid=o.uid,em=user.email||'',P='@clubs/'+o.c+'/',mine=x=>!!em&&x===em;
+  if(!o.c){
+  // tournaments they run or asked to enter can be another club's
+  for(const [c] of delObj(await delGet('clubIndex')))for(const [t,T] of delObj(await delGet('@clubs/'+c+'/tournaments'))){const Q='@clubs/'+c+'/tournaments/'+t+'/';
+    if(T.admins&&T.admins[uid])G[Q+'admins/'+uid]=null;if(mine(T.by))G[Q+'by']='';if(T.uid===uid)G[Q+'uid']='';
+    for(const [a,x] of delObj(T.adj))if(mine(x.by))G[Q+'adj/'+a+'/by']='';G['@clubs/'+c+'/treq/'+t+'/'+uid]=null}
+    // following and public player pages (1.32.1-ah40): only when there is something, so this also works before that build is in
+    const pp=await delGet('@people/'+uid),ids=new Set(o.pids||[]);if(pp){G['@people/'+uid]=null;if(pp.pid)ids.add(pp.pid)}
+    if(await delGet('@follows/'+uid))G['@follows/'+uid]=null;
+    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=null}
+    G['members/'+uid]=null;G['prefs/'+uid]=null;G['leaving/'+uid]=null;return G}
+    // their email as "added by" on other people's records
+    for(const [f,L] of delObj(await delGet(P+'avail')))for(const [m,x] of delObj(L))if(mine(x.by))G[P+'avail/'+f+'/'+m+'/by']='';
+    for(const k of ['fines','ytnets'])for(const [f,x] of delObj(await delGet(P+k)))if(mine(x.by))G[P+k+'/'+f+'/by']='';
+    const sb=await delGet(P+'settings/ytsb');if(sb&&mine(sb.by))G[P+'settings/ytsb/by']='';
+    for(const [m,x] of delObj(await delGet(P+'locks')))if(x.uid===uid)G[P+'locks/'+m]=null;
+    // the club's contact page, when their own sign-in email is on it
+    const pub=await delGet(P+'profile/pub')||{};for(const [i,x] of delObj(pub.contacts))if(mine(x.e))G[P+'profile/pub/contacts/'+i]=null;if(mine(pub.email))G[P+'profile/pub/email']=null;
+    for(const j of o.jr)if(j.flag)G[P+'jflags/'+j.id]=null;
+    G[P+'juniors/'+uid]=null;G[P+'profiles/'+uid]=null;G[P+'users/'+uid]=null;return G}
+async function delRun(){
+  if(DEL.busy||!DEL.d)return;
+  const keep=!!($('#delkeep')||{}).checked,heir={},uid=user.uid,fk=favKey();document.querySelectorAll('[data-delheir]').forEach(x=>{heir[x.dataset.delheir]=x.value});
+  if(!delPop()&&!$('#lp').value){DEL.msg='Type your password.';delSay();$('#lp').focus();return}
+  DEL.apple=null;const auth=delAuth();DEL.busy=DEL.going=true;/* going: nothing may give them a new profile ID on the way out */DEL.msg='';delSay('Checking it\'s you…');let part='auth';
+  try{await auth;part='data';
+    const all=await delLoad(),pids=all.jr.map(j=>j.pid);delSay('Deleting your details…');
+    for(const o of all.clubs){const P='@clubs/'+o.c+'/';pids.push(o.pid);
+      for(const j of o.jr)if(j.mid)await delPerson(o,j,false);
+      if(o.me)await delPerson(o,o.me,keep);
+      await db.doc('leaving/'+uid).set({c:o.c,at:Date.now()});
+      // the club's contact list, where their own email is on it. Players can't read it, so they try each place: the rules let them take out only their own
+      let pv=false;try{pv=await db.get(P+'profile/priv')||{}}catch(e){}
+      for(const [x,v] of [['sec',pv&&pv.sec],...[...Array(20)].map((_,i)=>['offs/'+i,pv&&(pv.offs||{})[i]])])if(!pv||(v&&user.email&&v.e===user.email))await db.update({[P+'profile/priv/'+x]:null}).catch(()=>{});
+      if(o.own){const h=o.heirs.find(x=>x.id===heir[o.c]);await db.doc('clubIndex/'+o.c).set(Object.assign({},o.ix,{by:h?h.id:'',email:h?h.e:''}))}
+      await db.update(await delPaths(o))}
+    await db.doc('leaving/'+uid).set({at:Date.now()});await db.update(await delPaths({uid,pids:pids.filter(Boolean)}));
+    part='login';if(DEL.apple)await DEL.apple().catch(()=>{});
+    try{['pcs_club','pcs_keep','pcs_18','pcs_ev','pcs_jc',fk].forEach(k=>localStorage.removeItem(k));sessionStorage.clear();sessionStorage.setItem('pcs_deleted','1')}catch(e){}
+    await hcClear();await user.delete()}// signing out reloads the page, which then says it is done
+  catch(e){const c=String(e&&(e.code||e.message)||e);try{sessionStorage.removeItem('pcs_deleted')}catch(x){}
+    DEL.busy=false;if(part==='auth')DEL.going=false;DEL.msg=part==='auth'?(/wrong-password|invalid-(login-)?credential/.test(c)?'That password isn\'t right. Try again, or use Forgot password? below.':/popup|cancel/.test(c)?'The sign-in window was closed, so nothing was deleted.':/too-many/.test(c)?'Too many tries. Wait a few minutes, then try again.':/user-mismatch/.test(c)?'That is a different account. Choose the one you use here.':/network/.test(c)?'No connection. Nothing was deleted.':'Could not check it\'s you ('+c+'). Nothing was deleted.')
+      :part==='login'?'Your details are deleted, but your sign-in is not yet. Check your signal and tap the button again.':'It stopped part-way ('+c+'). Check your signal and tap the button again to finish.';
+    delSay()}}
+function delSay(t){if(t!=null)DEL.step=t;const b=$('#delgo'),m=$('#delmsg');if(b){b.disabled=DEL.busy;b.textContent=DEL.busy?DEL.step:'Delete my account'}if(m)m.textContent=DEL.msg}
+function rDelete(){
+  if(DEL.busy)return;
+  let done=false;try{done=!user&&sessionStorage.getItem('pcs_deleted')==='1'}catch(e){}
+  if(done){suPage({k:'deleted',n:0,h:'Your account is deleted',s:'Your sign-in and your details are gone from Pitch Comedians Pavilion. Thanks for playing.',b:`<div class="supg" id="deldone"><div class="evbt"><a class="btn pri" href="#signin">Done</a></div>${suFoot(1)}</div>`});return}
+  const ul=(t,L)=>`<h3 style="margin:16px 0 4px">${t}</h3><ul style="margin:0;padding-left:20px">${L.filter(Boolean).map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`;
+  const d=DEL.d&&user&&DEL.d.uid===user.uid?DEL.d:null;
+  const lists=d&&!d.clubs.length?ul('What we delete',['Your sign-in and email address','Your favourites, and anything else saved under your sign-in']):ul('What we delete',['Your sign-in and email address','Your profile: date of birth, gender, postcode, playing styles and photo','Your place in the club squad, player card, availability and membership payments',
+      d&&!d.jr.length?'':(d?`<b>The ${d.jr.length===1?'junior':d.jr.length+' juniors'} you look after</b>: their details, your choices for them, their place in the squad and their name on scorecards`:'Juniors you look after: their details, your choices for them, their place in the squad and their name on scorecards'),'Your favourites and tournament entries'])
+    +ul('What the club keeps',['Match scores. Your runs and wickets still count, but your name becomes "Former player", unless you choose to leave it','Fines, without your name, so the club\'s money still adds up',d&&histOk()?'Old statistics the club loaded from elsewhere: ask a club admin to take your name out of those':'']);
+  if(!user){if($('#delacc')&&$('#lf'))return;
+    suPage({k:'delete',n:0,h:'Delete your account',s:'Sign in first, so we know it\'s you.',b:`<div class="supg" id="delacc"><form id="lf"><label for="le">Email</label><input id="le" type="email" autocomplete="username" autocapitalize="none" required value="${esc(SUD.em)}">
+    <label for="lp">Password</label>${pwBox('current-password','required minlength="6"')}<div class="evbt"><button class="pri" type="submit">Sign in and continue</button></div><p id="lmsg" class="sm" role="alert"></p>
+    <p class="sulk"><button type="button" data-a="forgotpw" class="lnkt">Forgot password?</button></p></form>${lists}${suFoot()}</div>`});return}
+  const wrap=b=>{if(approved())app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Delete My Account</h1><p style="color:var(--topm,#cfe3d8);margin:0">This can't be undone</p>`)+`<div class="band"><div class="card" id="delacc">${b}</div></div>`;
+    else suPage({k:'delete'+(d?'2':'1'),n:0,h:'Delete your account',s:'This can\'t be undone.',b:`<div class="supg" id="delacc">${b}${suFoot()}</div>`})};
+  if(role==='master'){wrap('<p id="delmaster" style="margin:0">This is the Masters\' login, which runs the app for every club, so it can\'t be deleted here.</p><div class="evbt"><a class="btn" href="#account">Back</a></div>');return}
+  if(!d){DEL.d=null;wrap(DEL.err?`<p style="margin:0">${esc(DEL.err)}</p><div class="evbt"><button data-a="delretry">Try again</button></div>`:'<p class="mute" style="margin:0">Checking what we keep about you…</p>');
+    if(!DEL.err&&!DEL.ld){DEL.ld=true;const uid=user.uid;delLoad().then(x=>{if(user&&user.uid===uid)DEL.d=x},()=>{DEL.err='We could not read your details. Check your signal.'}).then(()=>{DEL.ld=false;if(view==='delete')render()})}return}
+  if($('#delgo'))return;// a late update must not clear what is being typed
+  const pop=delPop();
+  wrap(`<p style="margin:0">You are deleting <b class="uem">${esc(user.email||'your account')}</b>.</p><div class="delg"><div>${lists}</div><div>
+  ${d.clubs.filter(c=>c.own).map(c=>`<label for="dh_${esc(c.c)}">Who takes over ${esc(c.cn)}?</label><select id="dh_${esc(c.c)}" data-delheir="${esc(c.c)}">${c.heirs.map(h=>`<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('')}<option value="">The Pitch Comedians team</option></select><p class="sm mute" style="margin:4px 0 0">You own this club in the app. Its matches, squad and other members stay.</p>`).join('')}
+  ${d.me?`<label class="item" style="display:flex;justify-content:flex-start;align-items:flex-start;gap:12px;cursor:pointer;margin-top:12px"><input type="checkbox" id="delkeep" style="width:24px;height:24px;min-height:24px;flex:none;margin:2px 0 0"><span><b>Leave my name on past scorecards</b><span class="sm mute" style="display:block;font-weight:500">You stay in the club's match records, which anyone can see. Everything else is still deleted.</span></span></label>`:''}
+  ${pop?`<p class="sm mute" style="margin:16px 0 0">${pop} will ask you to sign in once more.</p>`:`<label for="lp">Your password</label>${pwBox('current-password')}`}
+  <p id="delmsg" class="ferr" role="alert">${esc(DEL.msg)}</p>
+  <div class="evbt"><button class="dang" id="delgo" data-a="delgo">Delete my account</button><a class="btn" href="#${approved()?'account':'home'}">Keep my account</a></div>
+  ${pop?'':'<p class="sulk"><button type="button" data-a="delpw" class="lnkt">Forgot password?</button></p>'}</div></div>`)}
 /* ---------- privacy notice (1.32.1-ah11): open to everyone, signed in or not ---------- */
 function rPrivacy(){
   try{if(db)cpSub()}catch(e){}   // public club page: shows the club's contact email when it has one
@@ -3711,7 +3857,7 @@ function rPrivacy(){
   const top=user&&approved()?head(`<h1 style="color:var(--topt,#fff)">Privacy Notice</h1>`):`<div class="top"><div class="band"><h1 style="color:var(--topt,#fff)">Privacy Notice</h1><p style="color:var(--topm,#cfe3d8);margin:0">Pitch Comedians Pavilion</p></div></div>`;
   app.innerHTML=top+`<div class="band fc" id="privacy">
   <div class="card"><p style="margin:0"><b>The short version.</b> We keep the least we need to run club cricket: who you are, your club, your scores and, for players under 18, what their parent or guardian has agreed to. We don't sell anything, show adverts or track you. Scores and match pages are public; your personal details are not.</p>
-  <p class="sm mute" style="margin:6px 0 0">Last updated 26 December 2026 (version 1.32.1-ah35).</p></div>
+  <p class="sm mute" style="margin:6px 0 0">Last updated 27 December 2026 (version 1.32.1-ah41).</p></div>
   ${sec('Who looks after your data',`<p style="margin:0">Each cricket club using Pavilion (here, <b>${cn}</b>) is responsible for its members' details. Pavilion is run for the clubs by the Pitch Comedians team, who look after the app and the database. For anything about your data, speak to your club's admins or safeguarding officer first.${CPUB&&CPUB.email?` You can also email the club at <a href="mailto:${esc(CPUB.email)}">${esc(CPUB.email)}</a>.`:''}</p>`)}
   ${sec('What we keep and why',ul([
     '<b>Your account:</b> email address, name and password sign-in (handled by Google Firebase; we never see your password). So you can sign in and your club knows who you are.',
@@ -3730,8 +3876,8 @@ function rPrivacy(){
   ${sec('Live stream and photos',`<p style="margin:0">Some matches are streamed live on YouTube with a scoreboard and computer commentary that reads out player names. YouTube's own privacy terms apply to watching there. If you don't want to be filmed, tell your captain. The scorer is warned about juniors without stream consent.</p><p style="margin:8px 0 0">If you add a photo to your profile, the same photo shows on your player page, your career card and the live stream scoreboard. You can change or remove it at any time in My Profile. A junior's photo is only shown when a parent or guardian has given photo consent.</p>`)}
   ${sec('Our reasons (lawful basis)',ul(['Running the club and its cricket, scoring and stats: the club\'s <b>legitimate interests</b>, kept to what members would expect.','Juniors\' full name in public, streaming and photos: the parent\'s or guardian\'s <b>consent</b>, which can be withdrawn at any time.','Safeguarding: the club\'s duty to keep children safe under ECB rules.']))}
   ${sec('Who can see it and where it\'s kept',`<p style="margin:0">Your details are stored in Google Firebase, which runs the database and sign-in. Google may process it outside the UK under its data protection terms. The database rules keep each club's data apart and let only the right people read private details. We don't share your data with anyone else, and we never sell it.</p>`)}
-  ${sec('How long we keep it',ul(['Account and profile: until you or your club delete the account.','Junior details: until the parent or guardian or the club deletes them, for example when the junior leaves or turns 18 and makes their own account.','Match scores: kept as the club\'s cricket records, like old scorebooks.']))}
-  ${sec('Your rights',`<p style="margin:0">You can ask to see, correct or delete your data, object to how it's used, or withdraw consent. You can change most things yourself on <a href="#profile">My Profile</a> and <a href="#myjuniors">My Juniors</a>; for anything else, ask your club's admins. If you're unhappy with the answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.</p>`)}
+  ${sec('How long we keep it',ul(['Account and profile: until you delete your account (<b>Me</b> → Account Settings → <a href="#delete">Delete my account</a>) or your club removes you.','Junior details: until the parent or guardian or the club deletes them, for example when the junior leaves or turns 18 and makes their own account.','Match scores: kept as the club\'s cricket records, like old scorebooks. If you delete your account, your name on them becomes "Former player", unless you choose to leave it.','Fines: the amount is kept without your name, so the club\'s money still adds up. Membership payments are deleted.']))}
+  ${sec('Your rights',`<p style="margin:0">You can ask to see, correct or delete your data, object to how it's used, or withdraw consent. You can change most things yourself on <a href="#profile">My Profile</a> and <a href="#myjuniors">My Juniors</a>, and <a href="#delete">delete your account</a> at any time; for anything else, ask your club's admins. If you're unhappy with the answer, you can complain to the Information Commissioner's Office (ICO) at ico.org.uk or on 0303 123 1113.</p>`)}
   ${sec('For young players',`<p style="margin:0">This app keeps your cricket scores. Your mum, dad or the grown-up who looks after you decides if your full name, photo or video can be shown. If anything here worries you, talk to them, your coach or the club's safeguarding officer.</p>`)}
   <div class="row" style="margin-top:12px">${user&&approved()?'<a class="btn" href="#home">Home</a>':'<a class="btn pri" href="#home">Back to sign in</a>'}</div></div>`;
 }
@@ -4057,7 +4203,8 @@ function rAccount(){
     <a class="btn" href="#profile" style="margin-top:12px">${ico('user')} Edit my details and photo</a></div>
   <div class="card" style="margin-top:12px"><b>Password</b><p class="sm mute" style="margin:4px 0 8px">We email you a link to set a new password.</p><button data-a="acpw">${ico('key')} Email me a password link</button><p id="acmsg" class="sm mute" style="margin:8px 0 0"></p></div>
   <div class="card" style="margin-top:12px"><b>Look of the app</b><p class="sm mute" style="margin:4px 0 8px">Light or dark, colours and icon colour. Saved on this phone only.</p><a class="btn" href="#colours">${ico('palette')} App Colours</a></div>
-  <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div></div>`;
+  <div class="card" style="margin-top:12px"><b>Sign out</b><p class="sm mute" style="margin:4px 0 8px">Signs this phone out. Your matches and profile stay saved.</p><button class="dang" data-a="signout">${ico('power')} Sign out</button></div>
+  ${role==='master'?'':`<div class="card" id="delcard" style="margin-top:12px"><b>Delete my account</b><p class="sm mute" style="margin:4px 0 8px">Deletes your sign-in and your details for good. You see what goes and what stays first.</p><a class="btn" href="#delete">Delete my account</a></div>`}</div>`;
 }
 function nav(){
   if(scoringMode())return `<div class="row smrow" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span class="sm" style="color:var(--topm,#cfe3d8);font-weight:700">● SCORING MODE <span style="white-space:nowrap">· ${ENVTAG()} CH ${myCh}</span></span><button data-a="exitsm" style="min-height:34px;padding:0 12px">Exit scoring mode</button></div>`;
@@ -4164,6 +4311,7 @@ function render(){
   if(!ready||!authReady){return}
   if(view==='privacy'){rPrivacy();return}
   if(view==='help'){rHelp();return}
+  if(view==='delete'&&(!user||role)){rDelete();return}
   if(!user){
     if(JOINQ&&view==='home'){view='signup-join';try{history.replaceState(null,'',location.pathname+location.search+'#signup-join')}catch(e){}}// a sign-up link opens the sign-up page
     if(view==='signup'||view.startsWith('signup-'))rSignup();else rLogin();return}
@@ -4255,6 +4403,46 @@ function wxLoad(ask){
   if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(st=>{if(st.state==='granted')go();else if(st.state==='denied'||localStorage.getItem('pcs_wxask')==='no')ground();else{WXbusy=false;if(localStorage.getItem('pcs_wxask')!=='later'){localStorage.setItem('pcs_wxask','later');go()}else ground()}}).catch(ground);
   else if(localStorage.getItem('pcs_wxask')==='yes')go();else ground();
 }
+/* ---------- league news ---------- */
+/* Home's League News tile (1.32.1-ah39): the headlines under "News" on the Cherwell League's front page, read through the relay and
+   kept in league/news as {at, items:[{t: headline, u: link, d: when the app first saw it, 0 = there from the start}]}.
+   Headline and link only: the story stays on the league's own site. The league gives no dates and has no feed. */
+let NEWS=null,nwOn=false,nwTry=0;
+const NW_EVERY=6*36e5,NW_RETRY=36e5;
+/** Cherwell League clubs only (and test areas, which copy MKCC). */
+const nwOk=()=>mkccLike()||clubLgs().includes('ccl');
+const nwWhere=u=>/\.pdf($|[?#])/i.test(u)?'PDF · '+lgHost(u):lgHost(u);
+/** The news links in the league's front page: everything from the "News" heading to the next heading. Most read "Headline … here",
+    so the words before a link are its headline. */
+function nwParse(html){
+  const doc=new DOMParser().parseFromString(html,'text/html'),HD='h1,h2,h3,h4,h5,h6',BL=/^(P|LI|DIV|TR|UL|OL|TABLE|SECTION|ARTICLE|HR)$/;
+  const hd=[...doc.querySelectorAll(HD)].find(e=>/^(latest |league )?news$/i.test(e.textContent.trim()));if(!hd)return [];
+  const out=[],cl=t=>t.replace(/\s+/g,' ').replace(/["\u201c\u201d]/g,'').trim(),W=doc.createTreeWalker(doc.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+  const GEN=/[\s.,:;(\u2013-]*(?:\b(?:links?(?: to (?:book|view|read|download))?|(?:click|press|tap)|(?:more |full |further )?details?|read more))?[\s:\u2013-]*\bhere[\s.)]*$/i;
+  let acc='',blk=null,done=null,n;W.currentNode=hd;
+  const block=e=>{while(e&&!BL.test(e.nodeName))e=e.parentElement;return e};
+  while((n=W.nextNode())){
+    if(hd.contains(n))continue;
+    if(n.nodeType===1){
+      if(n.matches(HD))break;
+      if(n.nodeName!=='A'||!n.getAttribute('href'))continue;
+      let u='';try{u=new URL(n.getAttribute('href').trim(),LG_DEF_BASE+'/').href}catch(e){}
+      const lt=cl(n.textContent),t=cl(acc+' '+lt).replace(GEN,'').replace(/^[\s.,:;)\u2013-]+/,'').trim();
+      if(/^https?:/i.test(u)&&t.length>3&&!out.some(x=>x.u===u&&x.t===t)){out.push({t:t.length>140?t.slice(0,139).trim()+'\u2026':t,u});done=block(n)}
+      acc='';continue}
+    if(n.parentElement.closest('a[href],script,style'))continue;
+    const b=block(n.parentElement);if(b!==blk){if(done&&done===blk)acc='';blk=b}// words after the link, to the end of its line, are not the next headline
+    acc+=' '+n.nodeValue}
+  return out.slice(0,8)}
+function nwSub(){
+  if(!nwOn){nwOn=true;db.doc('league/news').onSnapshot(s=>{NEWS=s.exists?s.data():null;if(NEWS&&NEWS.items&&!Array.isArray(NEWS.items))NEWS.items=Object.values(NEWS.items);if(view==='home'&&!HTED)render();setTimeout(nwGo,2500)},()=>{})}
+  else if(NEWS!==null)nwGo()}
+/** Reads the league's page again when what we have is over 6 hours old; one phone doing it is enough for the whole club. */
+async function nwGo(){
+  if(!user||!nwOk()||!PC.cfg.worker||(NEWS&&Date.now()-NEWS.at<NW_EVERY)||Date.now()-nwTry<NW_RETRY)return;nwTry=Date.now();
+  try{const L=nwParse(await lgGet('index.php',LG_DEF_BASE));if(!L.length)return;// page changed or empty: keep the last headlines
+    const old=(NEWS&&NEWS.items)||[],D={at:Date.now(),items:L.map(x=>{const o=old.find(y=>y.u===x.u&&y.t===x.t);return Object.assign(x,{d:o?o.d||0:old.length?Date.now():0})})};
+    NEWS=D;if(view==='home'&&!HTED)render();await db.doc('league/news').set(D)}catch(e){}}
 /* Home tiles (1.32.1-ah26): each person picks which tiles Home shows, their order and half or wide; saved with their favourites in
    prefs/<uid>.htiles as ["next:h","favs:f",...]. The main tile (live match, else the countdown) is always first.
    [id, name, icon, usual size, what it shows] */
@@ -4263,10 +4451,11 @@ const HT=[['next','Next Fixture','calendar-dots','h','Date and your availability
   ['glance','Club at a Glance','ranking','h','The club in numbers'],['more','More','caret-right','h','Help, Our Club, Juniors and My Profile'],
   ['soon','Coming Up','calendar-dots','h','The next few fixtures and your availability'],['who','Who\'s Available','user-check','h','Answers so far for the next fixture'],
   ['lead','Club Leaders','trophy','h','Current players with the most runs and wickets'],['career','My Career','chart-bar','h','Your Play-Cricket figures'],
+  ['news','League News','newspaper','f','Headlines from the league\'s website'],
   ['form','My Form','fire','h','Your last 10 innings'],['miles','My Next Milestones','flag-checkered','h','How close your next landmarks are']];
 /** The tiles this person can have: those about the club history only where histOk(). */
-const htAll=()=>HT.filter(t=>histOk()||!['lead','career','form','miles'].includes(t[0]));
-const HT_DEF=['next:h','favs:f','res:h','soon:h','glance:f','more:f'],HT_PL={career:'Career',form:'Form: Last 10 Innings',miles:'Next Milestones'};
+const htAll=()=>HT.filter(t=>(histOk()||!['lead','career','form','miles'].includes(t[0]))&&(t[0]!=='news'||nwOk()));
+const HT_DEF=['next:h','favs:f','res:h','soon:h','news:f','glance:f','more:f'],HT_PL={career:'Career',form:'Form: Last 10 Innings',miles:'Next Milestones'};
 let HTILES=null,HTED=false;
 const htName=t=>t[0]==='glance'?(CLUB.short||'Club')+' at a Glance':t[1];
 function htList(){const seen={};return (Array.isArray(HTILES)?HTILES:HT_DEF).map(x=>String(x).split(':')).filter(([k])=>htAll().some(t=>t[0]===k)&&!seen[k]&&(seen[k]=1)).map(([k,z])=>({k,z:z==='f'?'f':'h'}))}
@@ -4329,12 +4518,15 @@ function htTile(k,c){
     return `<div class="dc" id="dglance">${h('ranking',esc(CLUB.short||'Club')+' at a Glance')}<div class="dkp">${hk||box(matches.length,'matches in the app')+box((CLUB.members||[]).length,'in the squad')+box(up.length,'fixtures to come')+box((CLUB.teams||[]).length,'teams')}</div></div>`}
   if(k==='more')return `<div class="dc"><h3>${ph('caret-right')}<span>More</span></h3><div class="hubg dmore"><a class="hubt" href="#help"><span class="hic">${ph('question')}</span><b>Help</b></a><a class="hubt" href="#clubprofile"><span class="hic">${ph('buildings')}</span><b>Our Club</b></a><a class="hubt" href="#myjuniors"><span class="hic">${ph('hand-heart')}</span><b>Juniors</b></a><a class="hubt" href="#profile"><span class="hic">${ph('user-circle')}</span><b>My Profile</b></a></div></div>`;
   if(k==='soon'){const L=c.up.filter(f=>f!==c.nx||(c.live&&!c.hasNext)).slice(0,3);return L.length?`<div class="dc" id="dsoon">${h('calendar-dots','Coming Up',lk('avail','Availability'))}${L.map(f=>{const v=MYMID&&((AVAIL[f.id]||{})[MYMID]||{}).v,o=AV_OPTS.find(x=>x[0]===v);return `<a class="drow hsn" href="#avail"><span><b>${fxLine(f)}</b><span class="dsm2" style="margin-top:0">${esc(fmtDate(f.date))}${f.time?' · '+esc(f.time):''}</span>${AVOK?`<span class="dsm2 davs" style="margin-top:0">${avTxt(f)}</span>`:''}</span>${MYMID?`<i${o?` style="background:${o[2]};border-color:${o[2]};color:#fff"`:''}>${o?esc(o[1]):'Not answered'}</i>`:''}</a>`}).join('')}</div>`:''}
+  if(k==='news'){const L=((NEWS&&NEWS.items)||[]).filter(x=>x&&x.t&&/^https?:\/\//i.test(x.u)).slice(0,5);if(!L.length)return '';
+    return `<div class="dc" id="dnews">${h('newspaper','League News',`<a class="hlk" href="${LG_DEF_BASE}/index.php" target="_blank" rel="noopener">League website</a>`)}<div class="nws">${L.map((x,i)=>`<a class="nw${i?'':' nw1'}" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span class="dsm2">${esc([nwWhere(x.u),x.d?'Added '+new Date(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''].filter(Boolean).join(' · '))}</span></a>`).join('')}</div><div class="dsm2">Headlines from the Cherwell Cricket League website</div></div>`}
   if(k==='who'){if(!c.nx)return '';const A=avCount(c.nx.id);return `<div class="dc" id="dwho">${h('user-check','Who\'s Available',`<a class="hlk" href="#availweek" data-a="avgo" data-v="${esc(c.nx.date)}">See names</a>`)}<div class="dsm2" style="margin:0 0 10px">${fxLine(c.nx)} · ${esc(fmtDate(c.nx.date))}</div><div class="hwho">${AV_OPTS.map(([v,l])=>`<div><b>${A[v]}</b><span>${l}</span></div>`).join('')}</div></div>`}
   if(k==='lead'){if(!HA.D)return '';try{const F=Object.assign({},ANF_DEF,{st:'cur'}),col=(w,t)=>`<div><h4>${t}</h4>${HIST.leaders(HA.D,F,w,3).rows.map(r=>`<a href="#pl-${esc(r.pid)}"><span>${esc(r.name)}</span><b>${nfmt(r.v)}</b></a>`).join('')}</div>`;return `<div class="dc" id="dlead">${h('trophy','Club Leaders',lk('analytics','Club Analytics'))}<div class="hld">${col('runs','Runs')}${col('wkts','Wickets')}</div></div>`}catch(e){return ''}}
   if(HT_PL[k]){const pid=ptMine();if(!pid||!HA.D)return '';try{if(!c.pl)c.pl=rPlOne(HA.D,pid,true)||[];return c.pl.find(x=>ptKey(x)===HT_PL[k])||''}catch(e){return ''}}
   return ''}
 function rHome(){
   afSub();try{cpSub()}catch(e){}setTimeout(()=>wxLoad(false),0);favLoad();
+  if(db&&htList().some(x=>x.k==='news'))nwSub();
   // the whole history only when a chosen tile shows it; At a Glance needs just the summary (1.32.1-ah30)
   if(db){const L=htList();if(L.some(x=>x.k==='lead'||(HT_PL[x.k]&&ptMine()))){if(HA.pub===undefined)anLoad()}else if(HA.meta===undefined&&L.some(x=>x.k==='glance'))anMeta()}
   const m=match,inPlay=!!(m&&S&&S.cur&&!S.done&&(S.feed.length>0||S.cur.st!=null)),live=!!(m&&S&&S.cur&&!S.done),sc=can('score');
@@ -4354,7 +4546,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="max-width:520px;margin:16px auto 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah37 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah41 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button> · <a href="#help">Help</a> · <a href="#privacy">Privacy</a></p>
   </div>`;
 }
 function rMatches(){
@@ -6877,7 +7069,7 @@ function suPage(o){
   B.dataset.k=o.k;SUV.lay(was!==o.k);SUV.watch();if(was===o.k)return;
   SUV.roll(o.n,fresh);if(fresh){requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('go')));return}
   B.classList.remove('in');void B.offsetWidth;B.classList.add('in');scrollTo(0,0);const h=B.querySelector('h1');if(h)h.focus({preventScroll:true})}
-const suFoot=w=>`<div class="sufoot"><p>${w?`<a href="${esc(wLink())}">Watch the live score</a>`:''}<a href="#help">Help</a><a href="#privacy">Privacy Notice</a></p><p class="crd">Ball photo: <a href="https://www.flickr.com/photos/meesterdickey/432953804" target="_blank" rel="noopener">Ryan Dickey</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, edited</p></div>`;
+const suFoot=w=>`<div class="sufoot"><p>${w?`<a href="${esc(wLink())}">Watch the live score</a>`:''}<a href="#help">Help</a><a href="#privacy">Privacy Notice</a>${user&&role&&view!=='delete'?'<a href="#delete">Delete my account</a>':''}</p><p class="crd">Ball photo: <a href="https://www.flickr.com/photos/meesterdickey/432953804" target="_blank" rel="noopener">Ryan Dickey</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, edited</p></div>`;
 const pwBox=(ac,x)=>`<div class="pwr"><input id="lp" type="password" autocomplete="${ac}" autocapitalize="none" spellcheck="false" ${x||''}><button type="button" data-a="pwshow" aria-controls="lp" aria-label="Show password">Show</button></div>`;
 const keepBox=()=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px"><input id="lkeep" type="checkbox" ${(()=>{try{return localStorage.getItem('pcs_keep')==='1'?'checked':''}catch(e){return''}})()} style="width:24px;min-height:24px;flex:none"> <span>Keep me signed in on this device<span class="sm mute" style="display:block">Leave it off on a shared phone.</span></span></label>`;
 function rLogin(){
@@ -8039,6 +8231,9 @@ document.addEventListener('click',async e=>{
     case 'inscmp':INS.a=v;break;
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
     case 'chswitch':chSet(+v);location.reload();break;
+    case 'delgo':delRun();break;
+    case 'delretry':DEL.err='';render();break;
+    case 'delpw':{DEL.msg='Sending…';delSay();try{await firebase.auth().sendPasswordResetEmail(user.email);DEL.msg='We emailed you a link to set a new password. Then come back here.'}catch(x){DEL.msg='Could not send the email. Try again in a minute.'}delSay();break}
     case 'signout':firebase.auth().signOut();break;
     case 'profsave':await profSave(v);break;
     case 'pftab':PF.tab=v;render();break;
@@ -8137,7 +8332,7 @@ function route(){
   if(view==='overlay'&&h!=='overlay'){ovBuilt=false;ovOn=false;location.reload();return}
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata')CLR=null;
-  if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
+  if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
   if(user||!SUVIEW.test(h))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
@@ -8147,6 +8342,8 @@ function mkDb(rt){
   return{
     doc:p=>({set:o=>rt.ref(CP(p)).set(JSON.parse(JSON.stringify(o))),onSnapshot:(fn,err)=>{const r=rt.ref(CP(p)),cb=s=>fn(snap(s));r.on('value',cb,err||(()=>{}));return()=>r.off('value',cb)}}),
     matchesList:fn=>{const q=rt.ref(CP('matches')).orderByChild('created').limitToLast(30),cb=s=>{const a=[];s.forEach(c=>{a.push(c.val())});fn(a.reverse())};q.on('value',cb,()=>{});return()=>q.off('value',cb)},
+    update:o=>rt.ref().update(Object.fromEntries(Object.entries(o).map(([p,v])=>[CP(p),v]))),// several paths at once: all or nothing
+    where:(p,k,v)=>rt.ref(CP(p)).orderByChild(k).equalTo(v).once('value').then(s=>s.val()),
     get:p=>rt.ref(CP(p)).once('value').then(s=>s.val()),
     list:(path,fn,err)=>{rt.ref(CP(path)).on('value',s=>{const a=[];s.forEach(c=>{const v=c.val();if(v)a.push(Object.assign({},v,{id:c.key}))});fn(a)},err||(()=>{}))},
     teams:fn=>{rt.ref(CP('teams')).on('value',s=>{const a=[];s.forEach(c=>{a.push(Object.assign({id:c.key},c.val()))});fn(a)},()=>{})}
@@ -8189,7 +8386,7 @@ function mkDb(rt){
   render();
 })();
 // Tests and older add-ons call these by name, as when they were global (1.32.1-ah25). Add new functions here if a test needs them.
-Object.assign(window,{suGo,SUD,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockRelease,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
+Object.assign(window,{DEL,delLoad,delPaths,nwOk,nwParse,suGo,SUD,osState,anD,LP,clubHit,LV_DEMO,afFoot,afSub,afTabs,anCharts,anF,anFilters,anLoad,anMore,anPlayers,anReportText,anScope,anSet,anTable,appNav,applyTheme,authPersist,autoVoice,avInfo,avMenu,avSet,bBowling,bScorecard,bSummary,badge,barCols,bdTheme,beats,blobToDataURL,boCap,boLimit,boOvers,cardButtons,cardDetect,cardEditor,cardPhotoSet,cardPublish,cardQueue,cardRun,cardStats,cardsSub,careerOf,cclPoints,cclResult,chAxes,chBanner,chBars,chBarsAx,chBusy,chDonut,chLines,chMan,chNice,chNums,chRadar,chRadarFig,chRefresh,chResults,chSet,chShows,chStatusCard,chStatusInner,chWagon,cidEnsure,cidMake,clipBuf,clrGo,clrLoad,clubInfoSub,clubKeyOf,clubLgs,clubMigrate,clubParam,clubRegister,clubSub,clubSwitch,clubsReal,clubsSub,commentate,compose,compute,cpAffil,cpChecks,cpCollect,cpContacts,cpGrounds,cpIdentity,cpLink,cpOverview,cpPrivSub,cpSave,cpSet,cpStart,cpSub,cpTeamsEditor,createMatch,crestImg,cropSquare,crowdAmbience,crowdApplause,crowdEvent,crowdGroan,crowdInit,crowdStop,crowdSwell,cutText,dGreet,dResults,dcardShow,dirPick,dlsCalc,dlsOpen,dlsOut,duckSvg,edHtml,ensureCtx,favCache,favChips,favDefault,favHas,favIcon,favList,favLoad,favOk,favSave,favStar,favTabs,favTitle,favToggle,fillTeam,fineRow,fineSave,finesBtn,finesCsv,finesFiltered,finesMembersOf,finesSummary,finesText,finesYear,fxApplyPrefill,fxCsvParse,fxCsvRows,fxCsvTemplate,fxDates,fxForm,fxImpCard,fxImpSave,fxLine,fxParse,fxPlan,fxRow,fxRulesGuess,fxRulesOpts,fxStart,fxTeamFrom,fxTeamIdx,fxTierOpts,fxTime,head,helpBranches,helpSpider,helpWrap,hexify,hiLink,hiLoadCur,hiRead,hiSave,hiSuggest,hiTot,hlAllItems,hlAllText,hlItems,hlListHtml,hlMatches,hlPick,hlText,inMatch,insAgg,insBarsH,insBarsV,insFilters,insFormLabel,insLoad,insMemOf,insPhaseOf,insPhoto,insPickOpts,insPicker,insRecs,joinAsk,jrAllSub,jrDelete,jrMaskTeams,jrSave,jrStreamWarn,jrSub,lastBallIdx,leadTag,lgAuto,lgBat,lgBowl,lgClubSets,lgDue,lgFindTeam,lgFixCfg,lgFixDivsFrom,lgFixForm,lgFixImport,lgFixParse,lgFld,lgGet,lgGuide,lgGuideS,lgH2H,lgKind,lgLast,lgLeague,lgOurName,lgRefresh,lgSeason,lgStale,lgStrength,lgSub,lgTables,lgThreat,liveAllSub,liveInfoHtml,liveLine,liveVizHtml,lockClaim,lockRelease,lockTouch,logoFor,logosSub,lvData,matchMeta,matchYt,maxBoAuto,mbCsv,mbEditor,mbFeesFromForm,mbRead,mbRows,mbStatus,mbSub,mbText,mbTotals,mbWrite,memOpts,mkDb,msFromFeed,msLabel,msPump,msShow,myMembHtml,nav,navBack,navTrack,netsAgg,netsBar,netsCompute,netsEvent,netsOvUpdate,netsPicker,netsPush,netsSave,netsSubTo,netsTable,netsText,netsTicker,noiseSrc,norm,ntBusyHtml,obadge,onData,ordw,ovBar,ovBoard,ovBuild,ovEvent,ovFit,ovFixture,ovIdle,ovIdleWhy,ovLastT,ovLink,ovPreview,ovPvBar,ovTag,ovUpdate,packAll,packOne,parseTab,pcBar,pcHow,pcInfer,pcMaybe,pcOverlayEvents,pcPanel,pcParse,pcPoll,pcRows,pcSheetHtml,pcSheetText,pcStart,pcStop,pcSub,pcardCheck,pcardShow,pfCareer,pfCareerNote,pfCls,pfHero,pfMatches,pfOverview,pfStats,pfX,picker,pidMake,pidsAssignAll,plApp,plBadgesFor,plCmpCharts,plCmpShapeRows,plMatchCard,plMerge,plShFmt,plShLine,plShapeRows,plStatus,plTop,playClip,playRecorded,pmCountdown,pmFit,pmPlay,pmStart,pop,privSub,profEnsure,profEnsureMe,profPhotoSync,profSave,profSub,profTarget,profWrite,profsSub,ptMine,ptSave,ptSection,ptsHtml,ptsText,push,rAccount,rAnReport,rAnalysis,rAnalytics,rAvail,rAvailWeek,rCard,rClear,rClub,rClubCard,rClubProfile,rClubSetup,rColours,rDls,rFavs,rFines,rFinesMatch,rFixtures,rHelp,rHistImport,rHl,rHlAll,rHlOne,rHome,rHub,rIns,rInsCompare,rInsPlayer,rJuniors,rLogin,rSignup,rLogos,rMatches,rMemb,rMyJuniors,rNetSum,rNets,rNew,rNoAccess,rNoClub,rPast,rPending,rPl,rPl2,rPlCmp,rPlCmpPick,rPlFind,rPlOne,rPrivacy,rProfEdit,rProfile,rReport,rRoles,rScore,rSounds,rSponsors,rStream,rTour,rTourJoin,rTourPub,rTourWiz,rTours,rUsers,rYtStreams,recStart,refreshSquadSel,render,repAna,repFill,repPartLine,repSeedRng,repStory,repText,roleCheck,roleOf,roleWrite,rolesSeed,rolesSub,route,rulesApply,rulesOpts,rulesSet,runsCell,save,saveClip,scorecardHtml,secOf,setLive,sheetHtml,showErr,shrinkImg,soundsSub,spark,speak,splitHow,sponNorm,sponPump,sponRender,sponSave,sponSub,sponTick,squadOpts,statMatches,subList,subMatch,subOf,svgURL,taCard,taCheck,taSetup,teamFields,teamOf,thCR,thDefault,thGet,thHex,thHsl,thLum,thMix,thMode,thPush,thRel,thSave,tourAddTeam,tourApplyPrefill,tourCanvas,tourChamp,tourClubTeam,tourDraft,tourFile,tourFill,tourFixturesHtml,tourFxCanvas,tourFxRes,tourFxRow,tourHeader,tourMatch,tourPatch,tourRR,tourReadStep,tourSave,tourScore,tourSetupHtml,tourShareCanvas,tourStart,tourStatsCalc,tourStatsHtml,tourStepCheck,tourSub,tourTable,tourTableCanvas,tourTableHtml,tourTeamsHtml,tourWizSave,tourWizStart,userSetRole,usersSub,voiceFor,wBoot,wCard,wClick,wFeedLine,wHead,wHome,wLink,wMatch,wMatchPage,wRender,wStatus,wSub,wYt,wYtBlock,weekRange,withPast,wxFetch,wxGround,wxHtml,wxLoad,wxPaint,xiAutoCap,xiChoose,xiPanel,xiSync,ytBoxes,ytLastRun,ytList,ytReady,ytRow,ytStatusTxt,ytSub});
 })();
 </script>
 </body>
