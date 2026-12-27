@@ -3,15 +3,15 @@
 const fs=require('fs');
 // The file starts with a /* Version ... */ comment (Firebase accepts comments); strip it before JSON.parse.
 const rules=JSON.parse(fs.readFileSync(process.argv[2],'utf8').replace(/^\s*\/\*[\s\S]*?\*\//,'')).rules;
-class Snap{constructor(v,up){this.v=v===undefined?null:v;this.up=up}parent(){return new Snap(this.up)}
-  child(p){if(typeof p!=='string')throw new Error('child(non-string)');let v=this.v;for(const k of p.split('/').filter(Boolean)){v=(v&&typeof v==='object')?v[k]:null;if(v===undefined)v=null}return new Snap(v)}
+class Snap{constructor(v,up){this.v=v===undefined?null:v;this.up=up}parent(){return this.up instanceof Snap?this.up:new Snap(this.up)}
+  child(p){if(typeof p!=='string')throw new Error('child(non-string)');let s=this;for(const k of p.split('/').filter(Boolean)){const v=(s.v&&typeof s.v==='object')?s.v[k]:null;s=new Snap(v===undefined?null:v,s)}return s}
   hasChildren(k){const o=this.v;return !!o&&typeof o==='object'&&(k||[]).every(x=>o[x]!==undefined&&o[x]!==null)}val(){return this.v}exists(){return this.v!==null&&this.v!==undefined}isString(){return typeof this.v==='string'}isNumber(){return typeof this.v==='number'}isBoolean(){return typeof this.v==='boolean'}}
-String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
+String.prototype.contains=function(x){return this.includes(x)};String.prototype.matches=function(re){return re.test(this)};String.prototype.beginsWith=function(x){return this.startsWith(x)};
 function get(o,path){let v=o;for(const k of path){v=v&&typeof v==='object'?v[k]:null;if(v===undefined)return null}return v===undefined?null:v}
 function set(o,path,val){const c=JSON.parse(JSON.stringify(o||{}));let p=c;for(let i=0;i<path.length-1;i++){if(!p[path[i]]||typeof p[path[i]]!=='object')p[path[i]]={};p=p[path[i]]}if(val===null)delete p[path[path.length-1]];else p[path[path.length-1]]=val;return c}
 function ev(expr,ctx){
   const vars=Object.keys(ctx.vars);
-  try{const f=new Function('root','data','newData','auth','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1')+')');
+  try{const f=new Function('root','data','newData','auth','now',...vars.map(v=>v.replace('$','_')),'return ('+expr.replace(/\$(\w+)/g,'_$1').replace(/\.replace\(/g,'.replaceAll(')+')');
     return f(ctx.root,ctx.data,ctx.newData,ctx.auth,Date.now(),...vars.map(v=>ctx.vars[v]))===true}catch(e){return false}}
 // walk rules along path collecting matching nodes
 function nodes(path){const out=[{r:rules,vars:{},depth:0}];let cur=rules,vars={};
@@ -19,11 +19,11 @@ function nodes(path){const out=[{r:rules,vars:{},depth:0}];let cur=rules,vars={}
     if(nx===undefined){const wk=Object.keys(cur).find(x=>x.startsWith('$'));if(wk){nx=cur[wk];v[wk]=k}}
     cur=nx;vars=v;if(cur)out.push({r:cur,vars,depth:i+1})}
   return out}
-function canWrite(db,auth,pathStr,val){
-  const path=pathStr.split('/').filter(Boolean),after=set(db,path,val);
+function canWrite(db,auth,pathStr,val,all){
+  const path=pathStr.split('/').filter(Boolean),after=all||set(db,path,val);
   const N=nodes(path);let ok=false;
   for(const n of N){const p=path.slice(0,n.depth);
-    if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,p)),newData:new Snap(get(after,p)),auth,vars:n.vars});if(r){ok=true;break}}}
+    if(n.r['.write']!==undefined){const e=n.r['.write'];const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(db).child(p.join('/')),newData:new Snap(after).child(p.join('/')),auth,vars:n.vars});if(r){ok=true;break}}}
   if(!ok)return false;
   // validate at target path and descendants written (only target node checks needed for our rules)
   for(const n of N){if(n.depth!==path.length)continue;const e=n.r['.validate'];if(e&&!ev(e,{root:new Snap(db),data:new Snap(get(db,path)),newData:new Snap(get(after,path),get(after,path.slice(0,-1))),auth,vars:n.vars}))return false}
@@ -32,8 +32,12 @@ function canWrite(db,auth,pathStr,val){
     let c=at.r[k];const vars=Object.assign({},at.vars);if(c===undefined){const wk=Object.keys(at.r).find(x=>x.startsWith('$'));if(wk){c=at.r[wk];vars[wk]=k}}
     const e=c&&c['.validate'];if(e===undefined)continue;const was=get(db,path);if((typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap((was||{})[k],was),newData:new Snap(now_[k],now_),auth,vars}))!==true)return false}
   return true}
+// Several paths written at once (update): each is checked against the data before, and what all of them leave behind. Returns the new data, or null.
+function canUpdate(db,auth,o){
+  let after=db;for(const [p,v] of Object.entries(o))after=set(after,p.split('/').filter(Boolean),v);
+  return Object.entries(o).every(([p,v])=>canWrite(db,auth,p,v,after))?after:null}
 function canRead(db,auth,pathStr){const path=pathStr.split('/').filter(Boolean);for(const n of nodes(path)){const e=n.r['.read'];if(e===undefined)continue;const r=typeof e==='boolean'?e:ev(e,{root:new Snap(db),data:new Snap(get(db,path.slice(0,n.depth))),newData:null,auth,vars:n.vars});if(r)return true}return false}
-module.exports={canWrite,canRead};
+module.exports={canUpdate,canWrite,canRead};
 if(require.main===module){
   const MAIL=process.argv[3]||'your.email@example.com';
   const P=(o)=>Object.assign({score:false,stream:false,squad:false,fixtures:false,media:false,settings:false,finesSee:false,finesEdit:false,availAll:false,users:false,clear:false,juniors:false,members:false},o);
@@ -99,6 +103,7 @@ if(require.main===module){
   ];
   const CPx=p=>p==='settings/master'?p:'clubs/mkcc/'+p;
   for(const t of T)t[2]=CPx(t[2]);
+  let fn=0;
   const X=[ // cross-club, club index, codes and members (paths are exact)
     // tournaments (1.32.1-ah12): co-admins from any club run that tournament only; the host club owner can always step in
     ['BP','w','clubs/mkcc/tournaments/t1/fx/f9',{a:'ta',b:'tb'},true],['BP','w','clubs/mkcc/tournaments/t1/name','Summer Cup 2',true],['BP','w','clubs/mkcc/tournaments/t1/adj/a1',{team:'ta',pts:-2,note:'x'},true],
@@ -304,11 +309,33 @@ if(require.main===module){
   for(const [w,o,q,v] of [['P','r','clubs/mkcc/avail'],['P','w','clubs/mkcc/matches/x',{a:2}],['P','w','clubs/mkcc/profiles/uP',PR()],['P','w','clubs/mkcc/cards/m1/photo',null],['P','w','reports/mkcc/r1',RQ()],['P','w','reporters/mkcc/r9',{u:'uP',at:1}],['A','r','clubs/mkcc/users'],['A','w','clubs/mkcc/users/uN',{email:'n@x',r:'player'}],['A','r','reports/mkcc'],
     ['X','w','clubs/bcc/users/uX',{email:'x@x',req:true}],['X','w','clubIndex/xcc',{name:'X Club',by:'uX',email:'x@x',status:'pending',at:1}]]){rp(bn,w,o,q,v,false);const free=JSON.parse(JSON.stringify(bn));delete free.banned;if(!(q.startsWith('reports')&&o==='r'))rp(free,w,o,q,v,true)}
   rp(bn,'M','w','clubs/mkcc/matches/x',{a:2},true);
+  // people who are followed (ah40): a player without a club goes to the team; the photo on their page comes down; someone shut out can't publish but can delete
+  rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({c:'_',t:'pc-pla123'}),true);rp(who('_team','uP'),'P','w','reports/_team/r1',RQ({c:'_',t:'pc-zzz999'}),false);rp(who('mkcc','uP'),'P','w','reports/mkcc/r1',RQ({c:'_',t:'pc-pla123'}),false);
+  const pp=with2({playerpics:{'pc-pla123':'data:image/png;base64,x'},players:{'pc-pla123':{n:'P',adult:true,at:1}},follows:{uP:{c:{mkcc:1}}},people:{uP:{first:'P'}}});pp.members.uP={c:'mkcc',at:1};pp.pids['pc-pla123']={u:'uP',c:'mkcc',at:1};
+  for(const [w,e] of [['A',true],['M',true],['P',true],['C',false],['BA',false],['X',false],['anon',false]])rp(pp,w,'w','playerpics/pc-pla123',null,e);rp(pp,'A','w','playerpics/pc-pla123','data:image/png;base64,y',false);
+  const pb=JSON.parse(JSON.stringify(pp));pb.banned={uP:{n:'P',at:1},uA:{n:'A',at:1}};
+  for(const [q,v] of [['playerpics/pc-pla123','data:image/png;base64,y'],['players/pc-pla123',{n:'P',adult:true,bio:'x',at:2}],['follows/uP/c/bcc',1],['people/uP',{first:'Q',pid:'pc-pla123',at:2}]]){rp(pp,'P','w',q,v,true);rp(pb,'P','w',q,v,false);rp(pb,'P','w',q.split('/').slice(0,2).join('/'),null,true)}
+  rp(pb,'A','w','playerpics/pc-pla123',null,false);
   for(const [d,w,op,q,v,exp] of RPX){const got=op==='r'?canRead(d,A[w],q):canWrite(d,A[w],q,v);if(got!==exp){bad++;console.log('FAIL report and block',w,op,q,JSON.stringify(v),'expected',exp,'got',got)}}
+  // following, accounts without a club, more than one club (1.32.1-ah40)
+  {const f=JSON.parse(JSON.stringify(db)),F=(d,x)=>{const got=x[1]==='r'?canRead(d,A[x[0]],x[2]):canWrite(d,A[x[0]],x[2],x[3]);fn++;if(got!==x[x.length-1]){bad++;console.log('FAIL follow',JSON.stringify(x),'got',got)}};
+    A.Will={uid:'uWill',token:{email:'w@x',email_verified:true}};A.Vic={uid:'uV',token:{email:'v@x'}};
+    f.pids['pc-wil111']={u:'uWill',at:1};f.pids['pc-vic111']={u:'uV',at:1};f.clubs.mkcc.users.uP.mid='m1';f.members.uP={c:'mkcc'};
+    const PL=o=>Object.assign({n:'Will W',adult:true,bat:'rhb',bio:'Hi',at:1},o),IMG='data:image/jpeg;base64,xx';
+    for(const x of [
+      ['Will','w','follows/uWill',{c:{mkcc:1},p:{'pc-pla123':1}},true],['Will','w','follows/uWill/c/mkcc',1,true],['Will','w','follows/uWill/p/pc-pla123',1,true],['Will','w','follows/uWill/p/nope',1,false],['Will','w','follows/uWill/c/mkcc','x',false],['Will','w','follows/uWill',{note:'x'},false],['Will','r','follows/uWill',null,true],['P','r','follows/uWill',null,false],['A','r','follows/uWill',null,false],['P','w','follows/uWill/c/mkcc',1,false],['anon','r','follows/uWill',null,false],
+      ['Will','w','people/uWill',{first:'Will',last:'W',dob:'1990-01-01',bat:'rhb',bio:'Hi',pid:'pc-wil111',at:1,by:'uWill'},true],['Will','w','people/uWill',{first:'Will',pid:'pc-pla123'},false],['Will','w','people/uWill',{first:'Will',bio:'x'.repeat(301)},false],['Will','w','people/uWill',{first:'Will',secret:'x'},false],['Will','r','people/uWill',null,true],['A','r','people/uWill',null,false],['P','w','people/uWill',{first:'x'},false],
+      ['Will','w','players/pc-wil111',PL(),true],['Vic','w','players/pc-vic111',PL(),false],['Will','w','players/pc-pla123',PL(),false],['Will','w','players/pc-wil111',PL({adult:false}),false],['Will','w','players/pc-wil111',PL({n:''}),false],['Will','w','players/pc-wil111',PL({dob:'1990-01-01'}),false],['Will','r','players',null,true],['anon','r','players',null,false],
+      ['P','w','players/pc-pla123',PL({clubs:{mkcc:'m1'}}),true],['P','w','players/pc-pla123/clubs/mkcc','m1',true],['P','w','players/pc-pla123/clubs/mkcc','m2',false],['P','w','players/pc-pla123/clubs/bcc','m1',false],
+      ['Will','w','playerpics/pc-wil111',IMG,false],
+      ['Will','w','members/uWill',{c:'mkcc',at:1},false],['P','w','members/uP',{c:'mkcc',at:1,l:{mkcc:1}},true],['P','w','members/uP/l/bcc',1,false],['P','w','members/uP/l/mkcc',1,true],
+      ['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),true],['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:'yes'}),false],['P','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false],['BA','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false]])F(f,x);
+    const g=JSON.parse(JSON.stringify(f));g.players={'pc-pla123':PL({clubs:{mkcc:'m1'}}),'pc-wil111':PL()};
+    for(const x of [['A','w','players/pc-pla123/clubs/mkcc',null,true],['BA','w','players/pc-pla123/clubs/mkcc',null,false],['C','w','players/pc-pla123/clubs/mkcc',null,false],['A','w','players/pc-pla123/clubs/mkcc','m9',false],['A','w','players/pc-pla123',null,false],['P','w','players/pc-pla123',null,true],['Will','w','playerpics/pc-wil111',IMG,true],['Will','w','playerpics/pc-wil111','http://x/y.png',false],['Will','w','playerpics/pc-pla123',IMG,false],['P','r','playerpics/pc-wil111',null,true],['anon','r','playerpics/pc-wil111',null,false]])F(g,x)}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+OSX.length+RPX.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+OSX.length+RPX.length+fn+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }
