@@ -1,5 +1,6 @@
 """Signing in and signing up fit the screen without scrolling (1.32.1-ah37): phones, iPads and computers, upright and on their side,
-also between Dev's red strip and a preview's purple one. The badge is only the badge and its steam: no opening animation."""
+also between Dev's red strip and a preview's purple one. The badge is only the badge and its steam: no opening animation.
+Both the Google and the Apple button are on (1.32.1-ah42), the fullest the pages get."""
 import asyncio,json,os,pathlib,sys
 from playwright.async_api import async_playwright
 U='file://'+str(pathlib.Path(__file__).parent/'_build'/'index.html');CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
@@ -20,7 +21,7 @@ async def main():
     async def size(w,h,st):
       async with sem:
         c=await b.new_context(viewport={'width':w,'height':h});g=await c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));bad=[]
-        await g.add_init_script("sessionStorage.setItem('mockout','1')");await g.goto(U+'#signin');await g.wait_for_selector('#lf')
+        await g.add_init_script("sessionStorage.setItem('mockout','1');window.OA_TEST=['google','apple']");await g.goto(U+'#signin');await g.wait_for_selector('#lf')
         if st:await g.evaluate(STRIPS,st)
         for v in PAGES:
           await g.evaluate("v=>{SUD.fn='Muhammad';SUD.ln='Ali';SUD.ad=true;SUD.em='a@b.com';location.hash=v}",v);await g.wait_for_timeout(650);r=await g.evaluate(OVER)
