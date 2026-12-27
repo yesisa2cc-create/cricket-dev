@@ -19,6 +19,18 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Not covered: nets sessions, and signing in, still need a connection. Not checked on a real iPhone yet.
 - **No rules change** (only the version in the first line). New files: `sw.js`, `tests/test_no_signal.py`; `tests/mockfb.js` can now lose its signal (`__net(false)`). Also checked with the real Firebase SDK, sign-in and these rules on the Firebase emulator, with two phones.
 
+**v1.32.1-ah40 – 27 Dec (Ahsan, follow clubs and players, with or without a club)**
+- Built on ah39 (PR #76, League News), ah42 (PR #77, Google sign-in), ah41 (PR #78, delete my account) and ah37 (PR #75). Why: Ahsan wants people who are not in a club to log in, set up a profile and follow clubs and players, like the Stumps app, and join one or several clubs later.
+- **Accounts without a club**: a fourth choice at sign-up, **Just Follow for Now** (`SU_WAYS.follow`), and **Not now** on the club step. `rFan()` draws the few pages they can open: Following (their Home), Find, My Profile with a new **About me** bio, My Clubs, Account Settings, App Colours, Help, Privacy. People waiting for an admin can use them too. Nothing inside a club opens without that club's admin.
+- **Club page** `#fc-<clubId>` (`rFoClub()`, `foSum()`): record, results, team figures, league tables. It is worked out on the phone from the club's last 60 matches and kept for 30 minutes. Junior, unfinished and test matches are left out and nobody is named unless they share. Off until the owner or a user manager taps **Open to followers** on Club Profile (`clubIndex/<id>.fol`).
+- **Player page** `#fp-<pc-id>` (`rFoPlayer()`): name, photo, style, bio and career figures from clubs that are open. Off until the player turns on **Let people follow me** on My Profile; needs a date of birth showing 18 or over. Turned off, unlinked or removed by an admin, it goes.
+- Old statistics are never read by these pages (hard rule 10).
+- **More than one club**: `#myclubs`. `members/<uid>` keeps `c` (the club that opens) and gains `l` (every club joined or asked). `memSet()`, `memElse()`. Off on previews.
+- A profile made before joining, with its ID, is copied into the club that lets the person in.
+- `insLoad()`'s counting is now `insCollect()`, shared with the player page. `test_clubs.py` looks for the club step's new heading.
+- **Rules change**: new `follows`, `people`, `players`, `playerpics`; `members.l`; `clubIndex.fol`; `bio` in profiles. Until they are published (at the merge, on Dev) anyone but the Master sees "Saved on this phone only", and the choices go up by themselves later.
+- New file: `tests/test_follow.py`; `tests/rulecheck.js` has the new paths.
+
 **v1.32.1-ah42 – 27 Dec (Ahsan, sign in with Google, and Apple ready for later)**
 - Built on ah37 (PR #75) and ah39 (PR #76, League News on Home). Why: Ahsan asked for Google and Apple next to email, instead of texted codes, which cost money for each text.
 - **Google**: a button on the sign-in page, and on the email question when signing up (after the name and 18-or-over questions). It skips the password and the confirmation email, because Google has already confirmed the address. The club's admin still approves everyone.

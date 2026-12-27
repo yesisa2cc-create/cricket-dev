@@ -103,6 +103,7 @@ if(require.main===module){
   ];
   const CPx=p=>p==='settings/master'?p:'clubs/mkcc/'+p;
   for(const t of T)t[2]=CPx(t[2]);
+  let fn=0;
   const X=[ // cross-club, club index, codes and members (paths are exact)
     // tournaments (1.32.1-ah12): co-admins from any club run that tournament only; the host club owner can always step in
     ['BP','w','clubs/mkcc/tournaments/t1/fx/f9',{a:'ta',b:'tb'},true],['BP','w','clubs/mkcc/tournaments/t1/name','Summer Cup 2',true],['BP','w','clubs/mkcc/tournaments/t1/adj/a1',{team:'ta',pts:-2,note:'x'},true],
@@ -279,10 +280,25 @@ if(require.main===module){
   for(const d of [sent,shut]){for(const w of ['A','C','P'])os(d,[w,'r','clubs/mkcc/hist/pub',null,false]);for(const w of ['M','A','P'])os(d,[w,'w','clubs/mkcc/hist/pub',HP(),false]);os(d,['M','w','clubs/mkcc/hist/pub/d/bat','{}',false]);
     os(d,['A','w','clubs/mkcc/hist',null,true]);os(d,['P','w','clubs/mkcc/hist',null,false])}
   for(const [d,w,op,p,v,exp] of OSX){const got=op==='r'?canRead(d,A[w],p):canWrite(d,A[w],p,v);if(got!==exp){bad++;console.log('FAIL old statistics',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
+  // following, accounts without a club, more than one club (1.32.1-ah40)
+  {const f=JSON.parse(JSON.stringify(db)),F=(d,x)=>{const got=x[1]==='r'?canRead(d,A[x[0]],x[2]):canWrite(d,A[x[0]],x[2],x[3]);fn++;if(got!==x[x.length-1]){bad++;console.log('FAIL follow',JSON.stringify(x),'got',got)}};
+    A.Will={uid:'uWill',token:{email:'w@x',email_verified:true}};A.Vic={uid:'uV',token:{email:'v@x'}};
+    f.pids['pc-wil111']={u:'uWill',at:1};f.pids['pc-vic111']={u:'uV',at:1};f.clubs.mkcc.users.uP.mid='m1';f.members.uP={c:'mkcc'};
+    const PL=o=>Object.assign({n:'Will W',adult:true,bat:'rhb',bio:'Hi',at:1},o),IMG='data:image/jpeg;base64,xx';
+    for(const x of [
+      ['Will','w','follows/uWill',{c:{mkcc:1},p:{'pc-pla123':1}},true],['Will','w','follows/uWill/c/mkcc',1,true],['Will','w','follows/uWill/p/pc-pla123',1,true],['Will','w','follows/uWill/p/nope',1,false],['Will','w','follows/uWill/c/mkcc','x',false],['Will','w','follows/uWill',{note:'x'},false],['Will','r','follows/uWill',null,true],['P','r','follows/uWill',null,false],['A','r','follows/uWill',null,false],['P','w','follows/uWill/c/mkcc',1,false],['anon','r','follows/uWill',null,false],
+      ['Will','w','people/uWill',{first:'Will',last:'W',dob:'1990-01-01',bat:'rhb',bio:'Hi',pid:'pc-wil111',at:1,by:'uWill'},true],['Will','w','people/uWill',{first:'Will',pid:'pc-pla123'},false],['Will','w','people/uWill',{first:'Will',bio:'x'.repeat(301)},false],['Will','w','people/uWill',{first:'Will',secret:'x'},false],['Will','r','people/uWill',null,true],['A','r','people/uWill',null,false],['P','w','people/uWill',{first:'x'},false],
+      ['Will','w','players/pc-wil111',PL(),true],['Vic','w','players/pc-vic111',PL(),false],['Will','w','players/pc-pla123',PL(),false],['Will','w','players/pc-wil111',PL({adult:false}),false],['Will','w','players/pc-wil111',PL({n:''}),false],['Will','w','players/pc-wil111',PL({dob:'1990-01-01'}),false],['Will','r','players',null,true],['anon','r','players',null,false],
+      ['P','w','players/pc-pla123',PL({clubs:{mkcc:'m1'}}),true],['P','w','players/pc-pla123/clubs/mkcc','m1',true],['P','w','players/pc-pla123/clubs/mkcc','m2',false],['P','w','players/pc-pla123/clubs/bcc','m1',false],
+      ['Will','w','playerpics/pc-wil111',IMG,false],
+      ['Will','w','members/uWill',{c:'mkcc',at:1},false],['P','w','members/uP',{c:'mkcc',at:1,l:{mkcc:1}},true],['P','w','members/uP/l/bcc',1,false],['P','w','members/uP/l/mkcc',1,true],
+      ['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),true],['A','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:'yes'}),false],['P','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false],['BA','w','clubIndex/mkcc',Object.assign({},f.clubIndex.mkcc,{fol:true}),false]])F(f,x);
+    const g=JSON.parse(JSON.stringify(f));g.players={'pc-pla123':PL({clubs:{mkcc:'m1'}}),'pc-wil111':PL()};
+    for(const x of [['A','w','players/pc-pla123/clubs/mkcc',null,true],['BA','w','players/pc-pla123/clubs/mkcc',null,false],['C','w','players/pc-pla123/clubs/mkcc',null,false],['A','w','players/pc-pla123/clubs/mkcc','m9',false],['A','w','players/pc-pla123',null,false],['P','w','players/pc-pla123',null,true],['Will','w','playerpics/pc-wil111',IMG,true],['Will','w','playerpics/pc-wil111','http://x/y.png',false],['Will','w','playerpics/pc-pla123',IMG,false],['P','r','playerpics/pc-wil111',null,true],['anon','r','playerpics/pc-wil111',null,false]])F(g,x)}
   for(const x of X)T.push(x);
   for(const [w,op,p,v,exp] of T){const auth=A[w];const got=op==='r'?canRead(db,auth,p):canWrite(db,auth,p,v);if(got!==exp){bad++;console.log('FAIL',w,op,p,JSON.stringify(v),'expected',exp,'got',got)}}
   // admin limited by own perms: make an admin role without 'clear' then admin tries to give clear
   const db2=JSON.parse(JSON.stringify(db));db2.clubs.mkcc.roles.admin.p.clear=false;
   const g=canWrite(db2,A.A,'clubs/mkcc/roles/rnew',{name:'X',p:P({clear:true})});if(g!==false){bad++;console.log('FAIL escalation clear')}
-  console.log(T.length+Y3.length+OSX.length+4,'checks,',bad,'failed');process.exit(bad?1:0)
+  console.log(T.length+Y3.length+OSX.length+fn+4,'checks,',bad,'failed');process.exit(bad?1:0)
 }

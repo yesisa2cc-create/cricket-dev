@@ -42,7 +42,7 @@ async def main():
     g=await out()
     check('sign-in page has no sign-up form',await g.query_selector('#lf') and not await g.query_selector('#lfn,#lcode,#ladult'))
     await g.fill('#le','zara@x.org');await g.click('a[href="#signup"]');await g.wait_for_selector('.suopt')
-    check('sign-up asks what brings you here',await g.evaluate("[...document.querySelectorAll('.suopt')].map(a=>a.hash)")==['#signup-join','#signup-club','#signup-junior'])
+    check('sign-up asks what brings you here',await g.evaluate("[...document.querySelectorAll('.suopt')].map(a=>a.hash)")==['#signup-join','#signup-club','#signup-junior','#signup-follow'])
     await g.click('.suopt[href="#signup-join"]');await g.wait_for_selector('#sf')
     check('email typed on sign-in comes along',await g.input_value('#le')=='zara@x.org')
     check('password managers get the right hints',await g.evaluate("[document.querySelector('#le').autocomplete,document.querySelector('#lp').autocomplete]")==['username','new-password'])
