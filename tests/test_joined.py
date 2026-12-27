@@ -22,11 +22,13 @@ def club(n,mid,dev):return {'roles':R,'users':{'uP':{'email':'p@x.org','r':'play
   'matches':{mid:mt(mid,n+' 1st XI')},'live':{'current':{'matchId':mid},'ch2':{'matchId':mid}},'push':{'uP':{'start':True,'wkt':True,'res':True,'avail':True,'d':{dev:{'t':'x'*30,'k':'web','at':1},'tablet':{'t':'y'*30,'k':'web','at':1}}}}}
 def base():return {'pushinfo':{'at':NOW},'clubIndex':{c:{'name':n,'short':n[:4],'by':'uO','status':'active','at':1} for c,n in (('mkcc','Milton Keynes CC'),('bcc','Bletchley Town CC'))},
   'clubs':{'mkcc':club('Milton Keynes CC','mm','phone1'),'bcc':club('Bletchley Town CC','bb','phone1')},'members':{'uP':{'c':'mkcc','l':{'mkcc':1,'bcc':1},'at':1}}}
+# Firebase's own messaging part can't run on the made-up database, so it is made up too, as in test_notifications.py
+FAKE="firebase.messaging=()=>({getToken:async()=>'fake-address-of-this-phone-0001'})"
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=CHROME);errs=[]
     async def go(h='#home',d=None,extra=''):
-      c=await b.new_context(viewport={'width':390,'height':844});g=await c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:errs.append(str(e)))
+      c=await b.new_context(viewport={'width':390,'height':844});await c.route('**/firebase-messaging-compat.js',lambda r:r.fulfill(body=FAKE,content_type='text/javascript'));g=await c.new_page();g.set_default_timeout(8000);g.on('pageerror',lambda e:errs.append(str(e)))
       await g.goto(U+'#privacy')
       await g.evaluate("""([d,x])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('mockclubs','1');localStorage.setItem('mockdb',d);localStorage.setItem('mockrole','x');localStorage.setItem('pcs_pn_dev','phone1');
         localStorage.setItem('pcs_pn_day','x');sessionStorage.setItem('mockuid','uP');sessionStorage.setItem('mockemail','p@x.org');if(x)eval(x)}""",[json.dumps(d or base()),extra])
