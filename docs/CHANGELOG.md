@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah39 – 27 Dec (Ahsan, League News on Home)**
+- Built on ah37 (PR #75), which holds #70 and #74. Why: Ahsan asked for a news section on Home, like Cricinfo's, from the Cherwell League's website.
+- New Home tile **League News** (`news` in `HT`), wide and in the usual tiles after Coming Up. The first headline is the big one, up to four more sit beside it (below it on a phone). Each opens the league's page, PDF or booking form in a new tab. People who have already chosen their own tiles add it from **Add or change tiles**.
+- `nwParse()` reads the links between the "News" heading and the next heading on the league's front page, which has no feed and no dates. Headline and link only: no story text or pictures are copied. **Added 27 Dec** is the day the app first saw a headline; headlines there the first time carry no date.
+- `nwGo()` reads the page through the existing relay (no relay change) when the saved copy is over 6 hours old and someone opens Home, and saves it for the whole club. If the page can't be read or its News heading goes, the last headlines stay. Nothing shows until there is something to show.
+- Cherwell League clubs only (`nwOk()`).
+- Data: new `clubs/<club>/league/news` `{at, items:[{t, u, d}]}`. The existing `league` rule covers it, so the rules are the same as ah37; only the version in the first line changes.
+- New files: `tests/test_league_news.py`, `tests/fixtures_lg/home.html` (made to match the league's front page).
+
 **v1.32.1-ah37 – 26 Dec (Ahsan, new look for signing in and up: "One Over")**
 - Built on ah36 (PR #70) with Dev's `main` (Aamir's ai38 and ai39) and ah38 (PR #74, players available on Home) merged in. Why: Ahsan picked this from three clickable designs, and wants it as its own PR, so the Dev merge can go with or without it.
 - **Signing up is an over**: one short question for each ball: what brings you here, name (with 18 or over), email, password, confirm the email, your club. A ball rolls in for each. Then "That's the over. All done from you" while the club's admin decides. The rules are the same as ah28: everyone confirms their email, no club codes, the admin approves everyone.
