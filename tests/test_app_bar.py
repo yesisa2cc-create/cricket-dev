@@ -32,10 +32,31 @@ async def main():
     OPEN="!!document.querySelector('#drw.on')";BTN='[data-a=drw]:visible'
     OPEN="!!document.querySelector('#drw.on')";BTN='#app [data-a=drw]'
     ROWS="s=>[...document.querySelectorAll(s)].map(a=>{const r=a.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [(a.querySelector('b')||a.querySelector('span:not(.pcmark,.avp)')||a).innerText.trim(),!!t&&a.contains(t)&&r.right<=innerWidth&&r.height>=44]})"
+    # colour (Ahsan, 28 Dec): white, or dark in dark mode, readable in all ten themes; a colour picked by hand is used
+    src=open(HERE.parent/'index.html',encoding='utf-8').read();src=src[src.index('const TH_PRESETS='):]
+    TH=[dict(zip(('n','top','tile','icon'),m)) for m in re.findall(r"n:'([^']+)',top:'(#\w+)',tile:'(#\w+)',icon:'(#\w+)'",src[:src.index('const TH_DEF')])];check('ten themes',len(TH)==10)
+    COL="""t=>{localStorage.setItem('pcs_theme',JSON.stringify(t));applyTheme();const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),P=x=>{c.clearRect(0,0,1,1);c.fillStyle=x;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data].slice(0,3)},
+      L=x=>P(x).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),R=(a,b)=>{const [x,y]=[L(a),L(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)},
+      bg=getComputedStyle(document.querySelector('.abw')).backgroundColor,bar=getComputedStyle(document.querySelector('.abw .abar')),si=document.querySelector('.absi'),m=document.querySelector('meta[name=theme-color]');
+      return {bg:P(bg),same:P(bar.backgroundColor).join()===P(bg).join(),text:R(getComputedStyle(document.querySelector('.abt')).color,bg),btn:si?R(getComputedStyle(si).backgroundColor,bg):9,meta:P(m.content).join()===P(bg).join()}}"""
+    for out in [0,1]:
+      pg=await page(390,844,out=out);bad=[]
+      for md in ['light','dark']:
+        for th in TH:
+          r=await pg.evaluate(COL,{k:th[k] for k in ('top','tile','icon')}|{'mode':md})
+          if not(r['same'] and r['meta'] and r['text']>=7 and r['btn']>=2.5 and (r['bg']==[255]*3 if md=='light' else max(r['bg'])<60)):bad.append([md,th['n'],r])
+      check(f"{'signed out' if out else 'signed in'}: the bar is white or dark, and easy to read, in all ten themes",not bad,bad)
+      r=await pg.evaluate(COL,{'top':'#1565c0','mode':'light'});check('a Top bar colour picked by hand is used',r['bg']==[0x15,0x65,0xc0] and r['text']>=4.5 and r['meta'],r)
+      if not out:
+        await pg.evaluate("localStorage.setItem('pcs_theme','{\"mode\":\"light\"}');applyTheme()");await go(pg,'#colours');await pg.wait_for_timeout(300);BG="getComputedStyle(document.querySelector('.abw')).backgroundColor"
+        await pg.click('[data-a=thset][data-k=top][data-v="#0b3b2c"]');b1=await pg.evaluate(BG);await pg.click('[data-a=thpre][data-v=blue]');b2=await pg.evaluate(BG)
+        await pg.click('[data-a=thset][data-k=top][data-v="#0b4169"]');b3=await pg.evaluate(BG);await pg.click('[data-a=threset][data-k=top]');b4=await pg.evaluate(BG)
+        check("App Colours: a quick pick colours the bar even if a theme uses it too, a theme or Reset makes it white again",[b1,b2,b3,b4]==['rgb(11, 59, 44)','rgb(255, 255, 255)','rgb(11, 65, 105)','rgb(255, 255, 255)'],[b1,b2,b3,b4])
+      await pg.context.close()
     # the bar stays in place on every page while someone scrolls down and up (Ahsan, 27 Dec)
-    STAY="""async()=>{const A=document.querySelector('#app>.abw>.abar');if(!A)return 'no bar';document.querySelector('#app').style.minHeight='4000px';const y=[],W=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    STAY="""async()=>{const A=document.querySelector('#app>.abw');if(!A)return 'no bar';document.querySelector('#app').style.minHeight='4000px';const y=[],W=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       for(const s of [0,40,900,2500,700,0]){scrollTo(0,s);await W();const r=A.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);y.push(A.contains(e)?Math.round(r.top):'hidden at '+s)}
-      document.querySelector('#app').style.minHeight='';return new Set(y).size===1&&y[0]>=8&&y[0]<=14?'':y.join()}"""
+      document.querySelector('#app').style.minHeight='';return new Set(y).size===1&&y[0]===0?'':y.join()}"""
     src=open(HERE.parent/'index.html',encoding='utf-8').read();src=src[src.index('const SECS=['):];SV=re.findall(r"\['([a-z]+)','",src[:src.index('const secOk')])
     ALL=list(dict.fromkeys(['home','settings','colours','account','profile','following','find','myclubs','myjuniors','favs','help','help-map','help-new','privacy','terms','about','delete','mc','media','stats','admin','availweek']+SV))
     for w,h in [(390,844),(820,1180),(1366,860)]:
@@ -49,7 +70,7 @@ async def main():
     for w,h in [(390,844),(1366,860)]:
       pg=await page(w,h,out=1);bad=[]
       for v in ['#help','#terms','#about']:
-        await go(pg,v);await pg.wait_for_timeout(250);r=await pg.evaluate("(()=>{const a=document.querySelector('.abw .abar').getBoundingClientRect(),e=document.querySelector('#app>.top'),t=e.getBoundingClientRect();return [a.left-t.left,a.right-t.right,t.top-a.bottom,parseFloat(getComputedStyle(e).borderTopLeftRadius)]})()")
+        await go(pg,v);await pg.wait_for_timeout(250);r=await pg.evaluate("(()=>{const a=document.querySelector('.abw .abar').getBoundingClientRect(),e=document.querySelector('#app>.top'),t=e.getBoundingClientRect();return [document.querySelector('.abw .abb svg').getBoundingClientRect().left-t.left,document.querySelector('.absi').getBoundingClientRect().right-t.right,t.top-a.bottom,parseFloat(getComputedStyle(e).borderTopLeftRadius)]})()")
         if abs(r[0])>1 or abs(r[1])>1 or r[2]<8 or r[3]<18:bad.append([v,r])
       check(f'{w} px signed out: the page header is a tile in line with the bar',not bad,bad);await pg.context.close()
     async def widths(w,h):
@@ -63,11 +84,10 @@ async def main():
       bad=[]
       for v in ['#home','#fixtures','#settings','#help']:
         await go(pg,v);await pg.wait_for_timeout(250)
-        r=await pg.evaluate("""async()=>{const W=document.querySelector('#app>.abw'),A=W.querySelector('.abar'),x=A.getBoundingClientRect(),t=document.querySelector('#app>.top,.hst').getBoundingClientRect(),gap=t.top-x.bottom,M=()=>getComputedStyle(W,'::before').backgroundColor;
-          document.body.style.minHeight='3000px';scrollTo(0,200);await new Promise(r=>setTimeout(r,150));const s=A.getBoundingClientRect().top,m=M();scrollTo(0,0);document.body.style.minHeight='';await new Promise(r=>setTimeout(r,150));
-          return [Math.abs(x.left-t.left)<1&&Math.abs(x.right-t.right)<1,parseFloat(getComputedStyle(A).borderTopLeftRadius)>=18,x.height<=58,gap>=8,Math.abs(s-x.top)<1&&s>=8,m!=='rgba(0, 0, 0, 0)',M()==='rgba(0, 0, 0, 0)']}""")
+        r=await pg.evaluate("""()=>{const W=document.querySelector('#app>.abw'),x=W.getBoundingClientRect(),B=[...W.querySelectorAll('.abb svg')].map(e=>e.getBoundingClientRect()),t=document.querySelector('#app>.top,.hst').getBoundingClientRect();
+          return [x.left===0&&Math.round(x.right)===document.documentElement.clientWidth&&x.top===0,x.height<=62,t.top-x.bottom>=8,Math.abs(B[0].left-t.left)<=1&&Math.abs(B[1].right-t.right)<=1]}""")
         if not all(r):bad.append([v,r])
-      check(f'{w} px: the bar is a slim rounded tile as wide as the one below it, and stays at the top when scrolling',not bad,bad)
+      check(f'{w} px: the bar is slim and full width, its icons in line with the tile below it',not bad,bad)
       SZ="[...document.querySelectorAll('.drr')].map(e=>{const c=getComputedStyle(e.querySelector('b')||e),i=e.firstElementChild.getBoundingClientRect();return [c.fontSize,c.fontWeight,c.fontFamily.split(',')[0],Math.round(i.width),Math.round(e.getBoundingClientRect().width),getComputedStyle(e).borderTopRightRadius].join(' ')})"
       TILE="(()=>{const L=[...document.querySelectorAll('.drr.on')],c=L[0]&&getComputedStyle(L[0]);return [L.map(e=>(e.querySelector('b')||e.querySelector('span:not(.pcmark,.avp)')).innerText.trim()).join(),c&&c.backgroundImage+c.color]})()"
       z=[];tiles=[]
