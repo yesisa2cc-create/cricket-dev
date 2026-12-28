@@ -91,43 +91,63 @@ body.wq .lnk{pointer-events:none}
 .cmp-bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}.cmp-bar.a{justify-content:flex-end}.cmp-bar i{display:block;height:100%}.cmp-bar.a i{background:#2a78d6;border-radius:6px 0 0 6px}.cmp-bar.b i{background:#c76a1a;border-radius:0 6px 6px 0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 /* player profile card (1.32.1-ah15) */
-.pfh{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 46%),linear-gradient(150deg,rgba(255,255,255,.08),rgba(0,0,0,.38)),var(--pfc,var(--g));box-shadow:0 10px 26px rgba(0,0,0,.18)}
-.pfh .in{display:flex;gap:14px;align-items:center;padding:18px 16px 16px}
-.pfh .ph{position:relative;flex:none;width:96px;height:96px}
-.pfh .ph img,.pfh .ph .ini{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.92);box-shadow:0 6px 16px rgba(0,0,0,.28);display:grid;place-items:center;background:rgba(255,255,255,.14);font:800 36px 'Barlow Condensed',sans-serif}
-.pfh .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;min-height:32px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;margin:0}
-.pfh .nm{font:800 25px/1.1 var(--ui);letter-spacing:-.02em;word-break:break-word}
-.pfh .aka{font-size:13px;opacity:.85;margin-top:2px}
-.pfh .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.pfh .chip{font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);white-space:nowrap}
-.pfh .chip.add{background:none;border-style:dashed;opacity:.85}
-.pfh .club{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 16px 14px;font-size:14px}
-.pfh .club a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-.pfh .crw{width:40px;height:40px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.25);overflow:hidden}.pfh .crw img,.pfh .crw>*{max-width:32px;max-height:32px}
+/* My Profile (1.32.1-ah61, Ahsan's pick "Home panel"): one panel in the theme's colour, like Home, then tiles of one size */
+.pfh{--pfs:rgba(255,255,255,.14);--pfl:rgba(255,255,255,.18);position:relative;border-radius:20px;padding:14px 16px;color:#fff;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.09) 0 118px,transparent 119px),linear-gradient(135deg,#1f7a4d,#0f3d2b);box-shadow:var(--tsh)}
+html.tilec .pfh{--pfs:color-mix(in srgb,var(--tink) 14%,transparent);--pfl:color-mix(in srgb,var(--tink) 18%,transparent);color:var(--tink);background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--tink) 9%,transparent) 0 118px,transparent 119px),linear-gradient(135deg,var(--tile),color-mix(in srgb,var(--tile) 72%,#000))}
+.pfh .ptop{display:flex;align-items:center;gap:8px;margin-bottom:12px}.pfh .ptop h1{flex:1;min-width:0;margin:0;font:700 17px/1.2 var(--head);color:inherit;white-space:nowrap}
+.pfh .rb{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:var(--pfs);color:inherit;display:grid;place-items:center;flex:none;box-shadow:none;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.pfh .rb svg{width:22px;height:22px;margin:0;fill:currentColor}.pfh .rb svg[fill=none]{fill:none}.pfh .rb.on{background:#c79a52;color:#141e2e}.pfh .rb:active{transform:scale(.96)}
+.pfh .in{display:flex;gap:14px;align-items:center}.pfh .in>:last-child{min-width:0;flex:1}
+.pfh .ph{position:relative;flex:none;width:80px;height:80px}
+.pfh .ph img,.pfh .ph .ini{width:100%;height:100%;box-sizing:border-box;border-radius:50%;object-fit:cover;border:3px solid #c79a52;display:grid;place-items:center;background:var(--pfs);font:800 32px 'Barlow Condensed',sans-serif}
+.pfh .cam{position:absolute;right:-6px;bottom:-6px;width:36px;height:36px;min-height:36px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;margin:0}.pfh .cam::after{content:'';position:absolute;inset:-4px}.pfh .cam svg{width:19px;height:19px;margin:0}
+.pfh .nm{font:800 25px/1.08 var(--ui);letter-spacing:-.02em;overflow-wrap:anywhere}.pfh .nm.lg{font-size:20px}
+.pfh .pfb{padding:0;margin-top:12px}.pfh .aka{font-size:13px;opacity:.85;margin-top:2px}
+.pfh .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pfh .chip{font:600 12px/1 var(--ui);letter-spacing:0;min-height:0;display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:var(--pfs);border:0;color:inherit;white-space:nowrap}
+.pfh .chip.add{background:none;border:1px dashed currentColor;min-height:36px}
+.pfh .club{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.pfh .club a{color:inherit;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.pfh .crw{width:38px;height:38px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;flex:none;overflow:hidden}.pfh .crw img,.pfh .crw>*{max-width:32px;max-height:32px}
+.pfh .stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--pfl)}.pfh .stats.s3{grid-template-columns:repeat(3,auto)}
+.pfh .stats b{display:block;font:700 34px/.95 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.pfh .stats span{display:block;font-size:12.5px;margin-top:3px;opacity:.85}
+.pfh .foot{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.pfh .see{display:flex;align-items:center;gap:8px}.pfh .see i{width:9px;height:9px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid currentColor;opacity:.7}.pfh .see.on i{background:#e0b468;border:0;opacity:1}
+.pfh .pid{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:4px 0;border:0;background:none;box-shadow:none;color:inherit;position:relative;font-size:13px;font-weight:500}.pfh button.pid::after{content:'';position:absolute;inset:-8px -6px}.pfh .pid b{font:600 13px ui-monospace,Menlo,Consolas,monospace}
+.pfsw{display:flex;align-items:center;gap:12px;margin:0;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;font-weight:600;cursor:pointer}.pfsw span{flex:1;min-width:0}.pfsw small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.pfsw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;min-height:28px;padding:0;border:none;border-radius:999px;background:#8b97a6;position:relative;margin:0;flex:none;cursor:pointer;transition:background .16s ease-out}
+.pfsw input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.pfsw input:checked{background:#1c7c44}.pfsw input:checked::after{transform:translateX(20px)}
+#pfshare>p{margin:0 0 12px;font-size:14.5px;line-height:1.45}#pfshare input[type=date]{width:100%;box-sizing:border-box;min-height:50px;font-size:16px}#pfshare .evbt{margin:12px 0}#pfshare .evbt .w{grid-column:1/-1}#pfshare .evbt :is(button,.btn):active{transform:scale(.97)}#pfshare .evbt svg{width:20px;height:20px;margin:0}
+@keyframes pfup{from{transform:translateY(24px);opacity:0}}.rbdlg:has(#pfshare){animation:pfup .26s cubic-bezier(.32,.72,0,1)}
+/* the tiles: phones close together, iPad two across, computer three across, every one the same size */
+.pfgr{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.pfgr>.card{margin:0!important;padding:12px 14px;min-width:0;display:flex;flex-direction:column;grid-column:1/-1}.pfgr>.card.hf{grid-column:auto}
+.pfgr h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 16px/1.2 var(--head);color:var(--ink);min-height:24px}.pfgr h3>span{flex:1;min-width:0}.pfgr h3 .ico{width:21px;height:21px;margin:0;flex:none;fill:var(--navon)}
+.pfgr .nt{margin:auto 0 0;padding-top:8px;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.pfgr table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.pfgr th{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0;padding:0 0 4px 8px;background:none;text-align:right}.pfgr td{padding:8px 0 8px 8px;border:0;border-top:1px solid var(--line);text-align:right}.pfgr :is(td,th):first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.pft{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pft:first-of-type{border:0;padding-top:0}
+.pft h4{margin:0;font-size:13px;font-weight:600;color:var(--mute)}.pft b{display:block;font:700 25px/1 'Barlow Condensed',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.pft span{font-size:12.5px;color:var(--mute)}
+.pfbars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;flex:1}.pfbars>div{display:flex;flex-direction:column;text-align:center;min-width:0}.pfbars u{flex:1;position:relative;min-height:78px;text-decoration:none}.pfbars i{position:absolute;inset:auto 0 0;height:max(4px,calc((100% - 24px)*var(--h)));border-radius:7px;background:var(--g)}html.tilec .pfbars i{background:var(--tile)}.pfbars>div:first-child i{background:#a8803f}.pfbars b{position:absolute;inset:auto 0 calc(max(4px,(100% - 24px)*var(--h)) + 3px);font:700 20px/1 'Barlow Condensed',sans-serif}.pfbars span{font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}.pfbars .no i{background:var(--line)!important}
+.pfbw{display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.pfbw span{font-size:13px;color:var(--mute)}.pfbw b{font:700 17px/1 'Barlow Condensed',sans-serif;text-align:center;padding:7px 0;border-radius:9px;background:var(--tsi,var(--bg))}
+.pfgr .pill{align-self:flex-start;font-weight:700;font-size:13px;padding:6px 11px;border-radius:99px;background:var(--tsi,var(--bg))}.pfgr .big{font:700 25px/1.05 'Barlow Condensed',sans-serif;margin:8px 0 2px;overflow-wrap:anywhere}.pfgr .pfpb{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.pfgr .pfpb i{display:block;height:100%;background:var(--grnt)}
+.pfgr a.card{color:var(--ink);text-decoration:none}.pfgr .pfgo{margin-top:auto;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;font-weight:700;font-size:14px}.pfgr .jl{margin:0;padding:0;list-style:none}.pfgr .jl li{padding:6px 0;border-top:1px solid var(--line);font-weight:600;font-size:14.5px;overflow-wrap:anywhere}.pfgr .jl li:first-child{border:0;padding-top:0}
+.pfed{display:grid;gap:10px;margin-top:10px}.pfed>.card{margin:0!important}
+@media(max-width:359px){.pfgr>.card.hf{grid-column:1/-1}.pfgr .pfgo{margin-top:10px}.pfgr .pfseg button{padding:0 7px;font-size:12.5px}.pfh .ptop>[data-a=navback]{display:none}.pfh .in{gap:12px}.pfh .ph{width:68px;height:68px}.pfh .nm{font-size:21px}.pfh .nm.lg{font-size:16px}.pfh .stats b{font-size:29px}.pft{grid-template-columns:54px repeat(3,minmax(0,1fr))}.pft b{font-size:21px}}
+@media(max-width:767px){.pfpg{padding-block:10px 20px!important}}
+@media(min-width:768px){.pfpg{padding-top:14px}.pfh{border-radius:26px;padding:22px 24px}.pfh .ptop{margin-bottom:16px}.pfh .ptop h1{font-size:20px}.pfh .in{gap:22px}.pfh .ph{width:116px;height:116px}.pfh .nm{font-size:38px}.pfh .nm.lg{font-size:29px}.pfh .stats{margin-top:18px;padding-top:16px}.pfh .stats b{font-size:50px}.pfh .foot{margin-top:14px}
+ .pfgr{gap:14px;margin-top:14px;grid-auto-rows:1fr}.pfgr>.card,.pfgr>.card.hf{grid-column:auto;padding:16px 18px}.pfgr .pft{flex:1;grid-template-columns:72px repeat(3,minmax(0,1fr))}.pft b{font-size:29px}.pfgr td{padding-block:10px}.pfgr .big{font-size:32px}
+ .pfed{gap:14px;margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.pfed>.card:first-child:nth-last-child(3){grid-column:1/-1}}
+@media(min-width:1100px){.pfh.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:center}.pfh.two>*{grid-column:1/-1}.pfh.two>.in{grid-column:1;grid-row:2/4}.pfh.two>.pfb{grid-column:2;align-self:end}.pfh.two>.stats{grid-column:2;align-self:start}.pfh.two:not(:has(>.pfb))>.stats{grid-row:2/4;align-self:center;border:0;padding:0;margin:0}.pfh.two .stats b{font-size:58px}.pfgr.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(hover:hover) and (pointer:fine){.pfh .rb:not(.on):hover{background:var(--pfl)}.pfgr a.card:hover{border-color:var(--navon)}}
+@media(prefers-reduced-motion:reduce){.pfh .rb,.pfsw input,.pfsw input::after,#pfshare .evbt :is(button,.btn){transition:none}.rbdlg:has(#pfshare){animation:none}.pfh .rb:active,#pfshare .evbt :is(button,.btn):active{transform:none}}
 .hexw{display:flex;gap:8px;align-items:center}.hexw input[type=color]{flex:none;width:56px;padding:4px}.hexw .hexin{flex:1;min-width:84px;max-width:120px;font:600 15px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}.hexin.bad{border-color:var(--red)}
-.pfh .club .cid{font:600 12px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
-.pfh .stats{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(0,0,0,.16);border-top:1px solid rgba(255,255,255,.14)}
-.pfh .stats div{padding:10px 4px;text-align:center}.pfh .stats div+div{border-left:1px solid rgba(255,255,255,.14)}
-.pfh .stats b{display:block;font:800 26px/1 'Barlow Condensed',sans-serif}.pfh .stats span{font-size:11px;text-transform:uppercase;letter-spacing:.09em;opacity:.8}
-.pfh .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(0,0,0,.3)}
-.pfh .pid{display:flex;align-items:baseline;gap:8px;min-width:0}.pfh .pid small{font-size:10px;text-transform:uppercase;letter-spacing:.12em;opacity:.75}
-.pfh .pid b{font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
-.pfh .gh{min-height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;font-weight:700}
-.pfsw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin:0;color:inherit}
-.pfsw input{appearance:none;-webkit-appearance:none;width:40px;height:24px;min-height:24px;padding:0;border:none;border-radius:999px;background:rgba(255,255,255,.3);position:relative;margin:0;flex:none;cursor:pointer;transition:background .2s}
-.pfsw input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
-.pfsw input:checked{background:#34c759}.pfsw input:checked::after{left:19px}
-.pftabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:14px;margin-top:14px}
-.pftabs button{min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:14px;padding:0 4px}
-.pftabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.pfsec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:0 0 10px}
-.pft{border-radius:12px;background:var(--bg);border-top:4px solid var(--c);text-align:center;padding:10px 4px 4px}
-.pft h4{margin:0 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
-.pft div{padding:6px 2px}.pft b{display:block;font:800 26px/1.05 'Barlow Condensed',sans-serif;color:var(--ink)}.pft span{font-size:12px;color:var(--mute)}
+.pftabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--tsi,var(--bg));padding:4px;border-radius:14px;margin-top:10px}
+.pftabs button{min-height:44px;border:none;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;font-size:14px;padding:0 4px}
+.pftabs button.on{background:var(--g);color:#fff}html.tilec .pftabs button.on{background:var(--tile);color:var(--tink)}
 .pfseg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;margin:0 0 10px}
 .pfseg button{min-height:34px;padding:0 14px;border:none;border-radius:999px;background:transparent;color:var(--mute);font-weight:700;font-size:14px}
 .pfseg button.on{background:var(--g);color:#fff}
-.pfdot{width:44px;aspect-ratio:1;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;flex:0 1 44px;min-width:0}
+.pfgr .pfseg{margin:-4px 0;background:var(--tsi,var(--bg));border:0;border-radius:12px;flex:none}.pfgr .pfseg button{position:relative;min-height:34px;padding:0 10px;font-size:13px;border-radius:9px;color:var(--ink)}.pfgr .pfseg button::after{content:'';position:absolute;inset:-5px 0}.pfgr .pfseg button.on{color:#fff}html.tilec .pfgr .pfseg button.on{color:var(--tink)}
 @media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
 /* top live block */
 .top{background:var(--top,var(--g));color:var(--topt,#fff)}
@@ -599,7 +619,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .hilk{margin-top:8px}.hilr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}@media(min-width:600px){.hilr{grid-template-columns:160px minmax(0,1fr) auto;align-items:center}}.hilr input{min-height:42px}
 .ch .ln.k3{stroke:var(--k3)}.ch .ln.k4{stroke:var(--k4)}.ch .ln.k6{stroke:var(--k6)}.ch circle.k3{fill:var(--k3)}.ch circle.k4{fill:var(--k4)}.ch circle.k6{fill:var(--k6)}.ch rect.k4{fill:var(--k4)}
 .plic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:help;vertical-align:middle}.plic .ico{width:19px;height:19px;margin:0}.plic.cur{color:var(--k1);border-color:color-mix(in srgb,var(--k1) 45%,var(--line))}.plic.jr{color:var(--k1)}.plic.top{width:40px;height:40px;color:light-dark(#8a5a00,#F0B840);background:color-mix(in srgb,var(--k3) 16%,var(--card));border:2px solid color-mix(in srgb,var(--k2) 70%,transparent)}.plic.top .ico{width:21px;height:21px}.plhn .plic{margin-left:4px}.plnm{display:inline-flex;align-items:center;gap:6px}.plnm .plic{width:26px;height:26px}.plnm .plic .ico{width:15px;height:15px}
-.pfbdg{align-items:center;margin:0 0 2px;padding:0 16px 12px}.pfh .pfcar{color:inherit;font-weight:600;font-size:14px;margin-left:auto}
+.pfbdg{align-items:center;margin:10px 0 0;padding:0}.pfh .pfcar{color:inherit;font-weight:600;font-size:14px;margin-left:auto}
 .plaz{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:0 0 8px}@media(min-width:760px){.plaz{grid-template-columns:repeat(26,minmax(0,1fr))}}.plaz button,.plaz span{min-height:34px;min-width:0;padding:0;border-radius:8px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center}.plaz button{border:1px solid var(--line);background:var(--card);color:inherit}.plaz span{opacity:.3}.plaz button.on{background:var(--tile);color:var(--tink);border-color:var(--tile)}#plmain li{scroll-margin-top:90px}
 #plmain li.plhit{background:color-mix(in srgb,var(--k2) 22%,transparent);border-radius:10px;transition:background .4s}
 .ankpis.plk{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0}@media(min-width:560px){.ankpis.plk{grid-template-columns:repeat(5,minmax(0,1fr))}}.plk .ankpi b{font-size:24px}.plk .ankpi{align-items:center;justify-content:center;text-align:center;min-height:84px}.plk .ankpi span{overflow-wrap:break-word;hyphens:auto;line-height:1.25}.ankpis.plk.plk4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3467,7 +3487,7 @@ function mbStatus(r){if(!r)return 'none';if(r.ex)return 'ex';const due=+r.due||0
 const MBST={paid:['Paid','var(--grnt)'],part:['Part paid','var(--ambt)'],unpaid:['Not paid','var(--redt)'],none:['Not paid','var(--redt)'],ex:['Exempt','var(--mute)']};
 function mbSub(){
   if(!db)return;
-  if(!MB.feesOn){MB.feesOn=true;db.doc('settings/memb').onSnapshot(x=>{const d=x.exists?x.data():{};MB.fees=Array.isArray(d.fees)?d.fees.filter(Boolean):null;if(view==='membership'&&!afBusy())render()},()=>{})}
+  mbFeesSub();
   if(MB.on===MB.season)return;MB.on=MB.season;MB.data=null;const se=MB.season;
   db.doc('memb/'+se).onSnapshot(x=>{if(MB.season!==se)return;MB.data=(x.exists&&x.data())||{};if(view==='membership'&&!afBusy())render()},e=>{MB.data={};MB.err=e&&(e.code||e.message);if(view==='membership')render()});
 }
@@ -3545,12 +3565,14 @@ function mbCsv(){
 }
 // a player's own membership, shown on their profile (read access to their own record only)
 const MYMB={key:'',r:undefined};
+function mbFeesSub(){if(MB.feesOn)return;MB.feesOn=true;db.doc('settings/memb').onSnapshot(x=>{const d=x.exists?x.data():{};MB.fees=Array.isArray(d.fees)?d.fees.filter(Boolean):null;if((view==='membership'||view==='profile')&&!afBusy())render()},()=>{})}
 function myMembHtml(mid){
-  if(!mid||!db)return '';const se=String(new Date().getFullYear()),k=se+'/'+mid;
+  if(!mid||!db)return '';mbFeesSub();const gb=v=>gbp(v).replace(/\.00$/,''),se=String(new Date().getFullYear()),k=se+'/'+mid;
   if(MYMB.key!==k){MYMB.key=k;MYMB.r=undefined;if(MYMB.off)MYMB.off();MYMB.off=db.doc('memb/'+k).onSnapshot(x=>{MYMB.r=x.exists?x.data():null;if(view==='profile'&&!afBusy())render()},()=>{MYMB.r='no'})}
-  if(MYMB.r===undefined||MYMB.r==='no')return '';
-  const r=MYMB.r,st=mbStatus(r),[sl,sc]=MBST[st],f=r&&mbFee(r.type);
-  return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center"><div><b>Membership ${esc(se)}</b><div class="sm mute">${esc(f?f.n:(r&&r.type)||'')}</div></div><div style="text-align:right"><b style="color:${sc}">${sl}</b><div class="sm mute">${r&&!r.ex&&+r.due?gbp(r.paid)+' of '+gbp(r.due):''}</div></div></div></div>`;
+  const box=b=>`<div class="card hf" id="pfmemb"><h3>${ph('identification-card',0,'ico')}<span>Membership</span></h3>${b}<p class="nt">Private: only you and your club's membership admins see this.</p></div>`;
+  if(MYMB.r===undefined||MYMB.r==='no')return box(`<p class="sm mute" style="margin:0">${MYMB.r==='no'?'Could not be loaded.':'Loading…'}</p>`);
+  const r=MYMB.r,st=mbStatus(r),[sl,sc]=MBST[st],f=r&&mbFee(r.type),due=r&&!r.ex?+r.due||0:0,paid=r?+r.paid||0:0,left=Math.max(0,due-paid);
+  return box(`<span class="pill" style="color:${sc}">${sl}</span>${due?`<div class="big">${left?gb(left)+' to pay':gb(paid)+' paid'}</div>`:''}<div class="sm mute">${esc([((f?f.n:(r&&r.type)||'')+' '+se).trim(),left&&paid?gb(paid)+' of '+gb(due)+' paid':''].filter(Boolean).join(' · '))}</div>${due?`<div class="pfpb" aria-hidden="true"><i style="width:${Math.min(100,Math.round(paid*100/due))}%"></i></div>`:''}`);
 }
 function rFines(){
   const ed=can('finesEdit'),yrs=[...new Set(FINES.map(finesYear).filter(Boolean))].sort().reverse();
@@ -3689,37 +3711,60 @@ function rProfile(){
   const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   let body='';
   if(tab==='ed')body=rProfEdit(T,p,u);
-  else if(!u.mid&&T.self&&fan())body='<div class="card" style="margin-top:12px"><p style="margin:0">Your figures show here once you join a club and its admin links you to your squad name.</p></div>'+foShareCard();
+  else if(!u.mid&&T.self&&fan())body='<div class="card" style="margin-top:12px"><p style="margin:0">Your figures show here once you join a club and its admin links you to your squad name.</p></div>';
   else if(!u.mid)body=`<div class="card" style="margin-top:12px"><p style="margin:0">${T.self?'Your':'This'} login isn't linked to a squad name yet, so there are no stats to show. ${T.self?'Ask your club admin to link you on the Users page.':'Link it on the Users page.'}</p></div>`;
   else if(!INS.data)body=`<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">Working out the stats from the scored matches…</p></div>`;
-  else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):(T.self?myMembHtml(u.mid)+ptSection():'')+pfOverview(L,C)+(T.self?foShareCard():'')}
-  app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">${T.self?'My Profile':'Player Profile'}</h1>`)+`<div class="band fc">
-  ${T.self?'':'<p class="sm" style="margin:0 0 10px"><a href="#users">← Users</a></p>'}
+  else{const x=INS.data[u.mid],L=x?x.recs:[],C=pfCareer(u.mid,L);body=tab==='st'?pfStats(L,C):tab==='mt'?pfMatches(L):pfOverview(L,C,T.self?[myMembHtml(u.mid),pfJun()]:null)+(T.self?ptSection():'')}
+  if(T.self&&T.p.pid&&(FO.me===undefined||FO.mePid!==T.p.pid))foMe().then(()=>{if(view==='profile'&&!afBusy())render()});
+  app.innerHTML=appBar()+`<div class="band wf pfpg">
   ${pfHero(T,p,u,nm,sq,ini,tab)}
-  ${T.self&&!fan()?'<p class="sm" style="margin:10px 0 0;text-align:center"><a href="#myjuniors">Parent or guardian of an under-18 player? My Juniors →</a></p>':''}
-  <div class="pftabs" role="tablist">${[['ov','Overview'],['st','Statistics'],['mt','Matches'],['ed','Edit']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" data-a="pftab" data-v="${v}" class="${tab===v?'on':''}" ${v==='ed'?'aria-label="Edit" title="Edit"':''}>${v==='ed'?edIco():l}</button>`).join('')}</div>
-  ${body}</div>`;
+  <div class="pftabs" role="tablist">${[['ov','Overview'],['st','Statistics'],['mt','Matches']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" data-a="pftab" data-v="${v}" class="${tab===v?'on':''}">${l}</button>`).join('')}</div>
+  ${body}</div>`+appNav();
 }
-// The card at the top of a profile: photo, name, role and styles, club (ID hidden until asked), headline figures and the Profile ID
+// The panel at the top of a profile (1.32.1-ah61): Back, Share, Edit and the favourite star, then photo, name, styles, club and the main figures
+const SHI='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.500" r="2.6"/><circle cx="17.5" cy="18.500" r="2.6"/><path d="m8.4 10.800 6.8-4M8.4 13.200l6.8 4"/></svg>';
+const pfLen=n=>n.length>22||n.split(/\s+/).some(w=>w.length>13)?' lg':'';
+const pfShared=()=>!!(MYPROF&&FO.me&&FO.mePid===MYPROF.pid);
 function pfHero(T,p,u,nm,sq,ini,tab){
-  const col=(CPUB&&thHex(CPUB.c1)&&CPUB.c1)||(thHex(CLUB.col)&&CLUB.col)||'';
-  const ph=photoOf(u.mid,p),chips=[lab(PROLES,p.prole),lab(BATS,p.bat),p.bowl?bowlLab(p.bowl):''].filter(Boolean);
+  const ph1=photoOf(u.mid,p),chips=[lab(PROLES,p.prole),lab(BATS,p.bat),p.bowl?bowlLab(p.bowl):''].filter(Boolean);
   const x=u.mid&&INS.data?INS.data[u.mid]:null,L=x?x.recs:[],C=u.mid&&INS.data?pfCareer(u.mid,L):null,A=C?C.A:(u.mid&&INS.data?pfX(L):null);
-  const cid=clubCid(),aka=sq&&sq.toLowerCase()!==nm.toLowerCase()?sq:'';
-  const pidPart=!p.pid?`<span id="pf_pid" class="sm" style="opacity:.85">Profile ID comes when the first name is saved</span>`
-    :p.hid&&T.self?`<span id="pf_pid" class="pid"><small>Profile ID</small><b style="opacity:.75">hidden</b></span>`
-    :`<span id="pf_pid" class="pid"><small>Profile ID</small><b>${esc(p.pid)}</b>${p.hid?'<small style="letter-spacing:.02em;text-transform:none">(hidden by player)</small>':''}</span>`;
-  return `<div class="pfh" style="${col?'--pfc:'+esc(col):''}">
-    <div class="in"><div class="ph">${ph?`<img src="${esc(ph)}" alt="">`:`<span class="ini">${esc(ini)}</span>`}${T.self&&tab!=='ed'?`<label class="cam" title="${ph?'Change photo':'Add photo'}" aria-label="${ph?'Change photo':'Add photo'}">${BI.cam}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>`:''}</div>
-      <div style="min-width:0"><div class="nm">${esc(nm)}</div>${aka?`<div class="aka">Squad name: ${esc(aka)}</div>`:''}
-        <div class="chips">${chips.length?chips.map(c=>`<span class="chip">${esc(c)}</span>`).join(''):`<button class="chip add" data-a="pftab" data-v="ed" style="color:#fff;min-height:0">+ Add playing role and styles</button>`}</div></div></div>
+  const aka=sq&&sq.toLowerCase()!==nm.toLowerCase()?sq:'',on=T.self&&pfShared(),fv=T.self&&!fan()&&favOk('#profile');
+  const pidPart=!p.pid?'<span id="pf_pid" class="pid">Profile ID comes when the first name is saved</span>'
+    :p.hid&&T.self?'<span id="pf_pid" class="pid">Profile ID hidden</span>'
+    :`<button id="pf_pid" class="pid" data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Profile ID ${esc(p.pid)}, tap to send or copy it">Profile ID <b>${esc(p.pid)}</b>${p.hid?' (hidden by player)':''}</button>`;
+  return `<div class="pfh two">
+    <div class="ptop"><button class="rb" data-a="navback" aria-label="Back">${ph('arrow-left')}</button><h1>${T.self?'My Profile':'Player Profile'}</h1>
+      ${T.self?`<button class="rb${on?' on':''}" id="pfshb" data-a="pfshare" aria-haspopup="dialog" aria-label="Share my profile. Sharing is ${on?'on':'off'}" title="Share my profile">${SHI}</button>`:''}<button class="rb${tab==='ed'?' on':''}" data-a="pftab" data-v="ed" aria-pressed="${tab==='ed'}" aria-label="Edit" title="Edit">${edIco()}</button>${fv?favStar('#profile','','rb'):''}</div>
+    <div class="in"><div class="ph">${ph1?`<img src="${esc(ph1)}" alt="">`:`<span class="ini">${esc(ini)}</span>`}${T.self&&tab!=='ed'?`<label class="cam" title="${ph1?'Change photo':'Add photo'}" aria-label="${ph1?'Change photo':'Add photo'}">${BI.cam}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>`:''}</div>
+      <div><div class="nm${pfLen(nm)}">${esc(nm)}</div>${aka?`<div class="aka">Squad name: ${esc(aka)}</div>`:''}
+        <div class="chips">${chips.length?chips.map(c=>`<span class="chip">${esc(c)}</span>`).join(''):`<button class="chip add" data-a="pftab" data-v="ed">+ Add playing role and styles</button>`}</div>
+        ${T.self&&fan()?`<div class="club"><a class="foq" href="#${role==='noclub'?'joinclub':'myclubs'}">${role==='pending'?'Waiting for '+esc(clubName()):'No club yet. Join one'}</a></div>`:`<div class="club"><a href="#clubprofile"><span class="crw">${crestTag(CPUB&&CPUB.crest,clubName(),32)}</span> ${esc(clubName())}</a></div>`}</div></div>
     ${p.bio?`<p class="pfb">${esc(p.bio)}</p>`:''}
-    ${T.self&&fan()?`<div class="club"><a class="foq" href="#${role==='noclub'?'joinclub':'myclubs'}">${role==='pending'?'Waiting for '+esc(clubName()):'No club yet. Join one'}</a></div>`:`<div class="club"><a href="#clubprofile"><span class="crw">${crestTag(CPUB&&CPUB.crest,clubName(),32)}</span> ${esc(clubName())}</a>${cid?(PF.cid?`<span class="cid">· Club ID ${esc(cid)}</span> <button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Hide ID</button>`:`<button class="gh" data-a="pfcid" style="min-height:28px;padding:0 10px;font-size:12px">Show club ID</button>`):''}</div>`}
+    ${A?`<div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div><div><b>${A.c}</b><span>Catches</span></div></div>`:''}
     ${u.mid?plBadgesFor(u.mid):''}
-    ${A?`<div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>`:''}
-    <div class="foot">${pidPart}<span class="row" style="gap:8px;align-items:center">${p.pid&&!p.hid?`<button class="gh" data-a="pidshare" data-v="${esc(p.pid)}" aria-label="Share profile ID">Share</button>`:''}${p.pid&&T.self?`<label class="pfsw"><input type="checkbox" data-pidshow="1" ${p.hid?'':'checked'} aria-label="Show my profile ID"> Show</label>`:''}</span></div>
+    <div class="foot">${T.self?`<span class="see${on?' on':''}"><i></i>${on?'Followers see your name, photo and figures':'Only you and club admins see this'}</span>`:'<span></span>'}${pidPart}</div>
   </div>`;
 }
+/** The Share button's pop-up (1.32.1-ah61). Asks for the date of birth only when the profile has none; under-18s can never be shared. */
+async function pfShare(msg,dob){const p0=MYPROF||{};if(p0.pid)await foMe();if(view!=='profile')return;
+  const p=MYPROF||{},on=pfShared(),named=p.pid&&p.first,ok=foAdult(p),need=named&&!p.dob;
+  const idsw=p.pid?`<label class="pfsw"><span>Show my profile ID<small>${esc(p.pid)}</small></span><input type="checkbox" role="switch" data-pidshow="1" ${p.hid?'':'checked'} aria-label="Show my profile ID"></label>`:'';
+  const what='<p>People with a login can then follow you and see your name, photo, playing style, bio, profile ID and figures. Your membership, date of birth, postcode and email are never shown.</p>';
+  const go=t=>`<p class="ferr" id="sh_e" role="alert">${esc(msg||'')}</p><div class="evbt"><button data-a="rbx">Not now</button><button class="pri" data-a="foshare" data-v="1">${t}</button></div>`;
+  rbOpen(`<div id="pfshare">${on?`<h2>Your profile is shared</h2><p>Send the link to anyone. They sign in to follow you. Your membership, date of birth, postcode and email are never shown.${CLUBINFO&&!fan()&&CLUBINFO.fol!==true?` Your figures show once ${esc(clubName())} is open to the public.`:''}</p>
+    <div class="evbt"><button class="pri w" data-a="pfsend">${SHI}Send my link</button><button data-a="pfcopy">Copy link</button><a class="btn" data-a="rbx" href="#fp-${esc(p.pid)}">See my page</a></div>
+    <label class="pfsw"><span>Let people follow me<small>Switch off to take your page down</small></span><input type="checkbox" role="switch" data-a="foshare" data-v="" checked aria-label="Let people follow me"></label>${idsw}<div class="evbt" style="margin-bottom:0"><button class="w" data-a="rbx">Done</button></div>`
+   :!named?`<h2>Share your profile</h2><p>Save your profile with your first name, then you can share it.</p><div class="evbt"><button data-a="rbx">Not now</button><button class="pri" data-a="pftab" data-v="ed">Edit my profile</button></div>`
+   :need?`<h2>Share your profile</h2>${what}<label for="sh_dob">Your date of birth</label><input id="sh_dob" type="date" min="1920-01-01" max="${todayISO()}" value="${esc(dob||PF.d.dob||'')}" autocomplete="bday"><p class="sm mute" style="margin:6px 0 0">Asked once, because sharing is for players aged 18 or over. It is saved to your profile and stays private.</p>${go('Save and share')}${idsw}`
+   :!ok?`<h2>Sharing is for adults</h2><p>Only players aged 18 or over can share their profile. If your date of birth is wrong, correct it in Edit.</p><div class="evbt"><button class="w" data-a="rbx">Close</button></div>`
+   :`<h2>Share your profile</h2>${what}${go('Turn on sharing')}${idsw}`}</div>`,'Share my profile')}
+/** The date of birth typed in the pop-up: '' = fine or not asked for, else what is wrong with it */
+function pfDobBad(el){const i=el.closest('#pfshare')&&el.closest('#pfshare').querySelector('#sh_dob');if(!i)return '';const a=ageOf(i.value);
+  return !i.value||a==null||isNaN(a)||a<0||a>100?'Enter your date of birth.':a<18?'Sharing is only for players aged 18 or over.':''}
+const pfLink=()=>siteUrl()+'#fp-'+MYPROF.pid;
+/** Parent or guardian: their juniors, on their own profile only */
+function pfJun(){jrSub();const L=Object.values(JR.mine||{}).filter(Boolean),n=L.length;
+  return `<a class="card hf" href="#myjuniors" id="pfjun"><h3>${ph('users-three',0,'ico')}<span>My Juniors</span></h3>${n?`<ul class="jl">${L.slice(0,3).map(j=>`<li>${esc([j.first,j.last].filter(Boolean).join(' '))}</li>`).join('')}${n>3?`<li class="mute">and ${n-3} more</li>`:''}</ul>`:'<p class="sm mute" style="margin:0">For parents and guardians of players under 18.</p>'}<span class="pfgo">${n?'Manage':'Add a junior'}</span></a>`}
 // Career totals = imported starting figures (e.g. Play-Cricket, set on the career card) + app matches after their "Figures up to" date.
 // Same sums as careerOf(), so the profile and the overlay career card agree. null when the member has no starting figures.
 function pfCareer(mid,L){
@@ -3740,26 +3785,24 @@ function pfCareerNote(C){
   const d=C.asOf?new Date(C.asOf+'T12:00').toLocaleDateString('en-GB'):'';
   return `Career: Play-Cricket figures${d?' up to '+d:''} + ${C.app} match${C.app===1?'':'es'} scored in the app${d?' since':''}.${C.early?` ${C.early} earlier app match${C.early===1?' is':'es are'} already in the Play-Cricket figures.`:''}`;
 }
-function pfOverview(L,C){
+/** Four tiles, or six on your own profile (more = [membership, juniors], never passed for the page other people see). All one size from 768 px up. */
+function pfOverview(L,C,more){
   const A=C?C.A:pfX(L),y=new Date().getFullYear(),yr=PF.yr||'bat',bt=PF.bt||'bat';
-  const col=(t,c,rows)=>`<div class="pft" style="--c:${c}"><h4>${t}</h4>${rows.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
-  const tiles=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${col('Batting','#b5523b',[[A.r,'Runs'],[iN(A.avg,1),'Average'],[pfHs(A),'High score']])}${col('Bowling','#2f7d4f',[[A.bw,'Wickets'],[iN(A.bavg,1),'Average'],[pfBest(A),'Best']])}${col('Fielding','#2a6fb0',[[A.c,'Catches'],[A.st,'Stumpings'],[A.ro,'Run outs']])}</div>`;
-  const circ=(v,on)=>`<span class="pfdot" style="background:${on?'var(--g)':'var(--bg)'};color:${on?'#fff':'var(--mute)'};${on?'':'border:1px dashed var(--line)'}">${esc(v)}</span>`;
-  const lastB=L.filter(r=>r.bat).slice(-5).reverse(),lastW=L.filter(r=>r.bowl&&r.bowl.b).slice(-5).reverse();
-  const form=(lb,a,f)=>`<div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center;margin-top:6px"><span style="width:46px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);flex:none">${lb}</span>${[0,1,2,3,4].map(i=>a[i]?f(a[i]):circ('–',false)).join('')}</div>`;
-  const seg=(k,cur,on)=>`<div class="pfseg">${[['bat','Batting'],['bowl','Bowling']].map(([v,l])=>`<button data-a="${k}" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
-  const inY=n=>L.filter(r=>new Date(r.date).getFullYear()===n);
-  const yRow=(t,B)=>yr==='bat'?`<tr><td>${t}</td><td class="r">${B.r}</td><td class="r">${iN(B.avg,1)}</td><td class="r">${pfHs(B)}</td></tr>`:`<tr><td>${t}</td><td class="r">${B.bw}</td><td class="r">${iN(B.bavg,1)}</td><td class="r">${pfBest(B)}</td></tr>`;
+  const card=(ic,t,b,x)=>`<div class="card"><h3>${ph(ic,0,'ico')}<span>${t}</span>${x||''}</h3>${b}</div>`;
+  const row=(t,a)=>`<div class="pft"><h4>${t}</h4>${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+  const seg=(k,cur,t)=>`<div class="pfseg" role="group" aria-label="${t}">${[['bat','Batting'],['bowl','Bowling']].map(([v,l])=>`<button data-a="${k}" data-v="${v}" aria-pressed="${cur===v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const B5=L.filter(r=>r.bat).slice(-5).reverse(),W5=L.filter(r=>r.bowl&&r.bowl.b).slice(-5).reverse(),top=Math.max(20,...B5.map(r=>r.bat.r)),five=[0,1,2,3,4];
+  const bars=`<div class="pfbars">${five.map(i=>{const r=B5[i];if(!r)return '<div class="no" aria-hidden="true"><u style="--h:0"><b>–</b><i></i></u><span>&nbsp;</span></div>';const v=r.bat.r+(r.bat.out?'':'*');return `<div title="${esc(v+' v '+(r.opp||'?'))}"><u style="--h:${(r.bat.r/top).toFixed(3)}"><b>${v}</b><i></i></u><span>${esc(String(r.opp||'?').replace(/[^\p{L}\d]/gu,'').slice(0,3).toUpperCase())}</span></div>`}).join('')}</div>`;
+  const yrs=[...new Set([y,...L.map(r=>new Date(r.date).getFullYear()).filter(n=>n>1990)])].sort((a,b)=>b-a);if(yrs.length<2)yrs.push(y-1);
+  const yRow=n=>{const B=pfX(L.filter(r=>new Date(r.date).getFullYear()===n));return `<tr><td>${n}</td>${(yr==='bat'?[B.r,iN(B.avg,1),pfHs(B)]:[B.bw,iN(B.bavg,1),pfBest(B)]).map(v=>`<td>${v}</td>`).join('')}</tr>`};
   const opp={};L.forEach(r=>{(opp[r.opp||'Unknown']=opp[r.opp||'Unknown']||[]).push(r)});
-  const oR=Object.entries(opp).map(([o,l])=>({o,A:pfX(l)})).filter(x=>bt==='bat'?x.A.inn:x.A.bInn).sort((a,b)=>bt==='bat'?b.A.r-a.A.r:b.A.bw-a.A.bw||(a.A.br-b.A.br)).slice(0,6);
-  return `<div class="card" style="margin-top:12px"><div class="pfsec">Career summary</div>${tiles}<p class="sm mute" style="margin:10px 0 0">${C?esc(pfCareerNote(C))+' Fielding, form and the tables below are from app matches only.':`${A.m} match${A.m===1?'':'es'} scored in the app.`} Nets and matches with Stats unticked don't count.</p></div>
-  <div class="card" style="margin-top:12px"><div class="pfsec">Recent form</div>
-    ${form('Bat',lastB,r=>circ(r.bat.r+(r.bat.out?'':'*'),true))}${form('Bowl',lastW,r=>circ(r.bowl.w+'/'+r.bowl.r,true))}
-    <div class="sm mute" style="margin-top:8px">Newest on the left</div></div>
-  <div class="card" style="margin-top:12px"><div class="pfsec">Yearly overview</div>${seg('pfyr',yr)}
-    <table class="lt" style="width:100%"><thead><tr><th></th>${yr==='bat'?'<th class="r">Runs</th><th class="r">Avg</th><th class="r">HS</th>':'<th class="r">Wkts</th><th class="r">Avg</th><th class="r">Best</th>'}</tr></thead><tbody>${yRow('This year so far',pfX(inY(y)))}${yRow('Last year',pfX(inY(y-1)))}</tbody></table></div>
-  <div class="card" style="margin-top:12px"><div class="pfsec">Best against teams</div>${seg('pfbt',bt)}
-    ${oR.length?`<div class="scroll"><table class="lt" style="width:100%"><thead><tr><th>Team</th>${bt==='bat'?'<th class="r">Runs</th><th class="r">Inn</th><th class="r">SR</th>':'<th class="r">Wkts</th><th class="r">Inn</th><th class="r">Econ</th>'}</tr></thead><tbody>${oR.map(x=>`<tr><td style="white-space:normal">${esc(x.o)}</td>${bt==='bat'?`<td class="r">${x.A.r}</td><td class="r">${x.A.inn}</td><td class="r">${iN(x.A.sr)}</td>`:`<td class="r">${x.A.bw}</td><td class="r">${x.A.bInn}</td><td class="r">${iN(x.A.econ,2)}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p class="sm mute" style="margin:0">Nothing yet.</p>'}</div>`;
+  const oR=Object.entries(opp).map(([o,l])=>({o,A:pfX(l)})).filter(x=>bt==='bat'?x.A.inn:x.A.bInn).sort((a,b)=>bt==='bat'?b.A.r-a.A.r:b.A.bw-a.A.bw||(a.A.br-b.A.br)).slice(0,4);
+  const th=a=>`<thead><tr>${a.map(t=>`<th>${t}</th>`).join('')}</tr></thead>`,x=(more||[]).filter(Boolean);
+  return `<div class="pfgr cw n${4+x.length}">${card('chart-line-up','Recent Form',bars+(W5.length||!B5.length?`<div class="pfbw"><span>Bowling</span>${five.map(i=>`<b>${W5[i]?W5[i].bowl.w+'/'+W5[i].bowl.r:'–'}</b>`).join('')}</div>`:'')+`<p class="nt">Newest on the left, in gold</p>`)}
+  ${card('trophy','Career',row('Batting',[[A.r,'Runs'],[iN(A.avg,1),'Average'],[pfHs(A),'Highest']])+row('Bowling',[[A.bw,'Wickets'],[iN(A.bavg,1),'Average'],[pfBest(A),'Best']])+row('Fielding',[[A.c,'Catches'],[A.st,'Stumpings'],[A.ro,'Run outs']])+`<p class="nt">${C?`Play-Cricket figures${C.asOf?' up to '+new Date(C.asOf+'T12:00').toLocaleDateString('en-GB'):''} + ${C.app} match${C.app===1?'':'es'} scored in the app. Fielding: app only.`:`${A.m} match${A.m===1?'':'es'} scored in the app.`}</p>`)}
+  ${card('calendar-dots','By Year',`<table>${th(yr==='bat'?['Year','Runs','Avg','HS']:['Year','Wkts','Avg','Best'])}<tbody>${yrs.slice(0,4).map(yRow).join('')}</tbody></table>`,seg('pfyr',yr,'By year'))}
+  ${card('shield','Best Against',oR.length?`<table>${th(bt==='bat'?['Team','Runs','Inns','SR']:['Team','Wkts','Inns','Econ'])}<tbody>${oR.map(x=>`<tr><td>${esc(x.o)}</td>${(bt==='bat'?[x.A.r,x.A.inn,iN(x.A.sr)]:[x.A.bw,x.A.bInn,iN(x.A.econ,2)]).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="sm mute" style="margin:0">Nothing yet.</p>',seg('pfbt',bt,'Best against'))}
+  ${x.join('')}</div>`;
 }
 // Stats the imported figures carry; other rows show – in the Career column
 const PFCAREER=['Matches','Innings','Runs','Balls','Highest','Average','SR','Not out','100s','50s','Overs','Wickets','Economy','Best'];
@@ -3770,7 +3813,7 @@ function pfStats(L,C){
     field:[['Matches',A=>A.m],['Catches',A=>A.c],['Stumpings',A=>A.st],['Run outs',A=>A.ro]]}[k];
   return `<div class="card" style="margin-top:12px"><div class="pfseg">${[['bat','Batting'],['bowl','Bowling'],['field','Fielding']].map(([v,l])=>`<button data-a="pfst" data-v="${v}" class="${k===v?'on':''}">${l}</button>`).join('')}</div>
   <div class="scroll"><table class="lt" style="width:100%"><thead><tr><th></th>${cols.map(c=>`<th class="r">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${R.map(([l,f])=>`<tr><td><b>${l}</b></td>${cols.map(c=>`<td class="r"${c.c?' style="font-weight:700"':''}>${esc(c.c&&!PFCAREER.includes(l)?'–':String(f(c.A)??'–'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="sm mute" style="margin:8px 0 0">Formats by overs a side: T10 up to 10, T20 11 to 20, 40 ov 21 to 40, 50 ov over 40. Only formats played are shown.${C&&k!=='field'?' '+esc(pfCareerNote(C)):''}</p></div>`;
+  <p class="sm mute" style="margin:8px 0 0">Formats by overs a side: T10 up to 10, T20 11 to 20, 40 ov 21 to 40, 50 ov over 40. Only formats played are shown. Nets and matches with Stats unticked don't count.${C&&k!=='field'?' '+esc(pfCareerNote(C)):''}</p></div>`;
 }
 function pfMatches(L){
   if(!L.length)return '<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No scored matches yet.</p></div>';
@@ -3786,7 +3829,7 @@ function rProfEdit(T,p,u){
   const age=ageOf(p.dob),joined=u.at>1?new Date(u.at).toLocaleDateString('en-GB'):'';
   const line=(k,v)=>`<div class="item" style="gap:8px"><span class="mute">${k}</span><b style="text-align:right">${v}</b></div>`;
   const ph=photoOf(u.mid,p);
-  return `<div class="card" style="margin-top:12px"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${ph?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div><p class="sm mute" style="margin:6px 0 0">${nop?'Only you see your photo until you join a club or let people follow you.</p></div>':`Your photo shows on your player page, your career card and on the live stream scoreboard, which people outside the club can see. Remove it to take it off all three.</p>
+  return `<div class="pfed"><div class="card"><b>Photo</b><div class="row" style="margin-top:8px;gap:6px"><label class="btn" style="cursor:pointer;min-height:40px">${ph?'Change photo':'Add photo'}<input type="file" accept="image/*" data-pphoto="${esc(T.uid)}" style="display:none"></label>${ph?`<button data-a="pphotodel" data-v="${esc(T.uid)}" style="min-height:40px">Remove</button>`:''}</div><p class="sm mute" style="margin:6px 0 0">${nop?'Only you see your photo until you join a club or let people follow you.</p></div>':`Your photo shows on your player page, your career card and on the live stream scoreboard, which people outside the club can see. Remove it to take it off all three.</p>
   <p class="sm mute" style="margin:6px 0 0">${u.mid?'The same photo is used on '+(T.self?'your':'this player\'s')+' career card, which can show on the live stream. Changing it here or on the card changes both.':'Once '+(T.self?'you are':'this login is')+' linked to a squad name, this photo is also used on the career card.'}</p></div>`}
   ${T.self&&fan()?'':`<div class="card list" style="margin-top:12px"><b>Club</b>
     ${line('Club',`<a href="#clubprofile">${esc(clubName())}</a>`)}${clubCid()?line('Club ID',esc(clubCid())):''}${line('Role in the app',esc(roleName(T.r)))}
@@ -3800,9 +3843,9 @@ function rProfEdit(T,p,u){
     <label for="pf_prole">Playing role</label>${sel('prole',PROLES,'Choose')}
     <label for="pf_bat">Batting style</label>${sel('bat',BATS,'Choose')}
     <label for="pf_bowl">Bowling style</label>${bowl}
-    <label for="pf_bio">About me <span class="mute" style="font-weight:400">(optional)</span></label><textarea id="pf_bio" data-pf="bio" maxlength="300" rows="3" style="width:100%" placeholder="e.g. Opening bat from Milton Keynes, looking for a Saturday side">${esc(p.bio||'')}</textarea></div>
+    <label for="pf_bio">About me <span class="mute" style="font-weight:400">(optional)</span></label><textarea id="pf_bio" data-pf="bio" maxlength="300" rows="3" style="width:100%" placeholder="e.g. Opening bat from Milton Keynes, looking for a Saturday side">${esc(p.bio||'')}</textarea></div></div>
   <p id="pf_msg" class="sm" style="color:var(--redt);margin:10px 0 0"></p>
-  <div class="row" style="margin-top:8px"><button class="pri" data-a="profsave" data-v="${esc(T.uid)}" style="min-height:52px;padding:0 28px">Save profile</button></div>${T.self?foShareCard():''}`;
+  <div class="row" style="margin-top:8px"><button class="pri" data-a="profsave" data-v="${esc(T.uid)}" style="min-height:52px;padding:0 28px">Save profile</button></div>`;
 }
 const PFK=['first','last','dob','gender','post','prole','bat','bowl','bio'];
 /* one photo (1.32.1-ai7): the career card (cards/<member>/photo, shown on the stream) and the linked player's profile share one picture.
@@ -4044,10 +4087,6 @@ async function foSync(){try{const me=await foMe(),p=MYPROF;if(!me||!p)return;if(
   if(k(foRec(p,me))!==k(me))await foShare(true);else{const pic=await db.get('playerpics/'+p.pid);if((pic||'')!==(p.photo||''))await foShare(true)}}catch(e){}}
 /** An admin unlinks or removes a login: this club comes off the player's public page */
 function foUnlink(uid){const pid=(PROFS[uid]||{}).pid;if(pid&&db)db.doc('players/'+pid+'/clubs/'+CLUB_ID).set(null).catch(()=>{})}
-function foShareCard(){const p=MYPROF||{};if(p.pid&&(FO.me===undefined||FO.mePid!==p.pid))foMe().then(()=>{if(view==='profile'&&!afBusy())render()});
-  const on=!!FO.me,why=!p.pid||!p.first?'Save your profile first.':!p.dob?'Add your date of birth and save first. It stays private; we only check you are 18 or over.':!foAdult(p)?'This is for players aged 18 or over.':'';
-  return `<div class="card" id="foshare" style="margin-top:12px"><b>Let people follow me</b><p class="sm mute" style="margin:4px 0 0">${on?'On. ':'Off. '}Anyone with a Pitch Comedians login can ${on?'see':'then see'} your name, photo, playing style, bio and your batting, bowling and fielding figures from clubs that are open to the public. Your date of birth, postcode, email and availability are never shown.</p>
-  ${why&&!on?`<p class="sm" style="margin:8px 0 0"><b>${why}</b></p>`:`<div class="evbt" style="margin-top:12px"><button data-a="foshare" data-v="${on?'':'1'}" class="${on?'':'pri'}">${on?'Stop sharing':'Turn on sharing'}</button>${on?`<a class="btn" href="#fp-${esc(p.pid)}">See my public page</a>`:''}</div>`}</div>`}
 /** Club Profile, for the owner and user managers: open or close the club to followers */
 function foClubCard(){if(!cpIdx()||!CLUBINFO)return '';const on=CLUBINFO.fol===true;
   return `<div class="card" id="foclub" style="margin-top:12px"><b>Open to the public</b><p class="sm mute" style="margin:4px 0 0">${on?'On. ':'Off. '}Anyone can ${on?'':'then '}see ${esc(clubName())} on the app\'s first page, without signing in: live scores and scorecards with the players\' names, fixtures, results, wins and losses, team figures and league tables. People with a login can follow it, and players get a page of their own only if they switch sharing on themselves. Junior matches and fixtures never show.</p>
@@ -4118,7 +4157,7 @@ function rFoPlayer(pid){clubsSub();foPlayers();const p=(FO.pl||{})[pid];
   app.innerHTML=foHead('Player')+`<div class="band fc" id="foplayer">
   <div class="pfh cw"><div class="in"><div class="ph">${pic?`<img src="${esc(pic)}" alt="">`:`<span class="ini">${esc(foIni(p.n))}</span>`}</div><div style="min-width:0"><div class="nm">${esc(p.n)}</div><div class="chips">${foStyle(p).split(' · ').filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div></div>
     ${cn.length?`<div class="club">${cn.map(c=>`<a href="#fc-${esc(c)}" class="foq">${esc(foClubOf(c).name)}</a>`).join('')}</div>`:''}
-    <div class="stats"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>
+    <div class="stats s3"><div><b>${A.m}</b><span>Matches</span></div><div><b>${A.r}</b><span>Runs</span></div><div><b>${A.bw}</b><span>Wickets</span></div></div>
     <div class="foot"><span class="pid"><small>Profile ID</small><b>${esc(pid)}</b></span>${foBtn('p',pid,p.n)}</div></div>
   ${p.bio?`<div class="card"><b>About</b><p style="margin:4px 0 0">${esc(p.bio)}</p></div>`:''}
   ${r.L.length?pfOverview(r.L,null):foNote(r.busy?'Working out the figures…':r.open?'No scored matches yet.':'Not in a club that is open to the public, so there are no figures to show yet.')}${MYPROF&&MYPROF.pid===pid?'':(([c,m])=>rbBar('player',m,p.n,c))(foBlKeys(pid)[0])}</div>`}
@@ -4161,7 +4200,9 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.fosel){(
 async function foClick(a,v,el){
   if(a==='fotog'){const k=el.dataset.k,on=!FO[k][v];el.disabled=true;const ok=await foPut(k,v,on?Date.now():null);if(!ok)FO.st='local';toast(on?'Following':'No longer following');if($('#fo_q')||$('#fo_mq')){foLists();foDraw()}else render()}
   else if(a==='foref'){foClub(v,true);render()}
-  else if(a==='foshare'){el.disabled=true;try{if(v&&!foAdult(MYPROF))throw 0;await foShare(!!v);toast(v?'People can now follow you':'Your page is no longer public')}catch(x){toast('Could not change it. Check your connection and try again.',6000)}render()}
+  else if(a==='foshare'){el.disabled=true;const i=v&&el.closest('#pfshare')&&el.closest('#pfshare').querySelector('#sh_dob'),dob=i?i.value:'';
+    try{if(dob)await profWrite(user.uid,Object.assign({},MYPROF,{dob}));if(v&&!foAdult(MYPROF))throw 0;await foShare(!!v);delete PF.d.dob;render();if(v)await pfShare();else rbClose();toast(v?'People can now follow you':'Your page is no longer public')}
+    catch(x){render();await pfShare(v?'Could not turn it on. Check your connection and try again.':'',dob);if(!v)toast('Could not change it. Check your connection and try again.',6000)}}
   else if(a==='foclub'){el.disabled=true;const o=ciRec(CLUBINFO);if(v)o.fol=true;else delete o.fol;try{await db.doc('clubIndex/'+CLUB_ID).set(o);CLUBINFO=o;toast(v?clubName()+' is open to the public':clubName()+' is closed to the public')}catch(x){toast('Not allowed or no connection')}render()}
   else if(a==='fango'){FO.go=true;foLs('fan',1);JN.q='';view='home';try{history.replaceState(null,'',location.pathname+location.search+'#home')}catch(x){}render();scrollTo(0,0)}
   else if(a==='cluopen'){if(outCount()){toast('Your last balls are still being sent. Try again once the strip at the top has gone',5000);return}try{await memSet(v);clubSwitch(v)}catch(x){toast('Not allowed or no connection')}}
@@ -4304,6 +4345,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah61',t:'<b>A new My Profile</b>: one panel with your photo, club and main figures, like Home, and tiles that are all the same size on an iPad or computer and closer together on a phone. The <b>Share</b> button at the top replaces the Let people follow me tile. It is gold when your profile is shared, and asks for your date of birth only if your profile has none. The pencil opens Edit. Your <b>membership</b> is marked private: only you and your club\'s membership admins see it, never people who follow you.'},
   {v:'1.32.1-ah59',t:'<b>One device scores at a time</b>: if you are scoring on your phone and open Score on your iPad with the same account, the iPad now says so and offers <b>Take over scoring</b>. Before, both could score at once and mix up the balls.'},
   {v:'1.32.1-ah58',t:'<b>Small fixes</b>: the list of who scored a match can no longer be changed by another scorer, correcting a dismissal in an old match adds you to that list, and the <b>Play-Cricket Entry</b> button reads properly again. Batter names on the phone scoring page are easier to tap, and every button in a group has a symbol.'},
   {v:'1.32.1-ah57',t:'<b>Scoring on a phone without scrolling</b>: a short score sits at the top, so every key is on the first screen; the full batting and bowling tables are under the keys. On an upright iPad those tables are no longer cut off. On a phone, <b>Club Squad</b> shows each player\'s name, role and team in full, <b>Club Fines</b> always shows who owes what, and buttons that belong together are the same size. Symbols on buttons are now one colour, white on dark buttons and black on light ones, and the buttons after a match are all 3D with a symbol each. The bar at the top says Pavilion next to the badge.'},
@@ -4381,7 +4423,7 @@ const HELP_FAQ={
     ['Why does it ask "Which score is right?"','Someone scored the same match on another phone while yours had no signal. Nothing has been overwritten. Look at both scores and pick one: the other is deleted.'],
     ['Can I use the app without a club?','Yes. When you create an account pick <b>Just Follow for Now</b>, or tap <b>Not now</b> on the club step. Set up your profile, playing style and bio, then tap <b>Find</b> to follow clubs and players. When you are ready, tap <b>Join a Club</b>.'],
     ['How do I follow a club or a player?','Open <b>Find</b> (members: <b>Me</b> → <b>Following</b>), search by name and tap <b>Follow</b>. A club shows its results, wins and losses, team figures and league tables. A player shows their career figures from matches scored in the app. Can\'t find one? The club or the player hasn\'t opened their page.'],
-    ['How do I let people follow me?','<b>Me</b> → <b>My Profile</b> → <b>Let people follow me</b>. It is for adults only, so your date of birth must be on your profile. People with a login then see your name, photo, playing style, bio and figures. They never see your date of birth, postcode, email or availability. Turn it off at any time and your page goes.'],
+    ['How do I let people follow me?','<b>Me</b> → <b>My Profile</b> → the <b>Share</b> button at the top → <b>Turn on sharing</b>. It is for adults only, so it asks for your date of birth if your profile has none. The button turns gold, and tapping it again lets you send your link. People with a login then see your name, photo, playing style, bio, profile ID and figures. They never see your membership, date of birth, postcode, email or availability. To stop, tap Share and switch off <b>Let people follow me</b>: your page goes.'],
     ['Can I belong to more than one club?','Yes. <b>Me</b> → <b>My Clubs</b> → <b>Join another club</b>, then wait for that club\'s admin. Your profile and its ID go with you. Tap <b>Open</b> to switch between your clubs; each keeps its own squad, availability and payments.'],
     ['How do I get notifications?','Tap the <b>gear</b> (App Settings) → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device. If you belong to more than one club, turn them on in each: open the club from <b>My Clubs</b> first. Tapping a notice opens the club it came from.'],
     ['Can I sign in with Google?','Yes, if you see a <b>Google</b> button on the sign-in page: tap it. To sign up, tap <b>Create an account</b>, answer the first two questions, then tap <b>Google</b> instead of typing your email. If your account here uses the same email, Google opens that account. In the browser inside WhatsApp or Facebook, Google may refuse: open the app in Safari or Chrome.'],
@@ -4406,7 +4448,7 @@ const HELP_FAQ={
     ['How many players are available for the next match?','Home shows it on the next fixture and on each fixture under Coming Up: everyone who answered Yes or Yes (H). It changes by itself as people answer. Back-ups are not counted. Tap the button to open Availability, then <b>This week</b> for the names.'],
     ['Where are my profile and settings?','Tap <b>Me</b> (your picture) in the menu: at the bottom of a phone, or at the bottom of the <b>☰</b> menu on any screen. It has <b>My Profile</b> (details, photo, styles and figures), <b>Following</b>, <b>My Clubs</b>, My Juniors, Favourites, <b>Account Settings</b> (personal information, password, notifications, delete my account) and <b>Sign out</b>. Colours and light or dark are in <b>App Settings</b>, the gear at the top right. Add a photo in My Profile and it shows there instead of your initials.'],
     ['Where are my stats?','Tap <b>Me</b> in the menu → <b>My Profile</b>: Overview, Statistics and Matches show your figures once your login is linked to your name in the club squad. Analytics → App Match Insights shows everyone. Figures missing? Ask an admin to link your login to your squad name.'],
-    ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. You get it as soon as you have an account. It is on your profile, and you can hide it there. If you score a match, that match lists your ID.'],
+    ['What is my profile ID?','Every player gets an ID like <b>pc-abc123</b>. It never changes, even if you change your name, and it is unique across all clubs. You get it as soon as you have an account. It is on your profile: tap it to send or copy it, or tap <b>Share</b> at the top to hide it on that page. If you let people follow you, your public page shows it. If you score a match, that match lists your ID.'],
     ['Who can see my email?','You and the admins of your club. It is never shown to other players or the public. The only emails people can see are the contacts a club chooses to put on its own profile.'],
     ['Can I see scores without an account?','Yes. The app opens on live scores, fixtures and results from clubs that have opened to the public. New balls appear within half a minute, and a match page updates every 15 seconds. You need to sign in to follow a club, say if you can play, or score. Junior matches are left out.'],
     ['How can family and friends watch?',"Send them the supporters' page link (it ends in <b>/live</b>). It shows the live score and needs no sign-in. When the match is on YouTube, its Watch button opens the stream."],
@@ -4555,7 +4597,7 @@ async function tmAsk(){if(!tmNeed())return true;await tmLoad();if(!tmNeed())retu
   const ok=await new Promise(res=>rbOpen(`<h2>Before you add this</h2><p style="margin:0">Please accept our short <a href="#terms" data-a="rbx">terms</a>. In short: be decent, only add pictures you may use, and never add anything about a child without their parent or guardian agreeing.</p>
     <p class="sm mute" style="margin:8px 0 0">We ask this once.</p><div class="evbt"><button data-a="rbx">Not now</button><button class="pri" data-a="tmok">I accept</button></div>`,'Terms',res));
   if(ok)await tmSave(user.uid);return !!ok}
-// what adds or changes something other people can see. Turning on Let people follow me asks too, turning it off never does
+// what adds or changes something other people can see. Turning on sharing asks too, turning it off never does
 const TM_ACT=new Set(['profsave','cpsave','jrsave','twsave','clubreg']);
 const tmBox=()=>`<label class="rbck"><input id="lterms" type="checkbox" ${SUD.tm?'checked':''} aria-describedby="lterms_e"> <span>I accept the <a href="#terms">terms</a></span></label><p class="ferr" id="lterms_e" role="alert"></p>`;
 const TM_NO='Please read and accept the terms to carry on.';
@@ -4861,7 +4903,7 @@ function rPrivacy(){
     'The parent or guardian can change the choices or delete the junior at any time on <a href="#myjuniors">My Juniors</a>.']))}
   ${sec('Following clubs and players',ul([
     'Each club chooses whether to be open to the public. If it is, anyone can see its live scores, scorecards, fixtures, results, team figures and league tables, without signing in. Junior matches are left out.',
-    'Adults can choose to let people follow them. It is <b>off until you turn it on</b> in <a href="#profile">My Profile</a>. Anyone with a login can then see your name, photo, playing style, bio, clubs, profile ID and your figures. Turning it off deletes the public page.',
+    'Adults can choose to let people follow them. It is <b>off until you turn it on</b> with the Share button in <a href="#profile">My Profile</a>. Anyone with a login can then see your name, photo, playing style, bio, clubs, profile ID and your figures. Turning it off deletes the public page.',
     'Under-18s can\'t be followed.']))}
   ${sec('Weather on Home',`<p style="margin:0">If you allow it, Home shows the weather where you are. Your phone gives the app its location, rounded to about 1 km, and the app sends only that to <b>Open-Meteo</b> (a free weather service) to get the weather. It is not saved by the club. If you don't allow it, the weather is for the club's ground instead (its postcode is looked up with postcodes.io). You can turn location off for this site in your phone's settings at any time.</p>`)}
   ${sec('Live stream and photos',`<p style="margin:0">Some matches are streamed live on YouTube with a scoreboard and computer commentary that reads out player names. YouTube's own privacy terms apply to watching there. If you don't want to be filmed, tell your captain. The scorer is warned about juniors without stream consent.</p><p style="margin:8px 0 0">If you add a photo to your profile, the same photo shows on your player page, your career card and the live stream scoreboard. You can change or remove it at any time in My Profile. A junior's photo is only shown when a parent or guardian has given photo consent.</p>`)}
@@ -5706,7 +5748,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah59 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah61 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -9170,6 +9212,7 @@ document.addEventListener('click',async e=>{
   if(rbClick(el,a,v))return;
   if(WQ){wClick(el,a,v);return}
   if(a==='pmtab'){PB.tab[$('#pubm').dataset.k]=v;render();return}if(a==='pmvid'){PB.vid[v]=!PB.vid[v];render();return}if(a==='pubf'){PB.f=v===PB.f?'':v;render();const b=[...document.querySelectorAll('.pbchips button')].find(x=>x.dataset.v===PB.f);if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})}return}if(a==='pubgo'){const e=el.closest('[data-p]').querySelector('.pbrow');e.scrollBy({left:v*e.clientWidth*.9,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}if(a==='pubref'){PB.err=PB.ok=false;PB.at=0;pubTick();render();return}
+  if(a==='foshare'&&v){const w=pfDobBad(el);if(w){$('#sh_e').textContent=w;const i=$('#sh_dob');if(i)i.focus();return}}
   if((TM_ACT.has(a)||(a==='foshare'&&v))&&tmNeed()&&!await tmAsk())return;
   const now=Date.now();
   switch(a){
@@ -9540,8 +9583,10 @@ document.addEventListener('click',async e=>{
     case 'fotog':case 'foref':case 'foshare':case 'foclub':case 'fango':case 'cluopen':case 'clubmore':case 'clucancel':await foClick(a,v,el);break;
     case 'drw':drwOpen();break;
     case 'acedit':PF.uid=user.uid;PF.d={};PF.tab='ed';break;// the link itself opens My Profile
-    case 'pftab':PF.tab=v;render();break;
-    case 'pfcid':PF.cid=!PF.cid;render();break;
+    case 'pftab':if($('#pfshare'))rbClose();PF.tab=v;render();if(v==='ed')scrollTo(0,0);break;
+    case 'pfshare':await pfShare();break;
+    case 'pfsend':if(await shareIt({title:'My cricket profile',text:'Follow my cricket on Pitch Comedians Pavilion',url:pfLink()}))break;// no share sheet here: copy it
+    case 'pfcopy':try{await navigator.clipboard.writeText(pfLink());toast('Link copied')}catch(x){toast(pfLink(),8000)}break;
     case 'pidsall':{el.disabled=true;toast('Giving out profile IDs…');const r=await pidsAssignAll();toast(r.n+' profile ID'+(r.n===1?'':'s')+' given'+(r.f?', '+r.f+' could not be done':''),6000);render();break}
     case 'pfst':PF.st=v;render();break;
     case 'pfyr':PF.yr=v;render();break;

@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah61 – 28 Dec (Ahsan, My Profile redesign and Share button)**
+- My Profile is drawn as Ahsan's pick from three mock-ups, "Home panel": one panel (`pfHero()`, `.pfh`) in the theme's colour instead of the club's, with Back, Share, Edit (pencil, no longer a tab) and the favourite star, then photo, styles, club, bio and Matches, Runs, Wickets, Catches. The page people follow (`#fp-…`) uses the same panel colours.
+- Overview tiles (`pfOverview()`, `.pfgr`): Recent Form (bars), Career, By Year (up to four years), Best Against (top four), Membership and My Juniors. From 768 px every tile is the same size, two across, and three across from 1,100 px. Phones: closer together, Membership and My Juniors side by side.
+- The Let people follow me tile (`foShareCard()`) is gone. The Share button opens `pfShare()`: turn on, send or copy the link, turn off, show or hide the profile ID. It asks for the date of birth only when the profile has none, saves it there, and refuses under-18s. The terms are still asked first.
+- Membership is passed to the tiles only on your own profile, says it is private, and never goes on a shared page. Who can read it has not changed. The tile now shows the club's own fee names.
+- The club ID moved off the panel; it is under Edit → Club, on Club Profile and on Our Club.
+- No rules change. New test `test_profile_panel.py`. Help and the privacy notice updated.
+
 **v1.32.1-ah59 – 28 Dec (Ahsan, one device scores at a time)**
 - Aamir's scoring lock goes by device as well as by account. Before, the same login on a phone and an iPad could score one match at once.
 - `locks/<matchId>` gets `dev`, a random number each device makes once and keeps (`pcs_dev`). `lkMine()`, `lkTaken()` and `lkName()` decide everywhere, including balls scored with no signal. A lock without `dev` (older versions) still goes by account.

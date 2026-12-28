@@ -53,9 +53,9 @@ async def main():
     n=await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_who|')).length");await g.evaluate("acctReset()")
     check('signing out clears the saved role of every club',n==2 and await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_who|')).length")==0,n)
     # 4. terms before letting people follow me
-    g=await page('uP','#profile',ls={'mockterms':'1'});await g.wait_for_selector('[data-a=foshare]');await g.click('[data-a=foshare]');await g.wait_for_selector('.rbdlg')
+    g=await page('uP','#profile',ls={'mockterms':'1'});await g.click('#pfshb');await g.click('[data-a=foshare]');await g.wait_for_selector('[data-a=tmok]')
     check('letting people follow me asks for the terms first','pc-pat123' not in (await db(g))['players']);await g.click('.rbdlg button[data-a=rbx]');await g.wait_for_timeout(400);check('not accepted: still off','pc-pat123' not in (await db(g))['players'])
-    await g.click('[data-a=foshare]');await g.click('[data-a=tmok]');await g.wait_for_timeout(900);d=await db(g);check('accepted: it carries on','pc-pat123' in d['players'] and d['terms']['uP']['v']==1)
+    await g.click('#pfshb');await g.click('[data-a=foshare]');await g.click('[data-a=tmok]');await g.wait_for_timeout(900);d=await db(g);check('accepted: it carries on','pc-pat123' in d['players'] and d['terms']['uP']['v']==1)
     # 5. removing access keeps the squad link apart; linking that name to someone again forgets it
     g=await page('uA','#users');await g.wait_for_timeout(500);await g.evaluate("userSetRole('uV','off')");await g.wait_for_timeout(500);k=(await db(g))['clubs']['mkcc']
     check('Remove access: the link leaves the login and is kept for deletion',k['users']['uV']['r']=='removed' and 'mid' not in k['users']['uV'] and k['exlinks']['uV']['m']=='m2',k.get('exlinks'))
