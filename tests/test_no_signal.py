@@ -76,7 +76,7 @@ async def main():
     await reopen(g);ok('choice survives closing the app','Which score is right?' in await txt(g))
     await g.click('[data-a=outmine]');await g.click('[data-a=outmine]');await g.wait_for_timeout(800)
     r=await db(g,'d.matches.mt1.ev.slice(-2).map(e=>e.r).join()+d.matches.mt1.yt');ok('using this phone\'s score replaces it and keeps the YouTube link',r=='6,6https://youtu.be/abcdefghijk',r);ok('card gone',not await g.evaluate("!!document.querySelector('.outc')"));ok('and scoring goes on',await g.evaluate("!!document.querySelector('.pad,[data-a=pick]')"))
-    # 6. same login on another phone (the lock can't tell them apart): still not overwritten
+    # 6. a ball from the same login, with the lock unchanged (an older version on the other phone): still not overwritten
     await g.evaluate('__net(false)');await g.wait_for_timeout(500);await runs(g,1);await edit(g,"d.matches.mt1.ev.push({k:'ball',r:2,t:6000})");await g.evaluate('__net(true)');await g.wait_for_timeout(1000)
     ok('same login elsewhere: not overwritten',await db(g,'d.matches.mt1.ev.at(-1).t')==6000);await g.click('[data-a=outonline]');await g.click('[data-a=outonline]');await g.wait_for_timeout(300);ok('keep online clears it',not await g.evaluate("!!document.querySelector('.outc')") and await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_held')).length")==0)
     # 7. a YouTube link added elsewhere meanwhile is kept

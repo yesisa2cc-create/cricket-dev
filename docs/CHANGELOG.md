@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah59 – 28 Dec (Ahsan, one device scores at a time)**
+- Aamir's scoring lock goes by device as well as by account. Before, the same login on a phone and an iPad could score one match at once.
+- `locks/<matchId>` gets `dev`, a random number each device makes once and keeps (`pcs_dev`). `lkMine()`, `lkTaken()` and `lkName()` decide everywhere, including balls scored with no signal. A lock without `dev` (older versions) still goes by account.
+- Your other device says **You are scoring this match on another device**, with **Take over scoring** (tap twice). The first device then stops. The 45 minutes are unchanged.
+- No rules change: the rules already allow the extra field. New test `test_device_lock.py`. Help updated.
+
 **v1.32.1-ah58 – 28 Dec (Ahsan, fixes from the review of ah51 to ah57)**
 - Built on ah57 (PR #94), so merging this one brings all of them in.
 - **Who scored a match can't be changed by another scorer.** Anyone who could save a match could also take people off the list inside it, because Firebase doesn't check what a save leaves out. The list is now `clubs/<club>/scorers/<matchId>/<pc-id>`, beside the match: a login adds its own ID once, and nobody in the club can change or remove one. Only club members can read it (it was public). It is noted on the phone and sent once the change it goes with is online (`scorerAdd()`, `scorerSend()`), so it works with no signal, and a change that is refused lists nobody. Clear Test Data and Reset my test area clear it with the matches.

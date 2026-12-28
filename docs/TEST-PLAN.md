@@ -63,7 +63,7 @@ These need a real device: the automatic tests use Chrome, not Safari.
 | HAND-07 | Phone | Switch Light, Dark, Follow phone | All writing stays readable |
 | HAND-08 | Phone | Open a past match in light mode | Back, Highlights and Match Report can be read |
 | HAND-09 | Phone | Score two overs with a wide, a wicket and an Undo | Score, scorecard and Home's live tile agree |
-| HAND-10 | Two phones | Start scoring, then open Score on the second phone | Second phone is told who is scoring |
+| HAND-10 | Two devices | Start scoring, then open Score on the second device, once with the same account and once with another | Second phone is told who is scoring |
 | HAND-11 | Phone, signed out | Open `?watch=1` during that match | Live score shows without signing in |
 | HAND-12 | Computer | Open the stream overlay Preview | Overlay looks as it did before |
 | HAND-13 | Phone | Add, move and remove a Home tile, then reload | Change is kept |
