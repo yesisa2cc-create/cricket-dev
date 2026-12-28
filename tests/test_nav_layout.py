@@ -44,7 +44,7 @@ async def main():
       chips=await pg.evaluate("getComputedStyle(document.querySelector('.top .subnav')).display")
       check(chips=='none','%d px: section pages never as chips in the header'%w)
       if kind!='phone':
-        ed=await pg.evaluate("(()=>{const L=q=>document.querySelector(q).getBoundingClientRect(),t=L('#app>.top'),c=[...document.querySelectorAll('#app .card')].map(e=>e.getBoundingClientRect()).find(r=>r.width),b=document.querySelector('.abb').getBoundingClientRect();return [t.left-c.left,t.right-c.right,b.left+9-t.left-parseFloat(getComputedStyle(document.querySelector('#app>.top>.band')).paddingLeft)].map(Math.round)})()")
+        ed=await pg.evaluate("(()=>{const L=q=>document.querySelector(q).getBoundingClientRect(),t=L('#app>.top'),c=[...document.querySelectorAll('#app .card')].map(e=>e.getBoundingClientRect()).find(r=>r.width),b=document.querySelector('.abb').getBoundingClientRect();return [t.left-c.left,t.right-c.right,b.left+9-t.left].map(Math.round)})()")
         check(all(abs(x)<=2 for x in ed),'%d px: bar, header tile and cards line up %s'%(w,ed))
         await pg.evaluate("location.hash='#help'");await pg.wait_for_timeout(300);await pg.evaluate("scrollTo(0,600)");await pg.wait_for_timeout(150)
         check(await pg.evaluate("document.querySelector('.abw').getBoundingClientRect().top")==0,'%d px: the bar stays in view'%w);await pg.evaluate("location.hash='#fixtures'");await pg.wait_for_timeout(300)

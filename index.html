@@ -56,7 +56,8 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 @media(max-width:999px){#foclubpg>.card+.card{margin-top:14px}}@media(max-width:480px){#foclubpg .cw .foh{flex-wrap:wrap}#foclubpg .cw .fob{width:100%}}
 .fob.btn{display:inline-flex;align-items:center;justify-content:center}#pmvid .evbt{margin-top:12px}@media(min-width:560px){#pmvid .evbt,.pmv{grid-template-columns:1fr 1fr}}
 /* signed out (1.32.1-ah54): the coloured bar (signed in too since ah56), and the first page as swipe cards */
-.abar{margin:0;padding:6px 8px;gap:6px;background:var(--top,var(--g));color:var(--topt,#fff)}
+/* the bar is white (a dark card in dark mode), like the phone's bottom bar, so it stands apart from the tiles in every theme; topo = a Top bar colour picked by hand, or the club's own */
+:root{--abc:var(--card);--abi:var(--ink);--abl:var(--line)}html.topo{--abc:var(--top);--abi:var(--topt,#fff);--abl:transparent}html{outline-color:var(--abc)}.abar{margin:0;padding:8px;gap:6px;background:var(--abc);color:var(--abi)}
 .abar .abb{color:inherit}.abar .abt{min-height:44px;display:flex;align-items:center;gap:10px;color:inherit;padding:2px}.abar .abt span{overflow:hidden;text-overflow:ellipsis}.abar .abt img{width:40px;height:40px;border-radius:50%;flex:none}
 @media(max-width:430px){.abar.out{gap:2px}.abar.out .abt{gap:8px;font-size:17px}.abar.out .abt img{width:34px;height:34px}.abar .absi{padding-inline:12px}}@media(max-width:350px){.abar.out .abt img{display:none}}@media(max-width:380px){.abar{gap:2px}.abar .abt{gap:7px;font-size:16px}.abar .abt img{width:34px;height:34px}.abar .absi{padding-inline:12px}}.abar .absi{flex:none;min-height:44px;background:#c79a52;color:#141e2e;border-color:transparent;font-weight:700}@media(min-width:768px){:root{--pi:calc(max(4vw,14px) + max(0px,(100vw - 1240px)/2))}}@media(min-width:1280px){:root{--pi:calc(max(2.6vw,14px) + max(0px,(100vw - 1800px)/2))}}
 #pub{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}#pub>[data-p]:empty{display:none}#pub>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -149,22 +150,20 @@ body.wq .lnk{pointer-events:none}
 .ico{width:20px;height:20px;flex:none;fill:currentColor}
 /* the bar (hamburger, badge, name, gear or Sign in) and the sliding menu, the same on every screen (1.32.1-ah56). A phone also has the bottom bar */
 .abar{display:flex;align-items:center;position:relative;z-index:45}
-/* on the page the bar is a rounded tile as wide as the cards, and stays at the top (Ahsan, 27 Dec). ::before hides what scrolls past above it */
-@media(max-width:767px){:root{--pi:max(4vw,14px);--abg:10px}}@media(min-width:768px){:root{--abg:12px}}
-.abw{position:sticky;top:0;z-index:45;padding:var(--abg) var(--pi) 0}.abw::before{content:"";position:absolute;z-index:-1;inset:0 var(--pi) 50%}html.scrd .abw::before{background:var(--bg)}
-.abw>.abar{border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent),var(--tsh)}html.scrd .abw>.abar{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 20%,transparent),0 8px 22px rgba(0,0,0,.28)}
-@media(min-width:768px){.abw>.abar{padding-inline:15px;border-radius:24px}}
+/* on the page the bar is full width and stays at the top (Ahsan, 27 Dec: tried as a rounded tile, put back); its contents line up with the cards */
+@media(max-width:767px){:root{--pi:max(4vw,14px)}}
+.abw{position:sticky;top:0;z-index:45;background:var(--abc);box-shadow:0 1px 0 var(--abl)}.abw>.abar{padding-inline:calc(var(--pi) - 9px) calc(var(--pi) - 9px)}.abw.out>.abar{padding-right:var(--pi)}html.scrd .abw{box-shadow:0 1px 0 var(--abl),0 6px 18px rgba(0,0,0,.18)}
 /* and the header of a page without the bottom bar (signed out, waiting for approval) is a tile too */
 body:not(:has(.appnav)) .abw+.top{margin:12px var(--pi) 0;border-radius:22px;box-shadow:var(--tsh);overflow:hidden}@media(min-width:768px){body:not(:has(.appnav)) .abw+.top{border-radius:24px}body:not(:has(.appnav)) .abw+.top>.band{max-width:none;padding-inline:24px}}
-html:has(.abw){scroll-padding-top:80px}body:has(.abw) .minibar{top:76px}
+html:has(.abw){scroll-padding-top:72px}body:has(.abw) .minibar{top:66px}
 .abb{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .abb svg{width:26px;height:26px;fill:currentColor}.abb.cur{background:color-mix(in srgb,currentColor 18%,transparent)}.abb:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
 .abt{flex:1;min-width:0;font:800 18px/1.2 var(--head);letter-spacing:-.015em;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:768px){body:has(.abw) .anbar{top:76px}}
+@media(min-width:768px){body:has(.abw) .anbar{top:68px}}
 .drw{position:fixed;inset:0;z-index:70;visibility:hidden;transition:visibility 0s .26s}.drw.on{visibility:visible;transition-delay:0s}
 .drbk{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s}.drw.on .drbk{opacity:1}
 .drp{position:absolute;top:0;bottom:0;left:0;width:min(300px,82vw);display:flex;flex-direction:column;background:var(--card);color:var(--ink);box-shadow:0 0 40px rgba(0,0,0,.3);transform:translateX(-105%);transition:transform .26s cubic-bezier(.32,.72,0,1);touch-action:pan-y;outline:0;font-family:var(--ui)}.drw.on .drp{transform:none}
-.drp .abar{flex:none;padding-inline:12px;padding-top:calc(10px + env(safe-area-inset-top))}
+.drp .abar{flex:none;box-shadow:0 1px 0 var(--abl);padding-inline:12px;padding-top:calc(10px + env(safe-area-inset-top))}
 .drl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}.drf{flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}body:has(#pvstrip) .drp{bottom:20px}
 /* every row of the menu: 15px, 600, 24px icon; the page you are on gets the tile (Ahsan, 27 Dec) */
 .drr{display:flex;gap:14px;align-items:center;width:100%;min-height:50px;margin:0 0 2px;padding:5px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 15px/1.25 var(--ui);text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -4275,7 +4274,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
   {v:'1.32.1-ah57',t:'<b>Scoring on a phone without scrolling</b>: a short score sits at the top, so every key is on the first screen; the full batting and bowling tables are under the keys. On an upright iPad those tables are no longer cut off. On a phone, <b>Club Squad</b> shows each player\'s name, role and team in full, <b>Club Fines</b> always shows who owes what, and buttons that belong together are the same size.'},
-  {v:'1.32.1-ah56',t:'<b>One menu on every screen</b>: tap <b>☰</b> at the top left and it slides in with Home, Match Centre, Analytics, Media, Settings and More (Help, FAQs, What\'s New, Privacy Notice, Terms of Use, About), with <b>Me</b> at the bottom. An iPad or computer no longer has a menu fixed down the left, so pages use the whole width. A phone keeps its bar at the bottom too. The bar at the top is a rounded tile that stays in view, the same signed in or not.'},
+  {v:'1.32.1-ah56',t:'<b>One menu on every screen</b>: tap <b>☰</b> at the top left and it slides in with Home, Match Centre, Analytics, Media, Settings and More (Help, FAQs, What\'s New, Privacy Notice, Terms of Use, About), with <b>Me</b> at the bottom. An iPad or computer no longer has a menu fixed down the left, so pages use the whole width. A phone keeps its bar at the bottom too. The bar at the top stays in place while you scroll, the same signed in or not. It is white (dark in dark mode) so it stands out from the tiles; pick your own colour for it in App Colours.'},
   {v:'1.32.1-ah55',t:'<b>A real club ball</b> on the sign-in and sign-up pages: the balls that roll in are now photos of one of our own.'},
   {v:'1.32.1-ah54',t:'<b>New first page when you aren\'t signed in</b>: live matches, latest results and coming fixtures are now cards you swipe through. The buttons at the top show only live matches, results, fixtures or one club. <b>Sign in</b> is always at the top right.'},
   {v:'1.32.1-ah53',t:'<b>Me is now about you</b>: your profile, who you follow, your clubs, your juniors, your favourites and your account settings. For admins it has one <b>Admin</b> entry, which opens the Admin menu, instead of a long list. <b>App Settings</b> (light or dark, colours, notifications) has its own <b>gear</b>. <b>Help, FAQs, What\'s New, Privacy Notice, Terms of Use and About</b> are under the <b>☰</b> button. On a phone both are at the top of every page, and ☰ slides a panel in from the left. On an iPad or computer they are at the bottom of the side menu.'},
@@ -7895,8 +7894,8 @@ function applyTheme(tt){
   if(['glow','plain'].includes(t.fx))document.documentElement.dataset.fx=t.fx;else delete document.documentElement.dataset.fx;   // Tile effect (1.32.1-ah19)
   // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
   const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
-  let tc='#0b3b2c';
-  if(thHex(t.top)){const L=thLum(t.top)>165;tc=t.top;
+  const own=thHex(t.top)&&(!!t.own||!TH_PRESETS.some(p=>p.top===t.top));document.documentElement.classList.toggle('topo',!!own);
+  if(thHex(t.top)){const L=thLum(t.top)>165;
     R.setProperty('--top',t.top);R.setProperty('--topt',L?'#111111':'#ffffff');R.setProperty('--topm',L?'rgba(0,0,0,.7)':'rgba(255,255,255,.8)');
     R.setProperty('--topn',L?'rgba(0,0,0,.07)':'rgba(255,255,255,.1)');R.setProperty('--chase',L?'#8a4b00':'#f2b705')}
   if(thHex(t.bg)){const L=thLum(t.bg)>165;
@@ -7915,7 +7914,7 @@ function applyTheme(tt){
   if(thHex(t.icon)){R.setProperty('--navon',t.icon);R.setProperty('--navpill',`color-mix(in srgb, ${t.icon} 16%, var(--card))`)}   // Icon colour (1.32.1-ah19)
   else if(thHex(t.tile)){R.setProperty('--navon',`light-dark(${t.tile}, color-mix(in srgb, ${t.tile} 55%, #fff))`);R.setProperty('--navpill',`color-mix(in srgb, ${t.tile} 16%, var(--card))`)}   // no Icon colour: menu and icons follow the tile colour (Ahsan 22 Dec)
   if(thHex(t.icon)&&thHex(t.tile)&&thCR(t.icon,t.tile)>=2){R.setProperty('--hac',t.icon);R.setProperty('--hact',thCR(t.icon,'#111111')>=thCR(t.icon,'#ffffff')?'#111111':'#ffffff')}   // main button and ring on Home's full-colour tile (1.32.1-ah26)
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',tc);
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',getComputedStyle(document.documentElement).outlineColor);   // the phone's status bar matches the bar
 }
 const TH_TOP=[['#0b3b2c','Club green'],['#1f7a4d','Bright green'],['#2e7d32','Grass green'],['#00695c','Teal'],['#00838f','Turquoise'],['#4caf50','Lime green'],
   ['#0b4169','Deep blue'],['#1d3c78','Navy'],['#0d1b3e','Midnight'],['#1565c0','Royal blue'],['#1e88e5','Sky blue'],['#4fc3f7','Light blue'],
@@ -7940,7 +7939,7 @@ function rColours(){
     <div class="hseg" role="group" aria-label="Light or dark">${[['auto','Follow phone'],['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-a="thmode" data-v="${k}" class="${md===k?'on':''}" aria-pressed="${md===k}">${n}</button>`).join('')}</div>
     <p class="sm mute" style="margin:0">${night?'<b>Pavilion night</b> is on: always dark, in navy and gold.':thHex(t.bg)?'You have picked a background colour below, so that decides light or dark. Tap <b>Background: follow phone</b> to use this switch.':md==='auto'?'Changes with your phone\'s own light or dark setting.':'Stays '+md+' whatever your phone is set to.'}</p>
     <div class="row" style="margin-top:12px;align-items:center"><button data-a="thnight" class="${night?'pri':''}" style="background:${night?'':'#0e1630'};color:${night?'':'#e0b65a'};border-color:#0e1630">🌙 Pavilion night</button><span class="sm mute">${night?'On. Pick any other colour to leave it.':'Navy and gold, easy on the eyes after dark.'}</span></div></div>
-  <div class="card" style="margin-top:14px" id="thprecard"><h3 style="margin-top:0">Themes</h3><p class="sm mute" style="margin:0">One tap sets the top bar, tile and icon colours together. You can still change any of them below.</p>
+  <div class="card" style="margin-top:14px" id="thprecard"><h3 style="margin-top:0">Themes</h3><p class="sm mute" style="margin:0">One tap sets the tile, icon and heading colours together. The bar at the top stays white, or dark in dark mode, unless you pick a colour for it below.</p>
     <div class="thpre">${[{id:'',n:'App default'}].concat(TH_PRESETS).map(p=>{const on=p.id?['top','tile','icon'].every(k=>t[k]===p[k])&&!thHex(t.bg):!['top','tile','icon','bg','txt'].some(k=>thHex(t[k]));const dl=p.id===TH_DEF.light,dd=p.id===TH_DEF.dark;
       const sw=p.id?`<span class="thpsw"><i style="background:${p.top}"></i><i style="background:${p.tile}"></i><i style="background:${p.icon}"></i></span>`:`<span class="thpsw"><i style="background:${thPre(TH_DEF.light).tile}"></i><i style="background:${thPre(TH_DEF.dark).tile}"></i></span>`;
       return `<button data-a="thpre" data-v="${p.id}" class="${on?'on':''}" aria-pressed="${on}">${sw}<b>${esc(p.n)}</b>${p.id?(dl||dd?`<span class="sm mute">Default ${dl?'light':'dark'}</span>`:''):'<span class="sm mute">Badge Navy and Gold in light, Pavilion Night in dark</span>'}</button>`}).join('')}</div></div>
@@ -7962,7 +7961,7 @@ function rColours(){
     <label class="sm" style="margin-top:14px;font-weight:700">Tile effect</label>
     <div class="hseg" role="group" aria-label="Tile effect">${[['rings','Rings'],['glow','Glow'],['plain','Plain']].map(([k,n])=>{const on=(t.fx||'rings')===k;return `<button data-a="thfx" data-v="${k}" class="${on?'on':''}" aria-pressed="${on}">${n}</button>`}).join('')}</div>
     <p class="sm mute" style="margin:6px 0 0">Rings: three circles in the corner, in shades of the tile colour. Glow: a soft light in the corner.</p></div>
-  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Top Bar</h3><p class="sm mute" style="margin:0">The page headers (as a soft tint), the phone's status bar and the live score.</p>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Top Bar</h3><p class="sm mute" style="margin:0">The bar at the top of every page. It is white, or dark in dark mode, until you pick a colour here. The colour also goes on the page headers (as a soft tint), the phone's status bar and the live score.</p>
     <label class="sm" style="margin-top:10px;font-weight:700">Quick picks</label>${sw('top',TH_TOP)}
     <label for="th_top" style="margin-top:12px">Any colour <span class="sm mute" style="font-weight:400">(tap for the full colour grid, the same as team colours)</span></label><input id="th_top" type="color" data-th="top" value="${thHex(t.top)?t.top:'#0b3b2c'}"></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Main Background</h3><p class="sm mute" style="margin:0">Everything below the top bar. Cards and buttons follow it.</p>
@@ -9009,7 +9008,7 @@ document.addEventListener('change',e=>{
     const y=x.isConnected?x:[...document.querySelectorAll('input[type=file]')].find(q=>q.id===x.id&&JSON.stringify(q.dataset)===D);
     try{if(y&&y!==x)y.files=fs}catch(_){}
     if(y&&y.files&&y.files[0])y.dispatchEvent(new Event('change',{bubbles:true}));else toast('Thanks. Now choose the file again.')});return}
-  {const k=e.target&&e.target.dataset&&e.target.dataset.th;if(k&&e.target.type==='color'){const t=thGet();if(t[k]!==e.target.value){t[k]=e.target.value;thSave(t)}const h=e.target.parentNode&&e.target.parentNode.querySelector('.hexin');if(h&&document.activeElement!==h)h.value=e.target.value.toUpperCase()}}   // iPhone colour pickers may send only a change event (1.32.1-ah19)
+  {const k=e.target&&e.target.dataset&&e.target.dataset.th;if(k&&e.target.type==='color'){const t=thGet();if(t[k]!==e.target.value){t[k]=e.target.value;if(k==='top')t.own=1;thSave(t)}const h=e.target.parentNode&&e.target.parentNode.querySelector('.hexin');if(h&&document.activeElement!==h)h.value=e.target.value.toUpperCase()}}   // iPhone colour pickers may send only a change event (1.32.1-ah19)
   if(e.target.dataset&&e.target.dataset.lvbat){LV.bat=e.target.value;render();return}
   if(e.target.dataset&&e.target.dataset.plcs){PLS.cs=e.target.value;render();return}
   if(e.target.dataset&&e.target.dataset.plbts){PLS.bts=e.target.value;render();return}
@@ -9100,7 +9099,7 @@ document.addEventListener('input',e=>{
     if(isPast())withPast(()=>repFill());else repFill();
     clearTimeout(repSaveT);repSaveT=setTimeout(()=>{if(mid&&user){db.doc('matches/'+mid+'/rep').set(o).catch(()=>{});const mm=mid===(match&&match.id)?match:matches.find(x=>x.id===mid);if(mm)mm.rep=o}},800);return}
   if(e.target.id==='rep_txt'){const a=$('#rep_wa');if(a)a.href='https://wa.me/?text='+encodeURIComponent(e.target.value);return}
-  {const k=e.target.dataset&&e.target.dataset.th;if(k){const t=thGet();t[k]=e.target.value;thSave(t);return}}
+  {const k=e.target.dataset&&e.target.dataset.th;if(k){const t=thGet();t[k]=e.target.value;if(k==='top')t.own=1;thSave(t);return}}
   if(e.target.dataset&&e.target.dataset.favname!=null){const i=+e.target.dataset.favname,x=favList()[i],t=e.target.value.trim().slice(0,30);if(x)favEdit(L=>{L[x.i]=t&&t!==favTitle(x.h)?{h:x.h,t}:{h:x.h}});return}
   if(e.target.dataset&&e.target.dataset.favtab!=null){if(!favWait()){const T=(TABS||TAB_DEF).slice(0,3);while(T.length<3)T.push(TAB_DEF[T.length]);T[+e.target.dataset.favtab]=e.target.value;TABS=T;favSave()}render();return}
   const k=e.target.dataset&&e.target.dataset.d;if(!k||!sheet||sheet.t!=='dls')return;
@@ -9182,8 +9181,8 @@ document.addEventListener('click',async e=>{
     case 'mutec':{const n=!live.muteC;setLive({muteC:n});toast(n?'Commentary off':'Commentary on');break}
     case 'mutex':{const n=!live.muteX;setLive({muteX:n});toast(n?'Crowd noise off':'Crowd noise on');break}
     case 'thstream':{const t=thGet();t.stream=el.checked;thSave(t);if(!t.stream)thPush(t);break}
-    case 'thset':{const t=thGet();t[el.dataset.k]=v;thSave(t);rColours();break}
-    case 'threset':{const t=thGet();delete t[el.dataset.k];thSave(t);rColours();break}
+    case 'thset':{const t=thGet();t[el.dataset.k]=v;if(el.dataset.k==='top')t.own=1;thSave(t);rColours();break}
+    case 'threset':{const t=thGet();delete t[el.dataset.k];if(el.dataset.k==='top')delete t.own;thSave(t);rColours();break}
     case 'dav':{const cur=((AVAIL[el.dataset.f]||{})[MYMID]||{}).v;avSet(el.dataset.f,MYMID,cur===v?null:v);break}
     case 'hted':{HTED=!HTED;render();if(HTED){const e=document.getElementById('htedit');if(e)e.scrollIntoView({block:'start'})}break}
     case 'htadd':{const t=htAll().find(x=>x[0]===v);if(t)htSave([...htList(),{k:t[0],z:t[3]}]);break}
@@ -9197,10 +9196,10 @@ document.addEventListener('click',async e=>{
     case 'favtabreset':{if(favWait())break;TABS=null;favSave();render();break}
     case 'thmode':{const t=thGet();if(v==='auto')delete t.mode;else t.mode=v;thSave(t);view==='settings'?rSettings():rColours();break}
     case 'wxask':{wxLoad(true);break}
-    case 'thpre':{const t=thGet();['top','tile','icon','bg','txt'].forEach(k=>delete t[k]);const p=thPre(v);if(p){t.top=p.top;t.tile=p.tile;t.icon=p.icon}thSave(t);rColours();break}
+    case 'thpre':{const t=thGet();['top','own','tile','icon','bg','txt'].forEach(k=>delete t[k]);const p=thPre(v);if(p){t.top=p.top;t.tile=p.tile;t.icon=p.icon}thSave(t);rColours();break}
     case 'plcmpgo':{const g=id=>{const m=/·\s*(\S+)\s*$/.exec(($('#'+id)||{}).value||'');return m&&m[1]},x=g('cmpa'),y=g('cmpb');if(!x||!y){toast('Pick two names from the list');break}if(x===y){toast('Pick two different players');break}location.hash='#pl-'+x+'~'+y;break}
     case 'thfx':{const t=thGet();if(v==='rings')delete t.fx;else t.fx=v;thSave(t);rColours();break}
-    case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);thSave(t);rColours();break}
+    case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);delete t.own;thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
     case 'undo':if(match&&match.ev.length){while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
     case 'end':sheet={t:'end'};render();break;
@@ -9579,7 +9578,7 @@ if(!OVQ){addEventListener('error',e=>{if(/^Script error\.?$/i.test(e.message||''
   const mf={name:(dev?'Pitch Comedians Pavilion DEV':'Pitch Comedians Pavilion')+(aud?' – Live Score':''),short_name:nm,start_url:base+(aud?'?watch=1':''),scope:base,display:'standalone',background_color:'#1b2338',theme_color:{blue:'#1b2338',green:'#0b3b2c',red:'#8e1616',yellow:'#b8860b'}[col],
     icons:[{src:base+'icon-192-'+col+'.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:base+'icon-512-'+col+'.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   set('link[rel="manifest"]','href',URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'})));
-  set('meta[name="theme-color"]','content',mf.theme_color);
+  set('meta[name="theme-color"]','content',mf.theme_color);if(!OVQ&&!aud)applyTheme();
 }catch(e){}})();
 if(window.APP_ENV==='dev'&&!OVQ){document.title='[DEV] '+document.title;const devBar=()=>{const b=document.createElement('div');b.textContent='DEV – test environment (not the live app)';b.style.cssText='background:#c62828;color:#fff;text-align:center;font:700 12px/22px sans-serif;letter-spacing:.04em';document.body.insertBefore(b,document.body.firstChild)};if(document.readyState==='loading')addEventListener('DOMContentLoaded',devBar);else devBar()}
 function route(){
