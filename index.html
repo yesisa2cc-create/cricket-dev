@@ -263,7 +263,7 @@ body:has(#pvstrip) .appnav{bottom:20px}
 /* same size as the sliding menu's rows */
 .avdd :is(a,.avout) b{font-weight:600}.appnav .avdd :is(a,.avout) svg{width:24px;height:24px}
 .appnav .avdd .ico{color:var(--navon)}.appnav .avdd .avout .ico{color:inherit}
-.avsec{font:700 11.5px var(--ui);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:4px}
+
 .hic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--navpill);color:var(--navon);margin-bottom:6px}.hic svg{width:24px;height:24px}
 .h1ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:6px}
 @media(min-width:768px){
@@ -769,7 +769,7 @@ svg.ks,.ksb>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;s
  #app>.top.sch{padding-bottom:0}#app>.top.sch>.band{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding-top:9px;padding-bottom:9px}#app>.top.sch .smrow{display:contents!important}#app>.top.sch .smrow>.sm{font-size:12px;line-height:1.3}#app>.top.sch .smrow button{grid-column:2;grid-row:1/4;min-height:44px!important;min-width:64px;max-width:92px;line-height:1.15;white-space:normal}#app>.top.sch .smrow .wx{display:none}#app>.top.sch .mtt,#app>.top.sch .mvs{grid-column:1}#app>.top.sch h1.mtt{font-size:18px;line-height:1.2}#app>.top.sch p.mvs{font-size:13px;line-height:1.25;margin-top:1px}
  #app>.top.sch~.band{padding-top:4px}#app>.top.sch~.band>.sctabs{margin-bottom:8px}
  .layout{gap:10px;grid-template-areas:'quick' 'body' 'info' 'ctrl'}.l-quick{display:block;grid-area:quick;min-width:0}
- .card.qk{padding:7px 14px 8px;margin:0}.qr{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:25px;line-height:1.25}.qr>:first-child{min-width:0;overflow-wrap:anywhere}.qr>:last-child:not(:first-child){flex:none;white-space:nowrap}.qr .lnk{min-height:25px;padding:0 12px 0 0}
+ .card.qk{padding:7px 14px 8px;margin:0}.qr{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:25px;line-height:1.25}.qr>:first-child{min-width:0;overflow-wrap:anywhere}.qr>:last-child:not(:first-child){flex:none;white-space:nowrap}.qr.qbt{position:relative;min-height:30px}.qr .lnk{min-height:30px;padding:0 12px 0 0}/* the whole line is the button, 44 px high */.qr.qbt .lnk::after{content:'';position:absolute;inset:-14px 0 0}.qr.qbt+.qbt .lnk::after{inset:0 0 -14px}
  .qs{font-weight:700;font-size:16px}.qs .qv b{font:700 27px/1 'Barlow Condensed',sans-serif}.qs .sm{font-weight:500}.qr.lsh-st{margin:0;font-size:14px;min-height:20px}.qb{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}
  .qr>.qo{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;flex:0 1 auto!important;white-space:normal!important}.qo .chip{min-width:23px;height:23px;padding:0 4px;font-size:13px}
  /* Club Squad: name, role, team and the buttons are boxes of one size, two across */
@@ -1038,7 +1038,7 @@ function outLoad(){if(!user||outLoad.u===user.uid)return;outLoad.u=user.uid;cons
   if(LVP&&LVP.p===LP()){live=outClone(LVP.v);if((live.matchId||null)!==curId)subMatch(live.matchId)}
   const e=curId&&OUT[curId];if(e&&(!e.ok||OFF&&!match))outShow(curId)}
 function outShow(id){const e=OUT[id];if(!e)return;match=norm(e.m);S=compute(match);onData()}
-function outAll(){if(OFF||!user||!approved()||outLoad.u!==user.uid)return;Promise.all(outWaiting().map(e=>outSend(e.id))).then(outLiveSend,()=>{})}
+function outAll(){if(OFF||!user||!approved()||outLoad.u!==user.uid)return;Promise.all(outWaiting().map(e=>outSend(e.id))).then(outLiveSend,()=>{});scorerSendAll()}
 /** Sends a match's waiting changes. One at a time per match; resolves to 'ok', 'held', 'denied' or 'gone'. */
 function outSend(id){return SENDP[id]||(SENDP[id]=outRun(id).catch(x=>{console.warn('Sending stopped:',x);return 'error'}).then(r=>{delete SENDP[id];offNote();return r}))}
 async function outRun(id){
@@ -1052,7 +1052,6 @@ async function outRun(id){
       if(cur===null)return b?null:sent;// null: the match was deleted online, leave it so
       const now=outSig(cur);if(evc&&now!==mine&&now!==was&&!e.sig.includes(now))return;// scored somewhere else too: change nothing
       const v=Object.assign({},cur);for(const k of new Set([...Object.keys(sent),...Object.keys(b||{})]))if(k==='ev'?evc:outCanon(sent[k])!==outCanon(b&&b[k])){if(sent[k]==null)delete v[k];else v[k]=sent[k]}
-      if(cur.scorers||sent.scorers)v.scorers=Object.assign({},sent.scorers,cur.scorers);// everyone who scored it, whichever phone sends last
       if(evc&&!e.sig.includes(mine)){e.sig.push(mine);outStore(e)}
       return v})}
     catch(x){if(/PERMISSION/i.test(String(x&&(x.code||x.message))))return outHold(id,LOCK&&!lockMine()?LOCK.name||'someone':'',true);
@@ -1061,17 +1060,17 @@ async function outRun(id){
     wait=1500;SRV[id]=r.v;let done=false;try{done=!!compute(norm(outClone(r.v))).done}catch(x){}
     const lk=curId===id?LOCK:L;
     try{if(done){if(lk&&lk.uid===user.uid){await db.doc('locks/'+id).set(null);if(curId===id)LOCK=null}}
-      else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(now&&now.uid!==user.uid&&Date.now()-(now.at||0)<LOCK_MS)throw 0;/* someone took over just now: leave it theirs */const l={uid:user.uid,name:myName(),id:myId(),at:Date.now()};await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
+      else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(now&&now.uid!==user.uid&&Date.now()-(now.at||0)<LOCK_MS)throw 0;/* someone took over just now: leave it theirs */const l=lockRec();await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
       else if(curId===id)lockTouch()}catch(x){}
     for(const [p,v] of e.posts||[])try{if(e.off&&p.startsWith('fixtures/')&&await db.get(p))continue;await db.doc(p).set(v)}catch(x){}// a fixture someone else has started since keeps their match
     if(curId===id&&match&&match.id===id){const v=norm(r.v);for(const k of Object.keys(v))if(k!=='ev'&&outCanon(match[k])===outCanon(sent[k]))match[k]=v[k]}
     e.b=r.v;e.sig=[];e.posts=null;e.fresh=0;
-    if(e.n===n){const kept=e.off;Object.assign(e,{ok:1,off:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);return 'ok'}
+    if(e.n===n){const kept=e.off;Object.assign(e,{ok:1,off:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}
     outStore(e)}}
 /** The balls can't go in as they are. They are set aside on this phone (never thrown away) and the online match shows; the scorer picks which one stays. */
 async function outHold(id,who,denied){
   let srv=null;try{srv=await db.get('matches/'+id);if(!who){const L=await db.get('locks/'+id);if(L&&L.uid!==user.uid&&Date.now()-(L.at||0)<LOCK_MS)who=L.name||'someone'}}catch(x){}
-  const e=OUT[id];if(!e)return 'gone';
+  const e=OUT[id];if(!e)return 'gone';scorerDrop(id);
   if(denied&&e.fresh){outDrop(id);return 'denied'}
   const balls=outSig(e.m)!==outSig(e.b)&&outSig(e.m)!==outSig(srv)&&!e.soft;
   if(balls){const h={id,u:e.u,at:Date.now(),m:e.m,n:Math.max(0,outBalls(e.m)-outBalls(e.b)),who:who||'',no:denied&&!who?1:0,tc:outCanon(e.m.teams)!==outCanon(e.b&&e.b.teams)?1:0};
@@ -1092,9 +1091,8 @@ function outCards(){const box=x=>`<div class="card outc" style="border:2px solid
 async function outPick(k,mine){const h=HELD.find(x=>x.id+'|'+x.at===k);if(!h)return;if(OFF){toast('No signal. Choose once this phone is back online');return}
   const forget=()=>{HELD=HELD.filter(x=>x!==h);try{localStorage.removeItem(heldK(h))}catch(x){}};
   if(!mine){forget();toast('Kept the online score');return}
-  try{const srv=await db.get('matches/'+h.id);const l={uid:user.uid,name:myName(),id:myId(),at:Date.now()};await db.doc('locks/'+h.id).set(l);
-    if(curId===h.id){LOCK=l;lockAt=l.at}SRV[h.id]=srv;outDrop(h.id);const m=Object.assign(outClone(srv)||outClone(h.m),{ev:h.m.ev},h.tc?{teams:h.m.teams}:{});/* names only if they were changed here: an old copy must not bring back a name removed online */if(h.m.hands)m.hands=h.m.hands;if(srv)m.scorers=Object.assign({},m.scorers);else delete m.scorers;scorerAdd(m);// the rules let a phone add only its own ID
-   
+  try{const srv=await db.get('matches/'+h.id);const l=lockRec();await db.doc('locks/'+h.id).set(l);
+    if(curId===h.id){LOCK=l;lockAt=l.at}SRV[h.id]=srv;outDrop(h.id);const m=Object.assign(outClone(srv)||outClone(h.m),{ev:h.m.ev},h.tc?{teams:h.m.teams}:{});/* names only if they were changed here: an old copy must not bring back a name removed online */if(h.m.hands)m.hands=h.m.hands;scorerAdd(m);
     if(curId===h.id){match=norm(m);S=compute(match)}outPut(m);
     if(await outSend(h.id)==='ok'){forget();scoreExit=false;toast('This phone\'s score is now online')}}catch(x){toast('Could not send it. Try again in a moment')}}
 
@@ -1135,7 +1133,7 @@ function whoClear(all){try{if(!all)localStorage.removeItem(whoK());else for(cons
 function whoKept(){if(!user||role||!OFF)return;let w=null;try{w=JSON.parse(localStorage.getItem(whoK())||'null')}catch(e){}if(!w||w.u!==user.uid)return;
   if(w.roles)UROLES=w.roles;MYCLUB=w.my||null;MYMID=w.mid||null;MYREC=w.rec||null;role=w.role;clubInfoSub();privSub();outLoad();pcMaybe();setTimeout(offMatch,600);render()}
 /** Everything this phone keeps for one login (for account deletion). */
-function outWipe(uid){for(const k of Object.keys(localStorage))if(/^pcs_(out|held|who)\|/.test(k)){let e=null;try{e=JSON.parse(localStorage.getItem(k))}catch(x){}if(!e||e.u===uid)localStorage.removeItem(k)}
+function outWipe(uid){for(const k of Object.keys(localStorage))if(/^pcs_(out|held|who)\|/.test(k)){let e=null;try{e=JSON.parse(localStorage.getItem(k))}catch(x){}if(!e||e.u===uid)localStorage.removeItem(k)}scoForget()
   Object.keys(OUT).forEach(id=>{if(OUT[id].u===uid)delete OUT[id]});HELD=HELD.filter(h=>h.u!==uid);if(LVP&&LVP.u===uid)LVP=null;return keepClear()}
 
 /** The strip at the top of the page: no signal, or balls still on their way. */
@@ -1251,7 +1249,9 @@ const myName=()=>memName(MYMID)||(MYREC&&MYREC.name)||myId()||'someone';
 const lockMine=()=>!!(LOCK&&user&&LOCK.uid===user.uid);
 const lockFree=()=>!LOCK||lockMine()||Date.now()-(LOCK.at||0)>LOCK_MS;
 const lockAgo=()=>{const m=Math.round((Date.now()-(LOCK&&LOCK.at||0))/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
-async function lockClaim(){if(!db||!match||!user)return false;const L={uid:user.uid,name:myName(),id:myId(),at:Date.now()};if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
+/** Who is scoring. The login id is for the rules, the name for "Being scored by"; members only, and gone when the match ends. */
+const lockRec=()=>({uid:user.uid,name:myName(),id:myId(),at:Date.now()});
+async function lockClaim(){if(!db||!match||!user)return false;const L=lockRec();if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
 function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.now();const L=Object.assign({},LOCK,{at:lockAt});db.doc('locks/'+match.id).set(L).then(()=>{LOCK=L}).catch(()=>{})}
 /** Who is scoring. Asked again once someone has signed in: the database refuses it before that. */
 function lockSub(id){
@@ -1483,7 +1483,7 @@ const CLUBST={active:'Active',pending:'Waiting for approval',suspended:'Suspende
 /* ---------- test areas (1.32.1-ai35): each developer's preview has its own copy of the Dev club ---------- */
 const TA_FROM='mkcc';
 const TA_COPY=['club','fixtures','logos','sponsors','sounds','cards','teams','league','profile/pub','settings/pc','settings/dls','settings/memb','roles'];// roles last: replaces any default roles the app seeded into the empty area
-const TA_CLEAR=['matches','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
+const TA_CLEAR=['matches','scorers','nets','live','locks','fines','avail','memb','tournaments','treq','ytsched','settings/ytsb','settings/join'];
 let TA={st:'',at:0,busy:false,err:''};// st: '' unknown, 'empty', 'ready'
 async function taCheck(){if(!TEST_AREA||!db||TA.busy)return;try{const x=await db.get('@clubIndex/'+TEST_AREA);TA.st=x&&x.test?'ready':'empty';TA.at=(x&&x.at)||0;TA.by=(x&&x.who)||''}catch(e){TA.st='empty'}if(view==='home')render()}
 async function taSetup(){
@@ -1495,7 +1495,7 @@ async function taSetup(){
   // keep a club ID the area already has: the rules refuse a club's index entry that drops or changes its cid
   const was=await db.get('@clubIndex/'+TEST_AREA).catch(()=>null)||{};
   await step('area name',()=>db.doc('@clubIndex/'+TEST_AREA).set(Object.assign({name:'Test area · '+(TEST_WHO||TEST_AREA.slice(5)),short:String(from.short||'MKCC').slice(0,8),status:'active',by:(user&&user.uid)||'',who:me,at:Date.now(),test:true,from:TA_FROM},was.cid?{cid:was.cid}:{})));
-  for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
+  scoForget();for(const p of TA_CLEAR)await step('clear '+p,()=>db.doc(dst+p).set(null));
   for(const p of TA_COPY)await step('copy '+p,async()=>{let v=await db.get(src+p);if(v&&p==='fixtures'){v=JSON.parse(JSON.stringify(v));Object.values(v).forEach(f=>{if(f&&typeof f==='object')delete f.matchId})}await db.doc(dst+p).set(v===undefined?null:v)});
   for(const [id] of TD_FLAGS)await step('made-up player',()=>db.doc(dst+'jflags/'+id).set(null));// the made-up matches and squad went with the lines above
   if(bad.length)throw new Error('these parts were refused: '+bad.join(', '));
@@ -1759,22 +1759,22 @@ const idWhen=t=>t>1?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'sho
 function idName(id){if(!can('users'))return '';const uid=Object.keys(PROFS).find(k=>PROFS[k].pid===id),u=uid&&USERS.find(x=>x.id===uid),p=uid&&PROFS[uid];return uid?(u&&memName(u.mid))||[p.first,p.last].filter(Boolean).join(' ')||(u&&u.name)||'':''}
 const idLink=id=>can('users')?`<a href="#idlook-${esc(id)}"><b>${esc(id)}</b></a>`:`<b>${esc(id)}</b>`;
 const idPerson=id=>{const n=idName(id);return idLink(id)+(n?' '+esc(n):'')};
-const idScorers=m=>Object.entries(m.scorers||{}).filter(([k,v])=>v).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const idScorers=l=>Object.entries(l||{}).filter(([k,v])=>v).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
 /** Under a scorecard: the match's ID and the IDs of everyone who scored it. Members only. */
-function idMatch(m){if(!m||!m.id||!user||!approved())return '';if(can('users'))profsSub();const L=idScorers(m);
-  return `<div class="card idc" id="idmatch"><div><span class="mute">Match ID</span> ${idLink(maId(m.id))}</div><div><span class="mute">${L.length>1?'Scorers':'Scorer'}</span> ${L.length?L.map(idPerson).join(', '):'not recorded'}</div></div>`}
+function idMatch(m){if(!m||!m.id||!user||!approved())return '';if(can('users'))profsSub();const l=scorersOf(m.id),L=idScorers(l);
+  return `<div class="card idc" id="idmatch"><div><span class="mute">Match ID</span> ${idLink(maId(m.id))}</div><div><span class="mute">${L.length>1?'Scorers':'Scorer'}</span> ${L.length?L.map(idPerson).join(', '):l?'not recorded':'…'}</div></div>`}
 function idTour(T){if(!user||!approved())return '';if(can('users'))profsSub();const by=String(T.by||'');
   return `<div class="card idc" id="idtour" style="margin-top:14px"><div><span class="mute">Tournament ID</span> ${idLink(toId(T.id))}</div><div><span class="mute">Created by</span> ${idKind(by)==='pc'?idPerson(by):'not recorded'}</div></div>`}
 async function idFind(q){
   if(isMaster()&&!CLUBS)CLUBS=Object.entries(await db.get('clubIndex')||{}).map(([id,x])=>Object.assign({},x,{id}));
   const k=idKind(q),key=q.slice(3),C=isMaster()?[CLUB_ID,...(CLUBS||[]).map(c=>c.id).filter(c=>c!==CLUB_ID)]:[CLUB_ID],cn=c=>(foClubOf(c)||{}).name||(c===CLUB_ID?clubName():c);
-  if(k==='ma'||k==='to'){for(const c of C){const x=await db.get('@clubs/'+c+(k==='ma'?'/matches/':'/tournaments/')+key);if(x)return {k,q,c,cn:cn(c),x:Object.assign({},x,{id:key})}}return {k,q}}
+  if(k==='ma'||k==='to'){for(const c of C){const x=await db.get('@clubs/'+c+(k==='ma'?'/matches/':'/tournaments/')+key);if(x)return {k,q,c,cn:cn(c),x:Object.assign({},x,{id:key}),sc:k==='ma'?await db.get('@clubs/'+c+'/scorers/'+key).catch(()=>null):null}}return {k,q}}
   if(k==='cl'){const r=await db.get('cids/'+q);if(!r)return {k,q};const x=await db.get('clubIndex/'+r.c)||{},o={k,q,c:r.c,x};if(x.by&&C.includes(r.c)){const p=await db.get('@clubs/'+r.c+'/profiles/'+x.by).catch(()=>null);o.own=p&&p.pid||''}return o}
   const r=await db.get('pids/'+q);if(!r)return {k,q};if(!r.u)return {k,q,gone:true};
   const o={k,q,u:r.u,at:r.at,L:[]};
   for(const c of C){const u=await db.get('@clubs/'+c+'/users/'+r.u).catch(()=>null);
-    const M=await db.get('@clubs/'+c+'/matches')||{},T=await db.get('@clubs/'+c+'/tournaments')||{};
-    const e={c,cn:cn(c),u,ma:Object.entries(M).filter(([,m])=>m&&m.scorers&&m.scorers[q]).map(([id,m])=>Object.assign({},m,{id})).sort((a,b)=>(b.created||0)-(a.created||0)),to:Object.entries(T).filter(([,t])=>t&&t.by===q).map(([id,t])=>Object.assign({},t,{id}))};
+    const M=await db.get('@clubs/'+c+'/matches')||{},SC=await db.get('@clubs/'+c+'/scorers').catch(()=>null)||{},T=await db.get('@clubs/'+c+'/tournaments')||{};
+    const e={c,cn:cn(c),u,ma:Object.entries(M).filter(([id,m])=>m&&SC[id]&&SC[id][q]).map(([id,m])=>Object.assign({},m,{id})).sort((a,b)=>(b.created||0)-(a.created||0)),to:Object.entries(T).filter(([,t])=>t&&t.by===q).map(([id,t])=>Object.assign({},t,{id}))};
     if(u||e.ma.length||e.to.length)o.L.push(e)}
   return o}
 async function idGo(q){IDL.q=q;IDL.busy=q;IDL.r=null;let r;try{r=await idFind(q)}catch(e){r={q,err:true}}if(IDL.busy!==q)return;IDL.busy='';IDL.r=r;if(view==='idlook-'+q)render()}
@@ -1784,8 +1784,8 @@ function idResult(r){
   if(r.err)return none('Could not look it up. Check your connection and try again.');
   if(r.gone)return none(`<b>${esc(r.q)}</b> belonged to an account that has been deleted. Nobody else is ever given it.`);
   if(r.k==='pc'?!r.u:!r.x)return none(`Nothing found for <b>${esc(r.q)}</b>${isMaster()?'':' in '+esc(clubName())}.`);
-  if(r.k==='ma'){const m=r.x,S2=idScorers(m);return `<div class="card list"><h2>${esc((m.teams||[]).map(t=>t&&t.name).join(' v '))}</h2>${row('Match ID','<b>'+esc(r.q)+'</b>')}${row('Club',esc(r.cn))}${row('Title',esc(m.title||''))}${row('Started',esc(idWhen(m.created)))}
-    ${S2.length?S2.map(id=>row('Scorer',idPerson(id)+`<br><span class="sm mute">from ${esc(idWhen(m.scorers[id]))}</span>`)).join(''):row('Scorer','not recorded')}${here(r.c)&&matches.some(x=>x.id===m.id)?`<div class="row" style="margin-top:10px"><a class="btn" href="#past-${esc(m.id)}">Open the Match</a></div>`:''}</div>`}
+  if(r.k==='ma'){const m=r.x,S2=idScorers(r.sc);return `<div class="card list"><h2>${esc((m.teams||[]).map(t=>t&&t.name).join(' v '))}</h2>${row('Match ID','<b>'+esc(r.q)+'</b>')}${row('Club',esc(r.cn))}${row('Title',esc(m.title||''))}${row('Started',esc(idWhen(m.created)))}
+    ${S2.length?S2.map(id=>row('Scorer',idPerson(id)+`<br><span class="sm mute">from ${esc(idWhen(r.sc[id]))}</span>`)).join(''):row('Scorer','not recorded')}${here(r.c)&&matches.some(x=>x.id===m.id)?`<div class="row" style="margin-top:10px"><a class="btn" href="#past-${esc(m.id)}">Open the Match</a></div>`:''}</div>`}
   if(r.k==='to'){const T=r.x,by=String(T.by||'');return `<div class="card list"><h2>${esc(T.name||'Tournament')}</h2>${row('Tournament ID','<b>'+esc(r.q)+'</b>')}${row('Club',esc(r.cn))}${row('Created',esc(idWhen(T.at)))}${row('Created by',idKind(by)==='pc'?idPerson(by):'not recorded')}${row('Co-admins',Object.values(T.admins||{}).map(a=>esc(a&&a.name||'Co-admin')).join(', '))}
     ${Object.entries(T.adj||{}).map(([,a])=>a?row('Points adjustment',`${esc(a.pts)} ${esc(a.note||'')}${idKind(String(a.by||''))==='pc'?'<br><span class="sm">by '+idPerson(a.by)+'</span>':''}`):'').join('')}${here(r.c)?`<div class="row" style="margin-top:10px"><a class="btn" href="#tour-${esc(T.id)}">Open the Tournament</a></div>`:''}</div>`}
   if(r.k==='cl')return `<div class="card list"><h2>${esc(r.x.name||r.c)}</h2>${row('Club ID','<b>'+esc(r.q)+'</b>')}${row('Status',esc(CLUBST[r.x.status]||r.x.status||''))}${row('Registered',esc(idWhen(r.x.at)))}${row('Owner',r.own?idPerson(r.own):'')}</div>`;
@@ -1813,8 +1813,8 @@ async function seFind(){
     for(const [uid,u] of Object.entries(U))if(u&&u.email&&P[uid]&&P[uid].pid)ids[low(u.email)]=P[uid].pid}
   if(myId()&&user.email)ids[low(user.email)]=myId();
   const idOf=x=>{const id=ids[low(x)]||'';if(!id)n.un++;return id};
-  for(const p of ['@matches',...C.map(x=>'@clubs/'+x+'/matches')])for(const [id,m] of Object.entries(await db.get(p)||{}))if(m&&typeof m==='object'&&m.by){
-    const o={[p+'/'+id+'/by']:null},pc=em(m.by)&&idOf(m.by);if(pc&&p!=='@matches'&&!(m.scorers&&m.scorers[pc]))o[p+'/'+id+'/scorers/'+pc]=+m.created||Date.now();out.push(o);n.m++}
+  for(const c of ['',...C]){const p=c?'@clubs/'+c+'/matches':'@matches',Q=c?'@clubs/'+c+'/scorers':'',SC=c&&await db.get(Q)||{};for(const [id,m] of Object.entries(await db.get(p)||{}))if(m&&typeof m==='object'&&m.by){
+    const o={[p+'/'+id+'/by']:null},pc=em(m.by)&&idOf(m.by);if(pc&&c&&!(SC[id]&&SC[id][pc]))o[Q+'/'+id+'/'+pc]=+m.created||Date.now();out.push(o);n.m++}}
   for(const c of C){if(CI[c]&&CI[c].email){out.push({['@clubIndex/'+c+'/email']:null});n.c++}
     for(const [id,T] of Object.entries(await db.get('@clubs/'+c+'/tournaments')||{})){if(!T||typeof T!=='object')continue;const o={},P='@clubs/'+c+'/tournaments/'+id+'/';
       if(em(T.by))o[P+'by']=idOf(T.by);
@@ -1881,12 +1881,12 @@ async function clrGo(){
   const old=!!($('#clr_old')||{}).checked;// read before the page redraws
   CLR.busy=true;render();
   try{
-    const paths=['matches','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
+    const paths=['matches','scorers','nets','teams','club','cards','live','fixtures','sponsors','logos','users','avail','fines'];const dump={};
     for(const p of paths){try{dump[p]=await db.get(p)}catch(e){dump[p]='(not readable)'}}
     const blob=new Blob([JSON.stringify(dump,null,1)],{type:'application/json'});const got=await saveFile(blob,'pavilion-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json');
     if(got!=='saved'&&got!=='shared'){CLR.busy=false;render();toast('Nothing was cleared, because the backup file was not saved. Try again and pick somewhere to save it.',8000);return}
     const keep={};(CLR.sqKeep||[]).forEach(x=>{const o=Object.assign({},x);delete o.id;keep[x.id]=o});
-    await db.doc('matches').set(null);await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
+    await db.doc('matches').set(null);await db.doc('scorers').set(null);scoForget();await db.doc('nets').set(null);await db.doc('avail').set(null);await db.doc('fines').set(null);await db.doc('teams').set(Object.keys(keep).length?keep:null);
     const gone=CLR.memGo.length;let oldTxt='';
     CLUB.members=CLR.memKeep.map(x=>{if(!old)return x;const o=Object.assign({},x);delete o.base;return o});await clubSave();
     if(old){// old statistics (1.32.1-ai39)
@@ -3595,13 +3595,15 @@ function profSub(){if(profSub.on||!db||!user)return;profSub.on=true;db.doc('prof
 function profsSub(){if(profsSub.on||!db)return;profsSub.on=true;db.list('profiles',a=>{PROFS=Object.fromEntries(a.map(x=>[x.id,x]));if((view==='users'||/^(profile|idlook|past|tour)-|^card$/.test(view))&&!afBusy()&&!PF.busy)render()},()=>{})}
 const pidStem=f=>(String(f||'').normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase()+'xxx').slice(0,3);
 // A new profile id: pc- + first 3 letters of the first name + 3 random digits. The rules refuse an id already taken, so try again.
-async function pidMake(first,uid){uid=uid||user.uid;
+async function pidMake(first,uid,jr){uid=uid||user.uid;const J=jr?{j:true}:{};// j: a junior's, which may be deleted; anyone else's stays taken for good (1.32.1-ah58)
   const st=pidStem(first),r=new Uint32Array(40);(window.crypto||{getRandomValues:a=>a.map(()=>Math.random()*4294967296)}).getRandomValues(r);
   // 20 random tries, then every number in turn from a random start (busy names like 'moh' can fill up)
   const N=[...Array.from(r.slice(0,20),x=>x%1000),...Array.from({length:1000},(_,i)=>(r[20]+i)%1000)],seen=new Set();
   for(const n of N){if(seen.has(n))continue;seen.add(n);const id='pc-'+st+String(n).padStart(3,'0');let t=null;try{t=await db.get('pids/'+id)}catch(e){}
-    if(t)continue;try{await db.doc('pids/'+id).set(uid===user.uid&&fan()?{u:uid,at:Date.now()}:{u:uid,c:CLUB_ID,at:Date.now()});return id}catch(e){}}
+    if(t)continue;try{await db.doc('pids/'+id).set(Object.assign(uid===user.uid&&fan()?{u:uid,at:Date.now()}:{u:uid,c:CLUB_ID,at:Date.now()},J));return id}catch(e){}}
   return ''}
+/** What is left of an ID when its account or junior is deleted: nothing for a junior's, else a mark that it stays taken. */
+const pidLeft=x=>x&&x.j?null:{gone:true,at:Date.now()};
 // Emails stay private (1.32.1-ah52, Ahsan 27 Dec): anything saved about who did something carries their ID, never an email or a name.
 // Only the contacts a club ticks as public on its profile show an email.
 let IDSEEN='';
@@ -3609,8 +3611,23 @@ let IDSEEN='';
 function myId(){if(!user)return '';const id=(MYPROF&&MYPROF.pid)||(FO.ppl&&FO.ppl.pid)||'';
   try{if(id){if(id!==IDSEEN){localStorage.setItem('pcs_who|id',JSON.stringify({u:user.uid,id}));IDSEEN=id}return id}
     const k=JSON.parse(localStorage.getItem('pcs_who|id')||'null');return k&&k.u===user.uid?k.id:''}catch(e){return id}}
-/** Whoever scores a match is listed in it by ID: matches/<id>/scorers/<pc-id> = when they first scored it. */
-function scorerAdd(m){const id=myId();if(id&&m&&!(m.scorers&&m.scorers[id]))m.scorers=Object.assign({},m.scorers,{[id]:Date.now()})}
+// Who scored a match, by ID: scorers/<match>/<pc-id> = when they first scored it (beside the match since 1.32.1-ah58, so saving a match can't take
+// anyone off the list; the rules let a login add its own ID once and nobody change or remove one). Noted on the phone first, sent once the change
+// it goes with is online.
+const SCO={k:'',q:{},fail:{},m:{}};// q {match: {id, at, sent}} for this login and club, m lists read for showing {club/match: list, null while loading}
+function scoQ(){const k='pcs_sco|'+outBase()+(user?user.uid:'');if(SCO.k!==k){SCO.k=k;SCO.fail={};try{SCO.q=JSON.parse(localStorage.getItem(k))||{}}catch(e){SCO.q={}}
+  for(const [i,x] of Object.entries(SCO.q))if(x.sent&&Date.now()-x.sent>30*864e5)delete SCO.q[i]}return SCO.q}
+function scoKeep(){try{localStorage.setItem(SCO.k,JSON.stringify(SCO.q))}catch(e){}}
+function scoForget(){SCO.k='';SCO.q={};SCO.m={};try{Object.keys(localStorage).filter(k=>k.startsWith('pcs_sco|')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function scorerAdd(m){const id=myId();if(!id||!m||!m.id||!user)return;const q=scoQ();if(q[m.id]&&q[m.id].id===id)return;q[m.id]={id,at:Date.now()};scoKeep()}
+/** The change was not saved after all: not listed for it. */
+function scorerDrop(mid){const q=scoQ();if(q[mid]&&!q[mid].sent){delete q[mid];scoKeep()}}
+async function scorerSend(mid){if(OFF||!db||!user)return;const q=scoQ(),e=q[mid],p='scorers/'+mid+'/'+(e&&e.id);if(!e||e.sent||e.busy||SCO.fail[mid]>2)return;
+  Object.defineProperty(e,'busy',{value:true,configurable:true});
+  try{if(!await db.get(p))await db.doc(p).set(e.at);e.sent=Date.now();if(q===SCO.q)scoKeep();delete SCO.m[CLUB_ID+'/'+mid];if($('#idmatch')&&!afBusy())render()}catch(x){SCO.fail[mid]=(SCO.fail[mid]||0)+1}delete e.busy}
+function scorerSendAll(){for(const [id,e] of Object.entries(scoQ()))if(!e.sent&&!(OUT[id]&&!OUT[id].ok))scorerSend(id)}
+/** The list for a match of this club, or null while it is being read. */
+function scorersOf(mid){const k=CLUB_ID+'/'+mid;if(SCO.m[k]===undefined){SCO.m[k]=null;db.get('scorers/'+mid).catch(()=>null).then(v=>{SCO.m[k]=v||{};if($('#idmatch')&&!afBusy())render()})}return SCO.m[k]}
 const maId=m=>'ma-'+m,toId=t=>'to-'+t;// shown IDs of matches and tournaments: their key in the database, so every old one has an ID too
 /** An ID as soon as there is an account, before any club: kept in people/<uid>, and it comes along when they join one. */
 function idEnsure(){if(idEnsure.p||!user||!db||DEL.going)return idEnsure.p||Promise.resolve();
@@ -3892,7 +3909,7 @@ async function jrSave(E){
   Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null)delete o[k]});
   JR.busy=true;
   try{const id=E!=='new'?E:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    if(!o.pid){o.pid=await pidMake(o.first);if(!o.pid)delete o.pid}
+    if(!o.pid){o.pid=await pidMake(o.first,'',true);if(!o.pid)delete o.pid}
     await db.doc('juniors/'+user.uid+'/'+id).set(o);
     const f=JR.flags[id]||{},F={g:user.uid,name:c.name,stream:c.stream,photo:c.photo,at:Date.now()};if(f.mid)F.mid=f.mid;
     await db.doc('jflags/'+id).set(F);
@@ -3903,7 +3920,7 @@ async function jrSave(E){
 async function jrDelete(g,id){
   const j=(g===user.uid?JR.mine[id]:JR.all&&JR.all[id])||{};
   JR.busy=true;try{await db.doc('jflags/'+id).set(null);await db.doc('juniors/'+g+'/'+id).set(null);
-    if(j.pid&&g===user.uid){try{await db.doc('pids/'+j.pid).set(null)}catch(e){}}
+    if(j.pid&&g===user.uid){try{await db.doc('pids/'+j.pid).set(pidLeft(await db.get('pids/'+j.pid)))}catch(e){}}
     delete JR.mine[id];delete JR.flags[id];if(JR.all)delete JR.all[id];JR.edit=null;JR.del=null;toast('Junior deleted');render()}
   catch(e){toast('Could not delete ('+String(e&&(e.code||e.message)||e)+')')}finally{JR.busy=false}
 }
@@ -4203,7 +4220,6 @@ const pmKey=v=>{const s=v.slice(3),i=s.indexOf('.');return i<0?['','']:[s.slice(
 const pmHref=(c,id)=>'#pm-'+encodeURIComponent(c+'.'+id);
 const wScore=m=>[m.batFirst,1-m.batFirst].map(t=>{const J=S.inn.find(x=>x.bat===t);
   return `<div class="wl">${badge(tn(t),m.teams[t].col,26)}<span class="wn">${esc(tn(t))}</span><span class="ws">${J?`<b>${J.runs}-${J.w}</b> <span class="sm mute">(${ovs(J.lb)} ov)</span>`:'<span class="sm mute">Yet to bat</span>'}</span></div>`}).join('');
-const pubFxDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 /* The first page, as swipe cards (1.32.1-ah54, Ahsan's pick "Match Cards"). PB.f = the filter: '' all, 'live', 'res', 'fx' or 'c:<club>'.
    Each part is redrawn only when it changed, so a new ball never moves a row someone is swiping. */
 const pbTeam=(n,col,s,ov,dim)=>`<div class="pbl${dim?' dim':''}">${badge(n,col,28)}<span>${esc(n)}</span><span class="pbs">${s?`${ov?`<small>(${ov} ov)</small>`:''}<b>${s[0]}${s[1]<10?'/'+s[1]:''}</b>`:'<small>Yet to bat</small>'}</span></div>`;
@@ -4279,6 +4295,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah58',t:'<b>Small fixes</b>: the list of who scored a match can no longer be changed by another scorer, correcting a dismissal in an old match adds you to that list, and the <b>Play-Cricket Entry</b> button reads properly again. Batter names on the phone scoring page are easier to tap, and every button in a group has a symbol.'},
   {v:'1.32.1-ah57',t:'<b>Scoring on a phone without scrolling</b>: a short score sits at the top, so every key is on the first screen; the full batting and bowling tables are under the keys. On an upright iPad those tables are no longer cut off. On a phone, <b>Club Squad</b> shows each player\'s name, role and team in full, <b>Club Fines</b> always shows who owes what, and buttons that belong together are the same size. Symbols on buttons are now one colour, white on dark buttons and black on light ones, and the buttons after a match are all 3D with a symbol each. The bar at the top says Pavilion next to the badge.'},
   {v:'1.32.1-ah56',t:'<b>One menu on every screen</b>: tap <b>☰</b> at the top left and it slides in with Home, Match Centre, Analytics, Media, Settings and More (Help, FAQs, What\'s New, Privacy Notice, Terms of Use, About), with <b>Me</b> at the bottom. An iPad or computer no longer has a menu fixed down the left, so pages use the whole width. A phone keeps its bar at the bottom too. The bar at the top stays in place while you scroll, the same signed in or not. It is white (dark in dark mode) so it stands out from the tiles; pick your own colour for it in App Colours.'},
   {v:'1.32.1-ah55',t:'<b>A real club ball</b> on the sign-in and sign-up pages: the balls that roll in are now photos of one of our own.'},
@@ -4736,7 +4753,7 @@ async function delPaths(o){
     // following and public player pages (1.32.1-ah40): only when there is something, so this also works before that build is in
     const pp=await delGet('@people/'+uid),ids=new Set(o.pids||[]),mineIds=new Set(o.my||[]);if(pp){G['@people/'+uid]=null;if(pp.pid){ids.add(pp.pid);mineIds.add(pp.pid)}}
     for(const k of ['follows','terms','blocks'])if(await delGet('@'+k+'/'+uid))G['@'+k+'/'+uid]=null;// terms, blocks: 1.32.1-ah47, whose bans and safety reports are kept on purpose
-    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=mineIds.has(id)?{gone:true,at:Date.now()}:null}// a junior's ID goes; their own ID stays on matches they scored, with nobody behind it, and is never given to anyone else (1.32.1-ah52)
+    for(const id of ids){for(const k of ['playerpics','players'])if(await delGet('@'+k+'/'+id))G['@'+k+'/'+id]=null;const x=await delGet('pids/'+id);if(x&&x.u===uid)G['pids/'+id]=mineIds.has(id)?pidLeft():pidLeft(x)}// a junior's ID goes (one made before 1.32.1-ah58 is marked as taken, like an adult's); their own ID stays on matches they scored, with nobody behind it, and is never given to anyone else (1.32.1-ah52)
     G['members/'+uid]=null;G['prefs/'+uid]=null;G['leaving/'+uid]=null;return G}
     // their email as "added by" on other people's records
     for(const [m] of delObj(await db.where(P+'matches','by',em).catch(()=>null)))G[P+'matches/'+m+'/by']='';// their email on matches started before 1.32.1-ah50
@@ -5361,7 +5378,7 @@ function favLoad(){if(FAVLD||!user)return;FAVLD=1;FAVST='wait';const uid=user.ui
 function favWait(){favLoad();if(FAVST!=='wait')return false;toast('Your saved choices are still loading. Try again in a moment.');return true}
 /** Forget one person's choices and the club history when they sign out or someone else signs in (1.32.1-ah30). */
 // The caller then loads the page afresh (1.32.1-ah35): half-filled forms, the last person's profile and juniors, and every live read made as them go with it.
-function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true)}
+function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true);SCO.k='';SCO.m={}}
 function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
   if(FAVST!=='ok'){toast('Saved on this phone only: your account could not be read.');return}   // never save over choices we haven't seen
@@ -5679,7 +5696,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah57 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah58 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -6845,7 +6862,7 @@ function pcPanel(I){
   <label for="pc_url">Play-Cricket match link</label><div class="row"><input id="pc_url" value="${esc(live.pcUrl||'')}" placeholder="https://….play-cricket.com/website/results/…" style="flex:1"><button class="k3d" data-a="pcurl">Save</button></div>
   <div style="margin-top:12px;font-weight:600">${ci?`${esc(ci.team)} ${ci.runs}-${ci.wkts} (${esc(ci.overs||'0')} ov)`:'No score read yet'}</div>
   <div class="sm mute">${PC.err?`<span style="color:var(--redt)">${esc(PC.err)}</span>`:age!=null?`Updated ${age<60?age+' s':Math.round(age/60)+' min'} ago`:''}</div>
-  <div class="row" style="margin-top:12px"><button class="k3d" data-a="pcnow">${BI.redo}Check Now</button><button class="k3d kgo" data-a="pcback">Score Here Instead</button>${ci?`<button class="k3d" data-a="pcadopt">Use This Total and End Innings</button>`:''}</div>
+  <div class="row" style="margin-top:12px"><button class="k3d" data-a="pcnow">${BI.redo}Check Now</button><button class="k3d kgo" data-a="pcback">${BI.bat}Score Here Instead</button>${ci?`<button class="k3d" data-a="pcadopt">${BI.flag}Use This Total and End Innings</button>`:''}</div>
   <p class="sm mute">“Use this total & end innings” copies the Play-Cricket total into this app, so the target is right when you score your own batting.</p></div>`;
 }
 function pcBar(bar,ttl){
@@ -6881,7 +6898,11 @@ const KI={ball:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="
   end:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg>'};
 /** Symbols on buttons outside the scoring pad (1.32.1-ah57). One colour, always the colour of the button's own writing: white on a dark button,
    black on a light one. Never put an emoji on a button. */
-const BI={doc:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',
+const BI={flag:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg>',
+  chat:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>',
+  copy:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H4v13h4"/></svg>',
+  rec:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="6"/></svg>',
+  doc:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',
   table:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/></svg>',
   film:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path class="f" d="M10 9v6l5-3z"/></svg>',
   pound:'<svg class="ks" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9a2.600 2.600 0 0 0-5 1v3c0 1.500-.6 2.500-1.500 3H15M8.500 12.500h4.500"/></svg>',
@@ -6917,7 +6938,7 @@ function rScore(){
   if(sheet&&['endm','dls'].includes(sheet.t))body=sheetHtml(I);
   else if(pcOn()&&!I.closed)body=pcPanel(I);
   else if(I.closed){
-    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>`;
+    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">${BI.play}Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>`;
   }else body=(sheet&&sheet.t==='bm'?sheetHtml(I):'')||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="padw"><div class="pad">
     ${[0,1,2,3].map(v=>`<button data-a="run" data-v="${v}">${v===0?'•':v}</button>`).join('')}
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5">5</button><button data-a="undo" class="kun">${KI.undo}Undo</button>
@@ -7512,7 +7533,7 @@ function liveInfoHtml(I){
 function quickHtml(I){
   const t=match.teams[I.bat],bw=I.bo!=null?I.bw[I.bo]:null,B=(I.over.length?I.over:I.prevOver);
   const bat=(p,st)=>{if(p==null)return `<div class="qr"><span class="mute">${st?'Striker':'Non-striker'} to choose</span></div>`;const b=I.bt[p]||{r:0,b:0};
-    return `<div class="qr"><button class="lnk" data-a="batmenu" data-v="${p}">${esc(nm(I.bat,p))}${st?' *':''}</button><span><b>${b.r}</b> <span class="sm mute">(${b.b})</span></span></div>`};
+    return `<div class="qr qbt"><button class="lnk" data-a="batmenu" data-v="${p}">${esc(nm(I.bat,p))}${st?' *':''}</button><span><b>${b.r}</b> <span class="sm mute">(${b.b})</span></span></div>`};
   let L='CRR '+rr(I.runs,I.lb),R='';
   if(S.result)L=S.result;
   else if(S.inn.length===2&&S.target){const need=Math.max(0,S.target-I.runs),bl=I.maxOv*6-I.lb;L=`Need ${need} from ${bl} ball${bl===1?'':'s'}`;R='RRR '+(bl?(need*6/bl).toFixed(2):'–')}
@@ -7575,7 +7596,7 @@ function scorecardHtml(edit){
   if(PCV)return pcSheetHtml();
   const k=scInn!=null&&S.inn[scInn]?scInn:S.inn.length-1,I=S.inn[k],T=match.teams[I.bat],ex=I.ex.wd+I.ex.nb+I.ex.b+I.ex.lb;
   const dnb=T.players.map((_,p)=>p).filter(p=>!I.ba_ord.includes(p));
-  return `<div class="row eqb" style="gap:13px 10px;margin-bottom:15px">${S.inn.map((J,j)=>`<button data-a="scinn" data-v="${j}" class="k3d kln${j===k?' kon':''}" aria-pressed="${j===k}">${badge(tn(J.bat),match.teams[J.bat].col,20)} <span>${esc(tn(J.bat))}<span class="wx"> Innings</span></span></button>`).join('')}${WQ?'':'<button class="k3d kln" data-a="pcview" data-v="1">${BI.bat}Play-Cricket Entry</button>'}</div>
+  return `<div class="row eqb" style="gap:13px 10px;margin-bottom:15px">${S.inn.map((J,j)=>`<button data-a="scinn" data-v="${j}" class="k3d kln${j===k?' kon':''}" aria-pressed="${j===k}">${badge(tn(J.bat),match.teams[J.bat].col,20)} <span>${esc(tn(J.bat))}<span class="wx"> Innings</span></span></button>`).join('')}${WQ?'':`<button class="k3d kln" data-a="pcview" data-v="1">${BI.bat}Play-Cricket Entry</button>`}</div>
   <div class="card" style="padding:0;overflow:hidden"><div class="schead">${badge(tn(I.bat),T.col,32)} <b>${esc(tn(I.bat))}</b> <span class="sm">(${I.maxOv} ovs maximum)</span></div>
   <div class="scroll" style="padding:0 12px"><table class="lt"><thead><tr><th>Batting</th><th></th><th class="r">R</th><th class="r">B</th><th class="r">4s</th><th class="r">6s</th><th class="r">SR</th></tr></thead><tbody>
   ${I.ba_ord.map(p=>{const b=I.bt[p],di=I.disI[p],canEd=edit&&di!=null&&b.out&&!/^retired/.test(b.how);return `<tr class="${b.out?'':'notout'}"><td><b>${esc(nm(I.bat,p))}</b>${T.cap===p?' (c)':''}${T.wk===p?' †':''}</td><td class="sm">${canEd?`<button class="lnk" data-a="editdis" data-v="${di}" data-k="${k}" data-m="${esc(match.id)}">${esc(b.how)} ✎</button>`:`<span class="mute">${esc(b.how)}</span>`}</td><td class="r">${runsCell(b)}</td><td class="r">${b.b}</td><td class="r">${b.f}</td><td class="r">${b.s}</td><td class="r">${sr(b.r,b.b)}</td></tr>`}).join('')}
@@ -7780,7 +7801,7 @@ function rReport(){
   <div class="card"><div class="grid2"><div><label for="rep_potm">Player of the match</label><input id="rep_potm" data-m="${esc(match.id)}" list="rep_ppl" value="${esc(r.potm||'')}" placeholder="Pick or type a name"><datalist id="rep_ppl">${ppl.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
   <div><label for="rep_notes">Captain's notes (optional)</label><textarea id="rep_notes" style="min-height:80px" placeholder="Thanks to the umpires, great fielding effort…">${esc(r.notes||'')}</textarea></div></div></div>`:''}
   <div class="card cw" style="margin-top:14px"><div class="row" style="justify-content:space-between"><label for="rep_txt" style="margin:0">Report (you can edit it before sharing)</label><label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="rep_card" checked style="width:20px;min-height:20px"> Include scorecard</label></div><textarea id="rep_txt" style="min-height:420px;font-size:15px"></textarea>
-  <div class="row eqb" style="margin-top:12px"><a id="rep_wa" class="btn pri" target="_blank" rel="noopener" style="background:#25d366;border-color:#25d366;color:#0b2e1a">Share on WhatsApp</a><button data-a="repcopy">Copy text</button><button data-a="repshare">Share…</button><button data-a="represet">${BI.redo}Reword</button></div>
+  <div class="row eqb" style="margin-top:12px"><a id="rep_wa" class="btn pri" target="_blank" rel="noopener" style="background:#25d366;border-color:#25d366;color:#0b2e1a">${BI.chat}Share on WhatsApp</a><button data-a="repcopy">${BI.copy}Copy text</button><button data-a="repshare">${BI.share}Share…</button><button data-a="represet">${BI.redo}Reword</button></div>
   <p class="sm mute" style="margin-bottom:0">Share on WhatsApp opens WhatsApp with the report ready to send to a chat or group. The story is written from the ball-by-ball record. Tap Reword for a different version. Changing the player of the match or notes rebuilds the text.</p></div></div>`;
   repFill();
 }
@@ -7812,7 +7833,7 @@ const wFrame=id=>`<div class="wvid"><iframe src="${esc(ytFrame(id))}" title="Liv
 function wYtBlock(m){
   const y=wYt(m);if(!y)return '';
   const open=W.embed[m.id];
-  return `<div class="row" style="margin-top:10px;gap:8px"><a class="btn pri" href="${esc(y.url)}" target="_blank" rel="noopener" style="background:#e62117;border-color:#e62117">${BI.play}Watch on YouTube</a><button data-a="wembed" data-v="${esc(m.id)}">${open?'Hide video':'Watch here'}</button></div>
+  return `<div class="row" style="margin-top:10px;gap:8px"><a class="btn pri" href="${esc(y.url)}" target="_blank" rel="noopener" style="background:#e62117;border-color:#e62117">${BI.play}Watch on YouTube</a><button data-a="wembed" data-v="${esc(m.id)}">${BI.film}${open?'Hide video':'Watch here'}</button></div>
   ${open?wFrame(y.id):''}`;
 }
 function wCard(m,chLabel){
@@ -8700,8 +8721,8 @@ function rSounds(){
   const row=(c,crowd)=>{const [k,t,hint]=c,list=clipsOf(k);const rec=REC.mr&&REC.cat===k;
     return `<div class="item" style="align-items:flex-start"><div style="flex:1 1 220px"><b>${t}</b> <span class="sm mute">${list.length} clip${list.length===1?'':'s'}</span><br><span class="sm mute">${hint}</span>
     <div class="chips" style="margin-top:6px">${list.map(x=>`<span class="chip" style="height:auto;padding:4px 8px;gap:6px;display:inline-flex"><button data-a="sndplay" data-c="${k}" data-v="${esc(x.id)}" style="min-height:30px;padding:0 8px" aria-label="Play">${BI.play}</button>${crowd?'':`<span class="sm">${x.who==='B'?'IND':x.who==='A'?'AUS':'Any'}</span>`}<span class="sm">${(x.dur||0).toFixed(1)}s</span><button data-a="snddel" data-c="${k}" data-v="${esc(x.id)}" style="min-height:30px;padding:0 8px">✕</button></span>`).join('')}</div></div>
-    <div class="row">${rec?`<button class="dang" data-a="recstop">${BI.stop}Stop <span id="rect">0</span>s</button>`:`<button data-a="recstart" data-c="${k}" data-x="${crowd?'1':''}" ${REC.mr?'disabled':''}>● Record</button>`}
-    <label class="btn" style="margin:0;font-weight:600">Upload<input type="file" accept="audio/*" data-up="${k}" data-x="${crowd?'1':''}" style="display:none"></label></div></div>`};
+    <div class="row">${rec?`<button class="dang" data-a="recstop">${BI.stop}Stop <span id="rect">0</span>s</button>`:`<button data-a="recstart" data-c="${k}" data-x="${crowd?'1':''}" ${REC.mr?'disabled':''}>${BI.rec}Record</button>`}
+    <label class="btn" style="margin:0;font-weight:600">${BI.share}Upload<input type="file" accept="audio/*" data-up="${k}" data-x="${crowd?'1':''}" style="display:none"></label></div></div>`};
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Sound Studio</h1><p style="color:var(--topm,#cfe3d8);margin:0">Real voices and real crowd. Clips are saved to your database and used by the scorer and the overlay.</p>`)+`<div class="band">
   <div class="card list"><h2>Commentary Clips</h2>
   <p class="sm">Record short calls, 1–6 seconds each, without player names so they fit any match. Get two or three versions of each so it doesn't repeat. Then switch on <b>Use recorded clips</b> on the Stream page.</p>
@@ -9194,7 +9215,7 @@ document.addEventListener('click',async e=>{
     case 'edf':sheet.f=+v;render();break;
     case 'edsave':{if(['caught','stumped'].includes(sheet.how)&&sheet.f==null){toast('Choose the fielder, or Unsure');break}
       const ev={k:'fix',i:sheet.i,how:sheet.how,f:['caught','run out','stumped'].includes(sheet.how)?(sheet.f??-1):null,t:now};const mid3=sheet.m;
-      if(match&&match.id===mid3){sheet=null;push(ev)}else{const m3=matches.find(x=>x.id===mid3);if(m3){m3.ev.push(ev);sheet=null;try{await db.doc('matches/'+m3.id).set(JSON.parse(JSON.stringify(m3)));STATM=null;toast('Dismissal updated')}catch(x){toast('Could not save')}render()}}break}
+      if(match&&match.id===mid3){sheet=null;push(ev)}else{const m3=matches.find(x=>x.id===mid3);if(m3){m3.ev.push(ev);sheet=null;try{await db.doc('matches/'+m3.id).set(JSON.parse(JSON.stringify(m3)));STATM=null;scorerAdd(m3);scorerSend(m3.id);toast('Dismissal updated')}catch(x){toast('Could not save')}render()}}break}
     case 'card5':setLive({card5:Date.now()});toast('Batting card sent to the stream for 5 seconds');break;
     case 'bowl5':if(!S||!S.inn.some(x=>x.bo_ord.length)){toast('Nobody has bowled yet');break}setLive({bowl5:Date.now()});toast('Bowling card sent to the stream for 5 seconds');break;
     case 'drinks':setLive({drinks:!live.drinks});break;

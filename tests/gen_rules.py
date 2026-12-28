@@ -149,11 +149,14 @@ club={
  "matches":{".read":True,".indexOn":["created","by"],".write":A('clear'),
    "$match":{".write":f"({A('score')}) && (!{CL()}.child('locks').child($match).exists() || {CL()}.child('locks').child($match).child('uid').val() === auth.uid || {CL()}.child('locks').child($match).child('at').val() < now - 2700000)",
    "by":{".write":UNSIGN,".validate":NOAT},
-   # everyone who scored it, by ID (1.32.1-ah52). A phone can add only its own login's ID; the Masters can fill in old matches
-   "scorers":{"$pid":{".validate":f"newData.isNumber() && (data.exists() || root.child('pids').child($pid).child('u').val() === auth.uid || ({E} && root.child('pids').child($pid).exists()))"}},
    # someone leaving: their own name only, and only to "Former player"
    "teams":{"$t":{"players":{"$p":{".write":f"{LVC} && {FORMER} && ((data.parent().parent().child('pids').child($p).isString() && data.parent().parent().child('pids').child($p).val() !== '' && {MINE("data.parent().parent().child('pids').child($p).val()")}) || ((!data.parent().parent().child('pids').child($p).exists() || data.parent().parent().child('pids').child($p).val() === '') && data.isString() && data.val() === {LV}.child('n').val()))"}}}},
    "rep":{"$f":{".write":f"{LVC} && {LV}.child('n').isString() && data.isString() && data.val().contains({LV}.child('n').val()) && newData.isString() && newData.val() === data.val().replace({LV}.child('n').val(), 'Former player')"}}}},
+ # everyone who scored a match, by ID (inside the match until 1.32.1-ah58, where saving the match could take someone off). A login adds its own ID,
+ # once; and nobody in the club changes or removes one: the list only goes when all matches are cleared. The Masters, who may write anywhere, fill in old matches
+ "scorers":{".read":APP,".write":f"({A('clear')}) && {GONE}","$match":{"$pid":{
+   ".write":f"!data.exists() && newData.exists() && root.child('pids').child($pid).child('j').val() !== true && ({A('score')}) && root.child('pids').child($pid).child('u').val() === auth.uid",
+   ".validate":"newData.isNumber() && root.child('pids').child($pid).exists()"}}},
  "locks":{".read":f"({APP}) || {ASK('uid','auth.uid')}",".indexOn":["uid"],"$match":{".write":f"({A('score')}) || ({LVC} && {GONE} && data.child('uid').val() === auth.uid)",".validate":"!newData.exists() || (newData.child('uid').val() === auth.uid && newData.child('at').isNumber())"}},
  "nets":{".read":True,".write":A('score'),"$n":{"ev":{"$e":{"name":{".write":f"{LVC} && {FORMER} && data.isString() && data.val() === {LV}.child('n').val()"}}}}},
  "league":{".read":True,".write":APP},
@@ -297,9 +300,10 @@ rules={"rules":{
    ".validate":"!newData.exists() || (newData.child('c').isString() && $code.length >= 6 && $code.matches(/^[A-Z0-9]+$/))"}},
  "pids":{"$pid":{".read":"auth != null",
    # gone (1.32.1-ah52): the account was deleted. The ID stays taken, so matches it scored never point at someone else
+   # only a junior's (j, 1.32.1-ah58) can be deleted outright: juniors never score, so nothing points at it
    # yourself, or (club user managers) a login that has a users record in your club
-   ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && (!newData.exists() || (newData.child('gone').val() === true && !newData.child('u').exists() && !newData.child('c').exists()))))",
-   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && (newData.child('u').isString() || newData.child('gone').val() === true) && (!newData.child('c').exists() || newData.child('c').isString()))"}},
+   ".write":"auth != null && ((!data.exists() && (newData.child('u').val() === auth.uid || ("+USERS_IN('newData')+" && newData.child('u').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(newData.child('u').val()).exists()))) || (data.child('u').val() === auth.uid && ((!newData.exists() && data.child('j').val() === true) || (newData.child('gone').val() === true && !newData.child('u').exists() && !newData.child('c').exists()))))",
+   ".validate":"!newData.exists() || ($pid.matches(/^pc-[a-z]{3}[0-9]{3}$/) && newData.child('at').isNumber() && (newData.child('u').isString() || newData.child('gone').val() === true) && (!newData.child('c').exists() || newData.child('c').isString()) && (!newData.child('j').exists() || newData.child('j').val() === true))"}},
  "members":{"$uid":{".read":"auth != null && auth.uid === $uid",
    ".write":"auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('c').isString() && root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).exists()))",
    # l (1.32.1-ah40): every club this login has joined or asked; a club can only be added while they have a users record there

@@ -24,6 +24,8 @@ async def main():
       g=await page(w,h,mode,old);await go(g,'score');lab=f'score {w}x{h} {mode}'
       P=await g.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.pad').top,q('.pad').bottom,q('.l-info').top,q('.l-quick').height]})()")
       ok(lab+': every key on the first screen',P[0]>0 and P[1]<=h,P);ok(lab+': full tables under the keys',P[2]>=P[1],P);ok(lab+': nothing off the side',await g.evaluate(SIDE)<=0)
+      T=await g.evaluate("""()=>[...document.querySelectorAll('.qk .qbt')].map(e=>{const r=e.getBoundingClientRect(),b=e.querySelector('button'),x=r.right-20;let n=0;for(let y=r.top-30;y<r.bottom+30;y++)if(document.elementFromPoint(x,y)===b)n++;return n})""")
+      ok(lab+': both batters easy to tap, 44 px high across the line',len(T)==2 and min(T)>=43,T)
       t=await g.inner_text('.qk');ok(lab+': short score says it all',all(x in t for x in ('51/2','Need 30 from 21','B Ford *','D Lee','J Carter','0/27')),t)
       if w==390 and mode=='light':
         await g.click('.pad [data-a=run][data-v="4"]');await g.wait_for_timeout(250);t=await g.inner_text('.qk');ok('a four moves the short score','55/2' in t and 'Need 26 from 20' in t,t)
@@ -59,6 +61,8 @@ async def main():
       await go(g,'home');T=await g.evaluate("[...document.querySelectorAll('.abt')].map(e=>[e.innerText.trim(),e.querySelector('img').alt])");ok('the top bar says Pavilion next to the badge',T and all(x==['Pavilion','Pitch Comedians'] for x in T),T)
       for v in pages('101')+['score']:
         await go(g,v);E=await g.evaluate("[...document.querySelectorAll('#app button,#app .btn')].map(e=>e.innerText).filter(t=>/[\\u{1F300}-\\u{1FAFF}\\u25B6\\u25A0]/u.test(t))");ok(f'{v}: no emoji on a button',not E,E)
+        E=await g.evaluate("[...document.querySelectorAll('#app button,#app .btn')].map(e=>e.innerText).filter(t=>t.includes('${')||t.includes('undefined'))");ok(f'{v}: no code on a button',not E,E)
+        E=await g.evaluate("""()=>[...document.querySelectorAll('#app .row,#app .k3g')].map(p=>[...p.children].filter(e=>e.matches('button,.btn')&&e.offsetWidth&&e.dataset.a!=='scinn'/* a team badge */)).filter(k=>{const n=k.filter(e=>e.querySelector('svg.ks')).length;return n&&n<k.length}).map(k=>k.map(e=>e.innerText.trim()+(e.querySelector('svg')?'*':'')).join(' | '))""");ok(f'{v}: a symbol on every button in a group, or on none',not E,E)
       await g.context.close()
     async def week(mode):   # headings in a week with a fixture, whatever day the test runs
       g=await page(390,800,mode);await go(g,'availweek')

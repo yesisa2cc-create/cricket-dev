@@ -14,12 +14,13 @@ def base():
   return {'clubIndex':{'mkcc':{'name':'Milton Keynes CC','short':'MKCC','by':'uA','status':'active','cid':'cl-mkc123','at':NOW},'oth':{'name':'Other CC','short':'OTH','by':'uZ','status':'active','at':NOW}},
    'cids':{'cl-mkc123':{'c':'mkcc','at':NOW}},'members':{u:{'c':'mkcc'} for u in ('uA','uP','uV')},
    'pids':{'pc-ann123':{'u':'uA','c':'mkcc','at':NOW},'pc-pat123':{'u':'uP','c':'mkcc','at':NOW},'pc-old123':{'gone':True,'at':NOW}},
-   'clubs':{'oth':{'matches':{'ox':mt('ox',scorers={'pc-pat123':NOW})}},'mkcc':{'roles':{'admin':P('Admin',1,'users','score','squad','settings','fixtures'),'player':P('Player',3,'score')},
+   'clubs':{'oth':{'matches':{'ox':mt('ox')},'scorers':{'ox':{'pc-pat123':NOW}}},'mkcc':{'roles':{'admin':P('Admin',1,'users','score','squad','settings','fixtures'),'player':P('Player',3,'score')},
      'users':{'uA':{'email':'a@x.org','name':'Ann Admin','r':'admin','at':NOW},'uP':{'email':'p@x.org','name':'Pat Hill','r':'player','mid':'m1','at':NOW},'uV':{'email':'v@x.org','name':'Vic Lane','r':'player','at':NOW}},
      'profiles':{'uA':{'first':'Ann','last':'Admin','pid':'pc-ann123','at':NOW},'uP':{'first':'Pat','last':'Hill','pid':'pc-pat123','at':NOW}},
      'club':{'main':{'name':'Milton Keynes CC','short':'MKCC','teams':['1st XI'],'members':[{'id':'m1','name':'Pat Hill','team':'0'}]}},
      'tournaments':{'cup1':{'name':'Summer Cup','by':'pc-ann123','uid':'uA','at':NOW,'host':'mkcc','teams':[],'stages':[]}},
-     'live':{'ch2':{'matchId':'lv'}},'matches':{'lv':mt('lv',False,scorers={'pc-ann123':NOW-5e6}),'dn':mt('dn',scorers={'pc-pat123':NOW-8e6}),'ol':mt('ol')}}}}
+     'scorers':{'lv':{'pc-ann123':NOW-5e6},'dn':{'pc-pat123':NOW-8e6}},
+     'live':{'ch2':{'matchId':'lv'}},'matches':{'lv':mt('lv',False),'dn':mt('dn'),'ol':mt('ol')}}}}
 async def main():
   ok=[];errs=[]
   def check(n,c,x=''):ok.append((n,bool(c)));print(('PASS ' if c else 'FAIL ')+n,'' if c else str(x)[:600])
@@ -49,13 +50,20 @@ async def main():
     d['clubs']['mkcc']['profiles'].pop('uM');g=await page('uM',role='master',d=d);d=await db(g);check('and the same one in another club',d['clubs']['mkcc']['profiles']['uM']['pid']==m[0] and len([1 for x in d['pids'].values() if x.get('u')=='uM'])==1)
     # 2. scoring lists you in the match, next to whoever scored before
     g=await page('uP','#score');await g.evaluate("push({k:'ball',x:'',r:1,t:Date.now()})");await g.wait_for_timeout(900);d=await db(g);k=d['clubs']['mkcc']
-    check('a second scorer is added, the first stays',sorted(k['matches']['lv']['scorers'])==['pc-ann123','pc-pat123'],k['matches']['lv'].get('scorers'))
+    check('a second scorer is added, the first stays',sorted(k['scorers']['lv'])==['pc-ann123','pc-pat123'] and 'scorers' not in k['matches']['lv'],k['scorers'])
     check('who holds the scoring lock: ID, no email',k['locks']['lv'].get('id')=='pc-pat123' and 'x.org' not in json.dumps(k['locks']),k['locks'])
-    d=base();n=len(d['clubs']['mkcc']['matches']['lv']['ev']);g=await page('uP','#home',d=d);await g.wait_for_timeout(400);check('only looking adds nobody',list((await db(g))['clubs']['mkcc']['matches']['lv']['scorers'])==['pc-ann123'])
+    d=base();n=len(d['clubs']['mkcc']['matches']['lv']['ev']);g=await page('uP','#home',d=d);await g.wait_for_timeout(400);check('only looking adds nobody',list((await db(g))['clubs']['mkcc']['scorers']['lv'])==['pc-ann123'])
     # no signal, and the profile never loaded since: the ID kept on the phone is used
     await g.evaluate("location.hash='#score'");await g.wait_for_timeout(300);await g.evaluate("__net(false)");await g.wait_for_timeout(400);await g.evaluate("push({k:'ball',x:'',r:2,t:Date.now()})");await g.wait_for_timeout(300)
-    d=await db(g);d['clubs']['mkcc']['matches']['lv']['scorers']['pc-vic123']=5;await g.evaluate("d=>localStorage.setItem('mockdb',d)",json.dumps(d));await g.evaluate("__net(true)");await g.wait_for_timeout(1500)
-    s=(await db(g))['clubs']['mkcc']['matches']['lv'];check('scored with no signal: added when it sends, nobody else lost',sorted(s['scorers'])==['pc-ann123','pc-pat123','pc-vic123'] and len(s['ev'])==n+1,s['scorers'])
+    d=await db(g);d['clubs']['mkcc']['scorers']['lv']['pc-vic123']=5;await g.evaluate("d=>localStorage.setItem('mockdb',d)",json.dumps(d));await g.evaluate("__net(true)");await g.wait_for_timeout(1500)
+    s=(await db(g))['clubs']['mkcc'];s=dict(s['matches']['lv'],scorers=s['scorers']['lv']);check('scored with no signal: added when it sends, nobody else lost',sorted(s['scorers'])==['pc-ann123','pc-pat123','pc-vic123'] and len(s['ev'])==n+1,s['scorers'])
+    # noted when a ball is not saved after all: nobody listed. Correcting an old match: listed (1.32.1-ah58)
+    d=base();d['clubs']['mkcc']['scorers']={};d['clubs']['mkcc']['matches']['ol']['ev'][:]=overs(12,[1],(5,))+[{'k':'inn'}]+overs(12,[0]);g=await page('uP','#past-ol',d=d)
+    await g.click('[data-a=scinn][data-v="0"]');await g.wait_for_timeout(200);await g.locator('[data-a=editdis]').first.click();await g.wait_for_timeout(200);await g.click('[data-a=edhow][data-v=lbw]');await g.click('[data-a=edsave]');await g.wait_for_timeout(600);k=(await db(g))['clubs']['mkcc']
+    check('correcting a past match lists who did it',list(k.get('scorers',{}).get('ol',{}))==['pc-pat123'] and k['matches']['ol']['ev'][-1]['k']=='fix',k.get('scorers'))
+    check('and the match page shows it',(await g.wait_for_timeout(300)) or 'pc-pat123' in await g.inner_text('#idmatch'),await g.inner_text('#idmatch'))
+    d=base();g=await page('uP','#score',d=d);await g.evaluate("localStorage.setItem('mockdenywrite','matches/lv')");await g.evaluate("push({k:'ball',x:'',r:1,t:Date.now()})");await g.wait_for_timeout(900)
+    check('a ball that was refused lists nobody',list((await db(g))['clubs']['mkcc']['scorers']['lv'])==['pc-ann123'])
     # 3. shown under the scorecard
     g=await page('uV','#past-dn');t=await txt(g);check('a player sees the match ID and the scorer\'s ID, not whose it is','ma-dn' in t and 'pc-pat123' in t and not await g.query_selector('#idmatch a') and 'Pat Hill' not in await g.inner_text('#idmatch'),t[-400:]);await shot(g,'match-player')
     await g.evaluate("location.hash='#past-ol'");await g.wait_for_timeout(500);check('an older match says not recorded','not recorded' in await g.inner_text('#idmatch'))

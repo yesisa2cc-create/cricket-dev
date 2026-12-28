@@ -72,7 +72,7 @@ async def main():
       await g.wait_for_timeout(700)
       if not net:await g.evaluate('__net(true)');await g.wait_for_timeout(1500)
       k=(await db(g))['clubs']['mkcc'];new=[x for x in k['matches'] if x not in old]
-      check(('with' if net else 'started with no')+' signal: the scorer is in the match by ID, no email or login',len(new)==1 and 'p@x.org' not in json.dumps(k['matches'][new[0]]) and '"uP"' not in json.dumps(k['matches'][new[0]]) and list(k['matches'][new[0]].get('scorers',{}))==['pc-pat123'] and 'starters' not in k,(new,k['matches'][new[0]].get('scorers')))
+      check(('with' if net else 'started with no')+' signal: the scorer is in the match by ID, no email or login',len(new)==1 and 'p@x.org' not in json.dumps(k['matches'][new[0]]) and '"uP"' not in json.dumps(k['matches'][new[0]]) and list(k.get('scorers',{}).get(new[0],{}))==['pc-pat123'] and 'starters' not in k and 'scorers' not in k['matches'][new[0]],(new,k.get('scorers')))
     await b.close()
   f=[n for n,c in ok if not c];print('passed',len(ok)-len(f),'of',len(ok));print('FAILED:',', '.join(f) if f else 'none');print('page errors',errs)
 asyncio.run(main())

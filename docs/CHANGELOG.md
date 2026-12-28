@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah58 – 28 Dec (Ahsan, fixes from the review of ah51 to ah57)**
+- Built on ah57 (PR #94), so merging this one brings all of them in.
+- **Who scored a match can't be changed by another scorer.** Anyone who could save a match could also take people off the list inside it, because Firebase doesn't check what a save leaves out. The list is now `clubs/<club>/scorers/<matchId>/<pc-id>`, beside the match: a login adds its own ID once, and nobody in the club can change or remove one. Only club members can read it (it was public). It is noted on the phone and sent once the change it goes with is online (`scorerAdd()`, `scorerSend()`), so it works with no signal, and a change that is refused lists nobody. Clear Test Data and Reset my test area clear it with the matches.
+- **IDs are never given out twice, enforced by the rules.** Someone could delete their own `pids/<id>` directly and leave it free for another person. Now it can only be marked `{gone:true}`. A junior's ID (`j:true` from this build) can still be deleted, and can't be listed as a scorer; one made before this build is marked as taken when the junior is deleted.
+- **Correcting a dismissal in a past match** adds the person to that match's list.
+- **Play-Cricket Entry** on the scorecard showed a piece of code on the button. Buttons in a group now all have a symbol or none: Match Report, Watch on YouTube, Start 2nd Innings, scoring from Play-Cricket and Sound Studio.
+- **Batter names on the phone scoring panel**: the whole line is a button, 44 px high. Every scoring key is still on the first screen (10 px lower).
+- CLAUDE.md: the scoring lock's fields, and the two exceptions to hard rule 10. Unused code removed.
+- **Rules change** (header ah58): new `scorers`, `matches/<id>/scorers` removed, `pids` as above. Until this is merged, Dev's published rules refuse the new list, so a preview shows "not recorded".
+- Tests: `rulecheck.js`, `test_ids.py`, `test_layout_five.py`, `test_clear_test_data.py`, `test_delete_account.py`, `test_privacy_fixes.py`.
+
 **v1.32.1-ah57 – 27 Dec (Ahsan, five layout fixes from the design review)**
 - Built on ah56 (PR #93), so merging this one brings all of them in. Ahsan picked these five from a review of 48 pages with the design skills.
 - **Scoring on a phone (under 700 px):** new `quickHtml()` panel (`.qk`): batting side, score, overs, need and required rate, both batters (still tap a name for its options), bowler and this over. The keys follow, then the full `liveInfoHtml()` panel, unchanged. The header is one short row of text with **Exit**. The keys keep their look and size.

@@ -13,7 +13,7 @@ def base():
   T=lambda pl,pids,opp=('Pat Hill','Z Opp'):[dict({'name':'Milton Keynes CC 1st XI','short':'MKCC','club':True,'players':pl},**({'pids':pids} if pids else {})),{'name':'Olney','short':'OLN','players':list(opp)}]
   return {'clubIndex':{'mkcc':{'name':'Milton Keynes CC','short':'MKCC','by':'uO','email':'o@x.org','status':'active','at':1},'oth':{'name':'Other CC','short':'OTH','by':'uZ','email':'z@x.org','status':'active','at':1}},
    'members':{'uP':{'c':'mkcc','at':1},'uO':{'c':'mkcc','at':1},'uR':{'c':'mkcc','at':1}},'prefs':{'uP':{'favs':'[]','tabs':'[]','at':1}},
-   'pids':{'pc-pat123':{'u':'uP','c':'mkcc','at':1},'pc-sam123':{'u':'uP','c':'mkcc','at':1},'pc-own123':{'u':'uO','c':'mkcc','at':1}},
+   'pids':{'pc-pat123':{'u':'uP','c':'mkcc','at':1},'pc-sam123':{'u':'uP','c':'mkcc','j':True,'at':1},'pc-own123':{'u':'uO','c':'mkcc','at':1}},
    'clubs':{'oth':{'tournaments':{'tt01':{'name':'Other Cup','at':1,'admins':{'uP':{'name':'Pat','at':1},'uQ':{'name':'Q','at':1}}}},'treq':{'tt01':{'uP':{'olney':{'team':'Olney','email':ME,'status':'pending','at':1}}}}},
     'mkcc':{'roles':{'admin':R('Admin',1,'users','score','squad'),'player':R('Player',3,'score','stream')},
      'users':{'uO':{'email':'o@x.org','name':'Olive Own','r':'admin','owner':True,'at':1},'uA':{'email':'a@x.org','name':'Ann Admin','r':'admin','at':1},'uP':{'email':ME,'name':'Pat Hill','r':'player','mid':'m2','at':1},'uR':{'email':'r@x.org','r':'removed','ok':False,'at':1},'uB':{'email':'b@x.org','r':'player','at':1}},
@@ -22,7 +22,8 @@ def base():
      'profiles':{'uP':{'first':'Pat','last':'Hill','dob':'1990-01-01','pid':'pc-pat123','at':1},'uG':{'first':'Gus','last':'Gone','dob':'1980-02-02','post':'MK1 1AA','at':1}},
      'juniors':{'uP':{'j1':{'first':'Sam','last':'Hill','dob':'2014-01-01','rel':'parent','c':{'name':False,'stream':False,'photo':False},'pid':'pc-sam123','at':1},'j2':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}},'uB':{'j3':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}},'uG':{'j6':{'first':'Kid','last':'Gone','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1},'j7':{'first':'Tia','last':'Two','dob':'2014-01-01','rel':'parent','c':{'name':True,'stream':False,'photo':False},'at':1}}},
      'jflags':{'j6':{'g':'uG','mid':'m7','name':True,'stream':False,'photo':False},'j7':{'g':'uG','mid':'m5','name':True,'stream':False,'photo':False},'j1':{'g':'uP','mid':'m3','name':False,'stream':False,'photo':False},'j2':{'g':'uP','mid':'m5','name':True,'stream':False,'photo':False},'j3':{'g':'uB','mid':'m5','name':True,'stream':False,'photo':False}},
-     'matches':{'a1':m(id='a1',teams=T(['Olive Own','Pat Hill','Sam H'],['m1','m2','m3']),rep={'potm':'Pat Hill','notes':'Pat Hill was superb'},by=ME,scorers={'pc-pat123':1,'pc-own123':2}),
+     'scorers':{'a1':{'pc-pat123':1,'pc-own123':2}},
+     'matches':{'a1':m(id='a1',teams=T(['Olive Own','Pat Hill','Sam H'],['m1','m2','m3']),rep={'potm':'Pat Hill','notes':'Pat Hill was superb'},by=ME),
        'a2':m(id='a2',teams=T(['Pat Hill','Former player 4'],None)),'a3':m(id='a3',teams=T(['Olive Own','Rob Gone','Gus Gone','Kid Gone'],['m1','m4','m6','m7']),by='r@x.org')},
      'locks':{'a2':{'uid':'uP','name':'Pat Hill','email':ME,'at':1}},
      'nets':{'n1':{'id':'n1','created':1,'ev':[{'k':'bat','name':'Pat Hill','t':1},{'k':'ball','r':4,'t':2},{'k':'bat','name':'Olive Own','t':3}]}},
@@ -68,7 +69,7 @@ async def main():
     # 2. a player with two juniors
     await g.evaluate("localStorage.setItem('mockdenywrite','priv/(sec|offs/[1-9])')");await go(g);d=await db(g);k=d['clubs']['mkcc'];await shot(g,'done')
     check('says it is done, signed out, login deleted','Your account is deleted' in await txt(g) and await g.evaluate("localStorage.getItem('mockdeleted')")=='uP')
-    gone=d['pids'].pop('pc-pat123');check('their ID stays on the match they scored, with nobody behind it, and stays taken; the junior\'s goes',gone.get('gone') is True and 'u' not in gone and 'c' not in gone and k['matches']['a1'].pop('scorers')=={'pc-pat123':1,'pc-own123':2},gone)
+    gone=d['pids'].pop('pc-pat123');check('their ID stays on the match they scored, with nobody behind it, and stays taken; the junior\'s goes',gone.get('gone') is True and 'u' not in gone and 'c' not in gone and k.pop('scorers')['a1']=={'pc-pat123':1,'pc-own123':2},gone)
     raw=json.dumps(d).replace('["Pat Hill", "Z Opp"]','')# the opponent of the same name
     left=[x for x in (ME,'"uP"','Pat Hill','Sam H','pc-pat123','pc-sam123','1990-01-01') if x in raw]
     check('nothing left of them anywhere',not left,left)

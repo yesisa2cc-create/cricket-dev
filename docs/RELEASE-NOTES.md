@@ -24,7 +24,8 @@ Do them in this order:
      - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
      - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
-   - (ah52) **Rules change**: matches list their scorers by ID, and emails are refused in matches, clubs and tournaments. Publish the complete `database.rules.json` to Live before `index.html`. Upload `privacy.html` too.
+   - (ah58) **Rules change**: who scored a match is kept in `scorers`, and an ID can't be freed for someone else. Publish the complete `database.rules.json` to Live before `index.html`.
+   - (ah52) **Rules change**: emails are refused in matches, clubs and tournaments. Publish the complete `database.rules.json` to Live before `index.html`. Upload `privacy.html` too.
    - (ah50) **Rules change**: adds `exlinks`, lets people take their email off matches they started, and checks date of birth on public player pages. Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah45) **Rules change**: adds `push`, `asked`, `pushq` and `pushinfo` for phone notifications. Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah20) **Rules change**: adds `prefs/<uid>` (each person's favourites and menu tabs; only they can read or write it). Publish the complete `database.rules.json` to Live before `index.html`.

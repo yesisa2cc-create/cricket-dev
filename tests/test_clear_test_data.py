@@ -39,9 +39,12 @@ async def main():
     await pg.screenshot(path='scorer_emails.png',full_page=True)
     await pg.click('[data-a=seclear]');await pg.wait_for_timeout(700);t=await pg.inner_text('#app');assert 'No emails left on 4 matches, 1 club and 1 tournament' in t,t[-600:]
     after=await get()
-    for x in [before['matches']]+[c['matches'] for c in before['clubs'].values()]:
-      for m in x.values():
-        if m.get('by') and m.pop('by')=='a@x.org':m['scorers']={'pc-ann123':1}
+    for m in before['matches'].values():m.pop('by',None)
+    want={}
+    for cid,c in before['clubs'].items():
+      for i,m in c['matches'].items():
+        if m.get('by') and m.pop('by')=='a@x.org':want.setdefault(cid,{})[i]=['pc-ann123']
+    assert want and {c:{i:list(x) for i,x in v['scorers'].items()} for c,v in after['clubs'].items() if v.get('scorers')}==want,'the scorer is listed by ID beside the match'
     before['clubIndex']['btcc'].pop('email');T=before['clubs']['mkcc']['tournaments']['t1'];T['by']='pc-ann123';T['adj']['q']['by']='';T['admins']['u5']['name']='Co-admin'
     drop=lambda d:json.loads(json.dumps(d),object_hook=lambda o:{k:v for k,v in o.items() if v is not None})
     assert drop(after['clubIndex'])==before['clubIndex'] and drop(after['clubs']['mkcc']['tournaments'])==before['clubs']['mkcc']['tournaments'] and drop(after['matches'])==before['matches'] and all(drop(after['clubs'][c]['matches'])==before['clubs'][c]['matches'] for c in before['clubs']),'only the emails change'
