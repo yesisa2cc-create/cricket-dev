@@ -15,6 +15,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Club Squad on a phone:** each member is two lines (name; role and usual team), with Card and ✕ at the side.
 - **Club Fines on a phone:** By Player shows name, a small line with the fines and what is paid, then Owed and Paid all.
 - **Button groups on a phone:** `.row.eqb` makes every button in a group one size (`w1` first item on its own line, `e3` three across, `e1` one a line, `eq3` three across on an iPad). Use it for any new row of buttons.
+- **Availability, This Week:** the Yes, No, Yes (H) and Back-up headings use the readable text colours. The whole-app layout test only sees them in a week that has a fixture, which is why it passed on Sunday and failed on Monday.
 - **No rules change of its own** (the version in the first line only). Tests: new `test_layout_five.py`.
 
 **v1.32.1-ah56 – 27 Dec (Ahsan, the whole menu slides in)**

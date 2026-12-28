@@ -43,7 +43,15 @@ async def main():
         await go(g,v);E=await g.evaluate(EQ);ok(f'{v} {w}: buttons in a group are one size',not E,E);ok(f'{v} {w}: nothing off the side',await g.evaluate(SIDE)<=0)
         if v in ('fixtures','card','fines','hl'):ok(f'{v} {w}: has a button group',await g.locator('.row.eqb').count()>0)
       await g.context.close()
-    await asyncio.gather(score(390,664,'light'),score(430,740,'dark'),score(375,667,'light'),score(360,640,'light',True),wide(820,1180),wide(834,1194),wide(1024,768),rest(390),rest(320))
+    async def week(mode):   # headings in a week with a fixture, whatever day the test runs
+      g=await page(390,800,mode);await go(g,'availweek')
+      for _ in range(3):
+        if await g.get_by_text('Back-up (').count():break
+        await g.click('[data-a=avwk][data-v="1"]');await g.wait_for_timeout(200)
+      R=await g.evaluate("""()=>{const n=c=>c.match(/[\\d.]+/g).map(Number),L=c=>{const f=n(c).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
+       return [...document.querySelectorAll('#app .card .sm')].filter(e=>/^(Yes|No|Back-up).*\\(\\d+\\)$/.test(e.innerText)).map(e=>{const a=L(getComputedStyle(e).color),b=L(getComputedStyle(e.closest('.card')).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})}""")
+      ok(f'this week {mode}: headings easy to read',len(R)>=4 and min(R)>=4.5,R);await g.context.close()
+    await asyncio.gather(week('light'),week('dark'),score(390,664,'light'),score(430,740,'dark'),score(375,667,'light'),score(360,640,'light',True),wide(820,1180),wide(834,1194),wide(1024,768),rest(390),rest(320))
     await b.close()
   print('layout checks failed:',bad);print(errs+bad)
 asyncio.run(main())

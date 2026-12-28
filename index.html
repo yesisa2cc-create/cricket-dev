@@ -3391,7 +3391,7 @@ function rAvailWeek(){
     const grp=(k,l,c,ns)=>`<div style="margin-top:10px"><div class="sm" style="font-weight:800;color:${c}">${l} (${ns.length})</div><div style="margin-top:2px">${ns.length?ns.sort().map(esc).join(', '):'<span class="sm mute">–</span>'}</div></div>`;
     const avail=avCount(f.id).can;
     return `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:baseline"><div><b>${esc(fmtDate(f.date))}</b> ${esc(f.time||'')}<div>${fxLine(f)}</div></div><div class="sm" style="font-weight:800;color:${avail>=11?'var(--grnt)':'var(--ambt)'}">${avail}/11 available</div></div>
-      ${AV_OPTS.filter(o=>o[0]!=='no').map(([k,l,c])=>grp(k,l,c,by[k])).join('')}${grp('no','No','#c62828',by.no)}${grp('','No reply yet','var(--mute)',noRep)}${pnAskBtn(f,noRep.length)}</div>`}).join('');
+      ${AV_OPTS.filter(o=>o[0]!=='no').map(([k,l])=>grp(k,l,{yes:'var(--grnt)',yesh:'light-dark(#1d6fc4,#6db3f2)',backup:'var(--ambt)'}[k],by[k])).join('')}${grp('no','No','var(--redt)',by.no)}${grp('','No reply yet','var(--mute)',noRep)}${pnAskBtn(f,noRep.length)}</div>`}).join('');
   app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">Availability</h1><p style="color:var(--topm,#cfe3d8);margin:0">Who's available this week (read only)</p>`)+`<div class="band fc">${afTabs('availweek')}
     <div class="row" style="justify-content:space-between;align-items:center"><button data-a="avwk" data-v="-1" style="min-height:40px">← Previous</button><b>${lab(s)} – ${lab(e)}</b><button data-a="avwk" data-v="1" style="min-height:40px">Next →</button></div>
     ${cards||'<div class="card" style="margin-top:12px"><p class="mute" style="margin:0">No fixtures this week.</p></div>'}
