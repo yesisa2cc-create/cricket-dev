@@ -8,6 +8,10 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah60 – 28 Dec (Ahsan, a safer key for the notification sender)**
+- Docs only. `docs/NOTIFICATIONS.md` now sets the sender up with its own service account, `pavilion-push`, which has two roles (Firebase Realtime Database Admin, Firebase Cloud Messaging API Admin) instead of Firebase's full admin key. The sender's code is unchanged.
+- Also what each error in the Worker's log means, how to retire an older key without stopping the GitHub workflows, and where App Settings is since ah53.
+
 **v1.32.1-ah59 – 28 Dec (Ahsan, one device scores at a time)**
 - Aamir's scoring lock goes by device as well as by account. Before, the same login on a phone and an iPad could score one match at once.
 - `locks/<matchId>` gets `dev`, a random number each device makes once and keeps (`pcs_dev`). `lkMine()`, `lkTaken()` and `lkName()` decide everywhere, including balls scored with no signal. A lock without `dev` (older versions) still goes by account.
