@@ -8,6 +8,15 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah57 – 27 Dec (Ahsan, five layout fixes from the design review)**
+- Built on ah56 (PR #93), so merging this one brings all of them in. Ahsan picked these five from a review of 48 pages with the design skills.
+- **Scoring on a phone (under 700 px):** new `quickHtml()` panel (`.qk`): batting side, score, overs, need and required rate, both batters (still tap a name for its options), bowler and this over. The keys follow, then the full `liveInfoHtml()` panel, unchanged. The header is one short row of text with **Exit**. The keys keep their look and size.
+- **Scoring on an upright iPad (820 to 1099 px):** the score column is slightly wider and its tables use the phone's spacing, so This bowler, Last 5 and This spell are not cut off.
+- **Club Squad on a phone:** each member is two lines (name; role and usual team), with Card and ✕ at the side.
+- **Club Fines on a phone:** By Player shows name, a small line with the fines and what is paid, then Owed and Paid all.
+- **Button groups on a phone:** `.row.eqb` makes every button in a group one size (`w1` first item on its own line, `e3` three across, `e1` one a line, `eq3` three across on an iPad). Use it for any new row of buttons.
+- **No rules change of its own** (the version in the first line only). Tests: new `test_layout_five.py`.
+
 **v1.32.1-ah56 – 27 Dec (Ahsan, the whole menu slides in)**
 - Built on ah55 (which holds ah53 and ah54), so merging this one brings all of them in.
 - **One sliding menu on every screen** (`drwBody()`): Home, Match Centre, Analytics, Media, Settings, More, with Me at the bottom. More (the information pages, `HB`) and Me (`avRows()`) open inside it, with a way back. The sections there are always the three, whatever tabs a person picked for the phone's bottom bar. Signed out it lists the information pages only, as before.
