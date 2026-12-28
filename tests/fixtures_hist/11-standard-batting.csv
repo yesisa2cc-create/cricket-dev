@@ -1,0 +1,5 @@
+season,rule_type,rank,team_id,team_name,player_id,player_name,games,innings,not_outs,runs,high_score,average,fifties,hundreds,strike_rate,fours,sixes,ducks,bowled,caught,lbw,stumped,run_out,did_not_bat,games_won,games_lost,games_drawn,team_runs_pct
+all,Standard,1,11,Test 1st XI,101,Alan Brook,5,5,1,730,243,182.5,0,0,80.0,73,1,0,1,2,1,0,0,0(0.00%),3(60.00%),2(40.00%),0(0.00%),10.0
+all,Standard,1,11,Test 1st XI,102,Bill Carter,5,5,1,240,80,60.0,0,0,80.0,24,1,0,1,2,1,0,0,0(0.00%),3(60.00%),2(40.00%),0(0.00%),10.0
+all,Standard,1,11,Test 1st XI,103,Chris Dale,5,5,1,135,45,33.75,0,0,80.0,13,1,0,1,2,1,0,0,0(0.00%),3(60.00%),2(40.00%),0(0.00%),10.0
+all,Standard,1,11,Test 1st XI,105,Ed Foster,5,5,1,12,4,3.0,0,0,80.0,1,1,0,1,2,1,0,0,0(0.00%),3(60.00%),2(40.00%),0(0.00%),10.0

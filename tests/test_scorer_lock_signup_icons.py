@@ -40,14 +40,8 @@ async def main():
     await B.screenshot(path='chwarn.png',full_page=True)
     await B.click('button[type=submit]');await B.wait_for_timeout(1200)
     print('after 2nd tap live switched',(await db())['live']['current']['matchId']!=mid)
-    # signup with code
-    C=await ctx.new_page();C.on('pageerror',lambda e:errs.append('C:'+str(e)))
-    await C.goto(U+'#home');await C.evaluate("sessionStorage.setItem('mockuid','uC');sessionStorage.setItem('mockemail','cal@x');sessionStorage.setItem('pcs_su',JSON.stringify({code:'MKCCAB12',em:'cal@x'}))");await C.reload();await C.wait_for_timeout(1000)
-    print('signup with code ->',(await db())['users'].get('uC'),'| nav',await C.evaluate("[...document.querySelectorAll('nav a')].length"))
-    D=await ctx.new_page();D.on('pageerror',lambda e:errs.append('D:'+str(e)))
-    await D.goto(U+'#home');await D.evaluate("sessionStorage.setItem('mockuid','uD');sessionStorage.setItem('mockemail','dan@x');sessionStorage.setItem('pcs_su',JSON.stringify({code:'',em:'dan@x'}))");await D.reload();await D.wait_for_timeout(1000)
-    print('signup without code ->',(await db())['users'].get('uD'),'| choose-club screen','Which club are you with?' in await D.evaluate("document.body.innerText"),'| code box',await D.evaluate("!!document.querySelector('#ncode')"))
-    await D.screenshot(path='pending.png',full_page=True)
+    D=await ctx.new_page()   # joining a club is in test_signup_page.py since 1.32.1-ah28
+    await D.goto(U+'#home')
     # login screen
     await D.evaluate("localStorage.setItem('x','1')")
     # icons per URL

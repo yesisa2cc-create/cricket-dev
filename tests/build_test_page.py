@@ -14,9 +14,9 @@ lines = src.split('\n')
 keep, swapped = [], 0
 for ln in lines:
     s = ln.strip()
-    if 'gstatic.com/firebasejs' in s or s == '<script src="config.js"></script>':
+    if s.startswith('<script src="https://www.gstatic.com/firebasejs') or s == '<script src="config.js"></script>':
         if swapped == 0:
-            keep.append('<script src="mockfb.js"></script><script>FIREBASE_CONFIG={apiKey:"test"}</script>')
+            keep.append('<script src="mockfb.js"></script><script>FIREBASE_CONFIG={apiKey:"test",databaseURL:"https://mock.invalid"};window.HIST_ON=localStorage.getItem("mocknohist")?false:true</script>')
         swapped += 1
         continue
     keep.append(ln)
@@ -28,7 +28,7 @@ if swapped != 4:
 OUT.mkdir(exist_ok=True)
 (OUT / 'index.html').write_text('\n'.join(keep), encoding='utf-8')
 shutil.copy(HERE / 'mockfb.js', OUT / 'mockfb.js')
-for extra in ['intro-logo.webp']+[p.name for p in ROOT.glob('icon-*-*.png')]:
+for extra in ['intro-logo.webp', 'sw.js', 'sw-push.js']+[p.name for g in ('icon-*-*.png', 'signin-*.webp') for p in ROOT.glob(g)]:
     if (ROOT / extra).exists():
         shutil.copy(ROOT / extra, OUT / extra)
 print('Built', OUT / 'index.html')

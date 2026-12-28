@@ -1,6 +1,7 @@
 tests/__pycache__/
 tests/_build*/
 tests/_build/
+/_build/
 
 __pycache__/
 

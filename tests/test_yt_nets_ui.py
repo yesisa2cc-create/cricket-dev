@@ -62,7 +62,7 @@ async def main():
         t = await load(d, 'ytstreams')
         chk('Scheduled streams page: card there too, made on YouTube with the link', 'Nets on YouTube' in t and 'On YouTube' in t and 'youtube.com/live/nv1' in t)
         whole = await pg.evaluate("document.querySelector('#app').innerText")
-        chk('...also in Coming up', 'Winter nets' in whole.split('Coming up')[1])
+        chk('...also in Coming Up', 'Winter nets' in whole.split('Coming Up')[1])
         await pg.screenshot(path='yt_nets_streams.png', full_page=True)
         await pg.evaluate("firebase.database().ref('clubs/mkcc/ytsched/nt-%s/st').set('live')" % k); await pg.wait_for_timeout(600)
         chk('goes live: the card updates by itself', 'Live now' in await pg.evaluate("document.querySelector('#ytnets').innerText"))

@@ -1,0 +1,4 @@
+season,rule_type,rank,team_id,team_name,player_id,player_name,wicket_keeping_catches,stumpings,total_wicket_keeping_wickets,fielding_catches,run_outs,total_fielding_wickets,total_catches,total_victims
+all,Standard,1,11,Test 1st XI,101,Alan Brook,0,0,0,8,0,8,8,8
+all,Standard,1,11,Test 1st XI,102,Bill Carter,0,0,0,3,0,3,3,3
+all,Standard,1,11,Test 1st XI,103,Chris Dale,0,0,0,10,0,10,10,10

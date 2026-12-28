@@ -79,7 +79,8 @@ async def main():
         chk('...no official club ID given to a test area', 'cid' not in ci and not any(v.get('c') == 'test-ai' for v in (d.get('cids') or {}).values()))
         chk('...fixture copied without its link to the real Dev match', 'matchId' not in ta.get('fixtures', {}).get('f1', {'matchId': 1}) and ta['fixtures']['f1']['opp'] == 'Chinnor 2nd XI')
         chk('...NOT copied: matches, nets, live, accounts, profiles, juniors, payments, fines, availability, private contacts, join code, YouTube records',
-            all(not ta.get(k) for k in ('matches', 'nets', 'live', 'users', 'profiles', 'juniors', 'memb', 'fines', 'avail', 'ytsched')) and not ta.get('profile', {}).get('priv') and not ta.get('settings', {}).get('join'))
+            all(not ta.get(k) for k in ('matches', 'nets', 'live', 'users', 'juniors', 'memb', 'fines', 'avail', 'ytsched')) and not ta.get('profile', {}).get('priv') and not ta.get('settings', {}).get('join')
+            and all(set(x) <= {'first', 'last', 'pid', 'at', 'by', 'upd'} and d['pids'][x['pid']]['u'] == u for u, x in ta.get('profiles', {}).items()) and len(ta.get('profiles', {})) <= 1)  # only the Master's own ID (1.32.1-ah52)
         chk('...the Dev club is exactly as it was', d['clubs']['mkcc'] == before and d['clubIndex']['mkcc'] == DB['clubIndex']['mkcc'])
         await pg.wait_for_timeout(800)
         t = await pg.evaluate("(document.querySelector('#tacard')||{}).innerText||''")
@@ -114,10 +115,31 @@ async def main():
         await go('pv_ai.html', 'home'); await pg.wait_for_timeout(500)
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300)
         chk('reset asks for a second tap', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
+        await pg.evaluate("render()"); await pg.wait_for_timeout(200)   # Home redraws (live score, weather) must not lose the first tap
+        chk('...and still asks after Home redraws', 'Tap again to reset' in await pg.evaluate("document.body.innerText"))
         await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
         d = await D()
         chk('reset: test area nets and live cleared, Dev data copied again', not d['clubs']['test-ai'].get('nets') and not d['clubs']['test-ai'].get('live') and d['clubs']['test-ai']['club'] == MK['club'])
         chk('...Dev club still exactly as it was', d['clubs']['mkcc'] == before)
+        # ---- one part refused by the database: the rest is still copied and the message names the part
+        await pg.evaluate("localStorage.setItem('mockdenywrite','^clubs/test-ai/sponsors$')")
+        await go('pv_ai.html', 'home'); await pg.wait_for_timeout(600)
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(2500)
+        t = await pg.evaluate("document.body.innerText")
+        d = await D()
+        chk('refused part named, rest still copied', 'copy sponsors (PERMISSION_DENIED)' in t and d['clubs']['test-ai'].get('roles') == MK.get('roles'))
+        await pg.evaluate("localStorage.removeItem('mockdenywrite')")
+        # ---- an area with a club ID keeps it on reset (the rules refuse an index entry that drops its cid)
+        # the earlier reset may still be saving on a slow machine and would write over the change: set the ID, reload, and check it stuck
+        for _ in range(5):
+            await pg.wait_for_timeout(1500)
+            await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('mockdb'));d.clubIndex['test-ai'].cid='cl-tst001';localStorage.setItem('mockdb',JSON.stringify(d))})()")
+            await pg.reload(); await pg.wait_for_timeout(1800)   # a real reload: opening the same address again keeps the page, and its old copy of the database
+            if (await D())['clubIndex']['test-ai'].get('cid') == 'cl-tst001': break
+        await pg.click('[data-a=tareset]'); await pg.wait_for_timeout(300); await pg.click('[data-a=tareset]')
+        await pg.wait_for_timeout(3000)
+        d = await D()
+        chk('reset keeps the area club ID', d['clubIndex']['test-ai'].get('cid') == 'cl-tst001')
 
         # ---- test areas never appear in club lists; the Master's list marks them
         await go('index.html', 'home')

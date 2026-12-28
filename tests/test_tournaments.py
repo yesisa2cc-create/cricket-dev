@@ -47,7 +47,7 @@ async def main():
 
     # 2. Wizard (Master)
     await go('#mc',300)
-    check('Match centre shows Tournaments',await pg.evaluate("[...document.querySelectorAll('.hubt b')].some(b=>b.textContent==='Tournaments')"),True)
+    check('Match Centre shows Tournaments',await pg.evaluate("[...document.querySelectorAll('.hubt b')].some(b=>b.textContent==='Tournaments')"),True)
     await go('#tournaments',400);await click('[data-a=tournew]')
     await pg.fill('#tw_name','Summer T20 Cup');await pg.fill('#tw_short','X');await click('[data-a=twgo][data-v="2"]')
     check('short name must be 2-6',await pg.evaluate("!!document.querySelector('#tw_name')"),True)
