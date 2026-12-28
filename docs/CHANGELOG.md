@@ -12,7 +12,10 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - Built on ah56 (PR #93), so merging this one brings all of them in. Ahsan picked these five from a review of 48 pages with the design skills.
 - **Scoring on a phone (under 700 px):** new `quickHtml()` panel (`.qk`): batting side, score, overs, need and required rate, both batters (still tap a name for its options), bowler and this over. The keys follow, then the full `liveInfoHtml()` panel, unchanged. The header is one short row of text with **Exit**. The keys keep their look and size.
 - **Scoring on an upright iPad (820 to 1099 px):** the score column is slightly wider and its tables use the phone's spacing, so This bowler, Last 5 and This spell are not cut off.
-- **Club Squad on a phone:** each member is two lines (name; role and usual team), with Card and ✕ at the side.
+- **Club Squad on a phone:** name, role, usual team and Card with ✕ are four boxes of one size, two across, 40 px high (Ahsan, 28 Dec). The boxes for adding a player match.
+- **Drop-downs on an iPhone** were drawn shorter than the boxes beside them, because Safari ignores `min-height` on them. They now have a `height`, across the app.
+- **Symbols on buttons (Ahsan, 28 Dec):** no emoji on buttons any more. `BI` holds one-colour symbols that take the colour of the button's writing: white on dark, black on light.
+- **After a match:** Match Report, Final Scorecard, Highlights, Add fines and Undo Last are all 3D keys with a symbol, in the same grid as the other scoring buttons.
 - **Club Fines on a phone:** By Player shows name, a small line with the fines and what is paid, then Owed and Paid all.
 - **Button groups on a phone:** `.row.eqb` makes every button in a group one size (`w1` first item on its own line, `e3` three across, `e1` one a line, `eq3` three across on an iPad). Use it for any new row of buttons.
 - **Availability, This Week:** the Yes, No, Yes (H) and Back-up headings use the readable text colours. The whole-app layout test only sees them in a week that has a fixture, which is why it passed on Sunday and failed on Monday.
