@@ -56,6 +56,7 @@ async def main():
       await g.context.close()
     async def emoji():
       g=await page(390,844)
+      await go(g,'home');T=await g.evaluate("[...document.querySelectorAll('.abt')].map(e=>[e.innerText.trim(),e.querySelector('img').alt])");ok('the top bar says Pavilion next to the badge',T and all(x==['Pavilion','Pitch Comedians'] for x in T),T)
       for v in pages('101')+['score']:
         await go(g,v);E=await g.evaluate("[...document.querySelectorAll('#app button,#app .btn')].map(e=>e.innerText).filter(t=>/[\\u{1F300}-\\u{1FAFF}\\u25B6\\u25A0]/u.test(t))");ok(f'{v}: no emoji on a button',not E,E)
       await g.context.close()

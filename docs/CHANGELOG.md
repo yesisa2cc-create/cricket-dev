@@ -15,6 +15,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Club Squad on a phone:** name, role, usual team and Card with ✕ are four boxes of one size, two across, 40 px high (Ahsan, 28 Dec). The boxes for adding a player match.
 - **Drop-downs on an iPhone** were drawn shorter than the boxes beside them, because Safari ignores `min-height` on them. They now have a `height`, across the app.
 - **Symbols on buttons (Ahsan, 28 Dec):** no emoji on buttons any more. `BI` holds one-colour symbols that take the colour of the button's writing: white on dark, black on light.
+- **Top bar and sliding menu** say Pavilion next to the badge, signed in and out (Ahsan, 28 Dec); it said Pitch Comedians, which the badge already says.
 - **After a match:** Match Report, Final Scorecard, Highlights, Add fines and Undo Last are all 3D keys with a symbol, in the same grid as the other scoring buttons.
 - **Club Fines on a phone:** By Player shows name, a small line with the fines and what is paid, then Owed and Paid all.
 - **Button groups on a phone:** `.row.eqb` makes every button in a group one size (`w1` first item on its own line, `e3` three across, `e1` one a line, `eq3` three across on an iPad). Use it for any new row of buttons.
