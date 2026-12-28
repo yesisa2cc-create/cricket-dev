@@ -55,7 +55,7 @@ Do them in this order:
    - press **"Give profile IDs to N users"** (ah9)
    - (ah46) **Club Profile → Open to the public** for Milton Keynes CC, once the club agrees. Until a club is open, people who aren't signed in see "No scores to show yet" on the first page. Do this before sending the app to Apple.
 5. **Optional set-up, when convenient:**
-   - (ah45) the Live notification sender: a second Cloudflare Worker with Live's key, steps in `docs/NOTIFICATIONS.md`. Until then the app simply doesn't offer notifications
+   - (ah45) the Live notification sender: a second Cloudflare Worker with its own limited key made in the Live project (ah60), steps in `docs/NOTIFICATIONS.md`. Until then the app simply doesn't offer notifications
    - (ah42) **Sign in with Google**: in the Live Firebase console, Authentication → Sign-in method → add **Google**, choose a support email, save. Then Authentication → Settings → Authorised domains → add `yesisa2cc-create.github.io`. The button appears by itself. Until then only email shows.
    - (ah42) **Sign in with Apple, later**: built but hidden. It needs a paid Apple Developer account, then Apple's details in Firebase (Authentication → Sign-in method → Apple) and the same authorised domain. The button then appears by itself. Do it on Dev first.
    - Admin → **Membership** fees (ai9)
