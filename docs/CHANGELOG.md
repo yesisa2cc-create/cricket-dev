@@ -8,6 +8,16 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah62 – 29 Dec (Ahsan, My Profile fixes from the code review)**
+- The line on the panel no longer says only admins see you. Ahsan, 29 Dec: sharing is about the public; club members always see a player's name, photo and figures under Analytics. The Share pop-up and Help say the same.
+- `foMe()`: a failed read of the public page means "not known", not "off". The pop-up then offers Try again. Turning sharing on is refused until the page has been read, so other clubs on it can't be lost.
+- `foWait()`: sharing stops waiting after 10 seconds without an answer and says so; with no signal it says so at once.
+- An unsaved date of birth in Edit is kept when sharing is switched on or off. An admin can't send a hidden profile ID by tapping it. Under-18s can show or hide their ID again.
+- My Juniors shows for a login with no squad name. The favourite star is back on other people's profiles, and Back on phones under 360 px.
+- Membership that can't be read says so instead of "Loading…". Closing a pop-up returns to the button that opened it, even if the page was redrawn.
+- A new account made from a shared `#fp-…` link opens that page.
+- No rules change. Tests added to `test_profile_panel.py`.
+
 **v1.32.1-ah61 – 28 Dec (Ahsan, My Profile redesign and Share button)**
 - My Profile is drawn as Ahsan's pick from three mock-ups, "Home panel": one panel (`pfHero()`, `.pfh`) in the theme's colour instead of the club's, with Back, Share, Edit (pencil, no longer a tab) and the favourite star, then photo, styles, club, bio and Matches, Runs, Wickets, Catches. The page people follow (`#fp-…`) uses the same panel colours.
 - Overview tiles (`pfOverview()`, `.pfgr`): Recent Form (bars), Career, By Year (up to four years), Best Against (top four), Membership and My Juniors. From 768 px every tile is the same size, two across, and three across from 1,100 px. Phones: closer together, Membership and My Juniors side by side.

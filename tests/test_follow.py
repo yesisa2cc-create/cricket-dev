@@ -118,6 +118,11 @@ async def main():
     await r.click('#fo_c [data-a=fotog]');await r.wait_for_timeout(300);await at(r,'#following');check('refused by the database: says it is on this phone only',await r.query_selector('#folocal') and 'Milton Keynes CC' in await txt(r))
     await r.evaluate("localStorage.removeItem('mockdenywrite')");await r.reload();await r.wait_for_timeout(1300);d=await db(r);check('sent up when the database accepts it','mkcc' in d.get('follows',{}).get('u9',{}).get('c',{}),d.get('follows'))
     # 11. sign-up has the choice
+    # a new account made from a shared player link opens that player's page (1.32.1-ah62)
+    s=await go('u7','new@x.org','#fp-pc-akh123',out=True);await s.evaluate("location.hash='signup-follow'");await s.wait_for_selector('#lfn')
+    await s.fill('#lfn','Nia');await s.fill('#lln','Patel');await s.check('#ladult');await s.check('#lterms');await s.click('#sf button[type=submit]');await s.fill('#le','new@x.org');await s.click('#sf button[type=submit]');await s.fill('#lp','a-long-Pass-91');await s.click('#sf button[type=submit]');await s.wait_for_timeout(1800)
+    await s.evaluate("sessionStorage.removeItem('mockunver')");await s.click("text=I've confirmed my email");await s.wait_for_timeout(1500)
+    check('sign up from a shared link: that player opens','fp-pc-akh123' in await s.evaluate("location.hash") and 'Adeel Khan' in await txt(s),[await s.evaluate("location.hash"),(await txt(s))[:200]])
     s=await go('u8','x@x.org','#signup',out=True);check('sign-up offers following without a club',await s.query_selector('.suopt[href="#signup-follow"]'));await shot(s,'09-signup')
     # 12. layout
     y=base();y['follows']={'u9':{'c':{'mkcc':1},'p':{'pc-akh123':1}}};y['people']={'u9':{'first':'Zara','last':'Patel','pid':'pc-zar111','bio':'Left-arm seamer looking for a Saturday side near Milton Keynes'}};y['pids']['pc-zar111']={'u':'u9','at':1};bad=[]
