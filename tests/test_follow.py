@@ -61,7 +61,7 @@ async def main():
     await g.click('[data-a=profsave]');await g.wait_for_timeout(900);d=await db(g);q=d.get('people',{}).get('u9',{})
     check('profile saved to the login, not to any club',q.get('first')=='Zara' and q.get('bio','').startswith('Left-arm') and str(q.get('pid','')).startswith('pc-') and 'u9' not in d['clubs']['mkcc'].get('profiles',{}),q)
     await at(g,'#profile');t=await txt(g);check('profile shows bio and no club','Left-arm seamer' in t and 'No club yet' in t and 'Milton Keynes' not in t,t[:300]);await shot(g,'02-profile')
-    check('sharing needs a date of birth','date of birth and save first' in t)
+    await g.click('#pfshb');await g.wait_for_selector('#pfshare');check('sharing asks for a missing date of birth',await g.query_selector('#sh_dob'));await g.click('#pfshare [data-a=rbx]')
     # 3. find and follow
     await at(g,'#find');t=await txt(g)
     check('only clubs that are open show, and players who share','Milton Keynes CC' in t and 'Bletchley' not in t and 'Waiting CC' not in t and 'Adeel Khan' in t and 'Olive' not in t,t)
@@ -92,10 +92,10 @@ async def main():
     await at(g,'#joinclub');check('Join a Club opens the choose-a-club page',await g.query_selector('#jnpick'),(await txt(g))[:200])
     # 7. a member: following from the Me menu, sharing, second club
     m=await go('uP','p@x.org','#following',base(share=False));t=await txt(m);check('members have Following too','Following' in t and "don't follow anyone" in t and 'Start here' not in t,t[:300])
-    await at(m,'#profile');await m.click('[data-a=foshare][data-v="1"]');await m.wait_for_timeout(700);d=await db(m);q=d.get('players',{}).get('pc-akh123',{})
+    await at(m,'#profile');await m.click('#pfshb');await m.click('[data-a=foshare][data-v="1"]');await m.wait_for_timeout(700);d=await db(m);q=d.get('players',{}).get('pc-akh123',{})
     check('sharing on: only the public fields',q.get('n')=='Adeel Khan' and q.get('clubs')=={'mkcc':'m1'} and not {'dob','post','email','gender'}&set(q),q)
     await m.click('[data-a=foshare]');await m.wait_for_timeout(700);d=await db(m);check('sharing off takes it down',not d.get('players',{}).get('pc-akh123'),d.get('players'))
-    y=base(share=False);y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);check('under 18: no way to share','aged 18 or over' in await txt(k) and not await k.query_selector('[data-a=foshare]'))
+    y=base(share=False);y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);await k.click('#pfshb');await k.wait_for_selector('#pfshare');check('under 18: no way to share','aged 18 or over' in await k.inner_text('#pfshare') and not await k.query_selector('[data-a=foshare]'))
     y=base();y['clubs']['mkcc']['profiles']['uP']['dob']='2012-01-01';k=await go('uP','p@x.org','#profile',y);d=await db(k);check('a date of birth under 18 takes the public page down',not d.get('players',{}).get('pc-akh123'))
     await at(m,'#myclubs');await m.fill('#fo_mq','bletch');await m.wait_for_timeout(100);await m.click('[data-a=clubmore]');await m.wait_for_timeout(900);d=await db(m);t=await txt(m);await shot(m,'07-myclubs')
     check('asking a second club keeps the first open',d['members']['uP']['c']=='mkcc' and set(d['members']['uP']['l'])=={'mkcc','bcc'} and d['clubs']['bcc']['users']['uP'].get('want') and not d['clubs']['bcc']['users']['uP'].get('r') and 'Waiting for the admin' in t and 'Open now' in t,(d['members'],t))

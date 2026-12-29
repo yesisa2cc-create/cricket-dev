@@ -48,10 +48,10 @@ async def main():
     print('header shows id and bio',await pg.inner_text('#pf_pid'),'|',await pg.evaluate("[...document.querySelectorAll('.pfh .nm,.pfh .chip')].map(e=>e.innerText).join(' / ')"))
     print('no squad stats yet',await pg.evaluate("document.body.innerText.includes('No scored matches')||document.body.innerText.includes('0 matches scored')"))
     # hide / show profile id
-    await pg.uncheck('[data-pidshow]');await pg.wait_for_timeout(400)
+    await pg.click('#pfshb');await pg.uncheck('[data-pidshow]');await pg.wait_for_timeout(400)
     print('id hidden',(await dbv())['profiles']['u1'].get('hid'),await pg.inner_text('#pf_pid'))
     await pg.check('[data-pidshow]');await pg.wait_for_timeout(400)
-    print('id shown again',(await dbv())['profiles']['u1'].get('hid'),await pg.inner_text('#pf_pid'))
+    print('id shown again',(await dbv())['profiles']['u1'].get('hid'),await pg.inner_text('#pf_pid'));await pg.keyboard.press('Escape')
     await pg.click('[data-a=pftab][data-v=ed]');await pg.wait_for_timeout(200)
     # photo
     await pg.set_input_files('[data-pphoto=u1]',files=[{'name':'me.png','mimeType':'image/png','buffer':PNG}]);await pg.wait_for_timeout(800)
