@@ -25,6 +25,7 @@ def innings(rnd,ev,ovs,target):
     while balls<6 and wk<10 and (target is None or runs<target):
       k=rnd.random();e={'k':'ball'};B=bat[st];ran=0;cost=0
       if k<.05:xr=rnd.choice([0,0,0,1,2]);e.update(x='wd',xr=xr,r=0);x['w']+=1+xr;cost=1+xr;w['wd']+=1;runs+=cost;ran=xr
+      elif k<.105 and k>=.09:t=rnd.choice(['b','lb']);xr=rnd.choice([1,2,4,5]);e.update(x='nb',r=0,nx=t,xr=xr);x['nb']+=1;x[t]+=xr;cost=1;w['nb']+=1;runs+=1+xr;B['b']+=1;ran=xr
       elif k<.09:r=rnd.choice([0,1,2,4,6]);e.update(x='nb',r=r);x['nb']+=1;cost=1+r;w['nb']+=1;runs+=cost;B['r']+=r;B['b']+=1;ran=r;B['f']+=r==4;B['s']+=r==6
       elif k<.13:t=rnd.choice(['b','lb']);xr=rnd.choice([1,1,2,4]);e.update(x=t,xr=xr,r=0);x[t]+=xr;runs+=xr;B['b']+=1;ran=xr
       elif k<.21:

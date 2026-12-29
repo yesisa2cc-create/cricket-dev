@@ -106,7 +106,7 @@ async def main():
     chk('no lock: Resume scoring','Resume scoring' in t);await g.context.close()
     L={'uid':'u9','name':'Hassan','email':'h@x','at':NOW}
     g=await pg(db(live=True,lock=L));t=await txt(g,'#dlive')
-    chk('someone else scoring: says who, no Resume scoring','Being scored by Hassan' in t and 'Follow scoring' in t and 'Resume' not in t,t[-90:])
+    chk('someone else scoring: says who, no Resume scoring','Being scored on another phone by Hassan' in t and 'Follow scoring' in t and 'Resume' not in t,t[-90:])
     await g.click('#dlive .go');await g.wait_for_timeout(500)
     chk('it opens the existing locked view with Take over',await g.evaluate("!!document.querySelector('[data-a=locktake]')"));await g.context.close()
     g=await pg(db(live=True,lock=dict(L,at=NOW-46*60000)));chk('stale lock (45 min) frees scoring','Resume scoring' in await txt(g,'#dlive'));await g.context.close()

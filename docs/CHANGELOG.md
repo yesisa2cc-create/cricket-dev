@@ -8,6 +8,18 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
+- **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
+- **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.
+- **Correcting a dismissal on a match's own page** goes through `matchFix()`: refused while another device is scoring that match, kept on the phone with no signal, and sent as one change. It used to write the whole match straight to the database. It doesn't make the phone that match's scorer.
+- **Byes and leg byes off a no-ball:** new `nx` (`b` or `lb`) with `xr` on a no-ball. They go to extras, not the batter or bowler. Older balls have no `nx` and read as before. Byes, leg byes and runs off a no-ball now include 5 and 6.
+- **Partnership** starts again when a batter retires, hurt or out.
+- **My Profile with no signal** says so in Membership and the figures, and tries a refused membership again after 20 seconds.
+- Tidying: no gap beside the only tile on an unlinked login's profile; the privacy notice names the device number and has a new date; TEST-PLAN HAND-10; one wording for "scoring on another device" (`lkBy()`, `lkTook()`).
+- **Sign-in page** (Ahsan, 29 Dec): errors are bold red like the sign-up page (`siSay()`), including those of Forgot password; its confirmation stays in the normal colour and reads the same whether or not the account exists. Every wrong email or password also says “New here? Create an account”. Too many tries has a plain message instead of a code. Wording corrected on sign-in, sign-up and club registration.
+- Known limit: the database rules go by login, so two devices on one login are kept apart by the app, not the rules.
+- No rules change. New test `test_scoring_fixes.py`; `test_app_scoring.py` now makes byes off no-balls. Help updated.
+
 **v1.32.1-ah63 – 29 Dec (Ahsan, clearer wagon wheel)**
 - `chWagon()` redrawn at Ahsan's ask, to be less busy: inner circle, rope, and a ring of eight stands round it, one for each scoring area (`DIRZ`), with its name and the runs hit there. The best stand is gold. The grass runs on past the rope. Every shot is a line in the colour of its runs (Ahsan's pick from three looks, 29 Dec): 1 white, 2 light blue, 3 navy, 4 yellow, 6 red with a white edge and a ball; checked for colour-blind readers. Both circles are one thickness, and so is every line (Ahsan, 29 Dec); a 6 keeps a thin white edge, because plain red is hard to see on green. The stripes, dark outlines and Off / Leg / Straight / Behind labels are gone.
 - Still batter at the top, and mirrored when only left-handers are shown.

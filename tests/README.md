@@ -29,6 +29,8 @@ bash tests/run_all.sh
 | test_wide_screens.py | Every page fills a phone, iPad (both ways), laptop and big monitor: no narrow column, no overlapping cards |
 | test_app_figures.py | Club Analytics, player pages and Home against a separate count of the Play-Cricket files. `HIST_DIR=<folder>` checks the real files |
 | test_app_scoring.py | Random matches against a separately kept book: scorecards and App Match Insights. `MATCHES=25 SEED=7` for a different set (the app loads 30 matches at most) |
+| test_scoring_fixes.py | Undo and Change Name after a takeover, a ball as the signal drops, corrections to another match, byes off a no-ball, partnership after a retirement, My Profile with no signal |
+| test_signin_messages.py | Sign-in errors in red, Forgot password's confirmation in the normal colour, nothing that gives away whether an account exists |
 | test_stumped_keeper.py | Stumped fills in the Playing XI wicketkeeper, Change picks another, the new keeper is remembered, no WK = picker as before |
 
 **Rules checker:** `node tests/rulecheck.js database.rules.json` runs over 500 allowed/blocked checks (including cross-club checks: one club's members can't read or write another club) against the rules. It's a small stand-in for Firebase's emulator, so also try the console's Rules Playground. `tests/gen_rules.py` builds the rules file: `python3 tests/gen_rules.py you@example.com database.rules.json 1.32.1-ah7` (the last argument is the version written into the file's first line).
