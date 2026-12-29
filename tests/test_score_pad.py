@@ -107,12 +107,12 @@ async def main():
       await g.evaluate("n=>{const d=JSON.parse(localStorage.mockdb);d.club.main.members.find(y=>y.name===n).hand='LHB';localStorage.mockdb=JSON.stringify(d)}",who);await g.reload();await g.wait_for_timeout(500)
       chk('left-hander on the career card turns the field',await g.get_attribute('[data-a=dhand][data-v=L]','aria-pressed')=='true' and (await g.evaluate(POS))['cv'][0]>0)
       # the wagon wheel chart turns the same way when that batter is picked
-      W="[...document.querySelectorAll('#lviz .wag text')].map(t=>t.textContent).join()";X="+document.querySelector('#lviz .wag .wl').dataset.x"
+      W="[...document.querySelectorAll('#lviz .wag .wst')].map(g=>[g.dataset.z,g.querySelector('.wsv').getAttribute('x')<150?'left':'right']).filter(z=>['cv','mw'].includes(z[0])).join()";X="+document.querySelector('#lviz .wag .wl').dataset.x"
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;M.ev=M.ev.filter(e=>!(e.k==='fix'&&e.d));const j=M.ev.map(e=>e.k).lastIndexOf('ball');M.ev.push({k:'fix',i:j,d:'cv',t:1});localStorage.mockdb=JSON.stringify(d)}");await g.evaluate("location.hash='card'");await g.reload();await g.wait_for_timeout(600)
       await g.click('[data-a=lvinn][data-v="1"]');await g.wait_for_timeout(200)
-      chk('chart with only a left-hander is mirrored',await g.evaluate(W)=='Behind,Off,Leg,Straight' and await g.evaluate(X)>0,await g.evaluate(W))
+      chk('chart with only a left-hander is mirrored',await g.evaluate(W)=='mw,left,cv,right' and await g.evaluate(X)>0,await g.evaluate(W))
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;M.ev.forEach((e,i)=>{if(e.k==='ball'&&e.r>0)M.ev.push({k:'fix',i,d:'cv',t:1})});localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_timeout(600);await g.click('[data-a=lvinn][data-v="1"]');await g.wait_for_timeout(200)
-      chk('chart for the whole innings: off side on the left',await g.evaluate(W)=='Behind,Leg,Off,Straight' and await g.evaluate(X)<0,await g.evaluate(W))
+      chk('chart for the whole innings: off side on the left',await g.evaluate(W)=='mw,right,cv,left' and await g.evaluate(X)<0,await g.evaluate(W))
       # nothing chosen is in the app's first green when a theme is on (4s, 6s and FOUR chips keep it on purpose)
       for t in ('live','card','hl'):
         await g.evaluate("location.hash='score'");await g.wait_for_timeout(100);await g.click(f'[data-a=sctab][data-v={t}]');await g.wait_for_timeout(200)
