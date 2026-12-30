@@ -3703,20 +3703,25 @@ function myId(){if(!user)return '';const id=(MYPROF&&MYPROF.pid)||(FO.ppl&&FO.pp
 // Who scored a match, by ID: scorers/<match>/<pc-id> = when they first scored it (beside the match since 1.32.1-ah58, so saving a match can't take
 // anyone off the list; the rules let a login add its own ID once and nobody change or remove one). Noted on the phone first, sent once the change
 // it goes with is online.
-const SCO={k:'',q:{},fail:{},m:{}};// q {match: {id, at, sent}} for this login and club, m lists read for showing {club/match: list, null while loading}
+const SCO={k:'',q:{},fail:{},m:{},w:'',off:null};// q {match: {id, at, sent}} for this login and club, m lists read for showing {club/match: list, null while loading}, w the one listened to
 function scoQ(){const k='pcs_sco|'+outBase()+(user?user.uid:'');if(SCO.k!==k){SCO.k=k;SCO.fail={};try{SCO.q=JSON.parse(localStorage.getItem(k))||{}}catch(e){SCO.q={}}
   for(const [i,x] of Object.entries(SCO.q))if(x.sent&&Date.now()-x.sent>30*864e5)delete SCO.q[i]}return SCO.q}
 function scoKeep(){try{localStorage.setItem(SCO.k,JSON.stringify(SCO.q))}catch(e){}}
-function scoForget(){SCO.k='';SCO.q={};SCO.m={};try{Object.keys(localStorage).filter(k=>k.startsWith('pcs_sco|')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function scoForget(){scoStop();SCO.k='';SCO.q={};SCO.m={};try{Object.keys(localStorage).filter(k=>k.startsWith('pcs_sco|')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function scorerAdd(m){const id=myId();if(!id||!m||!m.id||!user)return;const q=scoQ();if(q[m.id]&&q[m.id].id===id)return;q[m.id]={id,at:Date.now()};scoKeep()}
 /** The change was not saved after all: not listed for it. */
 function scorerDrop(mid){const q=scoQ();if(q[mid]&&!q[mid].sent){delete q[mid];scoKeep()}}
 async function scorerSend(mid){if(OFF||!db||!user)return;const q=scoQ(),e=q[mid],p='scorers/'+mid+'/'+(e&&e.id);if(!e||e.sent||e.busy||SCO.fail[mid]>2)return;
   Object.defineProperty(e,'busy',{value:true,configurable:true});
-  try{if(!await db.get(p))await db.doc(p).set(e.at);e.sent=Date.now();if(q===SCO.q)scoKeep();delete SCO.m[CLUB_ID+'/'+mid];if($('#idmatch')&&!afBusy())render()}catch(x){SCO.fail[mid]=(SCO.fail[mid]||0)+1}delete e.busy}
+  try{if(!await db.get(p))await db.doc(p).set(e.at);e.sent=Date.now();if(q===SCO.q)scoKeep()}catch(x){SCO.fail[mid]=(SCO.fail[mid]||0)+1}delete e.busy}
 function scorerSendAll(){for(const [id,e] of Object.entries(scoQ()))if(!e.sent&&!(OUT[id]&&!OUT[id].ok))scorerSend(id)}
-/** The list for a match of this club, or null while it is being read. */
-function scorersOf(mid){const k=CLUB_ID+'/'+mid;if(SCO.m[k]===undefined){SCO.m[k]=null;db.get('scorers/'+mid).catch(()=>null).then(v=>{SCO.m[k]=v||{};if($('#idmatch')&&!afBusy())render()})}return SCO.m[k]}
+/** The list for a match of this club, or null while it is being read. The one on screen is listened to (1.32.1-ah71), so someone who takes over shows by themselves. */
+function scorersOf(mid){const k=CLUB_ID+'/'+mid;
+  if(SCO.w!==k||SCO.m[k]===undefined){scoStop();SCO.w=k;if(SCO.m[k]===undefined)SCO.m[k]=null;
+    const got=v=>{if(SCO.w!==k)return;SCO.m[k]=v;setTimeout(()=>{if($('#idmatch')&&!afBusy())render()},0)};
+    SCO.off=db.doc('scorers/'+mid).onSnapshot(s=>got(s.exists?s.data():{}),()=>got(SCO.m[k]||{}))}
+  return SCO.m[k]}
+function scoStop(){if(SCO.off)SCO.off();SCO.off=null;SCO.w=''}
 const maId=m=>'ma-'+m,toId=t=>'to-'+t;// shown IDs of matches and tournaments: their key in the database, so every old one has an ID too
 /** An ID as soon as there is an account, before any club: kept in people/<uid>, and it comes along when they join one. */
 function idEnsure(){if(idEnsure.p||!user||!db||DEL.going)return idEnsure.p||Promise.resolve();
@@ -4411,6 +4416,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah71',t:'<b>Match ID and scorer IDs while scoring</b>: they are now at the bottom of the <b>Scorecard</b> tab in Score, and on the page you see while someone else is scoring. When someone takes over, their ID joins the list by itself after their first ball.'},
   {v:'1.32.1-ah70',t:'<b>Resume scoring locks the match straight away</b>: whoever opens Score first is the scorer, and everyone else sees their name and <b>Take over scoring</b>. If two people press it at the same moment, only one gets the keys. Before, the match was only locked by the first ball, so two phones could both be ready to score. It stays yours while Score is open on your screen, even through a break.'},
   {v:'1.32.1-ah68',t:'<b>Tap exactly where the ball went</b> while scoring. The field has no position names on it now: tap any spot and the ball lands there, and the app works out the position (Cover, Long on and so on) and shows it by the field. Match charts then draws each shot where it was tapped, so two singles to Cover no longer have to look the same. A four still runs to the boundary and a six goes over it. Matches scored before this look as they did.'},
   {v:'1.32.1-ah67',t:'<b>You now confirm the end of each over</b>: after the last ball, the scoring page shows End of Over with the runs off it, and the field stays so you can tap where that shot went. <b>Who Is Bowling?</b> comes only after you tap <b>End Over</b>. Undo Last takes the ball off if it was wrong. The field also stays after the last ball of an innings.'},
@@ -4568,7 +4574,7 @@ const HELP_FAQ={
     ['How do I track membership fees?','Admin → <b>Membership</b>. Set the fee types, then record what each player has paid. The app works out paid, part paid, not paid or exempt.'],
     ['What do I need to know about juniors?','Admin → <b>Juniors and Safeguarding</b> lists under-18s added by their guardians, with their consents. Check the live stream consent before streaming a match with juniors in it. The app keeps no medical or emergency details.'],
     ['How do I fill in the club profile?','Admin → <b>Club Profile</b>: crest, colours, grounds, teams and contacts. Tick <b>public</b> on a contact to show it on the public club page.'],
-    ['How do I find out who scored a match or made a tournament?','Admin → <b>Look Up an ID</b>. Type or tap an ID: matches start with <b>ma-</b> (at the bottom of the scorecard page), tournaments with <b>to-</b>, people with <b>pc-</b> and clubs with <b>cl-</b>. A person\'s ID shows the matches they scored and the tournaments they created. Older matches may say "not recorded".'],
+    ['How do I find out who scored a match or made a tournament?','Admin → <b>Look Up an ID</b>. Type or tap an ID: matches start with <b>ma-</b> (at the bottom of the scorecard, also on the Scorecard tab while scoring), tournaments with <b>to-</b>, people with <b>pc-</b> and clubs with <b>cl-</b>. A person\'s ID shows the matches they scored and the tournaments they created. Older matches may say "not recorded".'],
     ['How do I clear test matches?','Admin → <b>Clear Test Data</b> (needs the Clear permission). A backup file downloads to your phone first; type CLEAR to confirm.'],
     ['Who keeps this Help page up to date?',"The Team (the four Masters). Every update to the app adds a line to <b>What's new</b> here and changes any answers that changed. The map follows the menus by itself."]
   ]
@@ -5508,7 +5514,7 @@ function favLoad(){if(FAVLD||!user)return;FAVLD=1;FAVST='wait';const uid=user.ui
 function favWait(){favLoad();if(FAVST!=='wait')return false;toast('Your saved choices are still loading. Try again in a moment.');return true}
 /** Forget one person's choices and the club history when they sign out or someone else signs in (1.32.1-ah30). */
 // The caller then loads the page afresh (1.32.1-ah35): half-filled forms, the last person's profile and juniors, and every live read made as them go with it.
-function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true);SCO.k='';SCO.m={}}
+function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true);scoStop();SCO.k='';SCO.m={}}
 function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
   if(FAVST!=='ok'){toast('Saved on this phone only: your account could not be read.');return}   // never save over choices we haven't seen
@@ -5826,7 +5832,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah70 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah71 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -7063,7 +7069,7 @@ function rScore(){
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 ${esc(lkBy())}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">${lkName(LOCK)==='you'?'To carry on here instead. Your other device will stop scoring.':'Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.'}</p>`:''}</div>`;
-    app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
+    app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}${idMatch(match)}</div></div>`;return}
   if(lockNeed()){if(!LKERR&&!lkWatch)lockHold();
     if(!lockMine()){app.innerHTML=scHead()+`<div class="band wf"><div class="card" style="border:2px solid #2a78d6;margin-bottom:12px">${LKERR?'<b>Could not check who is scoring</b><div class="sm mute">Ask the others first. If nobody is scoring, take over here.</div><div class="row" style="margin-top:10px"><button data-a="lockask">Try again</button><button data-a="locktake">Take over scoring</button></div>':lkWatch?'<b>Nobody is scoring this match now</b><div class="row" style="margin-top:10px"><button class="pri" data-a="lockask">Resume scoring</button></div>':'<b>Checking who is scoring…</b><div class="sm mute">The scoring keys show as soon as this device has the match.</div>'}</div>${liveInfoHtml(S.cur)}</div>`;return}}
   else lockBeat();
@@ -7072,7 +7078,7 @@ function rScore(){
   const hd=scHead();
   if(scTab!=='live'){const I0=S.cur;
     const mini=`<div class="minibar"><span>${badge(tn(I0.bat),match.teams[I0.bat].col,22)} <b>${esc(match.teams[I0.bat].short||tn(I0.bat))} ${I0.runs}/${I0.w}</b> <span class="sm">(${ovs(I0.lb)} ov)</span></span><button class="k3d kgo kln" data-a="sctab" data-v="live">Back to Scoring</button></div>`;
-    app.innerHTML=hd+`<div class="band">${tabs}${mini}${scTab==='card'?`${sheet&&sheet.t==='ed'?edHtml():''}<div class="row" style="margin:0 0 10px"><div class="k3g" style="flex:1;max-width:560px"><button class="k3d" data-a="card5">${KI.board}Batting Card on Stream (5&nbsp;s)</button><button class="k3d" data-a="bowl5">${KI.ball}Bowling Card on Stream (5&nbsp;s)</button></div></div>${scorecardHtml(true)}`:hlListHtml()}</div>`;return}
+    app.innerHTML=hd+`<div class="band">${tabs}${mini}${scTab==='card'?`${sheet&&sheet.t==='ed'?edHtml():''}<div class="row" style="margin:0 0 10px"><div class="k3g" style="flex:1;max-width:560px"><button class="k3d" data-a="card5">${KI.board}Batting Card on Stream (5&nbsp;s)</button><button class="k3d" data-a="bowl5">${KI.ball}Bowling Card on Stream (5&nbsp;s)</button></div></div>${scorecardHtml(true)}${idMatch(match)}`:hlListHtml()}</div>`;return}
   const I=S.cur,bt=p=>I.bt[p]||{r:0,b:0},bw=I.bo!=null?I.bw[I.bo]:null;
   const pl=(p,on)=>p==null?`<div class="n mute">—</div><div class="v"></div>`:`<div class="n ${on?'strike':''}">${esc(nm(I.bat,p))}${on?' *':''}</div><div class="v">${bt(p).r}<i>(${bt(p).b})</i></div>`;
   const chip=s=>`<span class="chip ${/W/.test(s)?'cW':s==='4'?'c4':s==='6'?'c6':/wd|nb|b|lb/.test(s)?'cx':''}">${esc(s)}</span>`;

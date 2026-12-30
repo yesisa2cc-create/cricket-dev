@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah71 – 30 Dec (Ahsan, match and scorer IDs while scoring)**
+- `idMatch()` now also shows at the bottom of the Scorecard tab in Score, and on the page someone sees while another device is scoring. Members only, as on the scorecard page.
+- `scorersOf()` listens to the match on screen instead of reading its list once, so a scorer who takes over shows without a reload. It stops when another match is shown or on signing out (`scoStop()`).
+- New test `tests/test_scoring_ids.py`. No rules change. Holds PRs #102 to #107.
+
 **v1.32.1-ah70 – 30 Dec (Ahsan, Resume scoring takes the lock)**
 - **Cause:** opening Score asked nobody. The lock was only written with the first ball, so with no lock, or one quiet for 45 minutes, two accounts could both press Resume scoring and both get the keys.
 - **Opening Score now holds the lock before the keys show** (`lockHold()`). `lockTx()` takes it in one database transaction, so of two devices asking together only one gets it; the other sees who is scoring and Take over scoring. The keys need `lockMine()`, not just a free lock.
