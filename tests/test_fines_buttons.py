@@ -27,6 +27,7 @@ async def play(pg,opp,first,overs):
       if await pg.query_selector('[data-a=nextinn]'):
         await pg.click('[data-a=nextinn]');await pg.wait_for_timeout(120);continue
       if await pg.query_selector('a[href="#report"]'):break
+      if await pg.query_selector('[data-a=overok]'):await pg.click('[data-a=overok]');await pg.wait_for_timeout(30);continue
       picks=await pg.query_selector_all('[data-a=pick]:not([disabled])')
       if picks:
         c=random.choice(picks);sel='[data-a=pick][data-s="%s"][data-v="%s"]'%(await c.get_attribute('data-s'),await c.get_attribute('data-v'))

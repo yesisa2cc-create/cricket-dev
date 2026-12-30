@@ -8,6 +8,13 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah67 – 30 Dec (Ahsan, confirm the end of each over)**
+- After the last ball of an over the scoring page went straight to "New Over: Who Is Bowling?", so that ball's shot could not be put on the field. Now `overEnd()` shows **End of Over** (runs off the over, score) with the field, **End Over** and **Undo Last**. The new batter (after a wicket) and the new bowler are asked for only after End Over.
+- Undo on the bowler question goes back to End of Over first and keeps the ball; Undo again takes the ball off.
+- The field also stays after the last ball of an innings, beside "Overs complete", "All out" or "Target reached".
+- Nothing new is saved with a match: `OVOK` is this phone's own note, so a phone opened or taking over between overs asks once more.
+- No rules change. New test `test_over_end.py`; tests that score past an over now tap End Over.
+
 **v1.32.1-ah66 – 30 Dec (Ahsan, scoring field drawn like the wagon wheel)**
 - `dirWheel()`, the field tapped while scoring, is redrawn to match `chWagon()` at Ahsan's ask: inner circle and boundary line of one thickness, grass past the boundary, and the eight deep positions named in stands round it. The raised 3D look and the dashed circle are gone.
 - Recording is unchanged: the same 16 positions, the same `fix` event with `d` and `dr`. A deep key is the stand and the grass in front of it. The one tapped has a gold stand, or a gold edge inside the circle.

@@ -700,6 +700,8 @@ html.tilec .sctabs button.on{color:var(--ink);border-bottom-color:var(--navon);b
 html.tilec .k3d.kon{--kf:color-mix(in srgb,var(--tile) 82%,#000);--ke:light-dark(color-mix(in srgb,var(--tile) 59%,#000),color-mix(in srgb,var(--tile) 48%,#000));--kt:var(--tink)}
 #app>.top.sch .smrow button{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}.pad .kw{gap:9px}.pad .kw svg{width:38px;height:29px;stroke-width:3.400}.pad .kw svg .b{stroke-width:2.800}.k3d svg .f,.pad svg .f{fill:currentColor;stroke:none}
 @media(min-width:700px){#app>.top.sch>.band{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding-top:12px;padding-bottom:12px}#app>.top.sch .smrow{display:contents!important}#app>.top.sch .smrow button{grid-column:2;grid-row:1/4}#app>.top.sch .mtt,#app>.top.sch .mvs{grid-column:1}#app>.top.sch~.band{padding-top:12px}}
+/* End of Over: the field first, then End Over, which stays in view at the bottom of a small screen */
+.ovend>p{margin:4px 0 0}.ovend .k3g{grid-template-columns:repeat(2,minmax(0,1fr))!important;position:sticky;bottom:0;z-index:2;background:var(--card);padding:12px 0 calc(8px + env(safe-area-inset-bottom));margin-top:4px}
 /* upright iPad: scoring keys and the field side by side */
 @media(min-width:700px) and (max-width:819px){.padw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.padw .dirp{margin-top:0}.dirh{display:block;align-self:center;text-align:center;padding:0 12px}}
 /* iPad on its side and computers: the batter's hand sits beside the field, so nothing is below the screen */
@@ -4382,6 +4384,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah67',t:'<b>You now confirm the end of each over</b>: after the last ball, the scoring page shows End of Over with the runs off it, and the field stays so you can tap where that shot went. <b>Who Is Bowling?</b> comes only after you tap <b>End Over</b>. Undo Last takes the ball off if it was wrong. The field also stays after the last ball of an innings.'},
   {v:'1.32.1-ah66',t:'<b>The field you tap while scoring now matches the wagon wheel</b>: the same inner circle, boundary line and grass, with the deep positions as stands round the outside. You still tap a position to say where the shot went. The line to the ball has the same colour as on the wagon wheel, and the stand you tapped turns gold.'},
   {v:'1.32.1-ah64',t:'<b>Safer scoring</b>: when another device takes over, <b>Undo Last</b> and <b>Change Name</b> stop too, and a ball tapped just as the signal drops is checked before it goes in. Correcting a dismissal in an old match now waits its turn if someone is scoring it, and is kept on your phone if there is no signal. <b>Byes and leg byes off a no-ball</b> can be scored, and byes, leg byes and no-balls go up to 6. The partnership starts again after a batter retires. With no signal, My Profile says so instead of loading for ever. On the sign-in page, errors are now in red, and a wrong email or password also offers <b>Create an account</b>.'},
   {v:'1.32.1-ah63',t:'<b>A clearer wagon wheel</b> on the scorecard: a ring of stands round the boundary shows how many runs went to each area, with the best one in gold. Ones, twos, threes, fours and sixes each have their own colour, and the key under it counts them.'},
@@ -4514,6 +4517,7 @@ const HELP_FAQ={
     ['How do new people join the club?','Admin → Users → <b>Share join link</b>, and post it in the club WhatsApp. People create an account, confirm their email and ask to join. Home shows how many are waiting. On <b>Users</b>, choose their role and tap <b>Approve</b>, or <b>Delete</b> to say no. Club sign-up codes have gone: links shared with an old code still work, but you approve each person.'],
     ['How do roles and permissions work?','Admin → <b>Roles and Permissions</b>. Admin, Captain and Player are built in; add your own (Scorer, Treasurer, Junior coach) and tick what each can do. You can only hand out permissions you have yourself.'],
     ['How do I score byes off a no-ball?','Tap <b>No-ball</b>, choose <b>Byes</b> or <b>Leg Byes</b> instead of Off the Bat, then how many. The no-ball goes to the bowler, the byes to extras, and nothing to the batter.'],
+    ['What happens at the end of an over?','After the sixth ball you see <b>End of Over</b> with the runs off it. If the last ball was a scoring shot, tap the field to say where it went (optional). Then tap <b>End Over</b> and choose the next bowler. If the ball was wrong, tap <b>Undo Last</b> instead.'],
     ['How do I start and score a match?','Match Centre → <b>New Match</b>: teams (pick from the club squad), overs, match type and rules. Then score ball by ball. <b>↶ Undo last</b> takes back the last ball; corrections stay in the match history.'],
     ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice). The first then stops. A phone that has gone quiet for 45 minutes loses the lock.'],
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
@@ -5791,7 +5795,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah66 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah67 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -6290,6 +6294,15 @@ function rulesApply(){
 }
 function rulesSet(preset,tier){const r=$('#rules'),t=$('#tier');if(!r||!t)return;if(CCL.PRESETS[preset]&&![...r.options].some(x=>x.value===preset))r.insertAdjacentHTML('beforeend',`<option value="${preset}">${esc(CCL.PRESETS[preset])}</option>`);r.value=CCL.PRESETS[preset]||fmtOf(preset)?preset:'';let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}t.value=CCL.T[tier]?tier:CCL.T[lt]?lt:'t5-7';rulesApply()}
 function maxBoAuto(){const o=$('#overs'),b=$('#maxbo');if(!o||!b||b.dataset.touched)return;const n=+o.value||0;b.value=n>0?Math.ceil(n/5):''}
+/** The last ball of an over waits here until the scorer taps End Over (Ahsan, 30 Dec), so its shot can still go on the field. Only then come the new batter, if the ball was a wicket, and the new bowler.
+ *  OVOK = the over-ending ball already confirmed on this phone. Nothing is saved with the match: a phone opened or taking over between overs just asks once more. */
+let OVOK='';
+const ovKey=f=>match.id+':'+f.i+':'+f.t;
+/** The ball that ended the over, while no new bowler is chosen; else null. */
+function ovBall(){const I=S&&S.cur,f=S&&S.feed[S.feed.length-1];return I&&!I.closed&&I.bo==null&&f&&f.oe&&f.inn===S.inn.length-1?f:null}
+function overEnd(I){const f=ovBall();if(!f||OVOK===ovKey(f))return '';
+  const r=S.feed.reduce((a,x)=>a+(x.inn===f.inn&&x.ov===f.ov?x.runs:0),0),d=dirPick();
+  return `<div class="card sheet ovend"><h3>End of Over ${f.ov+1}</h3><p>${esc(nm(I.fld,f.bowl))}: ${r} run${r===1?'':'s'} off the over. ${esc(tn(I.bat))} ${I.runs}-${I.w}.</p>${d}<div class="k3g"><button class="k3d kgo" data-a="overok">${KI.end}End Over</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div></div>`}
 function picker(I){
   let slot=null,team=I.bat;
   if(I.st==null)slot='st';else if(I.ns==null)slot='ns';else if(I.bo==null){slot='bo';team=I.fld}
@@ -7033,8 +7046,8 @@ function rScore(){
   if(sheet&&['endm','dls'].includes(sheet.t))body=sheetHtml(I);
   else if(pcOn()&&!I.closed)body=pcPanel(I);
   else if(I.closed){
-    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">${BI.play}Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>`;
-  }else body=(sheet&&sheet.t==='bm'?sheetHtml(I):'')||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="padw"><div class="pad">
+    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">${BI.play}Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>${dirPick()}`;   // the innings can end on a scoring shot too: the field stays for it
+  }else body=(sheet&&(sheet.t==='bm'||ovBall())?sheetHtml(I):'')||overEnd(I)||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="padw"><div class="pad">
     ${[0,1,2,3].map(v=>`<button data-a="run" data-v="${v}">${v===0?'•':v}</button>`).join('')}
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5">5</button><button data-a="undo" class="kun">${KI.undo}Undo</button>
     <button class="kx" data-a="x" data-v="wd">Wide</button><button class="kx" data-a="x" data-v="nb">No-ball</button><button class="kx" data-a="x" data-v="b">Bye</button><button class="kx" data-a="x" data-v="lb">Leg Bye</button>
@@ -9343,7 +9356,9 @@ document.addEventListener('click',async e=>{
     case 'thfx':{const t=thGet();if(v==='rings')delete t.fx;else t.fx=v;thSave(t);rColours();break}
     case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);delete t.own;thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
-    case 'undo':if(match&&match.ev.length&&lockOk()){while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
+    case 'overok':{const f=ovBall();if(f&&lockOk()){OVOK=ovKey(f);sheet=null;render()}break}
+    case 'undo':if(match&&match.ev.length&&lockOk()){const f0=ovBall();if(f0&&OVOK===ovKey(f0)&&lastBallIdx()===f0.i){OVOK='';sheet=null;render();break}   // the last thing done was End Over: go back to it, the ball stays
+      while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
     case 'end':sheet={t:'end'};render();break;
     case 'endok':case 'nextinn':push({k:'inn'});break;
     case 'decl':push({k:'decl',t:now});break;

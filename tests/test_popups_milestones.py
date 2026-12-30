@@ -33,6 +33,7 @@ async def main():
       const p=document.getElementById('pop'),bar=document.getElementById('bar');if(p&&p.classList.contains('show')&&!window.__pw){window.__pw=1;setTimeout(()=>{window.__pw=0;if(!p.classList.contains('show'))return;const r=p.getBoundingClientRect(),br=bar.getBoundingClientRect();window.__pop.push({h:r.height/innerHeight,above:r.bottom<=br.top+2,cx:Math.abs((r.left+r.right)/2-innerWidth/2)<innerWidth*.05,t:p.innerText.replace(/\\s+/g,' ')})},600)}}).observe(document.body,{subtree:true,attributes:true,childList:true})""")
     async def picks():
       while True:
+        if await pg.query_selector('[data-a=overok]'):await pg.click('[data-a=overok]');await pg.wait_for_timeout(30);continue
         ps=await pg.query_selector_all('[data-a=pick]:not([disabled])')
         if not ps:return
         sel='[data-a=pick][data-s="%s"][data-v="%s"]'%(await ps[0].get_attribute('data-s'),await ps[0].get_attribute('data-v'))
