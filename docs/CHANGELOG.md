@@ -8,6 +8,12 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah66 – 30 Dec (Ahsan, scoring field drawn like the wagon wheel)**
+- `dirWheel()`, the field tapped while scoring, is redrawn to match `chWagon()` at Ahsan's ask: inner circle and boundary line of one thickness, grass past the boundary, and the eight deep positions named in stands round it. The raised 3D look and the dashed circle are gone.
+- Recording is unchanged: the same 16 positions, the same `fix` event with `d` and `dr`. A deep key is the stand and the grass in front of it. The one tapped has a gold stand, or a gold edge inside the circle.
+- The ball still travels out as before; its line now has the wagon wheel's colour for those runs (1 white, 2 light blue, 3 navy, 4 yellow, 6 red with a white edge). A deep name stays readable except under a 6.
+- No rules change. `test_score_pad.py` updated.
+
 **v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
 - **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
 - **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.
