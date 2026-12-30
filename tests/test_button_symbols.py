@@ -23,6 +23,7 @@ async def main():
       await g.goto('file://'+str(B/'index.html'))
       await g.evaluate("d=>localStorage.setItem('mockdb',d)",json.dumps({'matches':{'m1':m},'live':{'ch2':{'matchId':'m1','pcMode':'score'}}}))
       await g.goto('file://'+str(B/'index.html')+'#score');await g.reload();await g.wait_for_timeout(900)
+      if name=='new over':await g.click('[data-a=overok]');await g.wait_for_timeout(200)   # the over is confirmed first (1.32.1-ah67)
       t=await g.evaluate('document.body.innerText');ok(name+': the choice is showing',title in t,t[:300])
       u=await g.query_selector('.card.sheet [data-a=undo]');ok(name+': Undo Last is there',u)
       ok(name+': with its arrow and nothing else',u and await u.query_selector('svg') and (await u.inner_text()).strip()=='Undo Last',u and await u.inner_text())

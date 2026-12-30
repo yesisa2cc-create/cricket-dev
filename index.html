@@ -293,7 +293,7 @@ body:has(#pvstrip) .appnav{bottom:20px}
  body:has(.appnav) #app>.top{border-radius:24px;margin-inline:var(--pi)}body:has(.appnav) #app>.top>.band{max-width:none;padding-inline:24px}
 }
 /* Home dashboard (1.32.1-ah21) */
-.dash{padding-top:clamp(14px,3vw,28px)}
+.dash>.othm>.card{margin-top:14px}.dash{padding-top:clamp(14px,3vw,28px)}
 .dwx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:24px;color:var(--mute);font-size:14px}.dwx span{white-space:nowrap}.dwx b{color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:20px}.dwx svg.wxi{width:22px;height:22px;fill:currentColor;color:var(--ink)}.wxbtn{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;gap:6px;background:transparent}.wxbtn svg.wxi{width:16px;height:16px}.hello{font-family:var(--head);font-size:clamp(24px,4vw,34px);font-weight:800;margin:0;color:var(--ink)}.hsub{color:var(--mute);margin:4px 0 0}
 .dsh{display:grid;gap:14px;grid-template-columns:1fr;margin-top:14px}
 @media(min-width:768px){.dsh{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.dsh .c8,.dsh .c12{grid-column:span 2}}
@@ -1335,7 +1335,7 @@ function subMatch(id){
 }
 function subList(){
   if(unsubList||!db)return;
-  unsubList=db.matchesList(a=>{matches=a.map(x=>{const e=OUT[x.id];return norm(e&&!e.ok&&e.fix?e.m:x)});if(view==='home'||view==='matches'||isPast()||view.startsWith('tour-'))render()});
+  unsubList=db.matchesList(a=>{matches=a.map(x=>{const e=OUT[x.id];return norm(e&&!e.ok&&e.fix?e.m:x)});if(view==='home'||view==='matches'||isPast()||view.startsWith('tour-'))render();else othPaint()});
 }
 let privOn=false;
 // Old statistics loaded from another platform (Club History, and the figures and player pages built on them). Two ways in only:
@@ -4386,6 +4386,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 const HELP_NEW=[
   {v:'1.32.1-ah67',t:'<b>You now confirm the end of each over</b>: after the last ball, the scoring page shows End of Over with the runs off it, and the field stays so you can tap where that shot went. <b>Who Is Bowling?</b> comes only after you tap <b>End Over</b>. Undo Last takes the ball off if it was wrong. The field also stays after the last ball of an innings.'},
   {v:'1.32.1-ah66',t:'<b>The field you tap while scoring now matches the wagon wheel</b>: the same inner circle, boundary line and grass, with the deep positions as stands round the outside. You still tap a position to say where the shot went. The line to the ball has the same colour as on the wagon wheel, and the stand you tapped turns gold.'},
+  {v:'1.32.1-ah65',t:'<b>Take over scoring from Home</b>: when a match is being scored on another device, the live match tile on Home now has <b>Take over scoring</b> next to Follow scoring (tap twice, as on the Score page). And if that match is on the other channel, Home and Score now show it with a button to open it. Before, a device on Channel 1 said No live match while Channel 2 was being scored.'},
   {v:'1.32.1-ah64',t:'<b>Safer scoring</b>: when another device takes over, <b>Undo Last</b> and <b>Change Name</b> stop too, and a ball tapped just as the signal drops is checked before it goes in. Correcting a dismissal in an old match now waits its turn if someone is scoring it, and is kept on your phone if there is no signal. <b>Byes and leg byes off a no-ball</b> can be scored, and byes, leg byes and no-balls go up to 6. The partnership starts again after a batter retires. With no signal, My Profile says so instead of loading for ever. On the sign-in page, errors are now in red, and a wrong email or password also offers <b>Create an account</b>.'},
   {v:'1.32.1-ah63',t:'<b>A clearer wagon wheel</b> on the scorecard: a ring of stands round the boundary shows how many runs went to each area, with the best one in gold. Ones, twos, threes, fours and sixes each have their own colour, and the key under it counts them.'},
   {v:'1.32.1-ah62',t:'<b>My Profile fixes</b>: the line under your name now says who can see you. Your club always sees your name, photo and figures; the <b>Share</b> button only decides whether people outside it can. If your signal drops while you share, the app says so. <b>My Juniors</b> is back for parents who are not in the squad, and a new account made from a shared link opens that player\'s page.'},
@@ -4519,7 +4520,7 @@ const HELP_FAQ={
     ['How do I score byes off a no-ball?','Tap <b>No-ball</b>, choose <b>Byes</b> or <b>Leg Byes</b> instead of Off the Bat, then how many. The no-ball goes to the bowler, the byes to extras, and nothing to the batter.'],
     ['What happens at the end of an over?','After the sixth ball you see <b>End of Over</b> with the runs off it. If the last ball was a scoring shot, tap the field to say where it went (optional). Then tap <b>End Over</b> and choose the next bowler. If the ball was wrong, tap <b>Undo Last</b> instead.'],
     ['How do I start and score a match?','Match Centre → <b>New Match</b>: teams (pick from the club squad), overs, match type and rules. Then score ball by ball. <b>↶ Undo last</b> takes back the last ball; corrections stay in the match history.'],
-    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice). The first then stops. A phone that has gone quiet for 45 minutes loses the lock.'],
+    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice), on the Score page or on the live match tile on Home. The first then stops. If the match is on the other channel, Home and Score show it with a button to open it first. A phone that has gone quiet for 45 minutes loses the lock.'],
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
     ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination (the one with the <b>R</b> badge), not a YouTube sign-in: <b>MKCC 2s</b> on the 2nd XI / nets phone (Channel 2), <b>MKCC 1s</b> on the 1st XI phone (Channel 1). Each key takes one phone at a time. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled Streams for the link to share.'],
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
@@ -5738,7 +5739,7 @@ function dLive(m,inPlay,sc){
     ${I.closed?'':`<div class="hbat">${bt(I.st,1)}${bt(I.ns)}${w?`<span>${esc(nmm(m,I.fld,bo))} <span class="hdim">bowling</span></span><b>${w.w}/${w.r}</b><span class="hdim">${ovs(w.b)} ov</span>`:''}</div>
     <div class="hov"><span class="hdim">${now?'This over':'Last over'}</span>${ov.map(ball).join('')}${now?'<i class="nx"></i>'.repeat(6-I.lb%6):''}</div>`}`:`<div class="hbig2">${esc(m.title||'Match')} · ${I.maxOv} overs</div>`}
     ${sc&&!mine?`<div class="hdim" id="dlock">${esc(lkBy())}</div>`:''}
-    <div class="dbtn">${sc?`<a class="go" href="#score">${!mine?'Follow scoring':inPlay?'Resume scoring':'Start scoring'}</a>`:''}<a href="#card"${sc?'':' class="go"'}>Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
+    <div class="dbtn${sc&&!mine?' n4':''}">${sc?`<a class="go" href="#score">${!mine?'Follow scoring':inPlay?'Resume scoring':'Start scoring'}</a>${mine?'':'<button data-a="locktake">Take over scoring</button>'}`:''}<a href="#card"${sc?'':' class="go"'}>Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
 /** No match on: days to the next fixture with availability, else the latest result. */
 function dCount(nx,up,last,sc){
   const nets=sc?`<a href="#nets">${netsOn()&&NETS&&!NETS.ended?'Resume nets':'Start nets session'}</a>`:'',nw=c=>sc?`<a${c?' class="go"':''} href="#new">${ph('plus-circle')}New Match</a>`:'';
@@ -5788,7 +5789,7 @@ function rHome(){
   const blank=HTED?[]:T.filter(x=>!x.h&&HT_PL[x.k]&&!ptMine());
   const nv=nav();app.innerHTML=`${appBar()}${nv.replace('<div class="tnav"></div>','')?`<div class="top"><div class="band">${nv}</div></div>`:''}${appNav()}
   <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="margin:0 0 14px">${taCard()}</div>`:''}
-    ${HTED?htEditor():''}${evCard()}${outCards()}
+    ${HTED?htEditor():''}${evCard()}${outCards()}${othSlot()}
     <div class="hmtop${side.length?' two':''}"><section class="hst"><div class="dhero"><div class="dhi"><h1 class="hello"><span>${dGreet()}${first?',':''}</span>${first?` <b>${esc(first)}</b>`:''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}</p><div class="hchips"><div id="dwx" class="dwx">${wxHtml()}</div><button class="htb" data-a="hted" aria-label="Change Home tiles" title="Change Home tiles">${edIco()}</button></div></div><img src="${PCLOGO}" alt="Pitch Comedians" class="dwm" width="104" height="104"></div>
     ${waitCard()}${repCard()}${live?dLive(m,inPlay,sc):dCount(nx,up,res[0],sc)}</section>${side.length?`<div class="hmside">${side.map(x=>`<div class="hmt" data-tile="${x.k}">${x.h}</div>`).join('')}</div>`:''}</div>
     <div class="hmg">${rows.map(([x,f])=>`<div class="hmt${f?' full':''}" data-tile="${x.k}">${x.h}</div>`).join('')}</div>
@@ -7032,8 +7033,8 @@ function rScore(){
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 ${esc(lkBy())}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">${lkName(LOCK)==='you'?'To carry on here instead. Your other device will stop scoring.':'Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.'}</p>`:''}</div>`;
-    app.innerHTML=scHead()+`<div class="band wf">${ban}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
-  if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band"><a class="btn pri" href="#new">+ New Match</a></div>`;return}
+    app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
+  if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band">${othSlot()}<a class="btn pri" href="#new">+ New Match</a></div>`;return}
   const tabs=`<div class="sctabs">${[['live','Live Score'],['card','Scorecard'],['hl','Highlights']].map(([k,t])=>`<button data-a="sctab" data-v="${k}" class="${scTab===k?'on':''}">${t}</button>`).join('')}</div>`;
   const hd=scHead();
   if(scTab!=='live'){const I0=S.cur;
@@ -7052,7 +7053,7 @@ function rScore(){
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5">5</button><button data-a="undo" class="kun">${KI.undo}Undo</button>
     <button class="kx" data-a="x" data-v="wd">Wide</button><button class="kx" data-a="x" data-v="nb">No-ball</button><button class="kx" data-a="x" data-v="b">Bye</button><button class="kx" data-a="x" data-v="lb">Leg Bye</button>
     <button class="kw" data-a="wk">${KI.wk}WICKET</button><button data-a="swap" class="ksw">${KI.swap}Swap Ends</button><button data-a="end" class="ken">${KI.end}End Innings</button></div>${dirPick()||'<p class="dirh sm mute">After a scoring shot, the field shows here so you can tap where it went.</p>'}</div>`;
-  app.innerHTML=hd+`<div class="band">${tabs}${S.done?'':jrStreamWarn()}<div class="layout">
+  app.innerHTML=hd+`<div class="band">${othSlot()}${tabs}${S.done?'':jrStreamWarn()}<div class="layout">
   <div class="l-quick">${quickHtml(I)}</div>
   <div class="l-info">${liveInfoHtml(I)}<div style="display:none"><div class="who">${pl(I.st,true)}${pl(I.ns,false)}</div>
    <div class="who" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="n">${I.bo!=null?esc(nm(I.fld,I.bo)):'<span class="mute">Bowler to choose</span>'}</div><div class="v">${bw?`${bw.w}-${bw.r}<i>(${ovs(bw.b)})</i>`:''}</div></div>
@@ -9033,7 +9034,26 @@ function netsPicker(){
 const LIVEALL={1:null,2:null};let liveAllOn=false,NTWARN='',OVTAG=null;
 const ENVTAG=()=>(window.APP_ENV==='dev'||/cricket-dev/i.test(location.pathname))?'DEV':'LIVE';
 function liveAllSub(){if(liveAllOn||!db||OVQ)return;liveAllOn=true;[[1,'live/current'],[2,'live/ch2']].forEach(([c,p])=>db.doc(p).onSnapshot(s=>{liveSeen(p,s);LIVEALL[c]=s.exists?(s.data()||{}):{};chRefresh()},()=>{}))}
-function chRefresh(){document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
+/** A match in progress on the other channel, when this device isn't scoring one itself (1.32.1-ah65). Each device keeps its own channel,
+    so without this a computer on Channel 2 never heard of a match being scored on Channel 1, and could not take it over. */
+let OTHL=null,othId='',unsubOth=null;
+function othFind(){
+  if(!user||!db||!can('score')||match&&S&&!S.done&&lockMine())return null;
+  const c=myCh===1?2:1,L=LIVEALL[c];if(!L||L.mode==='nets'||!L.matchId||L.matchId===curId)return null;
+  const m=matches.find(x=>x.id===L.matchId);if(!m)return null;
+  let s=null;try{s=compute(norm(JSON.parse(JSON.stringify(m))))}catch(e){}
+  if(!s||s.done||!s.cur)return null;
+  if(othId!==m.id){if(unsubOth)unsubOth();othId=m.id;OTHL=null;unsubOth=db.doc('locks/'+m.id).onSnapshot(x=>{if(othId!==m.id)return;OTHL=x.exists?x.data():null;othPaint()},()=>{})}
+  return lkTaken(OTHL)||Date.now()-(m.created||0)<12*3600e3?{m,s,c}:null}
+function othHtml(){const o=othFind();if(!o)return '';const I=o.s.cur,T=o.m.teams,tk=lkTaken(OTHL);
+  return `<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px;text-align:left"><b>${tk?'🔒 '+esc(lkName(OTHL)==='you'?'You are scoring a match on another device':'A match is being scored on another phone by '+lkName(OTHL)):'A match is in progress on the other channel'}</b>
+    <div style="margin-top:4px">${esc(T[0].name)} v ${esc(T[1].name)} · ${esc(T[I.bat].short||T[I.bat].name)} ${I.runs}/${I.w} (${ovs(I.lb)} ov)</div>
+    <p class="sm mute" style="margin:4px 0 0">It is on ${esc(chName(o.c))}. This device is on ${esc(chName(myCh))}, so opening it moves this device to that channel.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" data-a="othopen" data-v="${o.c}">${tk?'Open to follow or take over':'Open this match'}</button></div></div>`}
+const othSlot=()=>`<div class="othm">${othHtml()}</div>`;
+/** Only its own slot is redrawn, so a half-filled box on the page is left alone. */
+function othPaint(){const L=document.querySelectorAll('.othm');if(L.length){const h=othHtml();L.forEach(el=>{el.innerHTML=h})}}
+function chRefresh(){othPaint();document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
 function ntBusyHtml(){const busy=chBusy(myCh);return busy?`<div class="card" style="border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin-bottom:12px">⚠️ <b>${esc(chName(myCh))} is showing ${busy}.</b> Starting nets takes over that stream.</div>`:''}
 function chShows(c){const L=LIVEALL[c];if(!L)return 'checking…';if(L.mode==='nets')return 'a NETS session';
   if(L.matchId){const m=(typeof matches!=='undefined'&&matches.find(x=>x.id===L.matchId))||(match&&match.id===L.matchId?match:null);if(!m)return 'an older match';let done=false;try{done=!!compute(norm(JSON.parse(JSON.stringify(m)))).done}catch(e){}return esc((m.teams||[]).map(t=>t.name).join(' v ')||'a match')+(done?' (finished)':' (in progress)')}
@@ -9313,7 +9333,7 @@ document.addEventListener('click',async e=>{
     case 'pccopy':{try{await navigator.clipboard.writeText(pcSheetText());toast('Copied. Paste it into WhatsApp or Notes')}catch(x){toast('Could not copy')}break}
     case 'locktake':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to take over';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Take over scoring'}},4000);break}
       if(OFF){toast('No signal. You can take over once this phone is back online, so you start from the latest ball',5000);break}
-      if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;render()}break}
+      if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;if(view==='home')location.hash='score';else render()}break}
     case 'navback':navBack();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){const was=el.innerHTML;el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.innerHTML=was}},3000);break}scoreExit=true;render();break}
     case 'batmenu':sheet={t:'bm',p:+v};render();window.scrollTo(0,document.querySelector('.l-body')?.offsetTop||0);break;
@@ -9635,6 +9655,7 @@ document.addEventListener('click',async e=>{
     case 'histcancel':HI.built=null;HI.saved=false;render();break;
     case 'inscmp':INS.a=v;break;
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
+    case 'othopen':if(OFF){toast('No signal. You can open it once this device is back online',5000);break}scoreExit=false;chSet(+v);location.hash='score';location.reload();break;
     case 'chswitch':chSet(+v);location.reload();break;
     case 'delgo':delRun();break;
     case 'delretry':DEL.err='';render();break;
