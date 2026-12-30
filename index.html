@@ -1023,7 +1023,7 @@ function save(soft){if(!db||!match)return;outPut(match,soft?{soft:1}:null);outSe
 // OFF = no connection for 3 seconds (at once in flight mode). EVER = connected at some point since the app was opened.
 let OFF=false,EVER=false,NETUP=false,offT=null;const OFFQ=[];
 function netSet(up){NETUP=up;clearTimeout(offT);
-  if(up){EVER=true;const was=OFF;OFF=false;OFFQ.length=0;if(was){offNote();if(view==='score')onData()}outAll();return}
+  if(up){EVER=true;const was=OFF;OFF=false;OFFQ.length=0;if(was){offNote();if(view==='score')onData()}outAll();if(LKSOFT)lockHold();return}
   offT=setTimeout(()=>{if(NETUP||OFF||(!netOn&&navigator.onLine!==false))return;/* switched off on purpose while signed out (netCheck) is not a lost signal */OFF=true;OFFQ.splice(0).forEach(f=>f());whoKept();
     setTimeout(offMatch,600);offNote()},navigator.onLine===false?0:3000)}
 /** Opened with no signal: if the phone has no copy of what the channel shows, go on with the match it last scored. */
@@ -1050,6 +1050,7 @@ function outPut(m,o){let e=OUT[m.id];const fresh=!e||e.ok;
   if(fresh)e=OUT[m.id]={id:m.id,u:user?user.uid:'',b:SRV[m.id]||null,sig:[],n:e?e.n:0,t0:Date.now(),soft:!!(o&&o.soft)};
   if(!(o&&o.soft))e.soft=false;if(o&&o.posts){e.posts=o.posts;e.fresh=1}if(fresh&&o&&o.fix)e.fix=1;else if(!(o&&o.fix))e.fix=0;
   if(OFF||!NETUP||navigator.onLine===false)e.off=1;/* the connection is already gone in the seconds before OFF says so: outRun must ask who is scoring now */
+  if(LKSOFT&&m.id===curId)e.chk=1;// nobody has confirmed yet that this device is the scorer: outRun asks first
   e.m=outClone(m);e.n++;e.at=Date.now();outStore(e);if(fresh)setTimeout(offNote,4500);offNote()}
 const outWaiting=()=>Object.values(OUT).filter(e=>!e.ok);
 /** Balls on this phone that are not online yet. */
@@ -1072,7 +1073,7 @@ async function outRun(id){
   for(let wait=1500;;){
     let e=OUT[id];if(!e||e.ok)return 'ok';if(BYE)return 'gone';
     let L=null;
-    if(e.off){L=await db.get('locks/'+id).catch(()=>null);// waits for a connection. Has someone else taken over scoring since?
+    if(e.off||e.chk){L=await db.get('locks/'+id).catch(()=>null);// waits for a connection. Has someone else taken over scoring since?
       if(lkTaken(L))return outHold(id,lkName(L))}
     const n=e.n,sent=outClone(e.m),b=e.b,mine=outSig(sent),was=outSig(b),evc=mine!==was||e.sig.length>0;let r;
     try{r=await db.tx('matches/'+id,cur=>{
@@ -1087,12 +1088,12 @@ async function outRun(id){
     wait=1500;SRV[id]=r.v;let done=false;try{done=!!compute(norm(outClone(r.v))).done}catch(x){}
     const lk=curId===id?LOCK:L;
     try{if(done){if(lkMine(lk)){await db.doc('locks/'+id).set(null);if(curId===id)LOCK=null}}
-      else if(e.fix);/* a correction doesn't make this phone the scorer */else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(lkTaken(now))throw 0;/* someone took over just now: leave it theirs */const l=lockRec();await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
+      else if(e.fix);/* a correction doesn't make this phone the scorer */else if(e.off||e.fresh||e.chk)await lockTx(id);/* if someone took over just now it stays theirs */
       else if(curId===id)lockTouch()}catch(x){}
     for(const [p,v] of e.posts||[])try{if(e.off&&p.startsWith('fixtures/')&&await db.get(p))continue;await db.doc(p).set(v)}catch(x){}// a fixture someone else has started since keeps their match
     if(curId===id&&match&&match.id===id){const v=norm(r.v);for(const k of Object.keys(v))if(k!=='ev'&&outCanon(match[k])===outCanon(sent[k]))match[k]=v[k]}
     e.b=r.v;e.sig=[];e.posts=null;e.fresh=0;
-    if(e.n===n){const kept=e.off;if(e.fix){outDrop(id);if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}Object.assign(e,{ok:1,off:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}
+    if(e.n===n){const kept=e.off;if(e.fix){outDrop(id);if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}Object.assign(e,{ok:1,off:0,chk:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}
     outStore(e)}}
 /** A correction to a match other than the one being scored here (Correct a dismissal on its page): kept on this phone and sent like a ball, never written straight to the database. */
 async function matchFix(id,ev){let L=null;
@@ -1310,17 +1311,38 @@ const lkBy=(L=LOCK)=>lkName(L)==='you'?'You are scoring this match on another de
 const lkTook=w=>w==='you'?'You took over scoring on another device':w+' took over scoring on another phone';
 const lockMine=()=>lkMine(LOCK);
 const lockFree=()=>!lkTaken(LOCK);
+// Opening Score holds the lock at once, before the keys show (1.32.1-ah70): it used to be taken with the first ball, so two people who both
+// pressed Resume scoring both got the keys. LKSOFT = held on this device only, with no answer yet (no signal, or a slow one): its balls ask who
+// is scoring before they go in. LKERR = the database would not say. lkTry = the match being asked about.
+let LKSOFT=false,LKERR=false,lkTry='';
+/** Takes the lock if it is free or already ours, all in one step in the database, so two devices asking together can't both get it. True = ours. */
+async function lockTx(id){const l=lockRec(),r=await db.tx('locks/'+id,c=>lkTaken(c)?undefined:l),v=r.ok?l:r.v;
+  if(curId===id){LOCK=v;LKSOFT=LKERR=false;if(r.ok)lockAt=l.at}return r.ok}
+const lockLocal=()=>{LOCK=lockRec();lockAt=LOCK.at;LKSOFT=true};
+/** This page would show the scoring keys, and nobody holds the lock. */
+const lockNeed=()=>view==='score'&&!!match&&!!S&&!!S.cur&&!S.done&&can('score')&&!lockMine()&&lockFree();
+function lockHold(){const id=curId;if(!id||!db||!user||BYE||lkTry===id)return;
+  if(OFF){if(!lockMine())lockLocal();return}// told to the others once the signal is back
+  lkTry=id;const draw=()=>{if((view==='score'||view==='home')&&!afBusy())render()},was=LKSOFT;
+  const slow=setTimeout(()=>{if(curId===id&&lkTry===id&&lockNeed()){lockLocal();draw()}},5000);// don't keep a scorer waiting
+  lockTx(id).then(ok=>{if(curId===id&&!ok&&view==='score')toast(lkBy(),5000)},()=>{if(curId===id&&!lockMine())LKERR=true})
+    .then(()=>{clearTimeout(slow);if(lkTry===id)lkTry='';if(curId===id&&!(was&&lockMine()))draw()})}
+/** While Score is open and on screen the lock stays fresh, so a break between balls doesn't free it. */
+function lockBeat(){if(view==='score'&&!document.hidden&&match&&S&&!S.done&&lockMine()&&!LKSOFT&&!OFF&&Date.now()-(LOCK.at||0)>3e5)lockTouch()}
+setInterval(lockBeat,60000);
 /** Asked before anything that changes the score or a name in it (push, Undo, Change Name). False = another device is scoring: says so and draws the page again, which takes the keys away. */
-function lockOk(){if(lockMine())return true;if(!lockFree()){sheet=null;toast(lkBy());render();return false}lockClaim();return true}
+function lockOk(){if(lockMine())return true;if(!lockFree()){sheet=null;toast(lkBy());render();return false}lockLocal();lockHold();return true}
 const lockAgo=()=>{const m=Math.round((Date.now()-(LOCK&&LOCK.at||0))/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
 /** Who is scoring. The login id is for the rules, the name for "Being scored by"; members only, and gone when the match ends. */
 const lockRec=()=>({uid:user.uid,name:myName(),id:myId(),dev:DEVID,at:Date.now()});
-async function lockClaim(){if(!db||!match||!user)return false;const L=lockRec();if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
-function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.now();const L=Object.assign({},LOCK,{at:lockAt,dev:DEVID});db.doc('locks/'+match.id).set(L).then(()=>{LOCK=L}).catch(()=>{})}
-/** Who is scoring. Asked again once someone has signed in: the database refuses it before that. */
-function lockSub(id){
-  if(unsubLock){unsubLock();unsubLock=null}LOCK=null;
-  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{LOCK=s.exists?s.data():null;if((view==='score'||view==='home')&&!afBusy())render()},()=>{});
+/** Take over scoring: whoever has it. */
+async function lockClaim(){if(!db||!match||!user)return false;const id=match.id,L=lockRec();if(OFF){lockLocal();return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+id).set(L);if(curId===id){LOCK=L;lockAt=L.at;LKSOFT=LKERR=false}return true}catch(e){toast('Could not take over scoring');return false}}
+function lockTouch(){if(!lockMine()||LKSOFT||Date.now()-lockAt<60000)return;lockAt=Date.now();const id=match.id;lockTx(id).then(ok=>{if(!ok&&curId===id&&(view==='score'||view==='home')&&!afBusy())render()},()=>{})}
+/** Who is scoring. Asked again once someone has signed in: the database refuses it before that. Tried a few more times after an error, or this device would never hear of a take over. */
+function lockSub(id,n){
+  if(unsubLock){unsubLock();unsubLock=null}if(!n){LOCK=null;LKSOFT=LKERR=false;lkTry=''}
+  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{const v=s.exists?s.data():null;if(LKSOFT&&!lkTaken(v))return;LOCK=v;LKSOFT=false;if((view==='score'||view==='home')&&!afBusy())render()},
+    ()=>{if((n||0)<5)setTimeout(()=>{if(curId===id&&user&&approved())lockSub(id,(n||0)+1)},3000*((n||0)+1))});
 }
 function subMatch(id){
   if(unsubMatch){unsubMatch();unsubMatch=null}
@@ -4388,6 +4410,7 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah70',t:'<b>Resume scoring locks the match straight away</b>: whoever opens Score first is the scorer, and everyone else sees their name and <b>Take over scoring</b>. If two people press it at the same moment, only one gets the keys. Before, the match was only locked by the first ball, so two phones could both be ready to score. It stays yours while Score is open on your screen, even through a break.'},
   {v:'1.32.1-ah68',t:'<b>Tap exactly where the ball went</b> while scoring. The field has no position names on it now: tap any spot and the ball lands there, and the app works out the position (Cover, Long on and so on) and shows it by the field. Match charts then draws each shot where it was tapped, so two singles to Cover no longer have to look the same. A four still runs to the boundary and a six goes over it. Matches scored before this look as they did.'},
   {v:'1.32.1-ah67',t:'<b>You now confirm the end of each over</b>: after the last ball, the scoring page shows End of Over with the runs off it, and the field stays so you can tap where that shot went. <b>Who Is Bowling?</b> comes only after you tap <b>End Over</b>. Undo Last takes the ball off if it was wrong. The field also stays after the last ball of an innings.'},
   {v:'1.32.1-ah66',t:'<b>The field you tap while scoring now matches the wagon wheel</b>: the same inner circle, boundary line and grass, with the deep positions as stands round the outside. You still tap a position to say where the shot went. The line to the ball has the same colour as on the wagon wheel, and the stand you tapped turns gold.'},
@@ -4526,7 +4549,7 @@ const HELP_FAQ={
     ['How do I score byes off a no-ball?','Tap <b>No-ball</b>, choose <b>Byes</b> or <b>Leg Byes</b> instead of Off the Bat, then how many. The no-ball goes to the bowler, the byes to extras, and nothing to the batter.'],
     ['What happens at the end of an over?','After the sixth ball you see <b>End of Over</b> with the runs off it. If the last ball was a scoring shot, tap the field to say where it went (optional). Then tap <b>End Over</b> and choose the next bowler. If the ball was wrong, tap <b>Undo Last</b> instead.'],
     ['How do I start and score a match?','Match Centre → <b>New Match</b>: teams (pick from the club squad), overs, match type and rules. Then score ball by ball. <b>↶ Undo last</b> takes back the last ball; corrections stay in the match history.'],
-    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice), on the Score page or on the live match tile on Home. The first then stops. If the match is on the other channel, Home and Score show it with a button to open it first. A phone that has gone quiet for 45 minutes loses the lock.'],
+    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice), on the Score page or on the live match tile on Home. The first then stops. If the match is on the other channel, Home and Score show it with a button to open it first. The match is yours from the moment Score opens, and stays yours while Score is on your screen. A phone that has been away from it for 45 minutes loses it to the next person who opens Score.'],
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
     ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination (the one with the <b>R</b> badge), not a YouTube sign-in: <b>MKCC 2s</b> on the 2nd XI / nets phone (Channel 2), <b>MKCC 1s</b> on the 1st XI phone (Channel 1). Each key takes one phone at a time. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled Streams for the link to share.'],
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
@@ -5802,7 +5825,7 @@ function rHome(){
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah68 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah70 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -7040,6 +7063,9 @@ function rScore(){
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 ${esc(lkBy())}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">${lkName(LOCK)==='you'?'To carry on here instead. Your other device will stop scoring.':'Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.'}</p>`:''}</div>`;
     app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
+  if(lockNeed()){if(!LKERR)lockHold();
+    if(!lockMine()){app.innerHTML=scHead()+`<div class="band wf"><div class="card" style="border:2px solid #2a78d6;margin-bottom:12px">${LKERR?'<b>Could not check who is scoring</b><div class="sm mute">Ask the others first. If nobody is scoring, take over here.</div><div class="row" style="margin-top:10px"><button data-a="lockask">Try again</button><button data-a="locktake">Take over scoring</button></div>':'<b>Checking who is scoring…</b><div class="sm mute">The scoring keys show as soon as this device has the match.</div>'}</div>${liveInfoHtml(S.cur)}</div>`;return}}
+  else lockBeat();
   if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band">${othSlot()}<a class="btn pri" href="#new">+ New Match</a></div>`;return}
   const tabs=`<div class="sctabs">${[['live','Live Score'],['card','Scorecard'],['hl','Highlights']].map(([k,t])=>`<button data-a="sctab" data-v="${k}" class="${scTab===k?'on':''}">${t}</button>`).join('')}</div>`;
   const hd=scHead();
@@ -8024,7 +8050,7 @@ function hlListHtml(){
       const items=[];if(f.type==='4')items.push(['FOUR',`${b} off ${bo}`,'c4']);if(f.type==='6')items.push(['SIX',`${b} off ${bo}`,'c6']);if(f.type==='W')items.push(['WICKET',`${nm(f.team,f.out)} ${f.dis} ${f.or} (${f.ob})`,'cW']);if(f.ms)items.push([f.ms>=100?'HUNDRED':'FIFTY',`${b} reaches ${f.ms}`,'cx']);
       return items.map(([k2,t,c])=>`<li><span class="ts">${ovb(f)}</span><span class="chip ${c}" style="height:24px;min-width:0;padding:0 8px;font-size:13px">${k2}</span> ${esc(t)}</li>`).join('')}).join('')+'</ul>':'<p class="sm mute">No boundaries, wickets or milestones yet.</p>'}</div>`}).join('');
 }
-const scoringMode=()=>view==='score'&&!scoreExit&&match&&S&&S.cur&&!S.done&&!pastBar&&lockFree();
+const scoringMode=()=>view==='score'&&!scoreExit&&match&&S&&S.cur&&!S.done&&!pastBar&&lockMine();
 /* logos page */
 /* ---------- app colours (saved on this device) ---------- */
 function thGet(){try{return JSON.parse(localStorage.getItem('pcs_theme')||'{}')||{}}catch(e){return{}}}
@@ -9345,6 +9371,7 @@ document.addEventListener('click',async e=>{
       if(OFF){toast('No signal. You can take over once this phone is back online, so you start from the latest ball',5000);break}
       if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;if(view==='home')location.hash='score';else render()}break}
     case 'navback':navBack();break;
+    case 'lockask':LKERR=false;render();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){const was=el.innerHTML;el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.innerHTML=was}},3000);break}scoreExit=true;render();break}
     case 'batmenu':sheet={t:'bm',p:+v};render();window.scrollTo(0,document.querySelector('.l-body')?.offsetTop||0);break;
     case 'bmstrike':{const p0=sheet.p;sheet=null;if(I&&p0===I.ns)push({k:'swap'});else render();break}

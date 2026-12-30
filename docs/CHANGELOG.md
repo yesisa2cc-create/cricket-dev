@@ -8,6 +8,13 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah70 – 30 Dec (Ahsan, Resume scoring takes the lock)**
+- **Cause:** opening Score asked nobody. The lock was only written with the first ball, so with no lock, or one quiet for 45 minutes, two accounts could both press Resume scoring and both get the keys.
+- **Opening Score now holds the lock before the keys show** (`lockHold()`). `lockTx()` takes it in one database transaction, so of two devices asking together only one gets it; the other sees who is scoring and Take over scoring. The keys need `lockMine()`, not just a free lock.
+- While it asks, Score says Checking who is scoring. With no answer in 5 seconds, or no signal, the scorer can start (`LKSOFT`), and those balls ask who is scoring before they are sent (`chk` in `outPut()`, like `off`). A refusal shows Try again and Take over scoring instead of the keys.
+- `lockBeat()` keeps the lock fresh every 5 minutes while Score is on screen. `lockTouch()` uses the same transaction, so a phone that wakes up can't take the match back from someone who took over. `lockSub()` listens again after an error.
+- New test `tests/test_lock_on_resume.py`. Also tried with two accounts on the Firebase emulator with the real rules. No rules change. Holds PRs #102 to #106.
+
 **v1.32.1-ah68 – 30 Dec (Ahsan, tap the exact spot on the scoring field)**
 - **Tap anywhere:** `dirWheel()` is one tap target (`dirtap`) with no position names. `dirSpot()` turns the tap into an angle and a distance, and works out the area and ring from them, so stand totals and names keep working. The position still shows in the green label outside the field. Its inner circle is the same share of the rope as on `chWagon()` (`RINGI`, 56/92), and the field itself is bigger.
 - **Saved alongside, nothing changed:** the `fix` event keeps `d` and `dr` and gains `a` (0 to 359, from the batter's own side, as `DIRZ`) and `l` (share of the way to the rope). `compute()` passes them on as `f.a`, `f.l`. Shots without them are drawn as before.
