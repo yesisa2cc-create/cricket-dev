@@ -8,6 +8,11 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah69 – 30 Dec (Ahsan, live matches in the theme's dark colour when signed out)**
+- **First page, signed out:** cards in Live Now (`.pbc.lv`) have the theme's dark colour behind white writing, in light and dark mode, like the live tile on Home. Results and fixtures stay as they were.
+- The colour is `--lvc`, set in `applyTheme()`: the tile colour if white reads well on it (contrast 7 or more), else the theme's top colour, else the tile colour made darker. So the lighter themes (Gold Rim, Floodlight Lime) stay dark and readable too.
+- **No rules change.** Test: `test_public_scores.py` checks every theme.
+
 **v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
 - **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
 - **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.

@@ -1,7 +1,7 @@
 """Live scores without signing in (1.32.1-ah46): the first page for anyone who isn't signed in, the public club page and match page;
 only open clubs, no junior matches, nothing private asked for, no live database connection used; balls arrive by themselves;
 layout on phone, iPad and computer, light and dark."""
-import asyncio,copy,json,os
+import asyncio,copy,json,os,re
 from applib import A,B,CHECK,CHROME,HERE,NOW,U,day,overs
 from playwright.async_api import async_playwright
 os.chdir(HERE/'_build')
@@ -58,6 +58,15 @@ async def main():
     check('clubs that are not open, and suspended clubs, are left out',not any(x in t for x in ['Bletchley','Closed Club','Suspended']),t)
     check('test matches are left out','Hidden Test' not in t)
     check('no player is named on the first page',not any(n in t for n in A+B+['Shared Player','Private Person']),t)
+    src=(HERE.parent/'index.html').read_text(encoding='utf-8');src=src[src.index('const TH_PRESETS='):];src=src[:src.index('];')]
+    PR=[dict(id=i,top=t,tile=c,icon=k) for i,t,c,k in re.findall(r"id:'(\w+)'.*?top:'(#\w+)',tile:'(#\w+)',icon:'(#\w+)'",src)];check('all ten themes found',len(PR)==10,PR)
+    TH=await g.evaluate("""P=>{const out=[],rel=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+      for(const mode of ['light','dark'])for(const p of [{id:'default'},...P,{id:'white',top:'#ffffff',tile:'#ffffff',icon:'#1565c0'}]){localStorage.setItem('pcs_theme',JSON.stringify(p.top?{mode,top:p.top,tile:p.tile,icon:p.icon}:{mode}));applyTheme();
+        const c=document.querySelector('[data-p=live] .pbc'),v=getComputedStyle(document.documentElement).getPropertyValue('--lvc').trim()||'#0f3d2b',bg=getComputedStyle(c).backgroundImage;
+        if(1.05/(rel(v)+.05)<7||!bg.includes('gradient')||getComputedStyle(c).color!=='rgb(255, 255, 255)')out.push([mode,p.id,v,bg])}
+      localStorage.removeItem('pcs_theme');applyTheme();return out}""",PR)
+    check('live cards are a dark theme colour with white writing in every theme, light and dark',TH==[],TH)
+    check('only live cards are',await g.evaluate("!document.querySelector('[data-p=res] .lv,[data-p=fx] .lv')&&[...document.querySelectorAll('[data-p=live] .pbc')].every(e=>e.classList.contains('lv'))"))
     R=await g.evaluate('window.__rest')
     check('nothing private is asked for',R and all(x=='clubIndex' or x.startswith('clubs/mkcc/live') or x.startswith('clubs/mkcc/matches') or x in ('clubs/mkcc/fixtures','clubs/mkcc/profile/pub/teams') for x in R),R)
     check('no live database connection is used',await g.evaluate('window.__rtdb')is False)
