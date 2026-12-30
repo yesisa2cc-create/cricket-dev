@@ -8,6 +8,14 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah68 – 30 Dec (Ahsan, tap the exact spot on the scoring field)**
+- **Tap anywhere:** `dirWheel()` is one tap target (`dirtap`) with no position names. `dirSpot()` turns the tap into an angle and a distance, and works out the area and ring from them, so stand totals and names keep working. The position still shows in the green label outside the field. Its inner circle is the same share of the rope as on `chWagon()` (`RINGI`, 56/92), and the field itself is bigger.
+- **Saved alongside, nothing changed:** the `fix` event keeps `d` and `dr` and gains `a` (0 to 359, from the batter's own side, as `DIRZ`) and `l` (share of the way to the rope). `compute()` passes them on as `f.a`, `f.l`. Shots without them are drawn as before.
+- **Match charts** draws a shot at its own angle and distance. A 4 always ends on the rope, a 6 past it, anything else short of it (`shotLen()`).
+- Switching Right / Left after a tap keeps that ball where it is and renames the position.
+- Keyboard and screen reader users choose a position by name (`dirKeys()`), out of sight until a key reaches it; that saves the area with no spot.
+- No rules change. `test_score_pad.py` and `test_live_visuals.py` updated.
+
 **v1.32.1-ah66 – 30 Dec (Ahsan, scoring field drawn like the wagon wheel)**
 - `dirWheel()`, the field tapped while scoring, is redrawn to match `chWagon()` at Ahsan's ask: inner circle and boundary line of one thickness, grass past the boundary, and the eight deep positions named in stands round it. The raised 3D look and the dashed circle are gone.
 - Recording is unchanged: the same 16 positions, the same `fix` event with `d` and `dr`. A deep key is the stand and the grass in front of it. The one tapped has a gold stand, or a gold edge inside the circle.
