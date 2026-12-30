@@ -33,9 +33,9 @@ async def main():
     db=lambda pg,e:pg.evaluate("e=>{const d=JSON.parse(localStorage.getItem('mockdb'));return eval(e)}",e)
     txt=lambda pg:pg.evaluate("document.body.innerText")
     async def runs(pg,v):
-      for _ in range(3):   # a new over asks for the bowler first
+      for _ in range(4):   # End Over, then a new over asks for the bowler first
         if await pg.query_selector('.pad'):break
-        await pg.evaluate("document.querySelector('[data-a=pick]').click()");await pg.wait_for_timeout(120)
+        await pg.evaluate("document.querySelector('[data-a=pick],[data-a=overok]').click()");await pg.wait_for_timeout(120)
       await pg.click(f'.pad [data-a=run][data-v="{v}"]')
     N='d.matches.mt1.ev.filter(e=>e.k==="ball").length'
     edit=lambda pg,js:pg.evaluate("js=>{const d=JSON.parse(localStorage.getItem('mockdb'));eval(js);localStorage.setItem('mockdb',JSON.stringify(d))}",js)
@@ -52,7 +52,7 @@ async def main():
     await g.screenshot(path=str(B/'nosignal_score.png'),full_page=False)
     await g.wait_for_timeout(1500)
     await reopen(g);await g.wait_for_timeout(500)
-    t=await txt(g);ok('opens with no signal, still scoring',await g.evaluate("!!document.querySelector('.pad,[data-a=pick]')"),t[:300]);ok('balls still there after closing','3 balls kept on this phone' in t and '18/0' in t.replace('-','/'),t[:400])
+    t=await txt(g);ok('opens with no signal, still scoring',await g.evaluate("!!document.querySelector('.pad,[data-a=pick],[data-a=overok]')"),t[:300]);ok('balls still there after closing','3 balls kept on this phone' in t and '18/0' in t.replace('-','/'),t[:400])
     await runs(g,1);await g.wait_for_timeout(200);await g.click('.pad [data-a=undo]');await runs(g,2);await g.wait_for_timeout(200)
     await g.evaluate("location.hash='home'");await g.wait_for_timeout(400);t=await txt(g);ok('Home opens with no signal','4 balls kept' in t and 'Resume scoring' in t,t[:400]);await g.screenshot(path=str(B/'nosignal_home.png'))
     await g.evaluate("location.hash='fixtures'");await g.wait_for_timeout(400);ok('fixtures from the phone','Westcott' in await txt(g))
@@ -75,7 +75,7 @@ async def main():
     await g.screenshot(path=str(B/'nosignal_choice.png'))
     await reopen(g);ok('choice survives closing the app','Which score is right?' in await txt(g))
     await g.click('[data-a=outmine]');await g.click('[data-a=outmine]');await g.wait_for_timeout(800)
-    r=await db(g,'d.matches.mt1.ev.slice(-2).map(e=>e.r).join()+d.matches.mt1.yt');ok('using this phone\'s score replaces it and keeps the YouTube link',r=='6,6https://youtu.be/abcdefghijk',r);ok('card gone',not await g.evaluate("!!document.querySelector('.outc')"));ok('and scoring goes on',await g.evaluate("!!document.querySelector('.pad,[data-a=pick]')"))
+    r=await db(g,'d.matches.mt1.ev.slice(-2).map(e=>e.r).join()+d.matches.mt1.yt');ok('using this phone\'s score replaces it and keeps the YouTube link',r=='6,6https://youtu.be/abcdefghijk',r);ok('card gone',not await g.evaluate("!!document.querySelector('.outc')"));ok('and scoring goes on',await g.evaluate("!!document.querySelector('.pad,[data-a=pick],[data-a=overok]')"))
     # 6. a ball from the same login, with the lock unchanged (an older version on the other phone): still not overwritten
     await g.evaluate('__net(false)');await g.wait_for_timeout(500);await runs(g,1);await edit(g,"d.matches.mt1.ev.push({k:'ball',r:2,t:6000})");await g.evaluate('__net(true)');await g.wait_for_timeout(1000)
     ok('same login elsewhere: not overwritten',await db(g,'d.matches.mt1.ev.at(-1).t')==6000);await g.click('[data-a=outonline]');await g.click('[data-a=outonline]');await g.wait_for_timeout(300);ok('keep online clears it',not await g.evaluate("!!document.querySelector('.outc')") and await g.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('pcs_held')).length")==0)
