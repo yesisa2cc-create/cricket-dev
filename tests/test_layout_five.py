@@ -52,7 +52,7 @@ async def main():
       g=await page(390,844,mode);await go(g,'score')
       for _ in range(12):
         if await g.locator('.sheet a[href="#report"]').count():break
-        k=g.locator('.pad [data-a=run][data-v="6"]');await (k if await k.count() else g.locator('.l-body [data-a=pick]:not([disabled])').last).click(timeout=5000);await g.wait_for_timeout(200)   # a new over asks for the bowler
+        k=g.locator('.pad [data-a=run][data-v="6"]');await (k if await k.count() else g.locator('.l-body [data-a=pick]:not([disabled]),.l-body [data-a=overok]').last).click(timeout=5000);await g.wait_for_timeout(200)   # the over is confirmed, then a new one asks for the bowler
       R=await g.evaluate("""()=>[...document.querySelectorAll('.sheet .k3g>*')].map(e=>{const v=e.querySelector('svg'),r=e.getBoundingClientRect();return [e.innerText.trim(),e.classList.contains('k3d'),!!v&&getComputedStyle(v).stroke===getComputedStyle(e).color,Math.round(r.width),Math.round(r.height)]})""")
       ok(f'after a match {mode}: five buttons, all 3D with a symbol in the colour of the writing',len(R)==5 and all(x[1] and x[2] for x in R),R);ok(f'after a match {mode}: one size',len({x[3] for x in R[:4]})==1 and len({x[4] for x in R})==1,R)
       await g.context.close()

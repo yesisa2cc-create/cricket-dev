@@ -30,8 +30,8 @@ async def main():
     check('demo has worm, Manhattan, wagon wheel',all(x in t for x in ['Worm','Manhattan','Wagon Wheel']))
     await pg.goto(U+'#score');await pg.wait_for_timeout(500)
     async def picks():
-      for _ in range(6):
-        el=await pg.query_selector('[data-a=pick]')
+      for _ in range(7):
+        el=await pg.query_selector('[data-a=overok],[data-a=pick]')
         if not el:return
         await el.click();await pg.wait_for_timeout(60)
     await picks()
