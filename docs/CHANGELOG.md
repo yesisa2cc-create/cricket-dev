@@ -14,6 +14,12 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - The ball still travels out as before; its line now has the wagon wheel's colour for those runs (1 white, 2 light blue, 3 navy, 4 yellow, 6 red with a white edge). A deep name stays readable except under a 6.
 - No rules change. `test_score_pad.py` updated.
 
+**v1.32.1-ah65 – 30 Dec (Ahsan, Take over scoring on Home)**
+- **Home's live match tile** now has **Take over scoring** beside Follow scoring when another device holds the lock. It is the Score page's `locktake` button, with the same second tap; from Home it then opens Score. Before, Take over was only on the Score page.
+- **A match on the other channel:** each device keeps its own channel (`pcs_ch`), and Score, Home and the scoring lock follow only that one, so a device on Channel 1 showed No live match while Channel 2 was being scored.
+  `othFind()` now looks at the other channel's live match (not nets, not finished; started in the last 12 hours or still being scored). Home and Score show it in a slot of its own (`othSlot()`, `othPaint()`) with the score, who is scoring and a button (`othopen`) that moves this device to that channel and opens Score, where Take over scoring is. It shows only with the `score` permission, and never on a device that is scoring its own match.
+- New test `tests/test_other_channel.py`. No rules change.
+
 **v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
 - **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
 - **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.
