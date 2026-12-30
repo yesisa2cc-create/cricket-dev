@@ -34,6 +34,11 @@ Every PR gets its own number: the plain version it is built on, plus the author'
   `othFind()` now looks at the other channel's live match (not nets, not finished; started in the last 12 hours or still being scored). Home and Score show it in a slot of its own (`othSlot()`, `othPaint()`) with the score, who is scoring and a button (`othopen`) that moves this device to that channel and opens Score, where Take over scoring is. It shows only with the `score` permission, and never on a device that is scoring its own match.
 - New test `tests/test_other_channel.py`. No rules change.
 
+**v1.32.1-ah69 – 30 Dec (Ahsan, live matches in the theme's dark colour when signed out)**
+- **First page, signed out:** cards in Live Now (`.pbc.lv`) have the theme's dark colour behind white writing, in light and dark mode, like the live tile on Home. Results and fixtures stay as they were.
+- The colour is `--lvc`, set in `applyTheme()`: the tile colour if white reads well on it (contrast 7 or more), else the theme's top colour, else the tile colour made darker. So the lighter themes (Gold Rim, Floodlight Lime) stay dark and readable too.
+- **No rules change.** Test: `test_public_scores.py` checks every theme.
+
 **v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
 - **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
 - **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.
