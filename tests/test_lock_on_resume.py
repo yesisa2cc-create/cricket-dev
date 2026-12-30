@@ -62,6 +62,11 @@ async def main():
       await home(a,b2);await edit(a,"delete d.locks");await a.reload();await b2.reload();await a.wait_for_timeout(900)
       await asyncio.gather(resume(a),resume(b2));await a.wait_for_timeout(700)
       A,B2=await pad(a),await pad(b2);ok('same moment %d: one gets the keys'%(k+1),A!=B2 and await db(a,'d.locks.mt1.uid')==('uA' if A else 'uB'),[A,B2])
+    # a device watching doesn't take a match that goes quiet
+    w,h=(b2,a) if await pad(a) else (a,b2);wu='uB' if w is b2 else 'uA'
+    await home(h);await edit(h,"d.locks.mt1.at=Date.now()-46*60000;d.matches.mt1.title='League game 2'");await h.evaluate("__net(true)");await w.evaluate("__net(true)");await w.wait_for_timeout(900);t=await txt(w)
+    ok('a watching device asks when the scorer goes quiet','Nobody is scoring this match now' in t and not await pad(w) and await db(w,'d.locks.mt1.uid')!=wu,t[:300])
+    await w.click('[data-a=lockask]');await w.wait_for_timeout(600);ok('and Resume scoring there takes it',await pad(w) and await db(w,'d.locks.mt1.uid')==wu)
     # a quiet lock goes to the next person who opens Score, not to both
     await home(a,b2);await edit(a,"d.locks.mt1={uid:'uA',name:'x',dev:'phone-a',at:Date.now()-46*60000}");await a.reload();await b2.reload();await a.wait_for_timeout(900)
     await resume(b2);await b2.wait_for_timeout(500);await resume(a);await a.wait_for_timeout(600)

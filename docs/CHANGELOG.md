@@ -12,6 +12,7 @@ Every PR gets its own number: the plain version it is built on, plus the author'
 - **Cause:** opening Score asked nobody. The lock was only written with the first ball, so with no lock, or one quiet for 45 minutes, two accounts could both press Resume scoring and both get the keys.
 - **Opening Score now holds the lock before the keys show** (`lockHold()`). `lockTx()` takes it in one database transaction, so of two devices asking together only one gets it; the other sees who is scoring and Take over scoring. The keys need `lockMine()`, not just a free lock.
 - While it asks, Score says Checking who is scoring. With no answer in 5 seconds, or no signal, the scorer can start (`LKSOFT`), and those balls ask who is scoring before they are sent (`chk` in `outPut()`, like `off`). A refusal shows Try again and Take over scoring instead of the keys.
+- A device that was watching someone else score never takes a quiet match by itself: it says Nobody is scoring this match now, with a Resume scoring button (`lkWatch`).
 - `lockBeat()` keeps the lock fresh every 5 minutes while Score is on screen. `lockTouch()` uses the same transaction, so a phone that wakes up can't take the match back from someone who took over. `lockSub()` listens again after an error.
 - New test `tests/test_lock_on_resume.py`. Also tried with two accounts on the Firebase emulator with the real rules. No rules change. Holds PRs #102 to #106.
 

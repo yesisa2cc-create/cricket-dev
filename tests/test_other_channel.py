@@ -64,6 +64,7 @@ async def main():
     # another scorer's name, a player without the permission, a quiet match, an old one, a finished one, nets
     ok('the live channel was not changed',await a.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('mockdb')).live)")=='{"ch2":{"matchId":"mt1","pcMode":"score"}}')
     o=await device('ben-pc','uB','ben@x');await chan(o,1);ok('someone else sees who is scoring','being scored on another phone by' in await txt(o),(await txt(o))[:300])
+    await a.close();await c.close()   # Score open on a screen would keep the lock fresh
     async def again(js):await edit(o,js);await o.reload();await o.wait_for_timeout(1000);return await btn(o)
     ok('a quiet match from today can be opened',await again("d.locks.mt1.at=Date.now()-46*60000;d.matches.mt1.created=Date.now()-36e5")=='Open this match')
     ok('an old quiet one is left out',await again("d.matches.mt1.created=Date.now()-864e5")=='')

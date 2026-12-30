@@ -1314,7 +1314,8 @@ const lockFree=()=>!lkTaken(LOCK);
 // Opening Score holds the lock at once, before the keys show (1.32.1-ah70): it used to be taken with the first ball, so two people who both
 // pressed Resume scoring both got the keys. LKSOFT = held on this device only, with no answer yet (no signal, or a slow one): its balls ask who
 // is scoring before they go in. LKERR = the database would not say. lkTry = the match being asked about.
-let LKSOFT=false,LKERR=false,lkTry='';
+// lkWatch = this page has been watching someone else score: if they go quiet it asks, and never takes the match by itself.
+let LKSOFT=false,LKERR=false,lkTry='',lkWatch=false;
 /** Takes the lock if it is free or already ours, all in one step in the database, so two devices asking together can't both get it. True = ours. */
 async function lockTx(id){const l=lockRec(),r=await db.tx('locks/'+id,c=>lkTaken(c)?undefined:l),v=r.ok?l:r.v;
   if(curId===id){LOCK=v;LKSOFT=LKERR=false;if(r.ok)lockAt=l.at}return r.ok}
@@ -1340,7 +1341,7 @@ async function lockClaim(){if(!db||!match||!user)return false;const id=match.id,
 function lockTouch(){if(!lockMine()||LKSOFT||Date.now()-lockAt<60000)return;lockAt=Date.now();const id=match.id;lockTx(id).then(ok=>{if(!ok&&curId===id&&(view==='score'||view==='home')&&!afBusy())render()},()=>{})}
 /** Who is scoring. Asked again once someone has signed in: the database refuses it before that. Tried a few more times after an error, or this device would never hear of a take over. */
 function lockSub(id,n){
-  if(unsubLock){unsubLock();unsubLock=null}if(!n){LOCK=null;LKSOFT=LKERR=false;lkTry=''}
+  if(unsubLock){unsubLock();unsubLock=null}if(!n){LOCK=null;LKSOFT=LKERR=lkWatch=false;lkTry=''}
   if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{const v=s.exists?s.data():null;if(LKSOFT&&!lkTaken(v))return;LOCK=v;LKSOFT=false;if((view==='score'||view==='home')&&!afBusy())render()},
     ()=>{if((n||0)<5)setTimeout(()=>{if(curId===id&&user&&approved())lockSub(id,(n||0)+1)},3000*((n||0)+1))});
 }
@@ -7058,13 +7059,13 @@ function scHead(){const vs=`<span class="vst">${esc(tn(0))}</span> <span class="
   return head(`<h1 class="mtt" style="color:var(--topt,#fff)">${same?vs:esc(t)}</h1>${same?'':`<p class="mvs" style="color:var(--topm,#cfe3d8)">${vs}</p>`}`)}
 function rScore(){
   if(outHeldNow()){app.innerHTML=(match?scHead():head('<h1 style="color:var(--topt,#fff)">Not Sent</h1>'))+`<div class="band wf">${outCards()}${match&&S&&S.cur?liveInfoHtml(S.cur):''}</div>`;return}
-  if(match&&S&&S.cur&&!S.done&&!lockFree()){
+  if(match&&S&&S.cur&&!S.done&&!lockFree()){lkWatch=true;
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 ${esc(lkBy())}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">${lkName(LOCK)==='you'?'To carry on here instead. Your other device will stop scoring.':'Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.'}</p>`:''}</div>`;
     app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
-  if(lockNeed()){if(!LKERR)lockHold();
-    if(!lockMine()){app.innerHTML=scHead()+`<div class="band wf"><div class="card" style="border:2px solid #2a78d6;margin-bottom:12px">${LKERR?'<b>Could not check who is scoring</b><div class="sm mute">Ask the others first. If nobody is scoring, take over here.</div><div class="row" style="margin-top:10px"><button data-a="lockask">Try again</button><button data-a="locktake">Take over scoring</button></div>':'<b>Checking who is scoring…</b><div class="sm mute">The scoring keys show as soon as this device has the match.</div>'}</div>${liveInfoHtml(S.cur)}</div>`;return}}
+  if(lockNeed()){if(!LKERR&&!lkWatch)lockHold();
+    if(!lockMine()){app.innerHTML=scHead()+`<div class="band wf"><div class="card" style="border:2px solid #2a78d6;margin-bottom:12px">${LKERR?'<b>Could not check who is scoring</b><div class="sm mute">Ask the others first. If nobody is scoring, take over here.</div><div class="row" style="margin-top:10px"><button data-a="lockask">Try again</button><button data-a="locktake">Take over scoring</button></div>':lkWatch?'<b>Nobody is scoring this match now</b><div class="row" style="margin-top:10px"><button class="pri" data-a="lockask">Resume scoring</button></div>':'<b>Checking who is scoring…</b><div class="sm mute">The scoring keys show as soon as this device has the match.</div>'}</div>${liveInfoHtml(S.cur)}</div>`;return}}
   else lockBeat();
   if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band">${othSlot()}<a class="btn pri" href="#new">+ New Match</a></div>`;return}
   const tabs=`<div class="sctabs">${[['live','Live Score'],['card','Scorecard'],['hl','Highlights']].map(([k,t])=>`<button data-a="sctab" data-v="${k}" class="${scTab===k?'on':''}">${t}</button>`).join('')}</div>`;
@@ -9371,7 +9372,7 @@ document.addEventListener('click',async e=>{
       if(OFF){toast('No signal. You can take over once this phone is back online, so you start from the latest ball',5000);break}
       if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;if(view==='home')location.hash='score';else render()}break}
     case 'navback':navBack();break;
-    case 'lockask':LKERR=false;render();break;
+    case 'lockask':LKERR=lkWatch=false;render();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){const was=el.innerHTML;el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.innerHTML=was}},3000);break}scoreExit=true;render();break}
     case 'batmenu':sheet={t:'bm',p:+v};render();window.scrollTo(0,document.querySelector('.l-body')?.offsetTop||0);break;
     case 'bmstrike':{const p0=sheet.p;sheet=null;if(I&&p0===I.ns)push({k:'swap'});else render();break}
@@ -9805,7 +9806,7 @@ function route(){
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata'){CLR=null;SE={}}
   if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','terms','about','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
-  if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
+  if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;lkWatch=false;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
 
