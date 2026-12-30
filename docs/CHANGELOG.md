@@ -8,6 +8,50 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah71 – 30 Dec (Ahsan, match and scorer IDs while scoring)**
+- `idMatch()` now also shows at the bottom of the Scorecard tab in Score, and on the page someone sees while another device is scoring. Members only, as on the scorecard page.
+- `scorersOf()` listens to the match on screen instead of reading its list once, so a scorer who takes over shows without a reload. It stops when another match is shown or on signing out (`scoStop()`).
+- New test `tests/test_scoring_ids.py`. No rules change. Holds PRs #102 to #107.
+
+**v1.32.1-ah70 – 30 Dec (Ahsan, Resume scoring takes the lock)**
+- **Cause:** opening Score asked nobody. The lock was only written with the first ball, so with no lock, or one quiet for 45 minutes, two accounts could both press Resume scoring and both get the keys.
+- **Opening Score now holds the lock before the keys show** (`lockHold()`). `lockTx()` takes it in one database transaction, so of two devices asking together only one gets it; the other sees who is scoring and Take over scoring. The keys need `lockMine()`, not just a free lock.
+- While it asks, Score says Checking who is scoring. With no answer in 5 seconds, or no signal, the scorer can start (`LKSOFT`), and those balls ask who is scoring before they are sent (`chk` in `outPut()`, like `off`). A refusal shows Try again and Take over scoring instead of the keys.
+- A device that was watching someone else score never takes a quiet match by itself: it says Nobody is scoring this match now, with a Resume scoring button (`lkWatch`).
+- `lockBeat()` keeps the lock fresh every 5 minutes while Score is on screen. `lockTouch()` uses the same transaction, so a phone that wakes up can't take the match back from someone who took over. `lockSub()` listens again after an error.
+- New test `tests/test_lock_on_resume.py`. Also tried with two accounts on the Firebase emulator with the real rules. No rules change. Holds PRs #102 to #106.
+
+**v1.32.1-ah68 – 30 Dec (Ahsan, tap the exact spot on the scoring field)**
+- **Tap anywhere:** `dirWheel()` is one tap target (`dirtap`) with no position names. `dirSpot()` turns the tap into an angle and a distance, and works out the area and ring from them, so stand totals and names keep working. The position still shows in the green label outside the field. Its inner circle is the same share of the rope as on `chWagon()` (`RINGI`, 56/92), and the field itself is bigger.
+- **Saved alongside, nothing changed:** the `fix` event keeps `d` and `dr` and gains `a` (0 to 359, from the batter's own side, as `DIRZ`) and `l` (share of the way to the rope). `compute()` passes them on as `f.a`, `f.l`. Shots without them are drawn as before.
+- **Match charts** draws a shot at its own angle and distance. A 4 always ends on the rope, a 6 past it, anything else short of it (`shotLen()`).
+- Switching Right / Left after a tap keeps that ball where it is and renames the position.
+- Keyboard and screen reader users choose a position by name (`dirKeys()`), out of sight until a key reaches it; that saves the area with no spot.
+- No rules change. `test_score_pad.py` and `test_live_visuals.py` updated.
+**v1.32.1-ah67 – 30 Dec (Ahsan, confirm the end of each over)**
+- After the last ball of an over the scoring page went straight to "New Over: Who Is Bowling?", so that ball's shot could not be put on the field. Now `overEnd()` shows **End of Over** (runs off the over, score) with the field, **End Over** and **Undo Last**. The new batter (after a wicket) and the new bowler are asked for only after End Over.
+- Undo on the bowler question goes back to End of Over first and keeps the ball; Undo again takes the ball off.
+- The field also stays after the last ball of an innings, beside "Overs complete", "All out" or "Target reached".
+- Nothing new is saved with a match: `OVOK` is this phone's own note, so a phone opened or taking over between overs asks once more.
+- No rules change. New test `test_over_end.py`; tests that score past an over now tap End Over.
+
+**v1.32.1-ah66 – 30 Dec (Ahsan, scoring field drawn like the wagon wheel)**
+- `dirWheel()`, the field tapped while scoring, is redrawn to match `chWagon()` at Ahsan's ask: inner circle and boundary line of one thickness, grass past the boundary, and the eight deep positions named in stands round it. The raised 3D look and the dashed circle are gone.
+- Recording is unchanged: the same 16 positions, the same `fix` event with `d` and `dr`. A deep key is the stand and the grass in front of it. The one tapped has a gold stand, or a gold edge inside the circle.
+- The ball still travels out as before; its line now has the wagon wheel's colour for those runs (1 white, 2 light blue, 3 navy, 4 yellow, 6 red with a white edge). A deep name stays readable except under a 6.
+- No rules change. `test_score_pad.py` updated.
+
+**v1.32.1-ah65 – 30 Dec (Ahsan, Take over scoring on Home)**
+- **Home's live match tile** now has **Take over scoring** beside Follow scoring when another device holds the lock. It is the Score page's `locktake` button, with the same second tap; from Home it then opens Score. Before, Take over was only on the Score page.
+- **A match on the other channel:** each device keeps its own channel (`pcs_ch`), and Score, Home and the scoring lock follow only that one, so a device on Channel 1 showed No live match while Channel 2 was being scored.
+  `othFind()` now looks at the other channel's live match (not nets, not finished; started in the last 12 hours or still being scored). Home and Score show it in a slot of its own (`othSlot()`, `othPaint()`) with the score, who is scoring and a button (`othopen`) that moves this device to that channel and opens Score, where Take over scoring is. It shows only with the `score` permission, and never on a device that is scoring its own match.
+- New test `tests/test_other_channel.py`. No rules change.
+
+**v1.32.1-ah69 – 30 Dec (Ahsan, live matches in the theme's dark colour when signed out)**
+- **First page, signed out:** cards in Live Now (`.pbc.lv`) have the theme's dark colour behind white writing, in light and dark mode, like the live tile on Home. Results and fixtures stay as they were.
+- The colour is `--lvc`, set in `applyTheme()`: the tile colour if white reads well on it (contrast 7 or more), else the theme's top colour, else the tile colour made darker. So the lighter themes (Gold Rim, Floodlight Lime) stay dark and readable too.
+- **No rules change.** Test: `test_public_scores.py` checks every theme.
+
 **v1.32.1-ah64 – 29 Dec (Ahsan, fixes from the review of ah59 to ah63)**
 - **Scoring lock:** Undo and Change Name asked nobody, so a phone with its cursor in a text box could still undo a ball after another device on the same login took over. `lockOk()` is now the one check for `push()`, Undo, Change Name, the batting hand and the shot direction.
 - **A ball tapped in the seconds before the app notices the signal has gone** is marked `off` from the start (`outPut()` looks at the connection itself), so `outRun()` asks who is scoring before it sends it.

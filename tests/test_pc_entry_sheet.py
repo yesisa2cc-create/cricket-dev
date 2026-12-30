@@ -14,6 +14,7 @@ def chk(n,ok):
   if not ok:fails.append(n)
 async def picks(pg):
     while True:
+        if await pg.query_selector('[data-a=overok]'):await pg.click('[data-a=overok]');await pg.wait_for_timeout(30);continue
         ps=await pg.query_selector_all('[data-a=pick]:not([disabled])')
         if not ps:return
         await ps[0].click();await pg.wait_for_timeout(60)

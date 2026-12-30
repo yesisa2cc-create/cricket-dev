@@ -1,6 +1,6 @@
 """Scoring pad (1.32.1-ah27): run keys all one size and font, Undo / Swap Ends / End Innings each their own colour, labels inside
-their keys, readable writing, keys sink when pressed, and every wedge of the shot direction field saves its own direction."""
-import asyncio,os
+their keys, readable writing, keys sink when pressed, and the shot direction field saves the exact spot tapped (1.32.1-ah68)."""
+import asyncio,math,os
 from applib import *
 from playwright.async_api import async_playwright
 os.chdir(HERE/'_build')
@@ -11,7 +11,13 @@ GREEN=r"""()=>[...document.querySelectorAll('#app button.on,#app .kon,#app .mini
 LAST="()=>{const d=JSON.parse(localStorage.mockdb).matches.ml.ev;return d[d.length-1]}"
 NAME=dict(o=dict(fl='Fine leg',sq='Deep square leg',mw='Deep midwicket',lo='Long on',lf='Long off',cv='Deep cover',pt='Deep point',tm='Third man'),
           i=dict(fl='Short fine leg',sq='Square leg',mw='Midwicket',lo='Mid on',lf='Mid off',cv='Cover',pt='Point',tm='Slips'))
-POS="(()=>{const w=document.querySelector('.dwh').getBoundingClientRect(),X=w.x+w.width/2,Y=w.y+w.width/2,o={};document.querySelectorAll('g.dz.out').forEach(z=>{const t=[...z.querySelectorAll('text')].map(t=>t.getBoundingClientRect());o[z.dataset.v]=[t.reduce((a,r)=>a+r.x+r.width/2,0)/t.length-X,t.reduce((a,r)=>a+r.y+r.height/2,0)/t.length-Y]});return o})()"
+ANG=dict(lf=22.5,cv=67.5,pt=112.5,tm=157.5,fl=202.5,sq=247.5,mw=292.5,lo=337.5)
+SPOT="(()=>{const c=document.querySelector('.dhit circle');return [(c.getAttribute('cx')-150)/120,(c.getAttribute('cy')-150)/120]})()"
+async def tap(g,x,y):   # x, y from the middle of the pitch, 1 = the rope
+  await g.evaluate("document.querySelector('.dwh').scrollIntoView({block:'center'})");r=await g.locator('.dwh').bounding_box();k=r['width']/300*120
+  await g.mouse.click(r['x']+r['width']/2+x*k,r['y']+r['height']/2+y*k);await g.wait_for_timeout(120)
+def scr(a,l,left=False):   # where an angle and distance are on the screen: batter at the top, off side on the left for a right-hander
+  t=math.radians((-a if left else a)+180);return l*math.sin(t),-l*math.cos(t)
 async def main():
   errs=[];bad=[]
   async with async_playwright() as p:
@@ -42,34 +48,42 @@ async def main():
       if w in (768,1024):   # iPad: batting hand, whole field and keys on one screen (on its side: from the top of the page)
         await g.set_viewport_size({'width':w,'height':954 if w==768 else 698});await g.evaluate("w=>scrollTo(0,w===1024?0:document.querySelector('.pad').getBoundingClientRect().top+scrollY-12)",w);await g.wait_for_timeout(150)
         V=await g.evaluate("['.pad','.dhnd','.dwh'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),innerHeight]})");chk('iPad: keys, field and Right / Left on one screen',all(t>=0 and b<=i for t,b,i in V),V)
-      for ring,z in [(q,z) for q in 'io' for z in ('fl','sq','mw','lo','lf','cv','pt','tm')]:   # tap where the words are: 8 positions inside the circle, 8 in the deep
-        q=g.locator(f'g.dz[data-v={z}][data-r={ring}] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120)
-        e=await g.evaluate(LAST);chk(f'{ring} {z} saves itself',e.get('k')=='fix' and e.get('d')==z and e.get('dr')==ring,e);chk(f'only {ring} {z} lit',await g.evaluate("[...document.querySelectorAll('g.dz[aria-pressed=true]')].map(e=>e.dataset.r+e.dataset.v).join()")==ring+z)
-        chk(f'{z} shows its name',await g.locator('.dok').inner_text()==NAME[ring][z]);chk(f'{z} ball shown',await g.locator('.dhit.new').count()==1)
-      P0=await g.get_attribute('[data-a=dhand][data-v=R]','aria-pressed');P=await g.evaluate(POS)
-      chk('batter at the top, off side on the left',all(P[z][0]<0 for z in ('lf','cv','pt','tm')) and all(P[z][0]>0 for z in ('lo','mw','sq','fl')) and P['tm'][1]<0 and P['fl'][1]<0 and P['lf'][1]>0 and P['lo'][1]>0 and P['cv'][1]>P['pt'][1] and P['mw'][1]>P['sq'][1],P)
+      chk('nothing written on the field before a tap',await g.locator('.dwh text').count()==0)
+      for ring,z,off,l in [(q,z,o,d) for q,o,d in (('i',-14,.35),('o',13,.8)) for z in ANG]:   # anywhere in an area, close in and in the deep: the exact spot is saved, and the position worked out from it
+        A=ANG[z]+off;x,y=scr(A,l);await tap(g,x,y);e=await g.evaluate(LAST)
+        chk(f'{ring} {z}: exact spot saved',e.get('k')=='fix' and e.get('d')==z and e.get('dr')==ring and abs(e.get('a',999)-A)<=2 and abs(e.get('l',9)-l)<=.02,e)
+        P=await g.evaluate(SPOT);chk(f'{ring} {z}: ball lands where tapped',math.hypot(P[0]-x,P[1]-y)<.03,(P,x,y))
+        chk(f'only {z} stand lit',await g.evaluate("[...document.querySelectorAll('.dzs.on')].map(e=>e.dataset.z).join()")==z)
+        chk(f'{ring} {z} shows its name, outside the field',await g.locator('.dok').inner_text()==NAME[ring][z] and await g.locator('.dwh .dok').count()==0);chk(f'{z} ball shown',await g.locator('.dhit.new').count()==1)
+      n0=await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.length");await tap(g,.99,-.99);await tap(g,0,0);chk('the corners and the middle of the pitch save nothing',await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.length")==n0)
+      await tap(g,*scr(60,.3));q=await g.evaluate(SPOT);await tap(g,*scr(75,.45));P=await g.evaluate(SPOT);chk('two shots to Cover land in two places',math.hypot(P[0]-q[0],P[1]-q[1])>.1,(q,P))
+      P0=await g.get_attribute('[data-a=dhand][data-v=R]','aria-pressed')
       chk('right-hander unless told otherwise',P0=='true')
-      await g.click('[data-a=dhand][data-v=L]');await g.wait_for_timeout(150)
-      Q=await g.evaluate(POS);chk('left-hander is the mirror image',all(abs(P[z][0]+Q[z][0])<2 and abs(P[z][1]-Q[z][1])<2 for z in P),(P,Q));chk('side labels swap',(await g.locator('.dfld>span').first.inner_text()).split()[0]=='Leg')
-      chk('hand saved with the match',list((await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.hands")).values())==['L']);chk('hand choice is not an event',(await g.evaluate(LAST)).get('d')=='tm')
-      q=g.locator('g.dz.out[data-v=cv] text').first;await q.evaluate("e=>e.scrollIntoView({block:'center'})");r=await q.bounding_box();await g.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);await g.wait_for_timeout(120);chk('left-hander cover saves cover',(await g.evaluate(LAST)).get('d')=='cv')
-      await g.focus('g.dz.out[data-v=cv]');await g.keyboard.press('Enter');await g.wait_for_timeout(120);chk('Enter key picks a wedge',(await g.evaluate(LAST)).get('d')=='cv')
-      chk('field 291 px or less, words 10.4 px or more',await g.evaluate("(()=>{const e=document.querySelector('.dwh'),k=e.getBoundingClientRect().width;return k<=291&&12*k/300>=10.4})()"),await g.evaluate("document.querySelector('.dwh').getBoundingClientRect().width"))
-      O=await g.evaluate("[...document.querySelectorAll('g.dz')].filter(z=>!(()=>{const p=z.querySelector('path'),m=p.getScreenCTM().inverse();return [...z.querySelectorAll('text')].every(t=>{const r=t.getBoundingClientRect();return [[r.left+1,r.top+5],[r.right-1,r.top+5],[r.left+1,r.bottom-4],[r.right-1,r.bottom-4]].every(([x,y])=>p.isPointInFill(new DOMPoint(x,y).matrixTransform(m)))})})()).map(z=>z.dataset.r+z.dataset.v)");chk('words stay inside their wedge',O==[],O)
+      # drawn like the wagon wheel chart, with its inner circle (1.32.1-ah68)
+      chk('two circles, one thickness, grass past the boundary, inner circle as on the chart',await g.evaluate("(()=>{const c=[...document.querySelectorAll('.dwc')],r=c.map(e=>+e.getAttribute('r'));return c.length===2&&getComputedStyle(c[0]).strokeWidth===getComputedStyle(c[1]).strokeWidth&&Math.abs(r[0]/r[1]-56/92)<.005&&r[1]<+document.querySelector('.dwf').getAttribute('r')})()"))
+      chk('no position names on the field, only the ball',await g.evaluate("[...document.querySelectorAll('.dwh text')].map(t=>t.textContent).join()")=='2')
+      # batting hand switched after a tap: the ball stays put and the name changes sides
+      await tap(g,*scr(75,.45));P=await g.evaluate(SPOT);await g.click('[data-a=dhand][data-v=L]');await g.wait_for_timeout(150);Q=await g.evaluate(SPOT);e=await g.evaluate(LAST)
+      chk('switching hand keeps the ball where it was tapped',math.hypot(P[0]-Q[0],P[1]-Q[1])<.02,(P,Q));chk('and names it for a left-hander',e.get('d')=='mw' and e.get('dr')=='i' and abs(e['a']-285)<=2 and await g.locator('.dok').inner_text()=='Midwicket',e)
+      chk('side labels swap',(await g.locator('.dfld>span').first.inner_text()).split()[0]=='Leg');chk('hand saved with the match',list((await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.hands")).values())==['L'])
+      await g.click('[data-a=dhand][data-v=L]');await g.wait_for_timeout(120);chk('pressing the same hand again changes nothing',(await g.evaluate(LAST))==e)
+      await tap(g,*scr(60,.8,True));e=await g.evaluate(LAST);chk('left-hander: cover is on the right',e.get('d')=='cv' and e.get('dr')=='o' and abs(e['a']-60)<=2,e)
+      # by name, for a keyboard or a screen reader: out of sight until a key reaches it, saves the area with no spot
+      chk('names for the keyboard are out of sight',await g.evaluate("(()=>{const r=document.querySelector('.dkeys').getBoundingClientRect();return r.width<=1&&r.height<=1&&document.querySelectorAll('.dkeys button').length===16})()"))
+      await g.focus('.dkeys [data-v=pt][data-r=i]');chk('they show when a key moves to them',(await g.locator('.dkeys').bounding_box())['height']>30);await g.keyboard.press('Enter');await g.wait_for_timeout(120);e=await g.evaluate(LAST)
+      chk('Enter picks a position, with no made-up spot',e.get('d')=='pt' and e.get('dr')=='i' and 'a' not in e,e);P=await g.evaluate(SPOT);x,y=scr(112.5,.44,True);chk('and the old spot is not kept',math.hypot(P[0]-x,P[1]-y)<.02,(P,x,y))
+      chk('field 291 px or less',await g.evaluate("document.querySelector('.dwh').getBoundingClientRect().width<=291"))
       n=await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")
       await g.click('.pad [data-a=undo]');await g.wait_for_timeout(200)
       chk('Undo takes the ball off',await g.evaluate("JSON.parse(localStorage.mockdb).matches.ml.ev.filter(e=>e.k==='ball').length")==n-1)
       B=await g.evaluate("[...document.querySelectorAll('.l-ctrl .k3g .k3d')].map(e=>{const r=e.getBoundingClientRect(),q=document.createRange();q.selectNodeContents(e);const k=q.getBoundingClientRect();return {t:e.innerText.trim(),h:Math.round(r.height),fits:k.left>=r.left+2&&k.right<=r.right-2&&k.top>=r.top&&k.bottom<=r.bottom,edge:/ 5px 0px/.test(getComputedStyle(e).boxShadow),svg:!!e.querySelector('svg')}})")
       chk('innings and match buttons are 3D, one height, labels fit',len(B)>=5 and len({x['h'] for x in B})==1 and all(x['fits'] and x['edge'] for x in B),B);chk('End Match has the power symbol',[x['svg'] for x in B if x['t']=='End Match']==[True],B)
       D={}
-      # inside the circle the ball stays inside it for 1, 2 and 3; in the deep it goes past it; a 4 reaches the rope from either
+      # a 1 or 3 stops where tapped but never on the rope; a 4 reaches the rope and a 6 clears it, even when tapped short
       E={}
-      for r in (1,3,4):
-        await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(100)
-        for ring in 'io':
-          await g.locator(f'g.dz.{"in" if ring=="i" else "out"}[data-v=lf]').dispatch_event('click');await g.wait_for_timeout(100);E[ring,r]=float(await g.get_attribute('.dhit','data-d'))
-        await g.click('.pad [data-a=undo]');await g.wait_for_timeout(100)
-      chk('distance fits the ring',E['i',1]<E['i',3]<.62<E['o',1]<E['o',3]<1 and abs(E['i',4]-1)<.01 and abs(E['o',4]-1)<.01,E)
+      for r,l,want in ((1,.2,.2),(1,.7,.7),(3,1.1,.96),(4,.4,1),(4,1.1,1),(6,.4,1.16)):
+        await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(100);left=await g.get_attribute('[data-a=dhand][data-v=L]','aria-pressed')=='true';x,y=scr(100,l,left);await tap(g,x,y);P=await g.evaluate(SPOT);E[r,l]=[math.hypot(*P),want]
+        chk(f'{r} tapped at {l}: right length and direction',abs(math.hypot(*P)-want)<.03 and abs(math.atan2(*P)-math.atan2(x,y))<.06,(P,want));await g.click('.pad [data-a=undo]');await g.wait_for_timeout(100)
       chk('ball is red, not pink',await g.evaluate("[...document.querySelectorAll('#dwbl stop')].every(s=>{const c=s.getAttribute('stop-color').slice(1).match(/../g).map(x=>parseInt(x,16));return c[0]>c[1]*2&&c[0]>c[2]*2})"))
       # pop-ups: every button a 3D key, labels fit and start with a capital
       KC="q=>{const k=[...document.querySelectorAll(q+' .kon')];return [k.length,k.filter(e=>{const p=document.createElement('i');p.style.background=getComputedStyle(document.documentElement).getPropertyValue('--tile');document.body.append(p);const v=c=>{const n=c.match(/[\d.]+/g).slice(0,3).map(Number);return c.startsWith('color(')?n.map(x=>x*255):n},t=v(getComputedStyle(p).backgroundColor),b=v(getComputedStyle(e).backgroundColor);p.remove();return b.every((x,i)=>Math.abs(x-t[i]*.82)<2)}).length]}";KN={'page':await g.evaluate(KC,'.l-ctrl .card:first-child')}
@@ -90,13 +104,12 @@ async def main():
       ST=await g.evaluate("[...document.querySelectorAll('.pad button,.k3d')].filter(e=>e.offsetWidth).map(e=>{const s=getComputedStyle(e);return [e.innerText.trim(),s.backgroundImage,s.boxShadow.replace(/(rgba?|color)\\([^)]*\\) 0px 5px 0px 0px/,'EDGE'),s.outlineStyle,s.borderTopWidth].concat([])})")
       chk('all keys drawn the same way',len(ST)>25 and len({tuple(x[1:]) for x in ST})==1 and 'EDGE' in ST[0][2] and ST[0][3]=='none',{tuple(x[1:]):x[0] for x in ST})
       chk('chosen keys are a darker shade of the theme colour',all(KN[k][0]>=1 and KN[k][0]==KN[k][1] for k in ('page','wk','nb','hand')),KN)
-      chk('names on the field are white and readable',await g.evaluate("[...document.querySelectorAll('g.dz text')].every(t=>getComputedStyle(t).fill==='rgb(255, 255, 255)')"))
       for r in (1,2,3,4,5,6):
         await g.click(f'.pad [data-a=run][data-v="{r}"]');await g.wait_for_timeout(120)
-        if await g.locator('g.dz').count()==0:chk(f'field shown after a {r}',False);continue
-        await g.locator('g.dz.out[data-v=cv]').dispatch_event('click');await g.wait_for_timeout(1300)
+        if await g.locator('.dwh').count()==0:chk(f'field shown after a {r}',False);continue
+        await g.locator('.dkeys [data-v=cv][data-r=o]').dispatch_event('click');await g.wait_for_timeout(1300)
         D[r]=await g.evaluate("+document.querySelector('.dhit').dataset.d")
-        chk(f'only a 6 flies and leaves a curve ({r})',(await g.locator('.dhit.fly').count()==1)==(r==6) and ('Q' in await g.get_attribute('.dhl','d'))==(r==6));chk(f'ball says {r}',await g.locator('.dhit text').text_content()==str(r))
+        chk(f'only a 6 flies and leaves a curve ({r})',(await g.locator('.dhit.fly').count()==1)==(r==6) and ('Q' in await g.get_attribute('.dhl','d'))==(r==6));chk(f'line for a {r} has the wagon wheel colour',await g.evaluate("getComputedStyle(document.querySelector('.dhl')).stroke")=={1:'rgb(255, 255, 255)',2:'rgb(79, 195, 255)',3:'rgb(27, 42, 107)',4:'rgb(255, 216, 77)',5:'rgb(255, 159, 67)',6:'rgb(211, 32, 43)'}[r]);chk(f'ball in the right place for {r} in the deep',await g.evaluate("(()=>{const q=document.querySelector('.dhit circle'),d=Math.hypot(q.getAttribute('cx')-150,q.getAttribute('cy')-150),[i,R]=[...document.querySelectorAll('.dwc')].map(e=>+e.getAttribute('r'));return %d===6?d>R+5:%d===4?Math.abs(d-R)<1:d>i&&d<R})()"%(r,r)));chk(f'ball says {r}',await g.locator('.dhit text').text_content()==str(r))
         if r==6:chk('ball clear of the side labels',await g.evaluate("(()=>{const b=document.querySelector('.dhit circle').getBoundingClientRect();return [...document.querySelectorAll('.dfld>span')].every(s=>{const k=s.getBoundingClientRect();return b.right<=k.left||b.left>=k.right||b.bottom<=k.top||b.top>=k.bottom})&&b.left>=0&&b.right<=innerWidth})()"))
         await g.click('.pad [data-a=undo]');await g.wait_for_timeout(120)
       chk('ball stops short for 1, 2, 3, reaches the rope for 4, clears it for 6',D[1]<D[2]<D[3]<.9 and abs(D[4]-1)<.01 and D[5]<1 and D[6]>1.05,D)
@@ -105,7 +118,7 @@ async def main():
       await g.click('.pad [data-a=run][data-v="1"]');await g.wait_for_timeout(200);who=(await g.locator('.dhnd>span').inner_text()).replace(' bats','');onst=await g.evaluate("[...document.querySelectorAll('td')].map(t=>t.innerText.trim()).find(t=>/ \\*$/.test(t))")
       chk('after a single the field is for who hit it',who not in (onst or ''),(who,onst))
       await g.evaluate("n=>{const d=JSON.parse(localStorage.mockdb);d.club.main.members.find(y=>y.name===n).hand='LHB';localStorage.mockdb=JSON.stringify(d)}",who);await g.reload();await g.wait_for_timeout(500)
-      chk('left-hander on the career card turns the field',await g.get_attribute('[data-a=dhand][data-v=L]','aria-pressed')=='true' and (await g.evaluate(POS))['cv'][0]>0)
+      chk('left-hander on the career card turns the field',await g.get_attribute('[data-a=dhand][data-v=L]','aria-pressed')=='true' and (await g.locator('.dfld>span').first.inner_text()).split()[0]=='Leg')
       # the wagon wheel chart turns the same way when that batter is picked
       W="[...document.querySelectorAll('#lviz .wag .wst')].map(g=>[g.dataset.z,g.querySelector('.wsv').getAttribute('x')<150?'left':'right']).filter(z=>['cv','mw'].includes(z[0])).join()";X="+document.querySelector('#lviz .wag .wl').dataset.x"
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;M.ev=M.ev.filter(e=>!(e.k==='fix'&&e.d));const j=M.ev.map(e=>e.k).lastIndexOf('ball');M.ev.push({k:'fix',i:j,d:'cv',t:1});localStorage.mockdb=JSON.stringify(d)}");await g.evaluate("location.hash='card'");await g.reload();await g.wait_for_timeout(600)
@@ -113,6 +126,10 @@ async def main():
       chk('chart with only a left-hander is mirrored',await g.evaluate(W)=='mw,left,cv,right' and await g.evaluate(X)>0,await g.evaluate(W))
       await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;M.ev.forEach((e,i)=>{if(e.k==='ball'&&e.r>0)M.ev.push({k:'fix',i,d:'cv',t:1})});localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_timeout(600);await g.click('[data-a=lvinn][data-v="1"]');await g.wait_for_timeout(200)
       chk('chart for the whole innings: off side on the left',await g.evaluate(W)=='mw,right,cv,left' and await g.evaluate(X)<0,await g.evaluate(W))
+      # the chart draws a shot at the spot tapped, and an older shot as before
+      await g.evaluate("()=>{const d=JSON.parse(localStorage.mockdb),M=d.matches.ml;M.ev=M.ev.filter(e=>!(e.k==='fix'&&e.d));const B=M.ev.map((e,i)=>e.k==='ball'&&e.r===1&&!e.x?i:-1).filter(i=>i>=0).slice(-2);M.ev.push({k:'fix',i:B[0],d:'cv',dr:'o',t:1},{k:'fix',i:B[1],d:'cv',dr:'o',a:50,l:.7,t:1});localStorage.mockdb=JSON.stringify(d)}");await g.reload();await g.wait_for_timeout(600);await g.click('[data-a=lvinn][data-v="1"]');await g.wait_for_timeout(200)
+      Z=await g.evaluate("[...document.querySelectorAll('#lviz .wag .wl path')].map(p=>{const m=p.getAttribute('d').match(/[\\d.]+/g).map(Number);return [(m[2]-150)/92,(m[3]-150)/92]})");x,y=scr(50,.7)
+      chk('chart: one shot at the exact spot, the older one still drawn',len(Z)==2 and sum(math.hypot(a-x,b-y)<.02 for a,b in Z)==1 and all(a<0 for a,b in Z),(Z,x,y))
       # nothing chosen is in the app's first green when a theme is on (4s, 6s and FOUR chips keep it on purpose)
       for t in ('live','card','hl'):
         await g.evaluate("location.hash='score'");await g.wait_for_timeout(100);await g.click(f'[data-a=sctab][data-v={t}]');await g.wait_for_timeout(200)

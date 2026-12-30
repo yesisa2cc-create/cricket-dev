@@ -30,22 +30,22 @@ async def main():
     check('demo has worm, Manhattan, wagon wheel',all(x in t for x in ['Worm','Manhattan','Wagon Wheel']))
     await pg.goto(U+'#score');await pg.wait_for_timeout(500)
     async def picks():
-      for _ in range(6):
-        el=await pg.query_selector('[data-a=pick]')
+      for _ in range(7):
+        el=await pg.query_selector('[data-a=overok],[data-a=pick]')
         if not el:return
         await el.click();await pg.wait_for_timeout(60)
     await picks()
     check('no direction row before a scoring shot',await pg.query_selector('.dirp') is None)
     await pg.click('[data-a=run][data-v="4"] >> nth=0');await pg.wait_for_timeout(200);await picks()
     check('direction row after a four',await pg.query_selector('.dirp') is not None)
-    await pg.click('[data-a=dir][data-v=cv]');await pg.wait_for_timeout(200)
+    await pg.locator('[data-a=dir][data-v=cv]').first.dispatch_event('click');await pg.wait_for_timeout(200)
     check('chosen zone shown','Cover' in await pg.inner_text('.dirp'))
     m=list((await db())['matches'].values())[0];ev=m['ev']
     check('direction saved as a fix on the ball',ev[-1].get('k')=='fix' and ev[-1].get('d')=='cv' and ev[ev[-1]['i']]['k']=='ball')
     await pg.click('[data-a=run][data-v="0"] >> nth=0');await pg.wait_for_timeout(150);await picks()
     check('no direction row after a dot',await pg.query_selector('.dirp') is None)
     await pg.click('[data-a=run][data-v="1"] >> nth=0');await pg.wait_for_timeout(150);await picks()
-    await pg.click('[data-a=dir][data-v=mw]');await pg.wait_for_timeout(150)
+    await pg.locator('[data-a=dir][data-v=mw]').first.dispatch_event('click');await pg.wait_for_timeout(150)
     n0=len(list((await db())['matches'].values())[0]['ev'])
     await pg.click('[data-a=undo]');await pg.wait_for_timeout(200)
     n1=len(list((await db())['matches'].values())[0]['ev'])
@@ -53,7 +53,7 @@ async def main():
     for r in ['6','2','0','1','4','0','0','1']:
       await pg.click(f'[data-a=run][data-v="{r}"] >> nth=0');await pg.wait_for_timeout(80);await picks()
       if r in ('6','2') and await pg.query_selector('.dirp'):
-        await pg.click('[data-a=dir][data-v=%s]'%('lo' if r=='6' else 'sq'));await pg.wait_for_timeout(80)
+        await pg.locator('[data-a=dir][data-v=%s]'%('lo' if r=='6' else 'sq')).first.dispatch_event('click');await pg.wait_for_timeout(80)
     await pg.goto(U+'#card');await pg.wait_for_timeout(500)
     t=await pg.inner_text('#lviz')
     check('real charts, no demo label','Demo' not in t)

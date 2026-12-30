@@ -33,7 +33,7 @@ async def main():
     DB=lambda path:pg.evaluate("p=>p.split('/').reduce((o,k)=>o==null?null:o[k]??null,JSON.parse(localStorage.getItem('mockdb'),(k,v)=>v===null?undefined:v))",path)
     async def start(d,h='#account',role=None):
       await pg.goto(U+'#home')
-      await pg.evaluate("([d,r])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('mockdb',d);if(r)localStorage.setItem('mockrole',r)}",[json.dumps(d),role])
+      await pg.evaluate("([d,r])=>{const v=localStorage.getItem('pcs_dev');localStorage.clear();sessionStorage.clear();if(v)localStorage.setItem('pcs_dev',v);localStorage.setItem('mockdb',d);if(r)localStorage.setItem('mockrole',r)}",[json.dumps(d),role])
       await pg.goto(U+h);await pg.reload();await pg.wait_for_timeout(1200)
     card=lambda:pg.evaluate("(document.querySelector('#pncard')||{innerText:''}).innerText")
     await start(db(info=False));t=await card();chk('no sender yet: a Master is told, with no button',"hasn't been set up" in t and not await pg.query_selector('[data-a=pnon]'))

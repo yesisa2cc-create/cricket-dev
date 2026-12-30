@@ -24,6 +24,7 @@ async def main():
     worst=0;offered_capped=False;notes=set()
     for step in range(400):
       if await pg.query_selector('[data-a=nextinn]') or await pg.query_selector('a[href="#report"]'):break
+      if await pg.query_selector('[data-a=overok]'):await pg.click('[data-a=overok]');await pg.wait_for_timeout(30);continue
       picks=await pg.query_selector_all('[data-a=pick][data-s=bo]')
       if picks:
         d=await db();ev=list(d['matches'].values())[0]['ev'];cnt={}

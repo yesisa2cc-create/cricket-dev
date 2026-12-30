@@ -25,8 +25,8 @@ const netL=[],NETREF={on:(ev,cb)=>{const f=()=>cb(snapOf(up&&conn,'connected'));
 function ref(p){if(p==='.info/connected')return NETREF;const r=ref0(p);return Object.assign(r,wait(r))}
 const wait=r=>{const s=r.set,o=r.once;const u=r.update;return{set:v=>up?s(v):whenUp().then(()=>s(v)),update:v=>up?u(v):whenUp().then(()=>u(v)),once:e=>up?o(e):whenUp().then(()=>o(e))}};
 function ref0(p){const r={
-  // like Firebase: fn gets what is there now, returning undefined changes nothing. __txlost: saved, but the reply never arrives (tests only)
-  transaction:fn=>whenUp().then(()=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});
+  // like Firebase: fn gets what is there now, returning undefined changes nothing. __txlost: saved, but the reply never arrives; __slowlock: ms before a lock is answered (tests only)
+  transaction:fn=>whenUp().then(()=>/\/locks\//.test(p)&&window.__slowlock?new Promise(r=>setTimeout(r,window.__slowlock)):0).then(()=>{const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});
     data=load();const c=get(p),v=fn(c===undefined?null:clean(c));if(v===undefined)return{committed:false,snapshot:snapOf(get(p))};log({[p]:v});setp(p,v);
     if(window.__txlost)return Promise.reject(new Error('disconnect'));return{committed:true,snapshot:snapOf(get(p))}}),
   set:v=>{log({[p]:v===undefined?null:v});const dw=localStorage.getItem('mockdenywrite');if(dw&&new RegExp(dw).test(p))return Promise.reject({code:'PERMISSION_DENIED'});setp(p,v);return Promise.resolve()},   // mockdenywrite: a regex of paths the fake database refuses (tests only)

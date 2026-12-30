@@ -71,6 +71,8 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .pbp{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.4;background:light-dark(#e6eaf1,rgba(255,255,255,.12));color:var(--ink)}.pbp.on{background:#c8202f;color:#fff}.pbp.on::before{content:'';width:6px;height:6px;border-radius:50%;background:#fff;animation:pmBlink 1.4s infinite}
 .pbl{display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.25;min-height:36px}.pbl.dim{color:var(--mute);font-weight:500}.pbl .badge{flex:none}.pbl>span:nth-child(2){flex:1;min-width:0;overflow-wrap:break-word}.pbs{flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap}.pbs small{font-size:13px;font-weight:400;color:var(--mute)}.pbs b{font:700 25px/1 var(--num);font-variant-numeric:tabular-nums}
 .pbf{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;font-size:14px;font-weight:600;line-height:1.4}.pbf.w{color:light-dark(#1d6b3f,#5cc98f)}
+/* a live match: the theme's dark colour (--lvc, from applyTheme), white writing, in light and dark mode */
+#pub .pbc.lv{--ink:#fff;--mute:rgba(255,255,255,.8);--line:rgba(255,255,255,.22);color:#fff;background:linear-gradient(165deg,var(--lvc,#0f3d2b),color-mix(in srgb,var(--lvc,#0f3d2b) 74%,#000));border-color:light-dark(transparent,rgba(255,255,255,.2))}.pbc.lv .pbp:not(.on){background:rgba(255,255,255,.18)}.pbc.lv .badge{box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
 #pub .pbx{flex-direction:row;align-items:center;gap:14px}.pbd{flex:none;width:56px;border-radius:12px;overflow:hidden;text-align:center;background:light-dark(#e6eaf1,rgba(255,255,255,.1));font-size:12px;line-height:1.4}.pbd i{display:block;font-style:normal;font-weight:700;background:#b98f4a;color:#141e2e;padding:2px 0}.pbd b{display:block;font:700 26px/1.1 var(--num);padding-top:3px}.pbd span{display:block;padding-bottom:4px}.pbx>div:last-child{min-width:0}.pbx strong{display:block;line-height:1.3}.pbx .sm{display:block;margin-top:3px}
 .pbdots{display:flex;justify-content:center;gap:6px;min-height:6px}.pbdots i{width:6px;height:6px;border-radius:9px;background:light-dark(#b0b8c4,#56627a)}.pbdots .on{width:18px;background:var(--navon)}
 @media(hover:hover) and (pointer:fine){.pbsw .pbh .pbar{display:grid}.pbdots{display:none}}
@@ -293,7 +295,7 @@ body:has(#pvstrip) .appnav{bottom:20px}
  body:has(.appnav) #app>.top{border-radius:24px;margin-inline:var(--pi)}body:has(.appnav) #app>.top>.band{max-width:none;padding-inline:24px}
 }
 /* Home dashboard (1.32.1-ah21) */
-.dash{padding-top:clamp(14px,3vw,28px)}
+.dash>.othm>.card{margin-top:14px}.dash{padding-top:clamp(14px,3vw,28px)}
 .dwx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:24px;color:var(--mute);font-size:14px}.dwx span{white-space:nowrap}.dwx b{color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:20px}.dwx svg.wxi{width:22px;height:22px;fill:currentColor;color:var(--ink)}.wxbtn{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;gap:6px;background:transparent}.wxbtn svg.wxi{width:16px;height:16px}.hello{font-family:var(--head);font-size:clamp(24px,4vw,34px);font-weight:800;margin:0;color:var(--ink)}.hsub{color:var(--mute);margin:4px 0 0}
 .dsh{display:grid;gap:14px;grid-template-columns:1fr;margin-top:14px}
 @media(min-width:768px){.dsh{grid-template-columns:1fr 1fr;grid-auto-flow:row dense}.dsh .c8,.dsh .c12{grid-column:span 2}}
@@ -612,7 +614,7 @@ span.pc-ini.ini{display:grid;place-items:center;color:#fff;font-weight:800;font-
 .ptl{list-style:none;padding:0;margin:0 0 10px}.ptl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.ptl label{display:flex;gap:8px;align-items:center;margin:0;font-weight:600}.ptl button{min-width:40px;min-height:36px;margin-left:4px}
 .plmc{margin-top:4px}.plmc summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--navon,var(--g2))}.plmcb{margin-top:6px;padding:8px;border-radius:10px;background:var(--tsi,rgba(0,0,0,.04))}.plmcb .antab{width:100%;margin-bottom:6px}
 .plhd.plhasph{padding-left:118px;position:relative;min-height:112px}.plph{position:absolute;left:16px;top:16px;width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--tile,var(--g));background:var(--card)}
-@media(max-width:480px){.plhd.plhasph{padding-left:96px}.plph{width:68px;height:68px;left:14px}}.plbdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.plbdg span{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--k2) 18%,transparent)}.plist{list-style:none;margin:0;padding:0}.plist li a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:44px;align-items:center}.plist li a .sm{margin-left:auto}.plform{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.plform span{background:var(--tsi,rgba(0,0,0,.05));border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}.plform b{font:700 20px var(--num,'Barlow Condensed',sans-serif)}.plform i{font-style:normal;font-size:11px;color:var(--mute)}.plform span[class^=pf]{border-bottom:4px solid var(--pfk)}.plform .pf1{--pfk:var(--k5)}.plform .pf11{--pfk:var(--k2)}.plform .pf25{--pfk:var(--k3)}.plform .pf50{--pfk:var(--k1)}.plform .pf100{--pfk:var(--k4)}.plform .pf0{--pfk:var(--k6)}.plform .pf1{background:color-mix(in srgb,var(--k5) 24%,var(--card,#fff))}.plform .pf11{background:color-mix(in srgb,var(--k2) 24%,var(--card,#fff))}.plform .pf25{background:color-mix(in srgb,var(--k3) 24%,var(--card,#fff))}.plform .pf50{background:color-mix(in srgb,var(--k1) 24%,var(--card,#fff))}.plform .pf100{background:color-mix(in srgb,var(--k4) 24%,var(--card,#fff))}.plform .pf0{background:color-mix(in srgb,var(--k6) 24%,var(--card,#fff))}.pfkey{margin-top:6px}.plheat{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}.plheat span{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:6px 0;position:relative;overflow:hidden;isolation:isolate;background:var(--tsi,rgba(0,0,0,.04))}.plheat span::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--k1);opacity:calc(var(--h)*.85)}.plheat i{font-style:normal;font-size:11px;opacity:.8}.plheat b{font:700 15px var(--num,'Barlow Condensed',sans-serif)}.plms{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0}.plbar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--tsi,rgba(0,0,0,.08));overflow:hidden}.plbar i{display:block;height:100%;background:var(--k1);border-radius:99px}.dirp{margin-top:10px}.lviz h4{margin:12px 0 4px}.lviz .demo{font-size:12px;background:#5e35b1;color:#fff;border-radius:6px;padding:2px 8px;vertical-align:middle}.ch .wkd{stroke:var(--card);stroke-width:1.5}.wag{max-width:380px;display:block;margin:0 auto}.wag .wsd{fill:color-mix(in srgb,var(--ink) 11%,transparent)}.wag .nil{opacity:.6}.wag .top .wsd{fill:light-dark(#ecd6a6,#6d5426)}.wag text.wsn{font-size:9px;font-weight:600;fill:light-dark(#46545d,#bccac8)}.wag .top text.wsn{fill:light-dark(#4d3c14,#f3e6c8)}.wag text.wsv{font:700 18px var(--ui);fill:light-dark(#0d1a14,#f2f6f4)}.wag .wgr{fill:#2f7d3a}.wag .wgb{fill:none}.wag .wgi{fill:#3a8b45}.wag .wgb,.wag .wgi{stroke:rgba(255,255,255,.8);stroke-width:1.2}.wag .wgp{fill:#dcc58f}.wag .wl path{fill:none;stroke:var(--wc);stroke-width:1.4;stroke-linecap:round}:is(.wag,.wgk) .w1{--wc:#fff}:is(.wag,.wgk) .w2{--wc:#4fc3ff}:is(.wag,.wgk) .w3{--wc:#1b2a6b}:is(.wag,.wgk) .w4{--wc:#ffd84d}:is(.wag,.wgk) .w5{--wc:#ff9f43}:is(.wag,.wgk) .w6{--wc:#d3202b}.wag .w1 path{opacity:.8}.wag .w6 .wlh{stroke:#fff;stroke-width:2.6}.wag .w6 circle{fill:var(--wc);stroke:#fff;stroke-width:1.4}.wgk{list-style:none;margin:12px auto 0;padding:0;max-width:380px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center}.wgk li{display:flex;flex-direction:column;align-items:center}.wgk i{width:26px;height:5px;border-radius:3px;background:var(--wc);outline:1px solid light-dark(rgba(0,0,0,.35),rgba(255,255,255,.45))}.wgk b{font:700 17px var(--ui);margin-top:6px}.wgk span{font-size:12px;color:var(--mute)}.wgn{text-align:center;margin:4px 0 0}
+@media(max-width:480px){.plhd.plhasph{padding-left:96px}.plph{width:68px;height:68px;left:14px}}.plbdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.plbdg span{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--k2) 18%,transparent)}.plist{list-style:none;margin:0;padding:0}.plist li a{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:10px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:44px;align-items:center}.plist li a .sm{margin-left:auto}.plform{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.plform span{background:var(--tsi,rgba(0,0,0,.05));border-radius:10px;padding:6px 4px;text-align:center;display:flex;flex-direction:column}.plform b{font:700 20px var(--num,'Barlow Condensed',sans-serif)}.plform i{font-style:normal;font-size:11px;color:var(--mute)}.plform span[class^=pf]{border-bottom:4px solid var(--pfk)}.plform .pf1{--pfk:var(--k5)}.plform .pf11{--pfk:var(--k2)}.plform .pf25{--pfk:var(--k3)}.plform .pf50{--pfk:var(--k1)}.plform .pf100{--pfk:var(--k4)}.plform .pf0{--pfk:var(--k6)}.plform .pf1{background:color-mix(in srgb,var(--k5) 24%,var(--card,#fff))}.plform .pf11{background:color-mix(in srgb,var(--k2) 24%,var(--card,#fff))}.plform .pf25{background:color-mix(in srgb,var(--k3) 24%,var(--card,#fff))}.plform .pf50{background:color-mix(in srgb,var(--k1) 24%,var(--card,#fff))}.plform .pf100{background:color-mix(in srgb,var(--k4) 24%,var(--card,#fff))}.plform .pf0{background:color-mix(in srgb,var(--k6) 24%,var(--card,#fff))}.pfkey{margin-top:6px}.plheat{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:8px}.plheat span{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:6px 0;position:relative;overflow:hidden;isolation:isolate;background:var(--tsi,rgba(0,0,0,.04))}.plheat span::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--k1);opacity:calc(var(--h)*.85)}.plheat i{font-style:normal;font-size:11px;opacity:.8}.plheat b{font:700 15px var(--num,'Barlow Condensed',sans-serif)}.plms{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0}.plbar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--tsi,rgba(0,0,0,.08));overflow:hidden}.plbar i{display:block;height:100%;background:var(--k1);border-radius:99px}.dirp{margin-top:10px}.lviz h4{margin:12px 0 4px}.lviz .demo{font-size:12px;background:#5e35b1;color:#fff;border-radius:6px;padding:2px 8px;vertical-align:middle}.ch .wkd{stroke:var(--card);stroke-width:1.5}.wag{max-width:380px;display:block;margin:0 auto}.wag .wsd{fill:color-mix(in srgb,var(--ink) 11%,transparent)}.wag .nil{opacity:.6}.wag .top .wsd{fill:light-dark(#ecd6a6,#6d5426)}.wag text.wsn{font-size:9px;font-weight:600;fill:light-dark(#46545d,#bccac8)}.wag .top text.wsn{fill:light-dark(#4d3c14,#f3e6c8)}.wag text.wsv{font:700 18px var(--ui);fill:light-dark(#0d1a14,#f2f6f4)}.wag .wgr{fill:#2f7d3a}.wag .wgb{fill:none}.wag .wgi{fill:#3a8b45}.wag .wgb,.wag .wgi{stroke:rgba(255,255,255,.8);stroke-width:1.2}.wag .wgp{fill:#dcc58f}.wag .wl path{fill:none;stroke:var(--wc);stroke-width:1.4;stroke-linecap:round}:is(.wag,.wgk,.dwh) .w1{--wc:#fff}:is(.wag,.wgk,.dwh) .w2{--wc:#4fc3ff}:is(.wag,.wgk,.dwh) .w3{--wc:#1b2a6b}:is(.wag,.wgk,.dwh) .w4{--wc:#ffd84d}:is(.wag,.wgk,.dwh) .w5{--wc:#ff9f43}:is(.wag,.wgk,.dwh) .w6{--wc:#d3202b}.wag .w1 path{opacity:.8}.wag .w6 .wlh{stroke:#fff;stroke-width:2.6}.wag .w6 circle{fill:var(--wc);stroke:#fff;stroke-width:1.4}.wgk{list-style:none;margin:12px auto 0;padding:0;max-width:380px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center}.wgk li{display:flex;flex-direction:column;align-items:center}.wgk i{width:26px;height:5px;border-radius:3px;background:var(--wc);outline:1px solid light-dark(rgba(0,0,0,.35),rgba(255,255,255,.45))}.wgk b{font:700 17px var(--ui);margin-top:6px}.wgk span{font-size:12px;color:var(--mute)}.wgn{text-align:center;margin:4px 0 0}
 .plcmp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.plcmp2 h4{margin:0 0 4px}
 .plcr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}.plcr span:last-child{text-align:right}.plcr .win{font-weight:800}.chr{max-width:300px;display:block;margin:6px auto}.chr .chg{fill:none;stroke:var(--line)}.chr text{font-size:9px;fill:var(--mute)}.chrp{fill-opacity:.22;stroke-width:2}.chrp.k1{fill:var(--k1);stroke:var(--k1)}.chrp.k2{fill:var(--k2);stroke:var(--k2)}.dsh h4{margin:10px 0 2px;font-size:14px}
 .ostk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;margin:0}.ostk input{width:24px;min-height:24px;flex:none}.osy{color:var(--gt,var(--g));margin:4px 0 0}#osask textarea,#osmast textarea{width:100%;min-height:84px;height:84px}#osst+.card,#osask+.card,#osmast+.card{margin-top:12px}
@@ -684,11 +686,12 @@ html.tiled body:has(.appnav) #app>.top>.band>.row :is(.btn,button):not(.on){back
 .uem{overflow-wrap:anywhere}
 .anlb .ann2,.anlb .ann2 .sm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .lsh-n{white-space:normal;line-height:1.2;overflow:visible;min-width:min-content;overflow-wrap:break-word}.lsh-s{text-align:right}
-/* shot direction: a raised field, tap the wedge */
+/* shot direction: the wagon wheel chart's field, each position a key */
 .dirp{text-align:center}.dwh{display:block;width:100%;max-width:290px;margin:8px auto 0;touch-action:manipulation}
-.dwe{fill:#0d2c12}.dwr{fill:url(#dwrg)}.dwf{fill:#12351a}.dzd{fill:#134a1b}.dzd.on{fill:#a06a00}.dz path{fill:#35873d;stroke:rgba(255,255,255,.28);stroke-width:1;transition:transform .08s}.dz.alt path{fill:#2b7434}.dz{cursor:pointer;-webkit-tap-highlight-color:transparent}.dz text{fill:#fff;font:600 13.5px var(--ui);letter-spacing:-.02em;pointer-events:none}.dz.out[data-v=mw] text{font-size:12.8px}.dz.in path{fill:#25702f}.dz.in.alt path{fill:#1e6128}.dz.in text{fill:#fff;font-size:12px;font-weight:700}.dwc{fill:none;stroke:#fff;stroke-width:1.500;stroke-dasharray:5 4;opacity:.75;pointer-events:none}.dwg{pointer-events:none}
-.dz:active path,.dz:active text{transform:translateY(5px)}.dz:active path,.dz.in:active path{fill:#1c5422}.dz.on path,.dz.in.on path{fill:#f5b921;transform:translateY(3px)}.dz.on text,.dz.via text{opacity:0}.dz:focus{outline:none}.dz:focus-visible path{stroke:#ffd45e;stroke-width:5}@media(hover:hover){.dz:not(.on):not(:active):hover path{filter:brightness(1.12)}}
-.dwp{fill:#dcc48c}.dws{stroke:#7b6330;stroke-width:2}.dwp,.dws{pointer-events:none}
+.dwh{cursor:pointer;-webkit-tap-highlight-color:transparent}.dwf{fill:#2a7034}.dzs{fill:color-mix(in srgb,var(--ink) 11%,transparent)}.dzs.on{fill:#f5b921}
+.dwc{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.2}.dwc.in{fill:#3a8b45}
+.dkeys{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dkeys:focus-within{position:static;width:auto;height:auto;clip-path:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;grid-column:1/-1}
+.dwp{fill:#dcc58f;pointer-events:none}
 .dfld{position:relative;max-width:290px;margin:8px auto 4px;font-size:12px;font-weight:600;line-height:1.2;color:var(--mute)}.dfld .dwh{margin:0}.dfld>span{position:absolute;top:0;left:-4px;text-align:left}.dfld>span:last-child{left:auto;right:-4px;text-align:right}.dfld .dwh{overflow:visible}
 .dhnd{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin:10px 0 6px;font-size:14px;color:var(--mute)}.dhb2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:157px;gap:9px;padding-bottom:5px}.dhb2 .k3d:not(.kon){color:var(--mute)}.dhb2 .k3d{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:42px;margin:0;padding:4px 6px;border-radius:11px;font:600 14px/1.15 var(--ui)}.dirp{margin-top:10px}.dirh{display:none;margin:0}
 /* scoring header: the same rounded tile as every other page (there is no menu bar in scoring mode, so it has its own rule) */
@@ -698,6 +701,8 @@ html.tilec .sctabs button.on{color:var(--ink);border-bottom-color:var(--navon);b
 html.tilec .k3d.kon{--kf:color-mix(in srgb,var(--tile) 82%,#000);--ke:light-dark(color-mix(in srgb,var(--tile) 59%,#000),color-mix(in srgb,var(--tile) 48%,#000));--kt:var(--tink)}
 #app>.top.sch .smrow button{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}.pad .kw{gap:9px}.pad .kw svg{width:38px;height:29px;stroke-width:3.400}.pad .kw svg .b{stroke-width:2.800}.k3d svg .f,.pad svg .f{fill:currentColor;stroke:none}
 @media(min-width:700px){#app>.top.sch>.band{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding-top:12px;padding-bottom:12px}#app>.top.sch .smrow{display:contents!important}#app>.top.sch .smrow button{grid-column:2;grid-row:1/4}#app>.top.sch .mtt,#app>.top.sch .mvs{grid-column:1}#app>.top.sch~.band{padding-top:12px}}
+/* End of Over: the field first, then End Over, which stays in view at the bottom of a small screen */
+.ovend>p{margin:4px 0 0}.ovend .k3g{grid-template-columns:repeat(2,minmax(0,1fr))!important;position:sticky;bottom:0;z-index:2;background:var(--card);padding:12px 0 calc(8px + env(safe-area-inset-bottom));margin-top:4px}
 /* upright iPad: scoring keys and the field side by side */
 @media(min-width:700px) and (max-width:819px){.padw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.padw .dirp{margin-top:0}.dirh{display:block;align-self:center;text-align:center;padding:0 12px}}
 /* iPad on its side and computers: the batter's hand sits beside the field, so nothing is below the screen */
@@ -705,9 +710,9 @@ html.tilec .k3d.kon{--kf:color-mix(in srgb,var(--tile) 82%,#000);--ke:light-dark
 @media(min-width:820px) and (max-width:1099px){.pad button{height:49px;font-size:23px}#app>.top.sch>.band{padding-top:7px!important;padding-bottom:7px!important}#app>.top.sch~.band{padding-top:6px!important}.dirp .dfld{max-width:264px}}
 @media(min-width:1100px){.pad button{height:62px;font-size:27px}.pad .kx{font-size:15px}.pad .kw{font-size:17px}.pad .kun,.pad .ksw,.pad .ken{font-size:13px}}
 .dok{display:inline-flex;align-items:center;gap:6px;background:#1f7a4d;color:#fff;font-weight:600;font-size:14px;padding:5px 12px;border-radius:999px}.dok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.dhit,.dhl,.dhs{pointer-events:none}.dhit circle{fill:url(#dwbl);stroke:#fff;stroke-width:2.5}.dhit text{fill:#fff;font:700 16px var(--ui)}.dhit.fly text{font-size:19px}.dhl{fill:none;stroke:#b01620;stroke-width:4;stroke-linecap:round}.dhl.fly{stroke:#fff;stroke-width:4;stroke-dasharray:1 9}.dhs{fill:none;stroke:rgba(0,0,0,.28);stroke-width:5;stroke-linecap:round}
-.dhl.new{animation:dhl var(--ht) ease-in both;animation-delay:var(--hd)}@keyframes dhl{0%,60%{opacity:0}100%{opacity:1}}.dhit.new{animation:dhit var(--ht) ease-out both;animation-delay:var(--hd)}.dhit.new.fly{animation-timing-function:linear}@keyframes dhit{from{transform:translate(var(--hx),var(--hy))}to{transform:none}}
-.dhit.new.fly .dhb{transform-box:fill-box;transform-origin:center;animation:dfly var(--ht) both;animation-delay:var(--hd)}@keyframes dfly{0%{transform:none;animation-timing-function:ease-out}50%{transform:translate(var(--bx),var(--by)) scale(1.9);animation-timing-function:ease-in}100%{transform:none}}@media(prefers-reduced-motion:reduce){.dhit.new,.dhl.new,.dhit.new.fly .dhb{animation:none}}
+.dhit,.dhl,.dhs,.dhw{pointer-events:none}.dhit circle{fill:url(#dwbl);stroke:#fff;stroke-width:2.5}.dhit text{fill:#fff;font:700 16px var(--ui)}.dhit.fly text{font-size:19px}.dhl{fill:none;stroke:var(--wc);stroke-width:3;stroke-linecap:round}.dhw{fill:none;stroke:#fff;stroke-width:5.5;stroke-linecap:round}.dhs{fill:none;stroke:rgba(0,0,0,.28);stroke-width:5;stroke-linecap:round}
+.dhl.new,.dhw.new{animation:dhl var(--ht) ease-in both;animation-delay:var(--hd)}@keyframes dhl{0%,60%{opacity:0}100%{opacity:1}}.dhit.new{animation:dhit var(--ht) ease-out both;animation-delay:var(--hd)}.dhit.new.fly{animation-timing-function:linear}@keyframes dhit{from{transform:translate(var(--hx),var(--hy))}to{transform:none}}
+.dhit.new.fly .dhb{transform-box:fill-box;transform-origin:center;animation:dfly var(--ht) both;animation-delay:var(--hd)}@keyframes dfly{0%{transform:none;animation-timing-function:ease-out}50%{transform:translate(var(--bx),var(--by)) scale(1.9);animation-timing-function:ease-in}100%{transform:none}}@media(prefers-reduced-motion:reduce){.dhit.new,.dhl.new,.dhw.new,.dhit.new.fly .dhb{animation:none}}
 /* scoring header: match title, then Team v Team */
 .top h1.mtt{font-size:21px;line-height:1.25;margin:0;overflow-wrap:break-word}.top p.mvs{font-size:15px;line-height:1.35;font-weight:600;margin:3px 0 0;overflow-wrap:break-word}.vst{display:inline-block;max-width:100%}.vsv{font-weight:500;opacity:.8}.smrow{flex-wrap:nowrap}.smrow button{flex:none}
 body:has(.appnav) #app>.top>.band>h1.mtt~p.mvs{margin-top:3px!important}body:has(.appnav) #app>.top>.band:has(>.tnav>[data-a=navback]) p.mvs{grid-column:2/-1}
@@ -912,7 +917,7 @@ function compute(m){
   const wl=t=>Math.max(1,Math.min(+m.maxWk>0?Math.min(10,+m.maxWk):10,(m.teams[t].players.length||11)-1));
   let I=null;
   const mk=bat=>{I={bat,fld:1-bat,runs:0,w:0,lb:0,ex:{wd:0,nb:0,b:0,lb:0},bt:{},bw:{},bo_ord:[],ba_ord:[],st:null,ns:null,bo:null,lastBo:null,fow:[],over:[],prevOver:[],oRuns:0,part:{r:0,b:0},fh:false,closed:false,why:'',maxOv:m.overs,vb:{},bl:{},ovB:[],lastOut:null,disI:{}};S.inn.push(I)};
-  const FX={};(m.ev||[]).forEach(e=>{if(e&&e.k==='fix')FX[e.i]=Object.assign({},FX[e.i],e)});
+  const FX={};(m.ev||[]).forEach(e=>{if(e&&e.k==='fix')FX[e.i]=Object.assign({},FX[e.i],e.d!=null?{a:null,l:null}:{},e)});   // a new direction never keeps the spot of an earlier one
   const B=p=>I.bt[p]||(I.bt[p]={r:0,b:0,f:0,s:0,out:false,how:'not out'},I.ba_ord.push(p),I.bt[p]);
   const W=p=>I.bw[p]||(I.bw[p]={b:0,r:0,w:0,m:0,wd:0,nb:0,z:0,f4:0,f6:0,sp:{b:0,r:0,w:0,m:0}},I.bo_ord.push(p),I.bw[p]);
   if(m.batFirst==null)return S;
@@ -965,7 +970,7 @@ function compute(m){
     I.fh=x==='nb'?(e.fh!=null?!!e.fh:!!m.freeHit):(x==='wd'?I.fh:false);
     if(ran%2===1)[I.st,I.ns]=[I.ns,I.st];
     const f={i,lg:legal,t:e.t,type:e.w?'W':bnd?String(r):(x||(r?'r':'0')),runs:tot,bat:sp,bowl:bp,team:I.bat,inn:S.inn.length-1,br:bt.r,bb:bt.b,ov:ov0,r:batR};if(xb){f.xb=xb;f.nx=nx}
-    {const dz=FX[i]&&FX[i].d!=null?FX[i].d:e.d;if(dz!=null&&batR>0){f.d=dz;const dr=FX[i]&&FX[i].d!=null?FX[i].dr:e.dr;if(dr)f.dr=dr}}   // shot direction (1.32.1-ah25): on the ball, or added after with a fix event
+    {const z=FX[i]&&FX[i].d!=null?FX[i]:e;if(z.d!=null&&batR>0){f.d=z.d;if(z.dr)f.dr=z.dr;if(z.a!=null&&z.l!=null){f.a=z.a;f.l=z.l}}}   // shot direction (1.32.1-ah25): on the ball, or added after with a fix event
     if(e.w){
       const ew=FX[i]?Object.assign({},e.w,FX[i].f!==undefined?{f:FX[i].f}:{},FX[i].how?{how:FX[i].how}:{}):e.w;
       const op=ew.p,ob=B(op),how=ew.how,fn=ew.f===-1?'?':ew.f!=null?nmm(m,I.fld,ew.f):'',bn=nmm(m,I.fld,bp);
@@ -1018,7 +1023,7 @@ function save(soft){if(!db||!match)return;outPut(match,soft?{soft:1}:null);outSe
 // OFF = no connection for 3 seconds (at once in flight mode). EVER = connected at some point since the app was opened.
 let OFF=false,EVER=false,NETUP=false,offT=null;const OFFQ=[];
 function netSet(up){NETUP=up;clearTimeout(offT);
-  if(up){EVER=true;const was=OFF;OFF=false;OFFQ.length=0;if(was){offNote();if(view==='score')onData()}outAll();return}
+  if(up){EVER=true;const was=OFF;OFF=false;OFFQ.length=0;if(was){offNote();if(view==='score')onData()}outAll();if(LKSOFT)lockHold();return}
   offT=setTimeout(()=>{if(NETUP||OFF||(!netOn&&navigator.onLine!==false))return;/* switched off on purpose while signed out (netCheck) is not a lost signal */OFF=true;OFFQ.splice(0).forEach(f=>f());whoKept();
     setTimeout(offMatch,600);offNote()},navigator.onLine===false?0:3000)}
 /** Opened with no signal: if the phone has no copy of what the channel shows, go on with the match it last scored. */
@@ -1045,6 +1050,7 @@ function outPut(m,o){let e=OUT[m.id];const fresh=!e||e.ok;
   if(fresh)e=OUT[m.id]={id:m.id,u:user?user.uid:'',b:SRV[m.id]||null,sig:[],n:e?e.n:0,t0:Date.now(),soft:!!(o&&o.soft)};
   if(!(o&&o.soft))e.soft=false;if(o&&o.posts){e.posts=o.posts;e.fresh=1}if(fresh&&o&&o.fix)e.fix=1;else if(!(o&&o.fix))e.fix=0;
   if(OFF||!NETUP||navigator.onLine===false)e.off=1;/* the connection is already gone in the seconds before OFF says so: outRun must ask who is scoring now */
+  if(LKSOFT&&m.id===curId)e.chk=1;// nobody has confirmed yet that this device is the scorer: outRun asks first
   e.m=outClone(m);e.n++;e.at=Date.now();outStore(e);if(fresh)setTimeout(offNote,4500);offNote()}
 const outWaiting=()=>Object.values(OUT).filter(e=>!e.ok);
 /** Balls on this phone that are not online yet. */
@@ -1067,7 +1073,7 @@ async function outRun(id){
   for(let wait=1500;;){
     let e=OUT[id];if(!e||e.ok)return 'ok';if(BYE)return 'gone';
     let L=null;
-    if(e.off){L=await db.get('locks/'+id).catch(()=>null);// waits for a connection. Has someone else taken over scoring since?
+    if(e.off||e.chk){L=await db.get('locks/'+id).catch(()=>null);// waits for a connection. Has someone else taken over scoring since?
       if(lkTaken(L))return outHold(id,lkName(L))}
     const n=e.n,sent=outClone(e.m),b=e.b,mine=outSig(sent),was=outSig(b),evc=mine!==was||e.sig.length>0;let r;
     try{r=await db.tx('matches/'+id,cur=>{
@@ -1082,12 +1088,12 @@ async function outRun(id){
     wait=1500;SRV[id]=r.v;let done=false;try{done=!!compute(norm(outClone(r.v))).done}catch(x){}
     const lk=curId===id?LOCK:L;
     try{if(done){if(lkMine(lk)){await db.doc('locks/'+id).set(null);if(curId===id)LOCK=null}}
-      else if(e.fix);/* a correction doesn't make this phone the scorer */else if(e.off||e.fresh){const now=await db.get('locks/'+id);if(lkTaken(now))throw 0;/* someone took over just now: leave it theirs */const l=lockRec();await db.doc('locks/'+id).set(l);if(curId===id){LOCK=l;lockAt=l.at}}
+      else if(e.fix);/* a correction doesn't make this phone the scorer */else if(e.off||e.fresh||e.chk)await lockTx(id);/* if someone took over just now it stays theirs */
       else if(curId===id)lockTouch()}catch(x){}
     for(const [p,v] of e.posts||[])try{if(e.off&&p.startsWith('fixtures/')&&await db.get(p))continue;await db.doc(p).set(v)}catch(x){}// a fixture someone else has started since keeps their match
     if(curId===id&&match&&match.id===id){const v=norm(r.v);for(const k of Object.keys(v))if(k!=='ev'&&outCanon(match[k])===outCanon(sent[k]))match[k]=v[k]}
     e.b=r.v;e.sig=[];e.posts=null;e.fresh=0;
-    if(e.n===n){const kept=e.off;if(e.fix){outDrop(id);if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}Object.assign(e,{ok:1,off:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}
+    if(e.n===n){const kept=e.off;if(e.fix){outDrop(id);if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}Object.assign(e,{ok:1,off:0,chk:0,m:r.v,b:null});outStore(e);Object.values(OUT).forEach(o=>{if(o.ok&&o.id!==id)outDrop(o.id)});if(kept)toast('Back online: everything is sent',4000);scorerSend(id);return 'ok'}
     outStore(e)}}
 /** A correction to a match other than the one being scored here (Correct a dismissal on its page): kept on this phone and sent like a ball, never written straight to the database. */
 async function matchFix(id,ev){let L=null;
@@ -1192,29 +1198,34 @@ const dirName=(d,ring)=>{const z=DIRZ.find(z=>z[0]===d);return z?z[ring==='i'?3:
 const DIRUP=180;let DIRF=null; // DIRF = the wedge just tapped, for the short 'recorded' animation
 /** Which hand a batter uses: what the scorer picked in this match, else the squad's career card (hand), else right. {hands:{'<team>_<player>':'L'|'R'}} sits alongside the event log. */
 function batHand(t,p){const h=match&&match.hands&&match.hands[t+'_'+p];if(h)return h;const T=match&&match.teams&&match.teams[t];if(!T||p==null)return 'R';const mm=CLUB&&CLUB.members?insMemOf(match,T,p):null;return mm&&mm.hand==='LHB'?'L':'R'}
-/** How far a shot travels, as a share of the way to the rope: 1, 2 and 3 stop short in step, 4 reaches it, 6 clears it (5 is overthrows, so just short). The scoring field and the wagon wheel chart share it. */
-const shotLen=(r,ring)=>r>=6?1.16:r===5?.94:r>=4?1:ring==='i'?.24+.1*r:ring==='o'?.58+.1*r:.32+.16*r;
-function dirWheel(sel,left,runs,ring){const C=150,R=141,r0=27,rc=87,RUN=runs||4,fly=RUN>=6,n=DIRZ.length,a=DIRZ.map(z=>z[2]),f1=v=>v.toFixed(1);
-  const at=(d,r)=>{const t=((left?-d:d)+DIRUP)*Math.PI/180;return [C+r*Math.sin(t),C-r*Math.cos(t)]},pt=(d,r)=>at(d,r).map(f1).join(' '),mid=(x,y)=>((x+((y-x+360)%360)/2)%360);
-  const jt=DIRF&&DIRF.k===sel&&DIRF.i===lastBallIdx()&&Date.now()-DIRF.t<1500?Date.now()-DIRF.t:-1,nw=jt>=0?' new':'',dl='-'+Math.max(jt,0)+'ms',sw=left?[0,1]:[1,0];let hit='',ed='';
-  const cross=ring==='i'?RUN>=4:!!ring; // the ball passes over the other position in the same area, so that name is hidden too
-  const W=DIRZ.map(([k,,,li,lo],i)=>{const from=mid(a[(i+n-1)%n],a[i]),to=mid(a[i],a[(i+1)%n]),c=mid(from,to),on=sel===k;
-    if(on){const e=at(c,R*shotLen(RUN,ring)),v=[e[0]-C,e[1]-C],ln=Math.hypot(...v);let q=[v[1]/ln,-v[0]/ln];if(q[1]>0||(Math.abs(q[1])<.35&&q[0]*(e[0]-C)<0))q=[-q[0],-q[1]];
-      const bow=34,ctl=[C+v[0]/2+q[0]*bow*2,C+v[1]/2+q[1]*bow*2],st=`--ht:${fly?1.2:(.25+.1*RUN).toFixed(2)}s;--hd:${dl};--hx:${f1(-v[0])}px;--hy:${f1(-v[1])}px;--bx:${f1(q[0]*bow)}px;--by:${f1(q[1]*bow)}px`;
-      hit=(fly?`<path class="dhs" d="M${C} ${C}L${e.map(f1).join(' ')}"/>`:'')+`<path class="dhl${fly?' fly':''}${nw}" style="${st}" d="M${C} ${C}${fly?'Q'+ctl.map(f1).join(' ')+' ':'L'}${e.map(f1).join(' ')}"/><g class="dhit${fly?' fly':''}${nw}" data-r="${RUN}" data-d="${(ln/R).toFixed(3)}" style="${st}"><g class="dhb"><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${fly?15:12}"/><text x="${f1(e[0])}" y="${f1(e[1]+(fly?6.5:5.5))}" text-anchor="middle">${RUN}</text></g></g>`}
-    return [['o',lo,rc+3,R-3,k==='mw'?.79:.82,k==='mw'?13:15],['i',li,r0+3,rc-2,k==='sq'||k==='mw'?.41:.43,13]].map(([g,l,ri,ro,tr,lh])=>{ // each position is its own raised key, with an even gap round it
-      const go=1.8/ro*57.3,gi=1.8/ri*57.3,me=on&&(ring||'o')===g,sp=({'Deep midwicket':'Deep mid- wicket','Midwicket':'Mid- wicket','Deep square leg':'Deep square','Short fine leg':'Short fine'}[l]||l).split(' '),[x,y]=at(c,R*tr);
-      const d=`M${pt(from+gi,ri)}L${pt(from+go,ro)}A${ro} ${ro} 0 0 ${sw[0]} ${pt(to-go,ro)}L${pt(to-gi,ri)}A${ri} ${ri} 0 0 ${sw[1]} ${pt(from+gi,ri)}Z`;
-      ed+=`<path class="dzd${me?' on':''}" d="${d}" transform="translate(0 5)"/>`;
-      return `<g class="dz ${g==='i'?'in':'out'}${i%2?' alt':''}${me?' on':on&&cross?' via':''}" data-a="dir" data-v="${k}" data-r="${g}" role="button" tabindex="0" aria-pressed="${me}" aria-label="${l}"><path d="${d}"/>${sp.map((w,j)=>`<text x="${f1(x)}" y="${f1(y+(g==='o'?(k==='mw'?1.5:5):4.5)+(j-(sp.length-1)/2)*lh)}" text-anchor="middle">${w}</text>`).join('')}</g>`}).join('')}).join('');
-  return `<svg class="dwh" viewBox="0 0 300 318" role="group" aria-label="Field"><defs><radialGradient id="dwbl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d93a3a"/><stop offset=".55" stop-color="#b01620"/><stop offset="1" stop-color="#7a0a12"/></radialGradient><linearGradient id="dwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient><linearGradient id="dwrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#cfc9b0"/></linearGradient><clipPath id="dwcl"><circle cx="${C}" cy="${C}" r="${R}"/></clipPath><radialGradient id="dwsh"><stop offset=".86" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="${C}" cy="${C+17}" rx="${R+10}" ry="${R+6}" fill="url(#dwsh)"/><circle class="dwe" cx="${C}" cy="${C+13}" r="${R+7}"/><circle class="dwr" cx="${C}" cy="${C}" r="${R+7}"/><circle class="dwf" cx="${C}" cy="${C}" r="${R}"/><g clip-path="url(#dwcl)">${ed}</g>${W}<circle class="dwc" cx="${C}" cy="${C}" r="${rc}"/><circle class="dwg" cx="${C}" cy="${C}" r="${R}" fill="url(#dwg)"/><rect class="dwp" x="${C-7}" y="${C-23}" width="14" height="46" rx="2.500"/><path class="dws" d="M${C-4.5} ${C-17}h9M${C-4.5} ${C+17}h9"/>${hit}</svg>`}
+/** How far a shot travels, as a share of the way to the rope: 4 reaches it, 6 clears it, and 1, 2, 3 (and 5, overthrows) stop where the scorer tapped (l), always short of the rope. Shots with no spot (before 1.32.1-ah68) stop short in step. The scoring field and the wagon wheel chart share it. */
+const shotLen=(r,ring,l)=>r>=6?1.16:r===4?1:l!=null?Math.min(Math.max(l,.08),.96):r===5?.94:ring==='i'?.24+.1*r:ring==='o'?.58+.1*r:.32+.16*r;
+const RINGI=56/92; // inner circle, as a share of the way to the rope: the same on the scoring field and the chart (Ahsan, 30 Dec)
+/** Where a tap landed (1.32.1-ah68): {d area, dr ring, a angle 0-359 as DIRZ, l share of the way to the rope}. x, y = from the middle of the pitch, in ropes; left = left-hander, drawn mirrored, so the saved angle is always the batter's own. */
+function dirSpot(x,y,left){let a=Math.atan2(x,-y)*180/Math.PI-DIRUP;if(left)a=-a;a=(Math.round(a)%360+360)%360;const l=Math.min(Math.round(Math.hypot(x,y)*100)/100,1.25);return {d:dirArea(a),dr:l<=RINGI?'i':'o',a,l}}
+const dirArea=a=>DIRZ.find(z=>a>=z[2]-22.5&&a<z[2]+22.5)[0];
+const DWR=120; // the rope on the scoring field, in its 300 x 300 drawing
+/** The field to tap while scoring: drawn like the wagon wheel chart, no names on it; the ball lands where it was tapped (Ahsan, 30 Dec). f = the ball {d, dr, a, l, r}. */
+function dirWheel(f,left){const C=150,R=DWR,G=127,s1=131,s2=149,RUN=f.r||4,fly=RUN>=6,f1=v=>v.toFixed(1),S1=left?-1:1,sel=f.d; // G edge of the grass, s1 to s2 the stands
+  const at=(d,r)=>{const t=(d+DIRUP)*Math.PI/180;return [C+r*Math.sin(t),C-r*Math.cos(t)]},pt=(d,r)=>at(d,r).map(f1).join(' ');
+  const jt=DIRF&&DIRF.k===sel&&DIRF.i===lastBallIdx()&&Date.now()-DIRF.t<1500?Date.now()-DIRF.t:-1,nw=jt>=0?' new':'',dl='-'+Math.max(jt,0)+'ms';let hit='';
+  const seg=(x,y,ri,ro,gap)=>{const g=r=>gap/r*57.3;return `M${pt(x+g(ri),ri)}L${pt(x+g(ro),ro)}A${ro} ${ro} 0 0 1 ${pt(y-g(ro),ro)}L${pt(y-g(ri),ri)}A${ri} ${ri} 0 0 0 ${pt(x+g(ri),ri)}Z`};
+  const st=DIRZ.map(([k,,ang])=>`<path class="dzs${sel===k?' on':''}" data-z="${k}" d="${seg(S1*ang-22.5,S1*ang+22.5,s1,s2,1.6)}"/>`).join('');
+  const z=DIRZ.find(z=>z[0]===sel);
+  if(z){const len=shotLen(RUN,f.dr,f.l),e=at(S1*(f.a!=null?f.a:z[2]),R*len),v=[e[0]-C,e[1]-C],ln=Math.hypot(...v);let q=[v[1]/ln,-v[0]/ln];if(q[1]>0||(Math.abs(q[1])<.35&&q[0]*(e[0]-C)<0))q=[-q[0],-q[1]];
+    const bow=34,ctl=[C+v[0]/2+q[0]*bow*2,C+v[1]/2+q[1]*bow*2],sty=`--ht:${fly?1.2:(.25+.1*RUN).toFixed(2)}s;--hd:${dl};--hx:${f1(-v[0])}px;--hy:${f1(-v[1])}px;--bx:${f1(q[0]*bow)}px;--by:${f1(q[1]*bow)}px`,d=`d="M${C} ${C}${fly?'Q'+ctl.map(f1).join(' ')+' ':'L'}${e.map(f1).join(' ')}"`;
+    hit=(fly?`<path class="dhs" d="M${C} ${C}L${e.map(f1).join(' ')}"/><path class="dhw${nw}" style="${sty}" ${d}/>`:'')+`<path class="dhl ${wagCls(RUN)}${fly?' fly':''}${nw}" style="${sty}" ${d}/><g class="dhit${fly?' fly':''}${nw}" data-r="${RUN}" data-d="${len.toFixed(3)}" style="${sty}"><g class="dhb"><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${fly?15:12}"/><text x="${f1(e[0])}" y="${f1(e[1]+(fly?6.5:5.5))}" text-anchor="middle">${RUN}</text></g></g>`}
+  return `<svg class="dwh" viewBox="0 0 300 300" data-a="dirtap" role="img" aria-label="Field: tap where the ball went"><defs><radialGradient id="dwbl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d93a3a"/><stop offset=".55" stop-color="#b01620"/><stop offset="1" stop-color="#7a0a12"/></radialGradient></defs>
+    ${st}<circle class="dwf" cx="${C}" cy="${C}" r="${G}"/><circle class="dwc in" cx="${C}" cy="${C}" r="${f1(R*RINGI)}"/><circle class="dwc" cx="${C}" cy="${C}" r="${R}"/><rect class="dwp" x="${C-4.5}" y="${C-17}" width="9" height="34" rx="2"/>${hit}</svg>`}
+/** The same choice by name, for a keyboard or a screen reader: out of sight until a key moves to it. It saves the area only, with no exact spot. */
+const dirKeys=f=>`<div class="dkeys" role="group" aria-label="Or choose a fielding position">${['i','o'].map(g=>DIRZ.map(z=>`<button data-a="dir" data-v="${z[0]}" data-r="${g}" aria-pressed="${f.d===z[0]&&(f.dr||'o')===g}">${dirName(z[0],g)}</button>`).join('')).join('')}</div>`;
+/** Save where the last ball went. Always one fix event, so Undo and history keep working. */
+function dirSave(o){const bi=lastBallIdx();if(bi<0)return;DIRF={k:o.d,i:bi,t:Date.now()};const f=S.feed[S.feed.length-1];if(f&&f.bat!=null&&batHand(f.team,f.bat)==='L')match.hands=Object.assign({},match.hands,{[f.team+'_'+f.bat]:'L'});try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}push(Object.assign({k:'fix',i:bi},o,{t:Date.now()}))}
 // iPhone and iPad only show a button being pressed (:active) when the page listens for touches
 document.addEventListener('touchstart',()=>{},{passive:true});
-document.addEventListener('keydown',e=>{const g=(e.key==='Enter'||e.key===' ')&&e.target&&e.target.closest&&e.target.closest('g.dz');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /** Optional "where did it go?" row under the scoring pad, for the last scoring shot only. One tap adds it; skipping is fine. */
 function dirPick(){if(!match||!S||!S.feed.length)return '';const f=S.feed[S.feed.length-1];if(!f||f.type==='end'||!(f.r>0)||f.i!==lastBallIdx())return '';const L=batHand(f.team,f.bat)==='L',hb=(h,l)=>`<button data-a="dhand" data-v="${h}" class="k3d${(h==='L')===L?' kon':''}" aria-pressed="${(h==='L')===L}">${l}</button>`,HND=`<div class="dhnd"><span>${esc(nm(f.team,f.bat))} bats</span><div class="dhb2" role="group" aria-label="Batting hand">${hb('R','Right')}${hb('L','Left')}</div></div>`;
-  return `<div class="dirp" role="group" aria-label="Where did the shot go? Optional"><span class="sm mute dmsg">${f.d?'<span class="dok" role="status">'+KI.ok+esc(dirName(f.d,f.dr))+'</span>':'Where did the '+f.r+' go? <i>(optional)</i>'}</span>${HND}<div class="dfld"><span>${L?'Leg':'Off'}<br>side</span>${dirWheel(f.d,L,f.r,f.dr)}<span>${L?'Off':'Leg'}<br>side</span></div>${f.d?'<span class="sm mute dchg">Tap another area to change it</span>':''}</div>`}
+  return `<div class="dirp" role="group" aria-label="Where did the shot go? Optional"><span class="sm mute dmsg">${f.d?'<span class="dok" role="status">'+KI.ok+esc(dirName(f.d,f.dr))+'</span>':'Tap where the '+f.r+' went <i>(optional)</i>'}</span>${HND}<div class="dfld"><span>${L?'Leg':'Off'}<br>side</span>${dirWheel(f,L)}<span>${L?'Off':'Leg'}<br>side</span></div>${f.d?'<span class="sm mute dchg">Tap again to move it</span>':''}${dirKeys(f)}</div>`}
 /** Match fields for analytics (1.32.1-ah25, agreed by Ahsan 20 Dec): saved on new matches; for older matches they are worked out the same way when read, so nothing is rewritten.
  *  {season, team_id (our team's name), team_category (senior/junior/social/indoor from the club profile), game_type (league/cup/friendly/other), competition, rule_type, pc_match_id} */
 function matchMeta(m){if(!m)return {};const fx=m.fixtureId&&typeof FIX!=='undefined'&&Array.isArray(FIX)?FIX.find(f=>f.id===m.fixtureId):null;
@@ -1228,7 +1239,7 @@ function matchMeta(m){if(!m)return {};const fx=m.fixtureId&&typeof FIX!=='undefi
 function lastBallIdx(){const ev=(match&&match.ev)||[];for(let i=ev.length-1;i>=0;i--){if(ev[i].k==='ball')return i;if(ev[i].k!=='fix')return -1}return -1}
 /** Overs, worm and shots for each innings, from the scoring feed. */
 function lvData(S){const out=[];for(const f of S.feed){if(f.type==='end'||f.inn==null||f.ov==null)continue;const I=out[f.inn]||(out[f.inn]={team:f.team,ov:[],wk:[],shots:[],off:{}});if(f.r>0)I.off[f.bat]=(I.off[f.bat]||0)+f.r;
-  I.ov[f.ov]=(I.ov[f.ov]||0)+f.runs;I.wk[f.ov]=(I.wk[f.ov]||0)+(f.type==='W'&&f.how!=='retired hurt'?1:0);if(f.d)I.shots.push({d:f.d,dr:f.dr,r:f.r,bat:f.bat,i:f.i})}
+  I.ov[f.ov]=(I.ov[f.ov]||0)+f.runs;I.wk[f.ov]=(I.wk[f.ov]||0)+(f.type==='W'&&f.how!=='retired hurt'?1:0);if(f.d)I.shots.push({d:f.d,dr:f.dr,a:f.a,l:f.l,r:f.r,bat:f.bat,i:f.i})}
   out.forEach(I=>{for(let k=0;k<I.ov.length;k++){I.ov[k]=I.ov[k]||0;I.wk[k]=I.wk[k]||0}let c=0;I.cum=I.ov.map(v=>c+=v)});return out}
 /** Manhattan: runs per over as bars, a dot for each wicket. */
 function chMan(I,k){const n=Math.max(I.ov.length,1),W=320,H=150,pad=18,bw=(W-8)/n,mx=Math.max(6,...I.ov);
@@ -1242,9 +1253,9 @@ function chWagon(shots,left){const C=150,R=92,G=103,r1=106,r2=153,f=v=>v.toFixed
   const st=DIRZ.map(([k,n,ang])=>{const v=tot[k]||0,c=(S1*ang+360)%360,a=c-22.5,b=c+22.5,g=r=>1.6/r*57.3,[x,y]=xy(c,123.5),low=c<90||c>270,q=low?146.5:140.5; // low = bottom half: the name is written the other way round so it is never upside down
     return `<g class="wst${mx&&v===mx?' top':''}${v?'':' nil'}" data-z="${k}"><title>${n}: ${v} run${v===1?'':'s'} from ${ct[k]||0} scoring shot${ct[k]===1?'':'s'}</title><path class="wsd" d="M${pt(a+g(r1),r1)}L${pt(a+g(r2),r2)}A${r2} ${r2} 0 0 1 ${pt(b-g(r2),r2)}L${pt(b-g(r1),r1)}A${r1} ${r1} 0 0 0 ${pt(a+g(r1),r1)}Z"/><path id="${uid}${k}" fill="none" d="${low?`M${pt(b-1,q)}A${q} ${q} 0 0 0 ${pt(a+1,q)}`:`M${pt(a+1,q)}A${q} ${q} 0 0 1 ${pt(b-1,q)}`}"/><text class="wsn"><textPath href="#${uid}${k}" startOffset="50%" text-anchor="middle">${n}</textPath></text><text class="wsv" x="${f(x)}" y="${f(y+6)}" text-anchor="middle">${v}</text></g>`}).join('');
   const ang=Object.fromEntries(DIRZ.map(z=>[z[0],z[2]]));
-  const ln=[...shots].sort((a,b)=>b.r-a.r).map(x=>{const six=x.r>=6,e=xy(S1*((ang[x.d]||0)+(x.i*.618034%1*34-17)),six?G+1:R*shotLen(x.r,x.dr)),p=e.map(f),d=`d="M${C} ${C}L${p.join(' ')}"`; // longest first, so short shots stay in sight
+  const ln=[...shots].sort((a,b)=>b.r-a.r).map(x=>{const six=x.r>=6,e=xy(S1*(x.a!=null?x.a:(ang[x.d]||0)+(x.i*.618034%1*34-17)),six?G+1:R*shotLen(x.r,x.dr,x.l)),p=e.map(f),d=`d="M${C} ${C}L${p.join(' ')}"`; // longest first, so short shots stay in sight
     return `<g class="wl ${wagCls(x.r)}" data-x="${f(e[0]-C)}"><title>${x.r} to ${esc(dirName(x.d,x.dr))}</title>${six?`<path class="wlh" ${d}/>`:''}<path ${d}/>${six?`<circle cx="${p[0]}" cy="${p[1]}" r="4.2"/>`:''}</g>`}).join('');
-  return `<svg class="ch wag" viewBox="-4 -4 308 308" role="img" aria-label="Wagon wheel: ${shots.length} scoring shot${shots.length===1?'':'s'}. ${DIRZ.filter(z=>tot[z[0]]).map(z=>z[1]+' '+tot[z[0]]).join(', ')}">${st}<circle cx="${C}" cy="${C}" r="${G}" class="wgr"/><circle cx="${C}" cy="${C}" r="56" class="wgi"/><circle cx="${C}" cy="${C}" r="${R}" class="wgb"/>${ln}<rect x="${C-3.5}" y="${C-13}" width="7" height="26" rx="1.5" class="wgp"/></svg>`}
+  return `<svg class="ch wag" viewBox="-4 -4 308 308" role="img" aria-label="Wagon wheel: ${shots.length} scoring shot${shots.length===1?'':'s'}. ${DIRZ.filter(z=>tot[z[0]]).map(z=>z[1]+' '+tot[z[0]]).join(', ')}">${st}<circle cx="${C}" cy="${C}" r="${G}" class="wgr"/><circle cx="${C}" cy="${C}" r="${f(R*RINGI)}" class="wgi"/><circle cx="${C}" cy="${C}" r="${R}" class="wgb"/>${ln}<rect x="${C-3.5}" y="${C-13}" width="7" height="26" rx="1.5" class="wgp"/></svg>`}
 /** Colour of a shot on the wheel and in its key: 1 white, 2 sky, 3 navy, 4 yellow, 6 red with a white edge (5 is overthrows, orange). */
 const wagCls=r=>'w'+Math.min(Math.max(r,1),6);
 /** Key under the wagon wheel with how many of each, and a note when some runs have no direction, so the stands don't add up to the score. */
@@ -1300,17 +1311,39 @@ const lkBy=(L=LOCK)=>lkName(L)==='you'?'You are scoring this match on another de
 const lkTook=w=>w==='you'?'You took over scoring on another device':w+' took over scoring on another phone';
 const lockMine=()=>lkMine(LOCK);
 const lockFree=()=>!lkTaken(LOCK);
+// Opening Score holds the lock at once, before the keys show (1.32.1-ah70): it used to be taken with the first ball, so two people who both
+// pressed Resume scoring both got the keys. LKSOFT = held on this device only, with no answer yet (no signal, or a slow one): its balls ask who
+// is scoring before they go in. LKERR = the database would not say. lkTry = the match being asked about.
+// lkWatch = this page has been watching someone else score: if they go quiet it asks, and never takes the match by itself.
+let LKSOFT=false,LKERR=false,lkTry='',lkWatch=false;
+/** Takes the lock if it is free or already ours, all in one step in the database, so two devices asking together can't both get it. True = ours. */
+async function lockTx(id){const l=lockRec(),r=await db.tx('locks/'+id,c=>lkTaken(c)?undefined:l),v=r.ok?l:r.v;
+  if(curId===id){LOCK=v;LKSOFT=LKERR=false;if(r.ok)lockAt=l.at}return r.ok}
+const lockLocal=()=>{LOCK=lockRec();lockAt=LOCK.at;LKSOFT=true};
+/** This page would show the scoring keys, and nobody holds the lock. */
+const lockNeed=()=>view==='score'&&!!match&&!!S&&!!S.cur&&!S.done&&can('score')&&!lockMine()&&lockFree();
+function lockHold(){const id=curId;if(!id||!db||!user||BYE||lkTry===id)return;
+  if(OFF){if(!lockMine())lockLocal();return}// told to the others once the signal is back
+  lkTry=id;const draw=()=>{if((view==='score'||view==='home')&&!afBusy())render()},was=LKSOFT;
+  const slow=setTimeout(()=>{if(curId===id&&lkTry===id&&lockNeed()){lockLocal();draw()}},5000);// don't keep a scorer waiting
+  lockTx(id).then(ok=>{if(curId===id&&!ok&&view==='score')toast(lkBy(),5000)},()=>{if(curId===id&&!lockMine())LKERR=true})
+    .then(()=>{clearTimeout(slow);if(lkTry===id)lkTry='';if(curId===id&&!(was&&lockMine()))draw()})}
+/** While Score is open and on screen the lock stays fresh, so a break between balls doesn't free it. */
+function lockBeat(){if(view==='score'&&!document.hidden&&match&&S&&!S.done&&lockMine()&&!LKSOFT&&!OFF&&Date.now()-(LOCK.at||0)>3e5)lockTouch()}
+setInterval(lockBeat,60000);
 /** Asked before anything that changes the score or a name in it (push, Undo, Change Name). False = another device is scoring: says so and draws the page again, which takes the keys away. */
-function lockOk(){if(lockMine())return true;if(!lockFree()){sheet=null;toast(lkBy());render();return false}lockClaim();return true}
+function lockOk(){if(lockMine())return true;if(!lockFree()){sheet=null;toast(lkBy());render();return false}lockLocal();lockHold();return true}
 const lockAgo=()=>{const m=Math.round((Date.now()-(LOCK&&LOCK.at||0))/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
 /** Who is scoring. The login id is for the rules, the name for "Being scored by"; members only, and gone when the match ends. */
 const lockRec=()=>({uid:user.uid,name:myName(),id:myId(),dev:DEVID,at:Date.now()});
-async function lockClaim(){if(!db||!match||!user)return false;const L=lockRec();if(OFF){LOCK=L;lockAt=L.at;return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+match.id).set(L);LOCK=L;lockAt=L.at;return true}catch(e){toast('Could not take over scoring');return false}}
-function lockTouch(){if(!lockMine()||Date.now()-lockAt<60000)return;lockAt=Date.now();const L=Object.assign({},LOCK,{at:lockAt,dev:DEVID});db.doc('locks/'+match.id).set(L).then(()=>{LOCK=L}).catch(()=>{})}
-/** Who is scoring. Asked again once someone has signed in: the database refuses it before that. */
-function lockSub(id){
-  if(unsubLock){unsubLock();unsubLock=null}LOCK=null;
-  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{LOCK=s.exists?s.data():null;if((view==='score'||view==='home')&&!afBusy())render()},()=>{});
+/** Take over scoring: whoever has it. */
+async function lockClaim(){if(!db||!match||!user)return false;const id=match.id,L=lockRec();if(OFF){lockLocal();return true}/* told to the others when the balls are sent */try{await db.doc('locks/'+id).set(L);if(curId===id){LOCK=L;lockAt=L.at;LKSOFT=LKERR=false}return true}catch(e){toast('Could not take over scoring');return false}}
+function lockTouch(){if(!lockMine()||LKSOFT||Date.now()-lockAt<60000)return;lockAt=Date.now();const id=match.id;lockTx(id).then(ok=>{if(!ok&&curId===id&&(view==='score'||view==='home')&&!afBusy())render()},()=>{})}
+/** Who is scoring. Asked again once someone has signed in: the database refuses it before that. Tried a few more times after an error, or this device would never hear of a take over. */
+function lockSub(id,n){
+  if(unsubLock){unsubLock();unsubLock=null}if(!n){LOCK=null;LKSOFT=LKERR=lkWatch=false;lkTry=''}
+  if(id&&db)unsubLock=db.doc('locks/'+id).onSnapshot(s=>{const v=s.exists?s.data():null;if(LKSOFT&&!lkTaken(v))return;LOCK=v;LKSOFT=false;if((view==='score'||view==='home')&&!afBusy())render()},
+    ()=>{if((n||0)<5)setTimeout(()=>{if(curId===id&&user&&approved())lockSub(id,(n||0)+1)},3000*((n||0)+1))});
 }
 function subMatch(id){
   if(unsubMatch){unsubMatch();unsubMatch=null}
@@ -1329,7 +1362,7 @@ function subMatch(id){
 }
 function subList(){
   if(unsubList||!db)return;
-  unsubList=db.matchesList(a=>{matches=a.map(x=>{const e=OUT[x.id];return norm(e&&!e.ok&&e.fix?e.m:x)});if(view==='home'||view==='matches'||isPast()||view.startsWith('tour-'))render()});
+  unsubList=db.matchesList(a=>{matches=a.map(x=>{const e=OUT[x.id];return norm(e&&!e.ok&&e.fix?e.m:x)});if(view==='home'||view==='matches'||isPast()||view.startsWith('tour-'))render();else othPaint()});
 }
 let privOn=false;
 // Old statistics loaded from another platform (Club History, and the figures and player pages built on them). Two ways in only:
@@ -3670,20 +3703,25 @@ function myId(){if(!user)return '';const id=(MYPROF&&MYPROF.pid)||(FO.ppl&&FO.pp
 // Who scored a match, by ID: scorers/<match>/<pc-id> = when they first scored it (beside the match since 1.32.1-ah58, so saving a match can't take
 // anyone off the list; the rules let a login add its own ID once and nobody change or remove one). Noted on the phone first, sent once the change
 // it goes with is online.
-const SCO={k:'',q:{},fail:{},m:{}};// q {match: {id, at, sent}} for this login and club, m lists read for showing {club/match: list, null while loading}
+const SCO={k:'',q:{},fail:{},m:{},w:'',off:null};// q {match: {id, at, sent}} for this login and club, m lists read for showing {club/match: list, null while loading}, w the one listened to
 function scoQ(){const k='pcs_sco|'+outBase()+(user?user.uid:'');if(SCO.k!==k){SCO.k=k;SCO.fail={};try{SCO.q=JSON.parse(localStorage.getItem(k))||{}}catch(e){SCO.q={}}
   for(const [i,x] of Object.entries(SCO.q))if(x.sent&&Date.now()-x.sent>30*864e5)delete SCO.q[i]}return SCO.q}
 function scoKeep(){try{localStorage.setItem(SCO.k,JSON.stringify(SCO.q))}catch(e){}}
-function scoForget(){SCO.k='';SCO.q={};SCO.m={};try{Object.keys(localStorage).filter(k=>k.startsWith('pcs_sco|')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function scoForget(){scoStop();SCO.k='';SCO.q={};SCO.m={};try{Object.keys(localStorage).filter(k=>k.startsWith('pcs_sco|')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function scorerAdd(m){const id=myId();if(!id||!m||!m.id||!user)return;const q=scoQ();if(q[m.id]&&q[m.id].id===id)return;q[m.id]={id,at:Date.now()};scoKeep()}
 /** The change was not saved after all: not listed for it. */
 function scorerDrop(mid){const q=scoQ();if(q[mid]&&!q[mid].sent){delete q[mid];scoKeep()}}
 async function scorerSend(mid){if(OFF||!db||!user)return;const q=scoQ(),e=q[mid],p='scorers/'+mid+'/'+(e&&e.id);if(!e||e.sent||e.busy||SCO.fail[mid]>2)return;
   Object.defineProperty(e,'busy',{value:true,configurable:true});
-  try{if(!await db.get(p))await db.doc(p).set(e.at);e.sent=Date.now();if(q===SCO.q)scoKeep();delete SCO.m[CLUB_ID+'/'+mid];if($('#idmatch')&&!afBusy())render()}catch(x){SCO.fail[mid]=(SCO.fail[mid]||0)+1}delete e.busy}
+  try{if(!await db.get(p))await db.doc(p).set(e.at);e.sent=Date.now();if(q===SCO.q)scoKeep()}catch(x){SCO.fail[mid]=(SCO.fail[mid]||0)+1}delete e.busy}
 function scorerSendAll(){for(const [id,e] of Object.entries(scoQ()))if(!e.sent&&!(OUT[id]&&!OUT[id].ok))scorerSend(id)}
-/** The list for a match of this club, or null while it is being read. */
-function scorersOf(mid){const k=CLUB_ID+'/'+mid;if(SCO.m[k]===undefined){SCO.m[k]=null;db.get('scorers/'+mid).catch(()=>null).then(v=>{SCO.m[k]=v||{};if($('#idmatch')&&!afBusy())render()})}return SCO.m[k]}
+/** The list for a match of this club, or null while it is being read. The one on screen is listened to (1.32.1-ah71), so someone who takes over shows by themselves. */
+function scorersOf(mid){const k=CLUB_ID+'/'+mid;
+  if(SCO.w!==k||SCO.m[k]===undefined){scoStop();SCO.w=k;if(SCO.m[k]===undefined)SCO.m[k]=null;
+    const got=v=>{if(SCO.w!==k)return;SCO.m[k]=v;setTimeout(()=>{if($('#idmatch')&&!afBusy())render()},0)};
+    SCO.off=db.doc('scorers/'+mid).onSnapshot(s=>got(s.exists?s.data():{}),()=>got(SCO.m[k]||{}))}
+  return SCO.m[k]}
+function scoStop(){if(SCO.off)SCO.off();SCO.off=null;SCO.w=''}
 const maId=m=>'ma-'+m,toId=t=>'to-'+t;// shown IDs of matches and tournaments: their key in the database, so every old one has an ID too
 /** An ID as soon as there is an account, before any club: kept in people/<uid>, and it comes along when they join one. */
 function idEnsure(){if(idEnsure.p||!user||!db||DEL.going)return idEnsure.p||Promise.resolve();
@@ -4306,13 +4344,13 @@ const wScore=m=>[m.batFirst,1-m.batFirst].map(t=>{const J=S.inn.find(x=>x.bat===
 /* The first page, as swipe cards (1.32.1-ah54, Ahsan's pick "Match Cards"). PB.f = the filter: '' all, 'live', 'res', 'fx' or 'c:<club>'.
    Each part is redrawn only when it changed, so a new ball never moves a row someone is swiping. */
 const pbTeam=(n,col,s,ov,dim)=>`<div class="pbl${dim?' dim':''}">${badge(n,col,28)}<span>${esc(n)}</span><span class="pbs">${s?`${ov?`<small>(${ov} ov)</small>`:''}<b>${s[0]}${s[1]<10?'/'+s[1]:''}</b>`:'<small>Yet to bat</small>'}</span></div>`;
-const pbCard=(href,top,pill,a,b,foot,w)=>`<a class="card pbc" href="${href}"><div class="pbt"><span>${esc(top)}</span>${pill}</div>${a}${b}<div class="pbf${w?' w':''}">${esc(foot)}</div></a>`;
+const pbCard=(href,top,pill,a,b,foot,w,lv)=>`<a class="card pbc${lv?' lv':''}" href="${href}"><div class="pbt"><span>${esc(top)}</span>${pill}</div>${a}${b}<div class="pbf${w?' w':''}">${esc(foot)}</div></a>`;
 /** A live match. Only called inside inMatch(). */
 function pbLive(c,m){
   const st=wStatus(m,S),I1=S.inn[0],sec=S.inn.length>1&&S.inn[1],begun=sec&&(sec.lb||sec.runs),brk=!!I1&&(st.txt==='Innings break'||(st.pre&&!!sec)),two=1-m.batFirst;
   const row=(t,dim)=>{const J=S.inn.find(x=>x.bat===t),on=J&&(t===m.batFirst||begun);return pbTeam(tn(t),m.teams[t].col,on?[J.runs,J.w]:null,on?ovs(J.lb):'',dim)};
   return pbCard(pmHref(c.id,m.id),(m.meta&&m.meta.competition)||m.title||c.name,brk?'<span class="pbp">Innings break</span>':st.live?'<span class="pbp on">LIVE</span>':'<span class="pbp">Starting soon</span>',
-    row(m.batFirst,begun),row(two),brk?`${tn(two)} need ${S.target||I1.runs+1} to win`:st.txt.replace(' · starting soon',''))}
+    row(m.batFirst,begun),row(two),brk?`${tn(two)} need ${S.target||I1.runs+1} to win`:st.txt.replace(' · starting soon',''),false,true)}
 function pbRes(r){const T=[[r.tm,r.a],[r.opp,r.b]],row=i=>pbTeam(T[i][0],(r.col||[])[i],T[i][1],(r.ov||[])[i],r.o===(i?'won':'lost'));
   return pbCard(pmHref(r.c,r.id),[new Date(r.at).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),r.cp].filter(Boolean).join(' · '),'<span class="pbp">Result</span>',row(r.f?1:0),row(r.f?0:1),r.res,r.o==='won'||r.o==='lost')}
 function pbFx(f,today){const d=new Date(f.date+'T12:00:00'),g=o=>d.toLocaleDateString('en-GB',o),t=f.date===today;
@@ -4378,6 +4416,13 @@ const pubTick0=()=>{if(!PB.busy&&(pubDue()||!PB.err))pubTick()};
 // version (the PR check looks for it), and adds or changes FAQs when what people see or do changes.
 // The spider maps build themselves from SECS (the menus) plus HELP_MORE, so a new menu page appears on the map by itself.
 const HELP_NEW=[
+  {v:'1.32.1-ah71',t:'<b>Match ID and scorer IDs while scoring</b>: they are now at the bottom of the <b>Scorecard</b> tab in Score, and on the page you see while someone else is scoring. When someone takes over, their ID joins the list by itself after their first ball.'},
+  {v:'1.32.1-ah70',t:'<b>Resume scoring locks the match straight away</b>: whoever opens Score first is the scorer, and everyone else sees their name and <b>Take over scoring</b>. If two people press it at the same moment, only one gets the keys. Before, the match was only locked by the first ball, so two phones could both be ready to score. It stays yours while Score is open on your screen, even through a break.'},
+  {v:'1.32.1-ah68',t:'<b>Tap exactly where the ball went</b> while scoring. The field has no position names on it now: tap any spot and the ball lands there, and the app works out the position (Cover, Long on and so on) and shows it by the field. Match charts then draws each shot where it was tapped, so two singles to Cover no longer have to look the same. A four still runs to the boundary and a six goes over it. Matches scored before this look as they did.'},
+  {v:'1.32.1-ah67',t:'<b>You now confirm the end of each over</b>: after the last ball, the scoring page shows End of Over with the runs off it, and the field stays so you can tap where that shot went. <b>Who Is Bowling?</b> comes only after you tap <b>End Over</b>. Undo Last takes the ball off if it was wrong. The field also stays after the last ball of an innings.'},
+  {v:'1.32.1-ah66',t:'<b>The field you tap while scoring now matches the wagon wheel</b>: the same inner circle, boundary line and grass, with the deep positions as stands round the outside. You still tap a position to say where the shot went. The line to the ball has the same colour as on the wagon wheel, and the stand you tapped turns gold.'},
+  {v:'1.32.1-ah65',t:'<b>Take over scoring from Home</b>: when a match is being scored on another device, the live match tile on Home now has <b>Take over scoring</b> next to Follow scoring (tap twice, as on the Score page). And if that match is on the other channel, Home and Score now show it with a button to open it. Before, a device on Channel 1 said No live match while Channel 2 was being scored.'},
+  {v:'1.32.1-ah69',t:'<b>Live matches stand out</b> on the first page when you aren\'t signed in: their cards are now in the theme\'s dark colour, like the live match on Home.'},
   {v:'1.32.1-ah64',t:'<b>Safer scoring</b>: when another device takes over, <b>Undo Last</b> and <b>Change Name</b> stop too, and a ball tapped just as the signal drops is checked before it goes in. Correcting a dismissal in an old match now waits its turn if someone is scoring it, and is kept on your phone if there is no signal. <b>Byes and leg byes off a no-ball</b> can be scored, and byes, leg byes and no-balls go up to 6. The partnership starts again after a batter retires. With no signal, My Profile says so instead of loading for ever. On the sign-in page, errors are now in red, and a wrong email or password also offers <b>Create an account</b>.'},
   {v:'1.32.1-ah63',t:'<b>A clearer wagon wheel</b> on the scorecard: a ring of stands round the boundary shows how many runs went to each area, with the best one in gold. Ones, twos, threes, fours and sixes each have their own colour, and the key under it counts them.'},
   {v:'1.32.1-ah62',t:'<b>My Profile fixes</b>: the line under your name now says who can see you. Your club always sees your name, photo and figures; the <b>Share</b> button only decides whether people outside it can. If your signal drops while you share, the app says so. <b>My Juniors</b> is back for parents who are not in the squad, and a new account made from a shared link opens that player\'s page.'},
@@ -4464,7 +4509,7 @@ const HELP_FAQ={
     ['How do I get notifications?','Tap the <b>gear</b> (App Settings) → <b>Turn on for this device</b>, and say yes when your phone asks. Then switch each kind on or off: match started, wickets, result, and "Are you available?". On an iPhone or iPad first tap <b>Share</b> → <b>Add to Home Screen</b> in Safari, and open the app from there. Notices arrive a minute or two after the ball. Signing out turns them off on that device. If you belong to more than one club, turn them on in each: open the club from <b>My Clubs</b> first. Tapping a notice opens the club it came from.'],
     ['Can I sign in with Google?','Yes, if you see a <b>Google</b> button on the sign-in page: tap it. To sign up, tap <b>Create an account</b>, answer the first two questions, then tap <b>Google</b> instead of typing your email. If your account here uses the same email, Google opens that account. In the browser inside WhatsApp or Facebook, Google may refuse: open the app in Safari or Chrome.'],
     ['How do I show the bowling figures on the stream?','While scoring, scroll to the <b>Stream</b> tile and tap <b>Bowling Card (5 s)</b>. It shows on the stream for 5 seconds and goes by itself. <b>Batting Card (5 s)</b> does the same for the batting. Both are also at the top of the Scorecard tab.'],
-    ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The number in each stand round the wagon wheel is the runs hit to that area, and gold is the highest. Each line is a scoring shot: white for one, light blue for two, navy for three, yellow for four, and red with a ball for six. It only counts shots where the scorer tapped where the ball went, so the stands can add up to less than the score.'],
+    ['Where are the match charts?','Open the scorecard of any match (live or past) and scroll down to Match charts: a worm, a Manhattan and a wagon wheel. The number in each stand round the wagon wheel is the runs hit to that area, and gold is the highest. Each line is a scoring shot: white for one, light blue for two, navy for three, yellow for four, and red with a ball for six. Shots are drawn where the scorer tapped; in matches scored before 30 December 2026 only the area is known, so the exact line is a guess. It only counts shots where the scorer tapped where the ball went, so the stands can add up to less than the score.'],
     ['{{How do I find a player\'s page?}}','Go to <b>Analytics</b> → <b>Players</b> and type a name, or tap All, Current or Ex-players. Tap a letter in the <b>A–Z</b> bar to jump to the first player whose first name starts with it. Each page shows the player\'s whole Play-Cricket career for the club, plus matches scored in the app once they are linked. Tap <b>Compare with</b> and pick another name to see them side by side.'],
     ['What is Club Analytics?','<b>Analytics</b> → <b>Club Analytics</b> adds up the leather-ball matches scored in the app, starting with the 2027 season: totals, the record book, leaders, results and charts. Open <b>Filters</b> for season, team, category or game type. Under each chart, <b>Show the numbers</b> gives the figures as a table. Batting averages and strike rates need at least 5 innings.{{ <b>Old statistics</b> shows the figures loaded from before the app. Tap <b>All</b>, <b>Current</b> or <b>Ex-players</b> at the top, and open <b>Filters</b> for era, season, team, category or game type. <b>Game type</b> figures (League, Friendly, Cup) are added up from the scorecards. So are figures for a team or category in one season, era or game type. All the filters work together. Under each chart, <b>Show the numbers</b> gives the figures as a table. If it says no history yet, load it in <b>Admin</b> → <b>Club History</b>.}}'],
     ['{{Why do team figures ignore the season I picked?}}','Play-Cricket gives team figures for all seasons together, not season by season, so when you pick a team and a season the team figures cover every season. The page says so when it happens.'],
@@ -4509,8 +4554,9 @@ const HELP_FAQ={
     ['How do new people join the club?','Admin → Users → <b>Share join link</b>, and post it in the club WhatsApp. People create an account, confirm their email and ask to join. Home shows how many are waiting. On <b>Users</b>, choose their role and tap <b>Approve</b>, or <b>Delete</b> to say no. Club sign-up codes have gone: links shared with an old code still work, but you approve each person.'],
     ['How do roles and permissions work?','Admin → <b>Roles and Permissions</b>. Admin, Captain and Player are built in; add your own (Scorer, Treasurer, Junior coach) and tick what each can do. You can only hand out permissions you have yourself.'],
     ['How do I score byes off a no-ball?','Tap <b>No-ball</b>, choose <b>Byes</b> or <b>Leg Byes</b> instead of Off the Bat, then how many. The no-ball goes to the bowler, the byes to extras, and nothing to the batter.'],
+    ['What happens at the end of an over?','After the sixth ball you see <b>End of Over</b> with the runs off it. If the last ball was a scoring shot, tap the field to say where it went (optional). Then tap <b>End Over</b> and choose the next bowler. If the ball was wrong, tap <b>Undo Last</b> instead.'],
     ['How do I start and score a match?','Match Centre → <b>New Match</b>: teams (pick from the club squad), overs, match type and rules. Then score ball by ball. <b>↶ Undo last</b> takes back the last ball; corrections stay in the match history.'],
-    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice). The first then stops. A phone that has gone quiet for 45 minutes loses the lock.'],
+    ['Two phones want to score the same match.','Only one device scores a match at a time, even when both are signed in to the same account. The other one sees who is scoring and can <b>Take over scoring</b> (tap twice), on the Score page or on the live match tile on Home. The first then stops. If the match is on the other channel, Home and Score show it with a button to open it first. The match is yours from the moment Score opens, and stays yours while Score is on your screen. A phone that has been away from it for 45 minutes loses it to the next person who opens Score.'],
     ['How do I put the score on the YouTube stream?',"Media → <b>Stream and Overlay</b>. Copy the PRISM link into PRISM's web widget. Channel 1 and Channel 2 let two matches stream at once. <b>Copy supporters' link</b> gives the live score page."],
     ['How do I go live from PRISM?','In PRISM, choose the <b>stream key (RTMP)</b> destination (the one with the <b>R</b> badge), not a YouTube sign-in: <b>MKCC 2s</b> on the 2nd XI / nets phone (Channel 2), <b>MKCC 1s</b> on the 1st XI phone (Channel 1). Each key takes one phone at a time. Add the overlay link as a Web widget, then press <b>Go Live</b>. A YouTube stream is always waiting on that key and starts by itself within about 30 seconds. Check Media → Scheduled Streams for the link to share.'],
     ['YouTube says live streaming is restricted, or "No channel information".',"PRISM is signed in to the wrong YouTube account (one with no live access). Don't use the YouTube sign-in: switch PRISM to the <b>stream key (RTMP)</b> destination for MKCC 2s and Go Live. To fix the sign-in for later, sign out of YouTube in PRISM and sign in again choosing the channel with the PITCH logo."],
@@ -4528,7 +4574,7 @@ const HELP_FAQ={
     ['How do I track membership fees?','Admin → <b>Membership</b>. Set the fee types, then record what each player has paid. The app works out paid, part paid, not paid or exempt.'],
     ['What do I need to know about juniors?','Admin → <b>Juniors and Safeguarding</b> lists under-18s added by their guardians, with their consents. Check the live stream consent before streaming a match with juniors in it. The app keeps no medical or emergency details.'],
     ['How do I fill in the club profile?','Admin → <b>Club Profile</b>: crest, colours, grounds, teams and contacts. Tick <b>public</b> on a contact to show it on the public club page.'],
-    ['How do I find out who scored a match or made a tournament?','Admin → <b>Look Up an ID</b>. Type or tap an ID: matches start with <b>ma-</b> (at the bottom of the scorecard page), tournaments with <b>to-</b>, people with <b>pc-</b> and clubs with <b>cl-</b>. A person\'s ID shows the matches they scored and the tournaments they created. Older matches may say "not recorded".'],
+    ['How do I find out who scored a match or made a tournament?','Admin → <b>Look Up an ID</b>. Type or tap an ID: matches start with <b>ma-</b> (at the bottom of the scorecard, also on the Scorecard tab while scoring), tournaments with <b>to-</b>, people with <b>pc-</b> and clubs with <b>cl-</b>. A person\'s ID shows the matches they scored and the tournaments they created. Older matches may say "not recorded".'],
     ['How do I clear test matches?','Admin → <b>Clear Test Data</b> (needs the Clear permission). A backup file downloads to your phone first; type CLEAR to confirm.'],
     ['Who keeps this Help page up to date?',"The Team (the four Masters). Every update to the app adds a line to <b>What's new</b> here and changes any answers that changed. The map follows the menus by itself."]
   ]
@@ -5468,7 +5514,7 @@ function favLoad(){if(FAVLD||!user)return;FAVLD=1;FAVST='wait';const uid=user.ui
 function favWait(){favLoad();if(FAVST!=='wait')return false;toast('Your saved choices are still loading. Try again in a moment.');return true}
 /** Forget one person's choices and the club history when they sign out or someone else signs in (1.32.1-ah30). */
 // The caller then loads the page afresh (1.32.1-ah35): half-filled forms, the last person's profile and juniors, and every live read made as them go with it.
-function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true);SCO.k='';SCO.m={}}
+function acctReset(){FAVS=TABS=PTILES=HTILES=null;FAVLD=0;FAVST='';PTED=HTED=false;foReset();anReset();osReset();hcClear();keepClear(1);whoClear(true);scoStop();SCO.k='';SCO.m={}}
 function favCache(){try{localStorage.setItem(favKey(),JSON.stringify({favs:FAVS,tabs:TABS,ptiles:PTILES,htiles:HTILES}))}catch(e){}}
 function favSave(){favCache();if(!user)return;
   if(FAVST!=='ok'){toast('Saved on this phone only: your account could not be read.');return}   // never save over choices we haven't seen
@@ -5729,7 +5775,7 @@ function dLive(m,inPlay,sc){
     ${I.closed?'':`<div class="hbat">${bt(I.st,1)}${bt(I.ns)}${w?`<span>${esc(nmm(m,I.fld,bo))} <span class="hdim">bowling</span></span><b>${w.w}/${w.r}</b><span class="hdim">${ovs(w.b)} ov</span>`:''}</div>
     <div class="hov"><span class="hdim">${now?'This over':'Last over'}</span>${ov.map(ball).join('')}${now?'<i class="nx"></i>'.repeat(6-I.lb%6):''}</div>`}`:`<div class="hbig2">${esc(m.title||'Match')} · ${I.maxOv} overs</div>`}
     ${sc&&!mine?`<div class="hdim" id="dlock">${esc(lkBy())}</div>`:''}
-    <div class="dbtn">${sc?`<a class="go" href="#score">${!mine?'Follow scoring':inPlay?'Resume scoring':'Start scoring'}</a>`:''}<a href="#card"${sc?'':' class="go"'}>Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
+    <div class="dbtn${sc&&!mine?' n4':''}">${sc?`<a class="go" href="#score">${!mine?'Follow scoring':inPlay?'Resume scoring':'Start scoring'}</a>${mine?'':'<button data-a="locktake">Take over scoring</button>'}`:''}<a href="#card"${sc?'':' class="go"'}>Scorecard</a><a href="${esc(wLink())}" target="_blank" rel="noopener">Supporters' page</a></div></div>`}
 /** No match on: days to the next fixture with availability, else the latest result. */
 function dCount(nx,up,last,sc){
   const nets=sc?`<a href="#nets">${netsOn()&&NETS&&!NETS.ended?'Resume nets':'Start nets session'}</a>`:'',nw=c=>sc?`<a${c?' class="go"':''} href="#new">${ph('plus-circle')}New Match</a>`:'';
@@ -5779,14 +5825,14 @@ function rHome(){
   const blank=HTED?[]:T.filter(x=>!x.h&&HT_PL[x.k]&&!ptMine());
   const nv=nav();app.innerHTML=`${appBar()}${nv.replace('<div class="tnav"></div>','')?`<div class="top"><div class="band">${nv}</div></div>`:''}${appNav()}
   <div class="band dash" style="text-align:left">${TEST_AREA?`<div style="margin:0 0 14px">${taCard()}</div>`:''}
-    ${HTED?htEditor():''}${evCard()}${outCards()}
+    ${HTED?htEditor():''}${evCard()}${outCards()}${othSlot()}
     <div class="hmtop${side.length?' two':''}"><section class="hst"><div class="dhero"><div class="dhi"><h1 class="hello"><span>${dGreet()}${first?',':''}</span>${first?` <b>${esc(first)}</b>`:''}</h1><p class="hsub">${esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))}</p><div class="hchips"><div id="dwx" class="dwx">${wxHtml()}</div><button class="htb" data-a="hted" aria-label="Change Home tiles" title="Change Home tiles">${edIco()}</button></div></div><img src="${PCLOGO}" alt="Pitch Comedians" class="dwm" width="104" height="104"></div>
     ${waitCard()}${repCard()}${live?dLive(m,inPlay,sc):dCount(nx,up,res[0],sc)}</section>${side.length?`<div class="hmside">${side.map(x=>`<div class="hmt" data-tile="${x.k}">${x.h}</div>`).join('')}</div>`:''}</div>
     <div class="hmg">${rows.map(([x,f])=>`<div class="hmt${f?' full':''}" data-tile="${x.k}">${x.h}</div>`).join('')}</div>
     ${blank.length?'<p class="sm mute" style="text-align:center">Your own figures appear here once your squad entry is linked to your Play-Cricket record.</p>':''}
     ${HTED?'':`<div class="row" style="justify-content:center;margin-top:14px"><button class="htmore" data-a="hted">${ph('plus-circle')} Add or change tiles</button></div>`}
     ${(()=>{if(!cpPriv())return '';cpPrivSub();if(!cpReady())return '';const K=cpChecks(CPUB,CPRIV),pc=cpPct(K);return pc<100?`<div class="card" style="margin:16px 0 0;text-align:left"><div class="row" style="justify-content:space-between;align-items:center"><b>Club Profile ${pc}% complete</b><a class="btn pri" href="#clubprofile" style="min-height:40px">Finish setting up</a></div><div style="height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--gt,var(--g))"></div></div></div>`:''})()}
-    <p class="sm mute" style="text-align:center">Version 1.32.1-ah64 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
+    <p class="sm mute" style="text-align:center">Version 1.32.1-ah71 · ${esc(clubName())} · Signed in as ${esc(user&&user.email||'')} (${esc(roleName(role))}) · <button data-a="signout" style="min-height:32px;padding:0 10px;font-size:14px">Sign out</button></p>
   </div>`;
 }
 function rMatches(){
@@ -6285,6 +6331,15 @@ function rulesApply(){
 }
 function rulesSet(preset,tier){const r=$('#rules'),t=$('#tier');if(!r||!t)return;if(CCL.PRESETS[preset]&&![...r.options].some(x=>x.value===preset))r.insertAdjacentHTML('beforeend',`<option value="${preset}">${esc(CCL.PRESETS[preset])}</option>`);r.value=CCL.PRESETS[preset]||fmtOf(preset)?preset:'';let lt='';try{lt=localStorage.getItem('cclTier')||''}catch(x){}t.value=CCL.T[tier]?tier:CCL.T[lt]?lt:'t5-7';rulesApply()}
 function maxBoAuto(){const o=$('#overs'),b=$('#maxbo');if(!o||!b||b.dataset.touched)return;const n=+o.value||0;b.value=n>0?Math.ceil(n/5):''}
+/** The last ball of an over waits here until the scorer taps End Over (Ahsan, 30 Dec), so its shot can still go on the field. Only then come the new batter, if the ball was a wicket, and the new bowler.
+ *  OVOK = the over-ending ball already confirmed on this phone. Nothing is saved with the match: a phone opened or taking over between overs just asks once more. */
+let OVOK='';
+const ovKey=f=>match.id+':'+f.i+':'+f.t;
+/** The ball that ended the over, while no new bowler is chosen; else null. */
+function ovBall(){const I=S&&S.cur,f=S&&S.feed[S.feed.length-1];return I&&!I.closed&&I.bo==null&&f&&f.oe&&f.inn===S.inn.length-1?f:null}
+function overEnd(I){const f=ovBall();if(!f||OVOK===ovKey(f))return '';
+  const r=S.feed.reduce((a,x)=>a+(x.inn===f.inn&&x.ov===f.ov?x.runs:0),0),d=dirPick();
+  return `<div class="card sheet ovend"><h3>End of Over ${f.ov+1}</h3><p>${esc(nm(I.fld,f.bowl))}: ${r} run${r===1?'':'s'} off the over. ${esc(tn(I.bat))} ${I.runs}-${I.w}.</p>${d}<div class="k3g"><button class="k3d kgo" data-a="overok">${KI.end}End Over</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div></div>`}
 function picker(I){
   let slot=null,team=I.bat;
   if(I.st==null)slot='st';else if(I.ns==null)slot='ns';else if(I.bo==null){slot='bo';team=I.fld}
@@ -7010,17 +7065,20 @@ function scHead(){const vs=`<span class="vst">${esc(tn(0))}</span> <span class="
   return head(`<h1 class="mtt" style="color:var(--topt,#fff)">${same?vs:esc(t)}</h1>${same?'':`<p class="mvs" style="color:var(--topm,#cfe3d8)">${vs}</p>`}`)}
 function rScore(){
   if(outHeldNow()){app.innerHTML=(match?scHead():head('<h1 style="color:var(--topt,#fff)">Not Sent</h1>'))+`<div class="band wf">${outCards()}${match&&S&&S.cur?liveInfoHtml(S.cur):''}</div>`;return}
-  if(match&&S&&S.cur&&!S.done&&!lockFree()){
+  if(match&&S&&S.cur&&!S.done&&!lockFree()){lkWatch=true;
     const canSc=can('score');
     const ban=`<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px"><b>🔒 ${esc(lkBy())}</b><div class="sm mute">Last update ${lockAgo()}. You're watching live; this screen updates by itself.</div>
       ${canSc?`<div class="row" style="margin-top:10px"><button data-a="locktake">Take over scoring</button></div><p class="sm mute" style="margin:6px 0 0">${lkName(LOCK)==='you'?'To carry on here instead. Your other device will stop scoring.':'Only if the scorer has swapped phones or their phone has died. Their phone will stop scoring.'}</p>`:''}</div>`;
-    app.innerHTML=scHead()+`<div class="band wf">${ban}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}</div></div>`;return}
-  if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band"><a class="btn pri" href="#new">+ New Match</a></div>`;return}
+    app.innerHTML=scHead()+`<div class="band wf">${ban}${othSlot()}${liveInfoHtml(S.cur)}<div style="margin-top:12px">${scorecardHtml(false)}${idMatch(match)}</div></div>`;return}
+  if(lockNeed()){if(!LKERR&&!lkWatch)lockHold();
+    if(!lockMine()){app.innerHTML=scHead()+`<div class="band wf"><div class="card" style="border:2px solid #2a78d6;margin-bottom:12px">${LKERR?'<b>Could not check who is scoring</b><div class="sm mute">Ask the others first. If nobody is scoring, take over here.</div><div class="row" style="margin-top:10px"><button data-a="lockask">Try again</button><button data-a="locktake">Take over scoring</button></div>':lkWatch?'<b>Nobody is scoring this match now</b><div class="row" style="margin-top:10px"><button class="pri" data-a="lockask">Resume scoring</button></div>':'<b>Checking who is scoring…</b><div class="sm mute">The scoring keys show as soon as this device has the match.</div>'}</div>${liveInfoHtml(S.cur)}</div>`;return}}
+  else lockBeat();
+  if(!match||!S||!S.cur){app.innerHTML=head(`<h1 style="color:var(--topt,#fff)">No live match</h1>`)+`<div class="band">${othSlot()}<a class="btn pri" href="#new">+ New Match</a></div>`;return}
   const tabs=`<div class="sctabs">${[['live','Live Score'],['card','Scorecard'],['hl','Highlights']].map(([k,t])=>`<button data-a="sctab" data-v="${k}" class="${scTab===k?'on':''}">${t}</button>`).join('')}</div>`;
   const hd=scHead();
   if(scTab!=='live'){const I0=S.cur;
     const mini=`<div class="minibar"><span>${badge(tn(I0.bat),match.teams[I0.bat].col,22)} <b>${esc(match.teams[I0.bat].short||tn(I0.bat))} ${I0.runs}/${I0.w}</b> <span class="sm">(${ovs(I0.lb)} ov)</span></span><button class="k3d kgo kln" data-a="sctab" data-v="live">Back to Scoring</button></div>`;
-    app.innerHTML=hd+`<div class="band">${tabs}${mini}${scTab==='card'?`${sheet&&sheet.t==='ed'?edHtml():''}<div class="row" style="margin:0 0 10px"><div class="k3g" style="flex:1;max-width:560px"><button class="k3d" data-a="card5">${KI.board}Batting Card on Stream (5&nbsp;s)</button><button class="k3d" data-a="bowl5">${KI.ball}Bowling Card on Stream (5&nbsp;s)</button></div></div>${scorecardHtml(true)}`:hlListHtml()}</div>`;return}
+    app.innerHTML=hd+`<div class="band">${tabs}${mini}${scTab==='card'?`${sheet&&sheet.t==='ed'?edHtml():''}<div class="row" style="margin:0 0 10px"><div class="k3g" style="flex:1;max-width:560px"><button class="k3d" data-a="card5">${KI.board}Batting Card on Stream (5&nbsp;s)</button><button class="k3d" data-a="bowl5">${KI.ball}Bowling Card on Stream (5&nbsp;s)</button></div></div>${scorecardHtml(true)}${idMatch(match)}`:hlListHtml()}</div>`;return}
   const I=S.cur,bt=p=>I.bt[p]||{r:0,b:0},bw=I.bo!=null?I.bw[I.bo]:null;
   const pl=(p,on)=>p==null?`<div class="n mute">—</div><div class="v"></div>`:`<div class="n ${on?'strike':''}">${esc(nm(I.bat,p))}${on?' *':''}</div><div class="v">${bt(p).r}<i>(${bt(p).b})</i></div>`;
   const chip=s=>`<span class="chip ${/W/.test(s)?'cW':s==='4'?'c4':s==='6'?'c6':/wd|nb|b|lb/.test(s)?'cx':''}">${esc(s)}</span>`;
@@ -7028,13 +7086,13 @@ function rScore(){
   if(sheet&&['endm','dls'].includes(sheet.t))body=sheetHtml(I);
   else if(pcOn()&&!I.closed)body=pcPanel(I);
   else if(I.closed){
-    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">${BI.play}Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>`;
-  }else body=(sheet&&sheet.t==='bm'?sheetHtml(I):'')||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="padw"><div class="pad">
+    body=`<div class="card sheet"><h3>${esc(I.why)}</h3><p>${esc(tn(I.bat))} ${I.runs}-${I.w} (${ovs(I.lb)} ov)</p>${S.inn.length<2&&!S.done?`<p class="sm mute">Target ${I.runs+1}${S.rules&&S.rules.preset==='ccl-wld'?` · ${esc(tn(1-I.bat))} get ${S.total-Math.ceil(I.lb/6)} overs`:''}</p><div class="k3g"><button class="k3d kgo" data-a="nextinn">${BI.play}Start 2nd Innings</button><button class="k3d kend" data-a="endm">${KI.off}End Match</button><button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`:`<p><b>${esc(S.result)}</b></p>${ptsHtml(S)}<div class="k3g"><a class="btn k3d kgo" href="#report">${BI.doc}Match Report</a><a class="btn k3d" href="#card">${BI.table}Final Scorecard</a><a class="btn k3d" href="#hl">${BI.film}Highlights</a>${finesBtn()}<button class="k3d kun" data-a="undo">${KI.undo}Undo Last</button></div>`}</div>${dirPick()}`;   // the innings can end on a scoring shot too: the field stays for it
+  }else body=(sheet&&(sheet.t==='bm'||ovBall())?sheetHtml(I):'')||overEnd(I)||picker(I)||sheetHtml(I)||`${I.fh?'<p class="fhnote">FREE HIT: the batter can only be run out, or stumped off a wide. A wide or another no-ball keeps the free hit.</p>':''}<div class="padw"><div class="pad">
     ${[0,1,2,3].map(v=>`<button data-a="run" data-v="${v}">${v===0?'•':v}</button>`).join('')}
     <button class="k4" data-a="run" data-v="4">4</button><button class="k6" data-a="run" data-v="6">6</button><button data-a="run" data-v="5">5</button><button data-a="undo" class="kun">${KI.undo}Undo</button>
     <button class="kx" data-a="x" data-v="wd">Wide</button><button class="kx" data-a="x" data-v="nb">No-ball</button><button class="kx" data-a="x" data-v="b">Bye</button><button class="kx" data-a="x" data-v="lb">Leg Bye</button>
     <button class="kw" data-a="wk">${KI.wk}WICKET</button><button data-a="swap" class="ksw">${KI.swap}Swap Ends</button><button data-a="end" class="ken">${KI.end}End Innings</button></div>${dirPick()||'<p class="dirh sm mute">After a scoring shot, the field shows here so you can tap where it went.</p>'}</div>`;
-  app.innerHTML=hd+`<div class="band">${tabs}${S.done?'':jrStreamWarn()}<div class="layout">
+  app.innerHTML=hd+`<div class="band">${othSlot()}${tabs}${S.done?'':jrStreamWarn()}<div class="layout">
   <div class="l-quick">${quickHtml(I)}</div>
   <div class="l-info">${liveInfoHtml(I)}<div style="display:none"><div class="who">${pl(I.st,true)}${pl(I.ns,false)}</div>
    <div class="who" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="n">${I.bo!=null?esc(nm(I.fld,I.bo)):'<span class="mute">Bowler to choose</span>'}</div><div class="v">${bw?`${bw.w}-${bw.r}<i>(${ovs(bw.b)})</i>`:''}</div></div>
@@ -7999,7 +8057,7 @@ function hlListHtml(){
       const items=[];if(f.type==='4')items.push(['FOUR',`${b} off ${bo}`,'c4']);if(f.type==='6')items.push(['SIX',`${b} off ${bo}`,'c6']);if(f.type==='W')items.push(['WICKET',`${nm(f.team,f.out)} ${f.dis} ${f.or} (${f.ob})`,'cW']);if(f.ms)items.push([f.ms>=100?'HUNDRED':'FIFTY',`${b} reaches ${f.ms}`,'cx']);
       return items.map(([k2,t,c])=>`<li><span class="ts">${ovb(f)}</span><span class="chip ${c}" style="height:24px;min-width:0;padding:0 8px;font-size:13px">${k2}</span> ${esc(t)}</li>`).join('')}).join('')+'</ul>':'<p class="sm mute">No boundaries, wickets or milestones yet.</p>'}</div>`}).join('');
 }
-const scoringMode=()=>view==='score'&&!scoreExit&&match&&S&&S.cur&&!S.done&&!pastBar&&lockFree();
+const scoringMode=()=>view==='score'&&!scoreExit&&match&&S&&S.cur&&!S.done&&!pastBar&&lockMine();
 /* logos page */
 /* ---------- app colours (saved on this device) ---------- */
 function thGet(){try{return JSON.parse(localStorage.getItem('pcs_theme')||'{}')||{}}catch(e){return{}}}
@@ -8021,7 +8079,7 @@ function applyTheme(tt){
   if(typeof OVQ!=='undefined'&&OVQ)return;
   let t=tt||thDefault(thGet());const R=document.documentElement.style;
   if(!tt&&!thHex(t.top)&&typeof CPUB!=='undefined'&&CPUB&&thHex(CPUB.c1))t=Object.assign({},t,{top:CPUB.c1});   // club colour unless this phone picked its own
-  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit','--tsc','--tsi','--hac','--hact'].forEach(v=>R.removeProperty(v));
+  ['--top','--topt','--topm','--topn','--chase','--bg','--card','--line','color-scheme','--navon','--navpill','--tile','--tink','--tmute','--pri','--prit','--tsc','--tsi','--hac','--hact','--lvc'].forEach(v=>R.removeProperty(v));
   if(['glow','plain'].includes(t.fx))document.documentElement.dataset.fx=t.fx;else delete document.documentElement.dataset.fx;   // Tile effect (1.32.1-ah19)
   // Light / Dark / Follow phone (1.32.1-ah19): a picked background colour still decides light or dark by itself
   const md=thMode(t);if(md==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=md;
@@ -8038,6 +8096,7 @@ function applyTheme(tt){
   if(thHex(t.tile)){const L=thLum(t.tile)>150;R.setProperty('--tile',t.tile);R.setProperty('--tink',L?'#111111':'#ffffff');R.setProperty('--tmute',L?'rgba(0,0,0,.66)':'rgba(255,255,255,.78)')}   // Tile colour (1.32.1-ah19): full colour, writing black or white to suit
   else if(thHex(t.txt)){R.setProperty('--tink','var(--ink)');R.setProperty('--tmute','var(--mute)')}
   if(thHex(t.txt)){R.setProperty('--tink',t.txt);R.setProperty('--tmute',`color-mix(in srgb, ${t.txt} 78%, transparent)`)}   // Text colour on tiles and headers (1.32.1-ah19)
+  const dkc=[t.tile,t.top].filter(thHex);if(dkc.length){let c=dkc.find(x=>thCR(x,'#ffffff')>=7)||dkc[0];while(thCR(c,'#ffffff')<7)c=thMix(c,'#000000',.1);R.setProperty('--lvc',c)}   // the theme's dark colour, for live matches on the signed-out page (1.32.1-ah69): the tile colour, else the top colour, else the tile colour made darker
   if(thHex(t.icon)&&!thHex(t.tile)){R.setProperty('--pri',t.icon);R.setProperty('--prit',thLum(t.icon)>150?'#111111':'#ffffff')}
   if(thHex(t.tile)){const [hh,ss]=thHsl(t.tile),sd=Math.min(ss,40),lt=thHex(t.txt)?t.txt:(thLum(t.tile)>150?'#111111':'#ffffff');
     R.setProperty('--pri',`light-dark(${t.tile}, hsl(${hh} ${Math.min(ss,60)}% 72%))`);R.setProperty('--prit',`light-dark(${lt}, #111111)`);   // dark mode: a lighter version so main buttons stand out on dark cards
@@ -9015,7 +9074,26 @@ function netsPicker(){
 const LIVEALL={1:null,2:null};let liveAllOn=false,NTWARN='',OVTAG=null;
 const ENVTAG=()=>(window.APP_ENV==='dev'||/cricket-dev/i.test(location.pathname))?'DEV':'LIVE';
 function liveAllSub(){if(liveAllOn||!db||OVQ)return;liveAllOn=true;[[1,'live/current'],[2,'live/ch2']].forEach(([c,p])=>db.doc(p).onSnapshot(s=>{liveSeen(p,s);LIVEALL[c]=s.exists?(s.data()||{}):{};chRefresh()},()=>{}))}
-function chRefresh(){document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
+/** A match in progress on the other channel, when this device isn't scoring one itself (1.32.1-ah65). Each device keeps its own channel,
+    so without this a computer on Channel 2 never heard of a match being scored on Channel 1, and could not take it over. */
+let OTHL=null,othId='',unsubOth=null;
+function othFind(){
+  if(!user||!db||!can('score')||match&&S&&!S.done&&lockMine())return null;
+  const c=myCh===1?2:1,L=LIVEALL[c];if(!L||L.mode==='nets'||!L.matchId||L.matchId===curId)return null;
+  const m=matches.find(x=>x.id===L.matchId);if(!m)return null;
+  let s=null;try{s=compute(norm(JSON.parse(JSON.stringify(m))))}catch(e){}
+  if(!s||s.done||!s.cur)return null;
+  if(othId!==m.id){if(unsubOth)unsubOth();othId=m.id;OTHL=null;unsubOth=db.doc('locks/'+m.id).onSnapshot(x=>{if(othId!==m.id)return;OTHL=x.exists?x.data():null;othPaint()},()=>{})}
+  return lkTaken(OTHL)||Date.now()-(m.created||0)<12*3600e3?{m,s,c}:null}
+function othHtml(){const o=othFind();if(!o)return '';const I=o.s.cur,T=o.m.teams,tk=lkTaken(OTHL);
+  return `<div class="card" style="border:2px solid #2a78d6;margin-bottom:12px;text-align:left"><b>${tk?'🔒 '+esc(lkName(OTHL)==='you'?'You are scoring a match on another device':'A match is being scored on another phone by '+lkName(OTHL)):'A match is in progress on the other channel'}</b>
+    <div style="margin-top:4px">${esc(T[0].name)} v ${esc(T[1].name)} · ${esc(T[I.bat].short||T[I.bat].name)} ${I.runs}/${I.w} (${ovs(I.lb)} ov)</div>
+    <p class="sm mute" style="margin:4px 0 0">It is on ${esc(chName(o.c))}. This device is on ${esc(chName(myCh))}, so opening it moves this device to that channel.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" data-a="othopen" data-v="${o.c}">${tk?'Open to follow or take over':'Open this match'}</button></div></div>`}
+const othSlot=()=>`<div class="othm">${othHtml()}</div>`;
+/** Only its own slot is redrawn, so a half-filled box on the page is left alone. */
+function othPaint(){const L=document.querySelectorAll('.othm');if(L.length){const h=othHtml();L.forEach(el=>{el.innerHTML=h})}}
+function chRefresh(){othPaint();document.querySelectorAll('.chstat').forEach(el=>{el.innerHTML=chStatusInner()});const b=document.getElementById('ntbusy');if(b)b.innerHTML=ntBusyHtml()}
 function ntBusyHtml(){const busy=chBusy(myCh);return busy?`<div class="card" style="border:2px solid #b26a00;background:#fff6e5;color:#5a3a00;margin-bottom:12px">⚠️ <b>${esc(chName(myCh))} is showing ${busy}.</b> Starting nets takes over that stream.</div>`:''}
 function chShows(c){const L=LIVEALL[c];if(!L)return 'checking…';if(L.mode==='nets')return 'a NETS session';
   if(L.matchId){const m=(typeof matches!=='undefined'&&matches.find(x=>x.id===L.matchId))||(match&&match.id===L.matchId?match:null);if(!m)return 'an older match';let done=false;try{done=!!compute(norm(JSON.parse(JSON.stringify(m)))).done}catch(e){}return esc((m.teams||[]).map(t=>t.name).join(' v ')||'a match')+(done?' (finished)':' (in progress)')}
@@ -9267,8 +9345,11 @@ document.addEventListener('click',async e=>{
     case 'helpsec':helpSec=v;helpSel='';render();break;
     case 'helpnode':if(el.classList.contains('pg')){location.hash='#'+v}else{helpSel=v||'';render();const h=document.getElementById('help');if(h)h.scrollIntoView({block:'start'})}break;
     case 'run':push({k:'ball',r:+v,t:now});break;
-    case 'dhand':{const f=S&&S.feed[S.feed.length-1];if(!match||!f||f.bat==null)break;if(!lockOk())break;match.hands=Object.assign({},match.hands,{[f.team+'_'+f.bat]:v==='L'?'L':'R'});save();render();break}
-    case 'dir':{if(!match||!lockOk())break;const bi=lastBallIdx(),dr=el.dataset.r==='i'?'i':'o';if(bi>=0&&DIRZ.some(z=>z[0]===v)){DIRF={k:v,i:bi,t:Date.now()};const f=S.feed[S.feed.length-1];if(f&&f.bat!=null&&batHand(f.team,f.bat)==='L')match.hands=Object.assign({},match.hands,{[f.team+'_'+f.bat]:'L'});try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}push({k:'fix',i:bi,d:v,dr,t:now})}break}
+    case 'dhand':{const f=S&&S.feed[S.feed.length-1];if(!match||!f||f.bat==null)break;if(!lockOk())break;const was=batHand(f.team,f.bat);match.hands=Object.assign({},match.hands,{[f.team+'_'+f.bat]:v==='L'?'L':'R'});
+      if(f.a!=null&&f.i===lastBallIdx()&&was!==(v==='L'?'L':'R')){const a=(360-f.a)%360;push({k:'fix',i:f.i,d:dirArea(a),dr:f.dr,a,l:f.l,t:now});break}   // the ball stays where it was tapped: only the name changes sides
+      save();render();break}
+    case 'dir':if(match&&lockOk()&&DIRZ.some(z=>z[0]===v))dirSave({d:v,dr:el.dataset.r==='i'?'i':'o'});break;
+    case 'dirtap':{const f=S&&S.feed[S.feed.length-1],M=match&&f&&el.getScreenCTM();if(!M)break;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(M.inverse()),x=(q.x-150)/DWR,y=(q.y-150)/DWR,n=Math.hypot(x,y);if(n>1.26||n<.02||!lockOk())break;dirSave(dirSpot(x,y,batHand(f.team,f.bat)==='L'));break}   // the corners and the very middle say nothing about direction
     case 'lvinn':LV.inn=+v||0;LV.bat='';render();break;
     case 'x':sheet={t:v};render();break;
     case 'nbx':sheet.nx=v;render();break;
@@ -9295,8 +9376,9 @@ document.addEventListener('click',async e=>{
     case 'pccopy':{try{await navigator.clipboard.writeText(pcSheetText());toast('Copied. Paste it into WhatsApp or Notes')}catch(x){toast('Could not copy')}break}
     case 'locktake':{if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to take over';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.textContent='Take over scoring'}},4000);break}
       if(OFF){toast('No signal. You can take over once this phone is back online, so you start from the latest ball',5000);break}
-      if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;render()}break}
+      if(await lockClaim()){toast('You are now scoring this match');scoreExit=false;if(view==='home')location.hash='score';else render()}break}
     case 'navback':navBack();break;
+    case 'lockask':LKERR=lkWatch=false;render();break;
     case 'exitsm':{if(el.dataset.sure!=='1'){const was=el.innerHTML;el.dataset.sure='1';el.textContent='Tap again to exit';setTimeout(()=>{if(el.isConnected){el.dataset.sure='';el.innerHTML=was}},3000);break}scoreExit=true;render();break}
     case 'batmenu':sheet={t:'bm',p:+v};render();window.scrollTo(0,document.querySelector('.l-body')?.offsetTop||0);break;
     case 'bmstrike':{const p0=sheet.p;sheet=null;if(I&&p0===I.ns)push({k:'swap'});else render();break}
@@ -9338,7 +9420,9 @@ document.addEventListener('click',async e=>{
     case 'thfx':{const t=thGet();if(v==='rings')delete t.fx;else t.fx=v;thSave(t);rColours();break}
     case 'thnight':{const t=Object.assign(thGet(),TH_NIGHT);delete t.own;thSave(t);rColours();break}
     case 'logodel':await db.doc('logos/'+v).set(null);toast('Logo removed');break;
-    case 'undo':if(match&&match.ev.length&&lockOk()){while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
+    case 'overok':{const f=ovBall();if(f&&lockOk()){OVOK=ovKey(f);sheet=null;render()}break}
+    case 'undo':if(match&&match.ev.length&&lockOk()){const f0=ovBall();if(f0&&OVOK===ovKey(f0)&&lastBallIdx()===f0.i){OVOK='';sheet=null;render();break}   // the last thing done was End Over: go back to it, the ball stays
+      while(match.ev.length>1&&match.ev[match.ev.length-1].k==='fix'&&match.ev[match.ev.length-1].d!=null)match.ev.pop();match.ev.pop();try{pnUndo()}catch(e){}S=compute(match);sheet=null;scorerAdd(match);save();render()}break;   // a shot direction goes with its ball
     case 'end':sheet={t:'end'};render();break;
     case 'endok':case 'nextinn':push({k:'inn'});break;
     case 'decl':push({k:'decl',t:now});break;
@@ -9615,6 +9699,7 @@ document.addEventListener('click',async e=>{
     case 'histcancel':HI.built=null;HI.saved=false;render();break;
     case 'inscmp':INS.a=v;break;
     case 'stcopy2':{const L=ovLink(2);try{await navigator.clipboard.writeText(L);toast('Channel 2 link copied')}catch(x){const ta=$('#st_link2');ta.select();toast('Select and copy the link')}break}
+    case 'othopen':if(OFF){toast('No signal. You can open it once this device is back online',5000);break}scoreExit=false;chSet(+v);location.hash='score';location.reload();break;
     case 'chswitch':chSet(+v);location.reload();break;
     case 'delgo':delRun();break;
     case 'delretry':DEL.err='';render();break;
@@ -9727,7 +9812,7 @@ function route(){
   if(h!==view&&(h.startsWith('past-')||view.startsWith('past-')))hlF={tm:'',bt:'',bw:'',ty:''};
   if(h==='cleardata'&&view!=='cleardata'){CLR=null;SE={}}
   if(!user&&SUVIEW.test(h)&&!SUVIEW.test(view)&&!['home','help','privacy','terms','about','delete'].includes(view))SUBACK=view;// e.g. a tournament link: go back to it once signed in
-  if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
+  if((user||!SUVIEW.test(h))&&!h.startsWith('pn-'))navTrack(h);view=h;sheet=null;lkWatch=false;if(!WQ&&needSounds())soundsSub();try{render()}catch(e){showErr('render '+view+': '+(e&&e.stack||e))}
 }
 addEventListener('hashchange',route);
 
