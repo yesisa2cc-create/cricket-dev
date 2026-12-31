@@ -1,4 +1,4 @@
-/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ah58 */
+/* Pitch Comedians Pavilion · Firebase rules · Version 1.32.1-ah72 */
 {
   "rules": {
     ".read": "auth != null && auth.token.email == 'your.email@example.com'",
@@ -347,13 +347,13 @@
     },
     "pushq": {
       "$id": {
-        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || (newData.child('c').isString() && root.child('clubIndex').child(newData.child('c').val()).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((newData.child('k').val().matches(/^(start|wkt|res)$/) && ((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('score').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('score').val() === true))) || (newData.child('k').val() === 'avail' && (((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('fixtures').val() === true)))) || (newData.child('k').val() === 'test' && $id === 'test-' + auth.uid && root.child('clubs').child(newData.child('c').val()).child('push').child(auth.uid).exists()))))",
+        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || (newData.child('c').isString() && root.child('clubIndex').child(newData.child('c').val()).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((newData.child('k').val().matches(/^(start|wkt|res)$/) && ((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('score').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('score').val() === true))) || (newData.child('k').val().matches(/^(avail|sel|ev)$/) && (((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child(newData.child('c').val()).child('roles').child(root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child(newData.child('c').val()).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child(newData.child('c').val()).child('roles').child('player').child('p').child('fixtures').val() === true)))) || (newData.child('k').val() === 'test' && $id === 'test-' + auth.uid && root.child('clubs').child(newData.child('c').val()).child('push').child(auth.uid).exists()))))",
         ".validate": "!newData.exists() || ($id.length <= 80 && newData.hasChildren(['c','k','t','b','by','at']) && newData.child('by').val() === auth.uid)",
         "c": {
           ".validate": "newData.isString() && newData.val().length <= 20"
         },
         "k": {
-          ".validate": "newData.isString() && newData.val().matches(/^(start|wkt|res|avail|test)$/)"
+          ".validate": "newData.isString() && newData.val().matches(/^(start|wkt|res|avail|sel|ev|test)$/)"
         },
         "t": {
           ".validate": "newData.isString() && newData.val().length <= 80"
@@ -667,6 +667,195 @@
           ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))",
           ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('score').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('score').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('squad').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('squad').val() === true)))))"
         },
+        "events": {
+          ".read": "(auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))) || (auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club)",
+          ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          "$id": {
+            ".validate": "!newData.exists() || ($id.length <= 60 && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('k').isString() && (newData.child('k').val() === 'match' || (newData.child('title').isString() && newData.child('date').isString() && newData.child('who').isString())))",
+            "k": {
+              ".validate": "newData.val().matches(/^(match|nets|training|social|meeting)$/)"
+            },
+            "title": {
+              ".validate": "newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "date": {
+              ".validate": "newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+            },
+            "end": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+            },
+            "meet": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+            },
+            "place": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "notes": {
+              ".validate": "newData.isString() && newData.val().length <= 400"
+            },
+            "who": {
+              ".validate": "newData.val().matches(/^(all|jun|[0-9]{1,2})$/)"
+            },
+            "sid": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "rep": {
+              ".validate": "newData.val() === 7 || newData.val() === 14"
+            },
+            "off": {
+              ".validate": "newData.val() === true"
+            },
+            "mv": {
+              ".validate": "newData.isNumber()"
+            },
+            "at": {
+              ".validate": true
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "xid": {
+          ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          "$fixture": {
+            ".validate": "!newData.exists() || (newData.child('at').isNumber() && newData.child('by').isString())",
+            "p": {
+              "$member": {
+                ".write": "!newData.exists() && auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club && root.child('leaving').child(auth.uid).child('mid').isString() && root.child('leaving').child(auth.uid).child('mid').val() === $member",
+                ".validate": "!newData.exists() || newData.child('o').isNumber()",
+                "o": {
+                  ".validate": true
+                },
+                "c": {
+                  ".validate": "newData.val() === true"
+                },
+                "w": {
+                  ".validate": "newData.val() === true"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "at": {
+              ".validate": true
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "xi": {
+          ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))",
+          ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          "$fixture": {
+            ".validate": "!newData.exists() || (newData.child('at').isNumber() && newData.child('by').isString())",
+            "p": {
+              "$member": {
+                ".write": "!newData.exists() && auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club && root.child('leaving').child(auth.uid).child('mid').isString() && root.child('leaving').child(auth.uid).child('mid').val() === $member",
+                ".validate": "!newData.exists() || newData.child('o').isNumber()",
+                "o": {
+                  ".validate": true
+                },
+                "c": {
+                  ".validate": "newData.val() === true"
+                },
+                "w": {
+                  ".validate": "newData.val() === true"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "at": {
+              ".validate": true
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "attend": {
+          ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)) || ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('fixtures').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('fixtures').val() === true)))))",
+          "$id": {
+            "$member": {
+              ".write": "!newData.exists() && auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club && root.child('leaving').child(auth.uid).child('mid').isString() && root.child('leaving').child(auth.uid).child('mid').val() === $member",
+              ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().matches(/^[yln]$/) && newData.child('at').isNumber())",
+              "v": {
+                ".validate": true
+              },
+              "at": {
+                ".validate": true
+              },
+              "by": {
+                ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "away": {
+          ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))",
+          ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)))))",
+          "$member": {
+            ".write": "(auth != null && root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true))) && root.child('clubs').child($club).child('users').child(auth.uid).child('mid').val() === $member) || (!newData.exists() && auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club && root.child('leaving').child(auth.uid).child('mid').isString() && root.child('leaving').child(auth.uid).child('mid').val() === $member)",
+            "$id": {
+              ".validate": "!newData.exists() || (newData.child('f').isString() && newData.child('f').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('t').isString() && newData.child('t').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('t').val() >= newData.child('f').val() && newData.child('at').isNumber())",
+              "f": {
+                ".validate": true
+              },
+              "t": {
+                ".validate": true
+              },
+              "at": {
+                ".validate": true
+              },
+              "by": {
+                ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "cals": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))) || auth.token.email == 'your.email@example.com')",
+            ".validate": "!newData.exists() || (newData.child('k').isString() && newData.child('k').val().matches(/^[0-9a-f]{32}$/) && newData.child('at').isNumber())",
+            "k": {
+              ".validate": true
+            },
+            "at": {
+              ".validate": true
+            },
+            "m": {
+              ".validate": "newData.val() === true && auth.token.email == 'your.email@example.com'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "avail": {
           ".read": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)))))",
           ".write": "auth != null && (auth.token.email == 'your.email@example.com' || (root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && (((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).child('p').child('availAll').val() === true) || ((!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true)) && root.child('clubs').child($club).child('roles').child('player').child('p').child('availAll').val() === true)))))",
@@ -679,6 +868,9 @@
               ".write": "auth != null && root.child('clubIndex').child($club).child('status').val() !== 'suspended' && !root.child('banned').child(auth.uid).exists() && ((root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && root.child('clubs').child($club).child('roles').child(root.child('clubs').child($club).child('users').child(auth.uid).child('r').val()).exists()) || (!root.child('clubs').child($club).child('users').child(auth.uid).child('r').exists() && (root.child('clubs').child($club).child('users').child(auth.uid).child('ok').val() === true || root.child('clubs').child($club).child('users').child(auth.uid).child('pl').val() === true))) && root.child('clubs').child($club).child('users').child(auth.uid).child('mid').val() === $member || (!newData.exists() && auth != null && root.child('leaving').child(auth.uid).child('c').val() === $club && root.child('leaving').child(auth.uid).child('mid').isString() && root.child('leaving').child(auth.uid).child('mid').val() === $member)",
               "by": {
                 ".write": "auth != null && root.child('leaving').child(auth.uid).exists() && data.val() === auth.token.email && newData.val() === ''"
+              },
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
               },
               ".validate": "!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"
             }
@@ -698,6 +890,9 @@
               ".validate": "newData.isBoolean()"
             },
             "avail": {
+              ".validate": "newData.isBoolean()"
+            },
+            "sel": {
               ".validate": "newData.isBoolean()"
             },
             "m": {

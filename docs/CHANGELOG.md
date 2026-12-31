@@ -8,6 +8,17 @@ Newest first. Add a line for every change you make: version, date, what changed.
 ## Contributor builds (on Dev, not yet released to Live)
 Every PR gets its own number: the plain version it is built on, plus the author's initials and a running count (`1.32.1-ah1`, `1.32.1-ah2`). Plain numbers (`1.33`) are Live releases only. Set the same number in the `index.html` footer and, if the rules change, the first line of `database.rules.json`. Newest first. When a Team member releases, these entries move under the new plain version.
 
+**v1.32.1-ah72 – 31 Dec (Ahsan, events, team selection, calendar and attendance)**
+- **Events** (`#events`, `#event-<id>`, Match Centre): one list built by `csAll()`. Fixtures are in it as matches by themselves; nets, training, socials and meetings are records at `events/<id>`. A repeat is one record a week with the same `sid`, so one week can change alone (**Only this one** / **This one and all after it**). `events/<fixture id>` adds a meet time, place and notes to a match, for members only.
+- **Answers** for events use `avail/<id>` like matches, with an optional note (`n`, up to 80). `csRec()` works out what counts: the later of the answer and an **I'm Away** period (`away/<squad id>`); an answer from before the event moved (`mv`) no longer counts. Every count, the week page, Home and the New Match picker read answers through `avRec()` / `avV()`.
+- **Team selection:** draft at `xid/<fixture>` (staff only), published at `xi/<fixture>`. It reuses the New Match picker (`xiPanel('sel')`) with answers, notes and "In 2nd XI" clashes. New Match starts with the published team. **Share as a picture** draws 1080 x 1350 (`ceTeamCanvas()`), or as text; a junior without name consent is shortened in both.
+- **Attendance:** `attend/<id>/<squad id>`, marked on the day or after, added up on `#attendance`, with a CSV.
+- **Calendar:** an `.ics` file now (`csIcs()`), and a link that keeps itself up to date once the notification sender has `PUBLIC_URL` set (`/cal/<club>/<login>/<secret>.ics`, secret at `cals/<uid>`).
+- **Notifications:** new switch **Team and events** (`sel`, on unless switched off): team picked or changed, event moved or cancelled. Guardians hear about their juniors. The 6 pm question covers events too and leaves out people who are away.
+- The block between `/*cs-start` and `cs-end*/` is the same in `index.html` and `tools/push/worker.mjs`; `tests/push_unit.mjs` fails if they differ.
+- **Rules change** (header ah72): new `events`, `xid`, `xi`, `attend`, `away`, `cals`; `avail` note; `pushq` kinds `sel` and `ev`; `push` switch `sel`. No new permission: events need `fixtures`; teams, attendance and anyone's away dates need `availAll` (or `fixtures` for the first two). Delete my account takes all of it out.
+- Privacy Notice updated. New test `tests/test_events.py`; `rulecheck.js` has 72 more checks.
+
 **v1.32.1-ah71 – 30 Dec (Ahsan, match and scorer IDs while scoring)**
 - `idMatch()` now also shows at the bottom of the Scorecard tab in Score, and on the page someone sees while another device is scoring. Members only, as on the scorecard page.
 - `scorersOf()` listens to the match on screen instead of reading its list once, so a scorer who takes over shows without a reload. It stops when another match is shown or on signing out (`scoStop()`).

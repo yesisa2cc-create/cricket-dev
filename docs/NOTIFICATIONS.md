@@ -13,6 +13,16 @@ It is separate from `pc-relay`, which it never touches. It is free on Cloudflare
 
 The same sender can serve a store app later: a phone saved with `k: 'ios'` or `'android'` gets a notice in the form those phones draw themselves.
 
+## Team and event news, and calendar links (1.32.1-ah72)
+
+The sender also tells people when a team is published or changed, and when an event moves or is cancelled (switch **Team and events**, on unless switched off). It answers people's own calendar links too. To add this to a sender that is already running, once the ah72 rules are published:
+
+1. Cloudflare → `pavilion-push-dev` → **Edit code** → replace everything with the whole of `tools/push/worker.mjs` → **Deploy**.
+2. **Settings** → **Variables and Secrets** → **Add**: type **Text**, name `PUBLIC_URL`, value the Worker's own address (shown on its first page, like `https://pavilion-push-dev.<name>.workers.dev`, no slash at the end) → **Deploy**.
+3. After a minute, Match Centre → **Events** shows **Turn on my calendar link**.
+
+`SERVICE_ACCOUNT`, `DB_URL` and the every-minute trigger stay as they are. A calendar link holds a secret: whoever has it can read that person's club events. **Stop the link** ends it at once, and it stops by itself when someone leaves the club.
+
 ## Setting up the sender for Dev (about 10 minutes, a Master, once)
 
 **Never paste the key file into a Claude chat, GitHub, Drive or WhatsApp.** It goes from Firebase straight into Cloudflare.

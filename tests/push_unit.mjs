@@ -1,6 +1,7 @@
 // The notification sender (tools/push/worker.mjs) against a made-up database and a made-up Firebase. Nothing is really sent.
 import { generateKeyPairSync } from 'crypto';
-import { run, uk, unanswered } from '../tools/push/worker.mjs';
+import { readFileSync } from 'fs';
+import { run, uk, unanswered, calendar } from '../tools/push/worker.mjs';
 const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
 const env = { SERVICE_ACCOUNT: JSON.stringify({ project_id: 'demo', client_email: 's@demo', private_key: pem }), DB_URL: 'https://db.test/' };
 let fails = 0; const chk = (n, ok, x = '') => { console.log(n, !!ok, x); if (!ok) fails++; };
@@ -71,4 +72,29 @@ chk('130 phones: everyone once, over a few minutes', seen.length === 130 && new 
 chk('never more than Cloudflare\'s 50 calls a run', max <= 50, max);
 const c = { teams: ['1st XI', '2nd XI'], members: [{ id: 'a', team: '0' }, { id: 'b', team: '1' }] };
 chk('a fixture for no listed team asks the whole squad', unanswered(c, { team: 'Sunday' }, null).size === 2 && unanswered(c, { team: '1st XI' }, null).size === 1);
+
+// events, team selection and calendar links (1.32.1-ah72)
+const block = p => /\/\*cs-start[\s\S]*?cs-end\*\//.exec(readFileSync(new URL(p, import.meta.url), 'utf8'))[0];
+chk('the app and the sender work out events with the same code', block('../index.html') === block('../tools/push/worker.mjs'));
+const evs = () => { const d = base(), k = d.clubs.mkcc; k.club.main.members.push({ id: 'j1', name: 'Sam Hill', team: '1' }, { id: 'm5', team: '1' }); k.jflags = { x: { g: 'g', mid: 'j1' } }; k.users.g = { r: 'player' }; k.users.n = { r: 'player', mid: 'm5' }; k.push.g = { ...all, d: { p: ph('G') } }; k.push.n = { ...all, sel: false, d: { p: ph('N') } };
+  k.events = { e1: { k: 'nets', title: 'Winter nets', date: '2027-06-04', time: '18:00', who: '1', at: 1 }, e2: { k: 'training', title: 'Colts', date: '2027-06-03', who: 'jun', at: 1 }, e3: { k: 'social', title: 'Quiz', date: '2027-06-03', who: 'all', off: true, at: 1 }, f1: { k: 'match', meet: '12:00', place: 'Campbell Park', at: 1 } }; return d; };
+const sq = o => ({ c: 'mkcc', k: 'ev', fx: 'e1', t: 'Changed: Winter nets', b: 'x', by: 'a', at: T0 - 30e3, ...o });
+w = world({ ...evs(), pushq: { q: sq() } }); s = await w.go(T0);
+chk('a changed event: those it is for and a junior\'s guardian, not who switched it off', s === 'B,C,F,G', s); chk('it opens the event', w.sent[0].data.u === '#pn-mkcc__event-e1');
+w = world({ ...evs(), pushq: { q: sq() } }); w.d.clubs.mkcc.avail.e1 = { m2: { v: 'no', at: 2 } }; w.d.clubs.mkcc.away = { m3: { z: { f: '2027-06-01', t: '2027-06-09', at: 5 } } }; s = await w.go(T0); chk('not those who said No or are away', s === 'F,G', s);
+w = world({ ...evs(), pushq: { q: sq({ fx: 'e2' }) } }); s = await w.go(T0); chk('a juniors\' session: guardians only', s === 'G', s);
+w = world({ ...evs(), pushq: { q: sq({ k: 'sel', fx: 'f1', t: "You're in the team", b: 'MKCC 2nd XI v Banbury' }) } }); Object.assign(w.d.clubs.mkcc, { xi: { f1: { p: { m4: { o: 1 }, j1: { o: 2 } } } }, avail: { f1: { m1: { v: 'yes', at: 1 }, m2: { v: 'no', at: 1 }, m3: { v: 'yesh', at: 1 } } } });
+s = await w.go(T0); const say = Object.fromEntries(w.sent.map(m => [m.token, m.data ? m.data.t : m.notification.title]));
+chk('team published: picked, available but not picked, and a picked junior\'s guardian, each in their own words', s === 'A1,A2,C,F,G' && say.F === "You're in the team" && say.A1 === 'The team is picked' && say.G === 'Sam is in the team', JSON.stringify(say));
+w = world({ ...evs(), pushq: { q: sq({ k: 'sel', fx: 'f1' }) } }); s = await w.go(T0); chk('taken down before it went out: nobody told', s === '' && !w.d.pushq.q);
+w = world({ ...evs(), pushq: { q: { ...askq, fx: 'e3' } } }); s = await w.go(T0); chk('nobody is asked about a cancelled event', s === '' && !w.d.pushq.q);
+w = world(evs()); w.d.clubs.mkcc.away = { m4: { z: { f: '2027-06-01', t: '2027-06-09', at: 5 } } }; await w.go(six); chk('6 pm: nets are asked about too, not juniors\' or cancelled ones', Object.keys(w.d.pushq).sort().join() === 'ask-mkcc-e1,ask-mkcc-f1', Object.keys(w.d.pushq).join());
+s = await w.go(six + 60e3); chk('someone away is not asked', s === 'B,N,N', s); chk('and it names the nets', w.sent.some(m => /^Winter nets, Fri,? 4 June? 18:00$/.test(m.data.b)));
+const K = 'a'.repeat(32), cal = async (d, p, e = {}) => { const w = world(d); return calendar({ ...env, ...e }, T0, p, w.fetch); }, cd = () => { const d = evs(); d.clubs.mkcc.cals = { b: { k: K, at: 1 }, d: { k: K, at: 1 }, g: { k: K, at: 1 }, boss: { k: K, at: 1, m: true } }; return d; };
+let x = await cal(cd(), '/cal/mkcc/b/' + K + '.ics');
+chk('my calendar: nets for my team, cancelled social marked, not the match I said No to, nor juniors', /SUMMARY:Winter nets/.test(x) && /DTSTART;TZID=Europe\/London:20270604T180000/.test(x) && /Cancelled: Quiz/.test(x) && !/Banbury|Colts/.test(x), x);
+x = await cal(cd(), '/cal/mkcc/g/' + K + '.ics'); chk('a guardian\'s calendar has their junior\'s, with meet time and place', /Colts/.test(x) && /LOCATION:Campbell Park/.test(x) && /Meet at 12:00/.test(x), x);
+x = await cal(cd(), '/cal/mkcc/boss/' + K + '.ics'); chk('a Master\'s works', /Oxford/.test(x));
+for (const [n, p, f] of [['wrong secret', '/cal/mkcc/b/' + 'b'.repeat(32) + '.ics'], ['removed', '/cal/mkcc/d/' + K + '.ics'], ['no link', '/cal/mkcc/a/' + K + '.ics'], ['odd address', '/cal/../b/' + K + '.ics'], ['shut out', '/cal/mkcc/b/' + K + '.ics', d => { d.banned = { b: { at: 1 } }; }], ['club suspended', '/cal/mkcc/b/' + K + '.ics', d => { d.clubIndex.mkcc.status = 'suspended'; }]]) { const d = cd(); if (f) f(d); chk('no calendar: ' + n, await cal(d, p) === null); }
+w = world(evs()); await run({ ...env, PUBLIC_URL: 'https://push.test/' }, T0, w.fetch, () => {}); chk('the app is told where calendar links live', w.d.pushinfo.cal === 'https://push.test');
 console.log(fails ? fails + ' FAILED' : '[]'); process.exit(fails ? 1 : 0);

@@ -43,7 +43,7 @@ async def main():
     await pg.click('[data-a=pnon]');await pg.wait_for_timeout(1200)
     me=await DB('push/u1');dv=list(me['d'].values());chk('turned on: four switches on, one device',me['start'] and me['wkt'] and me['res'] and me['avail'] and len(dv)==1 and dv[0]['k']=='web' and 'm' not in me,json.dumps(me));chk('through the app\'s own service worker',await pg.evaluate("window.__reg===true"))
     await pg.click('[data-pn=wkt]');await pg.wait_for_timeout(200);chk('one switch off, the rest stay',(await DB('push/u1/wkt')) is False and (await DB('push/u1/res')) is True)
-    await pg.reload();await pg.wait_for_timeout(1200);chk('remembered',await pg.evaluate("[...document.querySelectorAll('[data-pn]')].map(x=>+x.checked).join('')")=='1011')
+    await pg.reload();await pg.wait_for_timeout(1200);chk('remembered',await pg.evaluate("[...document.querySelectorAll('[data-pn]')].map(x=>+x.checked).join('')")=='10111')
     await pg.click('[data-a=pntest]');await pg.wait_for_timeout(200);q=await DB('pushq/test-u1');chk('a test goes in the queue, to me',q and q['by']=='u1' and q['c']=='mkcc',json.dumps(q))
     w=await pg.evaluate("[...document.querySelectorAll('#pncard button,#pncard label')].every(e=>e.getBoundingClientRect().height>=44&&e.getBoundingClientRect().right<=innerWidth)");chk('big enough to tap, inside the screen',w)
     await pg.screenshot(path=str(B/'notifications.png'),full_page=True)

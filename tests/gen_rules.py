@@ -20,7 +20,7 @@ NOAT="newData.val() === data.val() || (newData.isString() && !newData.val().cont
 OWN="root.child('clubIndex').child($club).child('by').val() === auth.uid"
 def A(*xs): return "auth != null && (" + E + " || (" + NOTSUSP + " && (" + " || ".join([f"({has(x)})" for x in xs]) + ")))"
 APP=f"auth != null && ({E} || ({NOTSUSP} && ({APPROVED})))"
-PNK=['start','wkt','res','avail']
+PNK=['start','wkt','res','avail','sel']
 PK=['score','stream','squad','fixtures','media','settings','finesSee','finesEdit','availAll','users','clear','juniors','members']
 def NR(child): # role referenced by a data snapshot child has no 'users' perm
     return f"(!{child}.exists() || {CL()}.child('roles').child({child}.val()).child('p').child('users').val() !== true)"
@@ -127,6 +127,10 @@ FORMER="newData.isString() && newData.val().matches(/^Former player( [0-9]+)?$/)
 MYMAIL=f"data.val() === auth.token.email"
 UNSIGN=f"{GOING} && {MYMAIL} && newData.val() === ''"   # "added by" emails
 MYCONTACT=f"{LVC} && {GONE} && data.child('e').val() === auth.token.email"
+BY72="newData.isString() && newData.val().length <= 40 && !newData.val().contains('@')"
+XI72={".validate":"!newData.exists() || (newData.child('at').isNumber() && newData.child('by').isString())",
+  "p":{"$member":{".write":f"{GONE} && {MINE('$member')}",".validate":"!newData.exists() || newData.child('o').isNumber()","o":{".validate":True},"c":{".validate":"newData.val() === true"},"w":{".validate":"newData.val() === true"},"$other":{".validate":False}}},
+  "at":{".validate":True},"by":{".validate":BY72},"$other":{".validate":False}}
 LV_CLUB="root.child('clubs').child(newData.parent().child('c').val())"
 LV_V={".read":"auth != null && auth.uid === $uid",".write":"auth != null && auth.uid === $uid",
   ".validate":"!newData.exists() || newData.child('at').isNumber()","at":{},
@@ -192,8 +196,33 @@ club={
  "club":{".read":APP,".write":f"({A('squad')}) || (auth != null && {OWN} && !data.exists())",
    "main":{"members":{"$i":{".read":f"auth != null && data.child('id').isString() && (data.child('id').val() === {U()}.child('mid').val() || ({MINE("data.child('id').val()")}))",".write":f"{GONE} && {MINE("data.child('id').val()")}"}}}},
  "teams":{".read":APP,".write":A('score','squad')},
+ # club events (1.32.1-ah72): nets, training, socials, meetings; an entry under a fixture's id (k match) adds a meet time, place and notes to it. Members only.
+ # Someone deleting their account may read the list, to find their own answers.
+ "events":{".read":f"({APP}) || ({LVC})",".write":A('fixtures'),
+   "$id":{".validate":"!newData.exists() || ($id.length <= 60 && newData.child('at').isNumber() && newData.child('by').isString() && newData.child('k').isString() && (newData.child('k').val() === 'match' || (newData.child('title').isString() && newData.child('date').isString() && newData.child('who').isString())))",
+     "k":{".validate":"newData.val().matches(/^(match|nets|training|social|meeting)$/)"},"title":{".validate":"newData.val().length > 0 && newData.val().length <= 60"},
+     "date":{".validate":"newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)"},**{k:{".validate":"newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"} for k in ('time','end','meet')},
+     "place":{".validate":"newData.isString() && newData.val().length <= 120"},"notes":{".validate":"newData.isString() && newData.val().length <= 400"},"who":{".validate":"newData.val().matches(/^(all|jun|[0-9]{1,2})$/)"},
+     "sid":{".validate":"newData.isString() && newData.val().length <= 40"},"rep":{".validate":"newData.val() === 7 || newData.val() === 14"},"off":{".validate":"newData.val() === true"},"mv":{".validate":"newData.isNumber()"},
+     "at":{".validate":True},"by":{".validate":BY72},"$other":{".validate":False}}},
+ # the captain's draft team (xid: captains and admins only) and the published one (xi)
+ "xid":{".read":A('availAll','fixtures'),".write":A('availAll','fixtures'),"$fixture":XI72},
+ "xi":{".read":APP,".write":A('availAll','fixtures'),"$fixture":XI72},
+ # who came: y came, l late, n missed. Captains and admins only
+ "attend":{".read":A('availAll','fixtures'),".write":A('availAll','fixtures'),
+   "$id":{"$member":{".write":f"{GONE} && {MINE('$member')}",".validate":"!newData.exists() || (newData.child('v').isString() && newData.child('v').val().matches(/^[yln]$/) && newData.child('at').isNumber())",
+     "v":{".validate":True},"at":{".validate":True},"by":{".validate":BY72},"$other":{".validate":False}}}},
+ # "I'm away" dates: your own, or anyone's with availAll
+ "away":{".read":APP,".write":A('availAll'),
+   "$member":{".write":f"(auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member) || ({GONE} && {MINE('$member')})",
+     "$id":{".validate":"!newData.exists() || (newData.child('f').isString() && newData.child('f').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('t').isString() && newData.child('t').val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.child('t').val() >= newData.child('f').val() && newData.child('at').isNumber())",
+       "f":{".validate":True},"t":{".validate":True},"at":{".validate":True},"by":{".validate":BY72},"$other":{".validate":False}}}},
+ # the secret in someone's own calendar address. Nobody else in the club can read it; the notification sender answers the address. m: a Master, who has no users/ record here
+ "cals":{"$uid":{".read":"auth != null && auth.uid === $uid",".write":f"auth != null && auth.uid === $uid && (!newData.exists() || ({NOTSUSP} && ({APPROVED})) || {E})",
+   ".validate":"!newData.exists() || (newData.child('k').isString() && newData.child('k').val().matches(/^[0-9a-f]{32}$/) && newData.child('at').isNumber())",
+   "k":{".validate":True},"at":{".validate":True},"m":{".validate":f"newData.val() === true && {E}"},"$other":{".validate":False}}},
  "avail":{".read":APP,".write":A('availAll'),
-   "$fixture":{".read":ASKBY,".indexOn":["by"],"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member || ({GONE} && {MINE('$member')})","by":{".write":UNSIGN},
+   "$fixture":{".read":ASKBY,".indexOn":["by"],"$member":{".write":f"auth != null && {NOTSUSP} && ({APPROVED}) && {U()}.child('mid').val() === $member || ({GONE} && {MINE('$member')})","by":{".write":UNSIGN},"n":{".validate":"newData.isString() && newData.val().length <= 80"},
      ".validate":"!newData.exists() || newData.child('v').val().matches(/^(yes|no|yesh|backup)$/)"}}},
  # phone notifications (1.32.1-ah45): each person's own switches and phones. Only they (and the Master, by the rule at the top) read it; the sender uses a service account.
  # Anyone may delete their own, even after leaving the club. asked = when a fixture's players were last asked, written by the sender only.
@@ -270,7 +299,7 @@ club={
 # a test goes only to the person who asked for it. Nobody can read the queue; whoever left a notice can take it back.
 PNC="newData.child('c').val()"
 PNQ_OK=(f"newData.child('c').isString() && root.child('clubIndex').child({PNC}).child('status').val() !== 'suspended' && {NOTBAN} && ("
-  f"(newData.child('k').val().matches(/^(start|wkt|res)$/) && ({has('score',PNC)})) || (newData.child('k').val() === 'avail' && (({has('availAll',PNC)}) || ({has('fixtures',PNC)})))"
+  f"(newData.child('k').val().matches(/^(start|wkt|res)$/) && ({has('score',PNC)})) || (newData.child('k').val().matches(/^(avail|sel|ev)$/) && (({has('availAll',PNC)}) || ({has('fixtures',PNC)})))"
   f" || (newData.child('k').val() === 'test' && $id === 'test-' + auth.uid && root.child('clubs').child({PNC}).child('push').child(auth.uid).exists()))")
 rules={"rules":{
  ".read":f"auth != null && {E}",
@@ -347,7 +376,7 @@ rules={"rules":{
  "pushinfo":{".read":"auth != null",".write":False},
  "pushq":{"$id":{".write":f"auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || ({PNQ_OK}))",
    ".validate":"!newData.exists() || ($id.length <= 80 && newData.hasChildren(['c','k','t','b','by','at']) && newData.child('by').val() === auth.uid)",
-   "c":{".validate":"newData.isString() && newData.val().length <= 20"},"k":{".validate":"newData.isString() && newData.val().matches(/^(start|wkt|res|avail|test)$/)"},"t":{".validate":"newData.isString() && newData.val().length <= 80"},"b":{".validate":"newData.isString() && newData.val().length <= 160"},
+   "c":{".validate":"newData.isString() && newData.val().length <= 20"},"k":{".validate":"newData.isString() && newData.val().matches(/^(start|wkt|res|avail|sel|ev|test)$/)"},"t":{".validate":"newData.isString() && newData.val().length <= 80"},"b":{".validate":"newData.isString() && newData.val().length <= 160"},
    "m":{".validate":"newData.isString() && newData.val().length <= 40"},"fx":{".validate":"newData.isString() && newData.val().length <= 60"},"by":{".validate":True},"at":{".validate":"newData.isNumber()"},"$other":{".validate":False}}},
  # each person's own choices (1.32.1-ah20, ah25, ah26)
  "prefs":{"$uid": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "!newData.exists() || (newData.hasChildren(['favs', 'tabs', 'at']) && newData.child('favs').isString() && newData.child('favs').val().length <= 4000 && newData.child('tabs').isString() && newData.child('tabs').val().length <= 200 && newData.child('at').isNumber() && (!newData.child('ptiles').exists() || (newData.child('ptiles').isString() && newData.child('ptiles').val().length <= 400)) && (!newData.child('htiles').exists() || (newData.child('htiles').isString() && newData.child('htiles').val().length <= 400)))", "favs": {}, "tabs": {}, "ptiles": {}, "htiles": {}, "at": {}, "$other": {".validate": False}}},
