@@ -51,6 +51,15 @@ async def main():
     x=await DB(g,'events/f1');t=await txt(g);chk('meet time and place on a match, beside the fixture',x['k']=='match' and x['meet']=='12:00' and 'Campbell Park' in t and await DB(g,'fixtures/f1/meet') is None,x)
     # ---- pick the team
     t=await g.inner_text('#cepick');chk('picker: answers and notes, best first',t.index('Ben Ford')<t.index('Lou Hunt') and 'can only bat' in t,t)
+    # every player card the same size on every screen, whatever the name or note
+    d2=db();d2['club']['main']['members'][4]['name']='Christopher Featherstonehaugh';d2['club']['main']['members'][5]['name']='Muhammad Abdul-Rahman Chaudhry';d2['avail']['f1']['m4']['n']='need a lift from Bletchley and must leave by six at the latest'
+    d2['xid']={'f1':{'p':{'m3':{'o':1,'c':True},'m6':{'o':2},'m7':{'o':3}},'at':1,'by':'x'}};h=await page(d2,'#event-f1','master')
+    for w in (320,360,390,430,768,1024,1366,1920):
+      await h.set_viewport_size({'width':w,'height':1000});await h.wait_for_timeout(200)
+      z=await h.evaluate("['.opts button','li'].map(q=>{const r=[...document.querySelectorAll('#selxi '+q)].map(e=>e.getBoundingClientRect());return [Math.max(...r.map(x=>x.height))-Math.min(...r.map(x=>x.height)),Math.max(...r.map(x=>x.width))-Math.min(...r.map(x=>x.width)),Math.max(...r.map(x=>x.width/x.height))]})")
+      out=await h.evaluate("[...document.querySelectorAll('#selxi .opts button>span:first-child,#selxi li .row>span:first-child')].filter(e=>e.scrollWidth>e.clientWidth+1).length")
+      chk('player cards one size at %d wide'%w,z[0][0]<=1 and z[0][1]<=1 and z[0][2]<5 and z[1][0]<=2 and not out,[z,out])
+    await h.close()
     for i in [2,3,4,5,6,7,8,9,10,11,14]:await g.click('[data-a=xiadd][data-v=m%d]'%i)
     await g.click('[data-a=xicap][data-v=m3]');await g.click('[data-a=xiwk][data-v=m4]');await g.wait_for_timeout(900)
     x=await DB(g,'xid/f1');chk('the draft is kept, nothing published',len(x['p'])==11 and x['p']['m3'].get('c') and await DB(g,'xi/f1') is None,x)
