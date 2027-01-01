@@ -98,6 +98,20 @@ async def main():
     ics=await g.evaluate("ceIcs()");chk('calendar file: mine only, UK times, long lines folded',ics.count('BEGIN:VEVENT')==2 and 'SUMMARY:Winter nets' in ics and 'DTSTART;TZID=Europe/London:'+day(2).replace('-','')+'T180000' in ics and 'Seconds only' not in ics and all(len(l.encode())<=75 for l in ics.split('\r\n')),ics)
     d['pushinfo']={'at':1,'cal':'https://push.example.dev'};g=await page(d,'#events');await tap(g,'[data-a=cestart]');k=await DB(g,'cals/u1/k');h=await g.get_attribute('#cecal a.pri','href')
     chk('calendar link: a long secret, and it opens the calendar app',len(k or '')==32 and h=='webcal://push.example.dev/cal/mkcc/u1/%s.ics'%k,h);await tap(g,'[data-a=cestop]');chk('and it stops',await DB(g,'cals/u1') is None)
+    # ---- button rows: one shape, one size, even gaps (Ahsan, 1 Jan 2027)
+    d=db('captain');d['users']['u1'].pop('mid',None);g=await page(d,'#events');bad=[]
+    for w in (320,390,768,1024,1366,1920):
+        await g.set_viewport_size({'width':w,'height':900})
+        for h in ('events','avail','availweek','attendance'):
+            await g.evaluate("h=>location.hash=h",h);await g.wait_for_timeout(250)
+            r=await g.evaluate("""()=>{const o=[],R=e=>e.getBoundingClientRect(),B=[...document.querySelectorAll('.cebs')];if(!B.length)return ['no buttons'];
+              const k=[...new Set(B.flatMap(b=>[...b.children].map(e=>Math.round(R(e).width)+'x'+Math.round(R(e).height)+' r'+getComputedStyle(e).borderRadius)))];if(k.length>1)o.push(k.join(' / '));
+              for(const e of document.querySelectorAll('.cebs>*'))if(e.scrollWidth>e.clientWidth+1)o.push('cut: '+e.textContent);
+              const w=[...document.querySelectorAll('[data-a=avwk]')].map(e=>Math.round(R(e).width));if(w[0]!==w[1])o.push('week buttons '+w);
+              const c=document.querySelector('.cev');if(c){const q=[...c.children].filter(e=>R(e).height),g=[...new Set(q.slice(1).map((e,i)=>Math.round(R(e).top-R(q[i]).bottom)))];if(g.length!==1)o.push('gaps '+g)}
+              return o}""")
+            if r:bad.append((w,h,r))
+    chk('page buttons: one shape and size, even gaps, nothing cut, on every screen',not bad,bad)
     # ---- captain, by role; and a club whose rules are older (a preview before the merge)
     g=await page(db('captain'),'#event-f1');chk('a captain can pick',await g.query_selector('#cepick [data-a=xiadd]'))
     g=await page(db(),'#events',mockdenyread='/?(events|xi|xid|away|attend|cals)(/|$)');t=await txt(g);chk('without the new rules: matches still show, and it says why','Bicester' in t and "aren't switched on" in t,t)
