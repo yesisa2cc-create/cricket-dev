@@ -24,6 +24,7 @@ Do them in this order:
      - ah7 multi-club (`clubs/<id>/…`, `clubIndex`, `codes`, `members`); ah9 profiles and profile IDs (`profiles`, `pids`); ah10 club profile and club IDs (`profile`, `cids`); ah11 juniors (`juniors`, `jflags`); ah12 tournaments
      - ai7 players set their own card photo; ai9 membership (`memb`, `settings/memb`); ai17 YouTube scheduling (`ytsched`)
      - plus anything later on this list
+   - (ah72) **Rules change**: adds `events`, `xid`, `xi`, `attend`, `away` and `cals`, notes on availability, and team and event notices. Publish the complete `database.rules.json` to Live before `index.html`. Upload `privacy.html` too.
    - (ah58) **Rules change**: who scored a match is kept in `scorers`, and an ID can't be freed for someone else. Publish the complete `database.rules.json` to Live before `index.html`.
    - (ah52) **Rules change**: emails are refused in matches, clubs and tournaments. Publish the complete `database.rules.json` to Live before `index.html`. Upload `privacy.html` too.
    - (ah50) **Rules change**: adds `exlinks`, lets people take their email off matches they started, and checks date of birth on public player pages. Publish the complete `database.rules.json` to Live before `index.html`.
@@ -55,6 +56,7 @@ Do them in this order:
    - press **"Give profile IDs to N users"** (ah9)
    - (ah46) **Club Profile → Open to the public** for Milton Keynes CC, once the club agrees. Until a club is open, people who aren't signed in see "No scores to show yet" on the first page. Do this before sending the app to Apple.
 5. **Optional set-up, when convenient:**
+   - (ah72) calendar links and team or event notices need the sender from ah72 or later, with the extra setting `PUBLIC_URL` (`docs/NOTIFICATIONS.md`). Without it, Events offers the calendar file only
    - (ah45) the Live notification sender: a second Cloudflare Worker with Live's key, steps in `docs/NOTIFICATIONS.md`. Until then the app simply doesn't offer notifications
    - (ah42) **Sign in with Google**: in the Live Firebase console, Authentication → Sign-in method → add **Google**, choose a support email, save. Then Authentication → Settings → Authorised domains → add `yesisa2cc-create.github.io`. The button appears by itself. Until then only email shows.
    - (ah42) **Sign in with Apple, later**: built but hidden. It needs a paid Apple Developer account, then Apple's details in Firebase (Authentication → Sign-in method → Apple) and the same authorised domain. The button then appears by itself. Do it on Dev first.

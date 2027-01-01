@@ -29,6 +29,8 @@ def base():
      'nets':{'n1':{'id':'n1','created':1,'ev':[{'k':'bat','name':'Pat Hill','t':1},{'k':'ball','r':4,'t':2},{'k':'bat','name':'Olive Own','t':3}]}},
      'cards':{'m1':{'photo':'data:image/png;base64,AA'},'m2':{'photo':'data:image/png;base64,AA','m':{'name':'Pat Hill'}},'m3':{'m':{'name':'Sam Hill'}}},
      'fixtures':{'f1':{'date':'2030-01-01','team':'1st XI','opp':'Olney'}},'avail':{'f1':{'m1':{'v':'yes','at':1,'by':ME},'m2':{'v':'no','at':1,'by':ME},'m3':{'v':'yes','at':1,'by':ME},'m4':{'v':'yes','at':1,'by':'r@x.org'},'m5':{'v':'no','at':1,'by':'r@x.org'}}},
+     'events':{'e1':{'k':'nets','title':'Nets','date':'2030-01-02','who':'all','at':1,'by':'pc-own123'}},'cals':{'uP':{'k':'a'*32,'at':1}},**{x:{'f1':{'p':{'m1':{'o':1},'m2':{'o':2},'m3':{'o':3}},'at':1,'by':'pc-own123'}} for x in ('xi','xid')},
+     'attend':{'e1':{k:{'v':'y','at':1,'by':'pc-own123'} for k in ('m1','m2','m3','m4')}},'away':{k:{'w1':{'f':'2030-01-01','t':'2030-01-05','at':1,'by':'pc-own123'}} for k in ('m1','m2','m4')},
      'fines':{'x1':{'mid':'m2','name':'Pat Hill','amt':5,'why':'Late','by':'o@x.org','at':1},'x2':{'mid':'m1','name':'Olive Own','amt':2,'by':'o@x.org','at':1},'x3':{'mid':'m4','name':'Rob Gone','amt':3,'by':'o@x.org','at':1},'x4':{'mid':'m1','name':'Olive Own','amt':1,'by':'r@x.org','at':1}},
      'memb':{'2026':{'m1':{'paid':10,'at':1,'by':'uO'},'m2':{'paid':20,'at':1,'by':'uO'}}},
      'ytnets':{'y1':{'date':'2030-01-01','time':'18:00','ch':2,'priv':'public','at':1,'by':ME}},'settings':{'ytsb':{'p1':'public','at':1,'by':ME}},
@@ -77,6 +79,7 @@ async def main():
     check('scorecards: a number of their own each, figures and others untouched',n[0][0]=='Olive Own' and n[0][1]==n[1][0] and n[0][1]!=n[0][2] and all(x.startswith('Former player ') for x in n[0][1:]) and n[1][1]=='Former player 4' and n[0][1] not in ('Former player 4',) and n[2][0]=='Olive Own' and n[2][1]=='Rob Gone',n)
     check('matches they started no longer carry their email, others keep theirs',k['matches']['a1'].get('by','')=='' and k['matches']['a3']['by']=='r@x.org')
     check('an opponent with the same name is left alone',k['matches']['a1']['teams'][1]['players']==['Pat Hill','Z Opp'])
+    check('picked teams, attendance, away dates and calendar link go, other people\'s stay',all(set(k[x]['f1']['p'])=={'m1'} for x in ('xi','xid')) and set(k['attend']['e1'])=={'m1','m4'} and set(k['away'])=={'m1','m4'} and 'cals' not in k,[k.get(x) for x in ('xi','attend','away','cals')])
     check('match report too',k['matches']['a1']['rep']=={'potm':'Former player','notes':'Former player was superb'},k['matches']['a1']['rep'])
     check('nets',k['nets']['n1']['ev'][0]['name']==n[0][1] and k['nets']['n1']['ev'][2]['name']=='Olive Own')
     ids=[x['id'] for x in k['club']['main']['members'] if x];check('squad: they and their junior are out, a child another parent also added stays',ids==['m1','m4','m5','m6','m7'] and 'j3' in k['jflags'] and 'j2' not in k['jflags'],ids)

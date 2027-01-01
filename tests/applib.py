@@ -37,6 +37,8 @@ def club_db(live=True):
    'users':{'u1':{'email':'me@test.com','r':'admin','mid':'m1','name':'Ahsan Rana'},'u2':{'email':'a.very.long.address@playersmail.example.com','r':'player','mid':'m2'},'u3':{'email':'new@test.com'}},
    'fixtures':{'f%d'%i:{'date':day(d0),'time':'13:00','team':t,'venue':v,'opp':o,'overs':40} for i,(d0,t,v,o) in enumerate([(6,'2nd XI','Home','Bicester and North Oxford 2nd XI'),(13,'1st XI','Away','Banbury'),(20,'2nd XI','Home','Oxford')])},
    'avail':{'f0':{'m2':{'v':'yes','at':NOW},'m3':{'v':'no','at':NOW},'m4':{'v':'backup','at':NOW}}},
+   'events':{'ev1':{'k':'nets','title':'Winter nets at Bletchley with the bowling machine','date':day(3),'time':'18:00','end':'20:00','meet':'17:45','place':'Bletchley Leisure Centre, Princes Way, Milton Keynes MK2 2HQ','notes':'Bring whites and 5 pounds','who':'all','sid':'s1','rep':7,'at':NOW,'by':'pc-ahs123'},'ev0':{'k':'training','title':'Fielding','date':day(-4),'who':'all','at':NOW,'by':'pc-ahs123'},'f0':{'k':'match','meet':'12:00','place':'Campbell Park','at':NOW,'by':'pc-ahs123'}},
+   'xi':{'f0':{'p':{'m%d'%i:({'o':i,'c':True} if i==2 else {'o':i}) for i in range(1,12)},'at':NOW,'by':'pc-ahs123'}},'attend':{'ev0':{'m%d'%i:{'v':'yln'[i%3],'at':NOW} for i in range(1,9)}},'away':{'m3':{'w1':{'f':day(1),'t':day(9),'at':NOW,'by':'pc-ahs123'}}},
    'fines':{'x1':{'mid':'m3','name':'Christopher Featherstonehaugh','amt':5,'why':'Late to the ground and forgot the match balls','date':day(-3),'paid':False,'at':NOW},'x2':{'mid':'m2','name':'Ben Ford','amt':2,'why':'Dropped catch','date':day(-3),'paid':True,'paidAt':NOW,'at':NOW}},
    'matches':{'md':match('md',2,overs(12,[1,0,0,1])+[{'k':'inn'}]+overs(12,[4,1]),title='2nd XI v Bicester and North Oxford 2nd XI',ago=864e5*7)},
    'nets':{'n1':{'id':'n1','title':'Tuesday nets','created':NOW-864e5,'ev':[]}}}
@@ -54,7 +56,7 @@ async def seed(pg,mode='light',live=True,db=None):
   await pg.wait_for_timeout(500);return err
 def pages(pid):
   """Every page a signed-in Master can open. pid = a player in the history."""
-  return ['home','mc','stats','media','admin','new','score','card','report','matches','fixtures','tournaments','avail','availweek','fines','nets','dls','hl','stream','ytstreams','sponsors','logos','sounds','colours','settings','about',
+  return ['home','mc','stats','media','admin','new','score','card','report','matches','fixtures','tournaments','avail','availweek','events','event-f0','event-ev1','attendance','fines','nets','dls','hl','stream','ytstreams','sponsors','logos','sounds','colours','settings','about',
    'analytics','pl','pl-'+pid,'players','compare','analysis','clubprofile','users','membership','roles','club','juniors','oldstats','histimport','cleardata','profile','account','myjuniors','favs','help','privacy','past-md']
 # ---------- checks run inside the page. Each returns a list of plain-words problems. ----------
 CHECK=r"""(opt)=>{
